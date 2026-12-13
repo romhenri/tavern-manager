@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor } from './regras.ts'
+import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -189,4 +189,143 @@ test('decoração: melhora a visita (com teto) e conta como graça para comprar 
   expect(gracaDecor(0)).toBe(0)
   expect(gracaDecor(1000)).toBe(3)
   expect(chanceRepetir(gracaDecor(30), 0)).toBeGreaterThan(0)
+})
+
+test('rota impossível (vazia com destino) ainda conta como andando, para o anão tentar de novo e o dia poder fechar', () => {
+  expect(andando([])).toBe(false)
+  expect(andando([[1, 2]])).toBe(true)
+  expect(andando(Object.assign([] as [number, number][], { ate: [40, 40] as [number, number] }))).toBe(true)
+})
+
+test('pratos da fornalha vendem: todo freguês aceita os seus favoritos e qualquer prato da fornalha', () => {
+  const fornalha = RECEITAS.filter((r) => r.fornalha)
+  expect(fornalha.length).toBeGreaterThan(0)
+  for (const fav of Object.values(gostos(['a', 'b', 'c', 'd']))) {
+    const ok = pratosDe(fav)
+    for (const r of fornalha) expect(ok).toContain(r)
+    for (const id of fav) expect(ok.map((r) => r.id)).toContain(id)
+    expect(ok.filter((r) => !r.fornalha).length).toBe(fav.length) // os favoritos comuns não mudam
+  }
+})
+
+test('fila do Henridu: preparo passa na frente da limpeza, mas respeita a ordem entre preparos', () => {
+  type T = { tipo: string; n: number }
+  const fila: T[] = [{ tipo: 'mesa', n: 1 }, { tipo: 'mancha', n: 2 }]
+  enfileira(fila, { tipo: 'alquimia', n: 3 })
+  enfileira(fila, { tipo: 'alquimia', n: 4 })
+  enfileira(fila, { tipo: 'pegada', n: 5 })
+  expect(fila.map((t) => t.n)).toEqual([3, 4, 1, 2, 5])
+})
+
+test('nomes e travas cabem numa linha: nome longo vira primeiro nome e inicial, a trava guarda o número do dia', () => {
+  expect(nomeCurto('Grikk Quickfingers')).toBe('Grikk Q.')
+  expect(nomeCurto('Torvik Deepstone')).toBe('Torvik D.')
+  expect(nomeCurto('Tikki the Kobold')).toBe('Tikki')
+  expect(nomeCurto('Elena Penny')).toBe('Elena Penny')
+  expect(nomeCurto('The Ant Master')).toBe('The Ant Master')
+  expect(travaDia(15)).toBe('From day 15')
+})
+
+test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica vazio', () => {
+  expect(novidades(10, 20)).toEqual(['areas'])
+  expect(novidades(12, 20)).toEqual(['grupos', 'banco'])
+  expect(novidades(14, 20)).toEqual(['equipe', 'neve', 'lareira'])
+  expect(novidades(15, 20)).toEqual(['decor', 'cozinheiro'])
+  expect(novidades(16, 20)).toEqual(['palcos', 'estoque'])
+  expect(novidades(20, 20)).toEqual(['forasteiros'])
+  expect(novidades(11, 20)).toEqual([])
+})
+
+test('balões pela nota: coração só para a melhor visita, joinha para boa, mais ou menos e não gostou abaixo', () => {
+  expect(emoteDaNota(4.5)).toBe('amor')
+  expect(emoteDaNota(4)).toBe('amor')
+  expect(emoteDaNota(3)).toBe('joinha')
+  expect(emoteDaNota(2)).toBe('meh')
+  expect(emoteDaNota(1)).toBe('ruim')
+  expect(emoteDaNota(0)).toBe('ruim')
+  const ok = { servido: true, esperou: false, sujeira: 0, opcoes: 0, dia: 15, decor: 0 }
+  expect(emoteDaNota(exp(ok))).toBe('joinha') // visita limpa e sem espera: gostou
+  expect(emoteDaNota(exp({ ...ok, decor: 40 }))).toBe('amor') // com decoração: amou
+  expect(emoteDaNota(exp({ ...ok, esperou: true }))).toBe('meh') // esperou: mais ou menos
+})
+
+test('balão de espera: nada no começo, tédio depois da metade, ampulheta no fim da paciência', () => {
+  expect(emoteDaEspera(5, 20)).toBeUndefined()
+  expect(emoteDaEspera(11, 20)).toBe('sono')
+  expect(emoteDaEspera(16, 20)).toBe('espera')
+})
+
+test('fim do dia nunca trava: espera os últimos, depois manda embora, depois esvazia', () => {
+  expect(fechamento(DIA - 1)).toBe(0)
+  expect(fechamento(DIA)).toBe(1)
+  expect(fechamento(DIA + FECHA_FORCADO - 0.1)).toBe(1)
+  expect(fechamento(DIA + FECHA_FORCADO)).toBe(2)
+  expect(fechamento(DIA + 2 * FECHA_FORCADO)).toBe(3)
+  expect(fechamento(DIA * 10)).toBe(3)
+})
+
+test('câmera pela borda: só nas pontas do canvas, para a esquerda ou a direita', () => {
+  expect(bordaCamera(0.01)).toBe(-1)
+  expect(bordaCamera(0.5)).toBe(0)
+  expect(bordaCamera(0.06)).toBe(0)
+  expect(bordaCamera(0.99)).toBe(1)
+})
+
+test('conta do dia: ganho (vendas + gorjetas) menos custos (comida + salários) dá o lucro, que pode ser negativo', () => {
+  expect(contaDoDia({ vendas: 346, gorjetas: 107, custos: 120, salarios: 35 })).toEqual({ ganho: 453, custo: 155, lucro: 298 })
+  expect(contaDoDia({ vendas: 10, gorjetas: 0, custos: 50, salarios: 25 }).lucro).toBe(-65)
+})
+
+test('ajudante só fica em chão liberado: corpo inteiro fora das áreas trancadas', () => {
+  const abertas = [...AREAS_INICIAIS] // 0, 1, 3, 4: a coluna da direita (x >= 368) está trancada
+  expect(corpoLivre(300, 60, abertas)).toBe(true)
+  expect(corpoLivre(400, 60, abertas)).toBe(false) // dentro da área trancada
+  expect(corpoLivre(364, 60, abertas)).toBe(false) // pé no aberto, mas o corpo entra na trancada
+  expect(corpoLivre(100, 60, abertas)).toBe(true) // rua
+  expect(corpoLivre(400, 60, [...abertas, 2])).toBe(true) // depois de comprar a área
+})
+
+test('finanças: soma os dias fechados, acha o dia de maior lucro e faz a média só das notas que existem', () => {
+  const d = (dia: number, lucro: number, nota: number | null) => ({ dia, vendas: 100, gorjetas: 20, custos: 30, salarios: 10, lucro, servidos: 10, bravos: 2, vips: 0, nota, fama: 20 })
+  const t = totaisHistorico([d(1, 80, 3), d(2, -5, null), d(3, 120, 4)])
+  expect(t.ganho).toBe(360)
+  expect(t.custo).toBe(120)
+  expect(t.lucro).toBe(195)
+  expect(t.gorjetas).toBe(60)
+  expect(t.servidos).toBe(30)
+  expect(t.bravos).toBe(6)
+  expect(t.melhor?.dia).toBe(3)
+  expect(t.nota).toBe(3.5)
+  expect(totaisHistorico([]).melhor).toBeUndefined()
+})
+
+test('engarrafamento: parado e equipe não seguram ninguém; equipe nunca espera; cliente andando que chegou antes segura', () => {
+  const cliente = { equipe: false }, equipe = { equipe: true }
+  expect(seguraPasso(cliente, { equipe: false, andando: true, antes: true })).toBe(true)
+  expect(seguraPasso(cliente, { equipe: false, andando: true, antes: false })).toBe(false) // os dois de frente não travam
+  expect(seguraPasso(cliente, { equipe: false, andando: false, antes: true })).toBe(false) // parado é atravessado
+  expect(seguraPasso(cliente, { equipe: true, andando: true, antes: true })).toBe(false) // ajudante não segura
+  expect(seguraPasso(equipe, { equipe: false, andando: true, antes: true })).toBe(false) // ajudante não espera
+})
+
+test('porta de mão dupla: entrando pela faixa do meio, saindo pela de baixo', () => {
+  expect(faixaDaPorta(56, 300)).toBe(116) // da rua para dentro
+  expect(faixaDaPorta(300, 56)).toBe(124) // de dentro para a rua
+  expect(faixaDaPorta(300, 200)).toBe(116) // dentro da taverna: a porta nem entra no caminho
+})
+
+test('quem espera em pé sai do caminho: frente de balcão e meio do salão perdem para um canto um pouco mais longe', () => {
+  const canto = custoVaga({ distancia: 60, frenteBalcao: false, encostado: true })
+  expect(canto).toBeLessThan(custoVaga({ distancia: 10, frenteBalcao: true, encostado: true }))
+  expect(canto).toBeLessThan(custoVaga({ distancia: 30, frenteBalcao: false, encostado: false }))
+  expect(custoVaga({ distancia: 10, frenteBalcao: false, encostado: true })).toBeLessThan(canto) // perto e fora do caminho continua melhor
+})
+
+test('caminho contorna gente parada quando dá', () => {
+  const livre = () => true
+  const reto = caminho(livre, 6, 3, [4, 12], [44, 12])
+  expect(reto.some(([x, y]) => x === 20 && y === 12)).toBe(true) // sem ninguém, passa pelo meio
+  const desvio = caminho(semGente(livre, [[20, 12]]), 6, 3, [4, 12], [44, 12])
+  expect(desvio.some(([x, y]) => x === 20 && y === 12)).toBe(false) // com alguém parado ali, dá a volta
+  expect(desvio.at(-1)).toEqual([44, 12])
 })

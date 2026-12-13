@@ -160,6 +160,8 @@ export function estrelas(o: { servidos: number; bravos: number }, dia: number) {
 /** Cada anão comum gosta de dois pratos: o primeiro em rodízio pelas receitas, o segundo meia lista adiante, então nunca repete. */
 const BASE_GOSTOS = RECEITAS.filter((r) => !r.fornalha) // pratos da fornalha ficam de fora: os favoritos de quem já existe não mudam
 export const gostos = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, [BASE_GOSTOS[i % BASE_GOSTOS.length].id, BASE_GOSTOS[(i + Math.ceil(BASE_GOSTOS.length / 2)) % BASE_GOSTOS.length].id]]))
+/** O que um freguês aceita comer: os favoritos dele e qualquer prato da fornalha (ninguém recusa um prato fino). */
+export const pratosDe = (favoritos: string[]) => RECEITAS.filter((r) => favoritos.includes(r.id) || r.fornalha)
 /** Limite diário cresce gradualmente após o tutorial e desaparece no dia 9. */
 export const maxClientes = (dia: number) => dia === 1 ? 2 : dia <= 8 ? 4 + dia * 2 : Infinity
 
@@ -235,6 +237,85 @@ export const precoMovel = (m: (typeof MOVEIS)[number], tem: number) => m.base + 
 
 type P = [number, number]
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]
+/** Quem tem rota anda; rota impossível (vazia, com `ate`) também conta: `anda()` tenta de novo e, por fim, teletransporta. */
+export const andando = (rota: P[] & { ate?: P }) => rota.length > 0 || rota.ate !== undefined
+
+/** Fila do Henridu: preparo (alquimia/fornalha) passa na frente da limpeza, senão a poção espera o salão inteiro ficar limpo. */
+export function enfileira<T extends { tipo: string }>(fila: T[], tarefa: T) {
+  if (tarefa.tipo !== 'alquimia') return void fila.push(tarefa)
+  const k = fila.findIndex((t) => t.tipo !== 'alquimia')
+  fila.splice(k < 0 ? fila.length : k, 0, tarefa)
+}
+
+/** Nome que cabe numa linha: curto fica inteiro; longo vira primeiro nome e inicial ("Grikk Quickfingers" vira "Grikk Q."; "Tikki the Kobold", "Tikki"). */
+export const nomeCurto = (nome: string, max = 14) => {
+  if (nome.length <= max) return nome
+  const [primeiro, segundo] = nome.split(' ')
+  return segundo && /^[A-Z]/.test(segundo) ? `${primeiro} ${segundo[0]}.` : primeiro
+}
+/** Card trancado: curto para caber numa linha sem perder o número do dia. */
+export const travaDia = (dia: number) => `From day ${dia}`
+
+/** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, nunca números. */
+export const NOVIDADES = ['areas', 'grupos', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'cozinheiro', 'palcos', 'estoque', 'forasteiros'] as const
+export type Novidade = (typeof NOVIDADES)[number]
+export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
+  const quando: Record<Novidade, number> = {
+    areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
+    decor: DECOR_DESDE, cozinheiro: FORNALHA_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, forasteiros: forasteirosDesde,
+  }
+  return NOVIDADES.filter((n) => quando[n] === dia)
+}
+
+/** Balão ao sair depois de comer, pela nota da visita: amou (coração), gostou (joinha), mais ou menos, não gostou. */
+export type EmoteNota = 'amor' | 'joinha' | 'meh' | 'ruim'
+export const emoteDaNota = (nota: number): EmoteNota => nota >= 4 ? 'amor' : nota >= 3 ? 'joinha' : nota >= 2 ? 'meh' : 'ruim'
+/** Balão de quem espera: tédio passada a metade da paciência, ampulheta (vai embora logo) nos últimos 25%. */
+export const emoteDaEspera = (t: number, paciencia: number) => t > paciencia * 0.75 ? 'espera' as const : t > paciencia / 2 ? 'sono' as const : undefined
+
+/** Depois de fechar: quantos segundos de jogo esperar os últimos clientes antes de mandar todos embora, e de novo antes de esvaziar à força. */
+export const FECHA_FORCADO = 20
+/** 0 aberto, 1 fechando (espera os últimos), 2 manda quem sobrou embora, 3 esvazia tudo para o dia fechar de qualquer jeito. */
+export const fechamento = (relogio: number) => relogio < DIA ? 0 : relogio < DIA + FECHA_FORCADO ? 1 : relogio < DIA + 2 * FECHA_FORCADO ? 2 : 3
+
+/** Rolagem pela borda: mouse a menos de `margem` (fração da largura do canvas) de um lado empurra a câmera para lá. */
+export const bordaCamera = (frac: number, margem = 0.05) => frac < margem ? -1 : frac > 1 - margem ? 1 : 0
+
+/** Conta do dia: o que entrou (vendas e gorjetas) menos o que saiu para servir (comida, ingredientes, reposição) e os salários. Móveis e áreas são investimento e ficam de fora. */
+export const contaDoDia = (o: { vendas: number; gorjetas: number; custos: number; salarios: number }) => {
+  const ganho = o.vendas + o.gorjetas, custo = o.custos + o.salarios
+  return { ganho, custo, lucro: ganho - custo }
+}
+
+/** O corpo inteiro (o ponto e `folga` px para cada lado) está em chão liberado? Fora do salão (rua, porta) conta como livre. */
+export const corpoLivre = (x: number, y: number, areas: number[], folga = 6) => [x - folga, x, x + folga].every((px) => { const k = areaEm(px, y); return k < 0 || areas.includes(k) })
+
+/** Um dia fechado, guardado no save para o painel de finanças. */
+export type DiaFechado = { dia: number; vendas: number; gorjetas: number; custos: number; salarios: number; lucro: number; servidos: number; bravos: number; vips: number; nota: number | null; fama: number }
+/** Somas de todos os dias fechados, o melhor dia (maior lucro) e a nota média dos dias que tiveram avaliação. */
+export function totaisHistorico(h: DiaFechado[]) {
+  const soma = (f: (d: DiaFechado) => number) => h.reduce((t, d) => t + f(d), 0)
+  const notas = h.filter((d) => d.nota !== null)
+  const melhor = h.reduce<DiaFechado | undefined>((m, d) => (!m || d.lucro > m.lucro ? d : m), undefined)
+  return {
+    ganho: soma((d) => d.vendas + d.gorjetas), custo: soma((d) => d.custos + d.salarios), lucro: soma((d) => d.lucro), gorjetas: soma((d) => d.gorjetas),
+    servidos: soma((d) => d.servidos), bravos: soma((d) => d.bravos), melhor, nota: notas.length ? notas.reduce((t, d) => t + d.nota!, 0) / notas.length : null,
+  }
+}
+
+/** Quem segura quem no caminho: só cliente andando, que chegou antes, segura outro cliente. Parado é atravessado; equipe (Henridu e ajudantes) nunca segura nem é segurada. */
+export const seguraPasso = (eu: { equipe: boolean }, outro: { equipe: boolean; andando: boolean; antes: boolean }) => !eu.equipe && !outro.equipe && outro.andando && outro.antes
+
+/** Faixa da porta (y do pé): quem entra passa pela do meio, quem sai pela de baixo, e não trombam. `meio` é o x do meio da porta. */
+export const faixaDaPorta = (deX: number, ateX: number, meio = 168) => deX >= meio && ateX < meio ? 124 : 116
+
+/** Custo de um lugar para esperar em pé: perto é melhor, mas a frente de balcão (onde todos passam para pegar comida) e o meio do salão longe de parede e móvel custam caro. */
+export const custoVaga = (o: { distancia: number; frenteBalcao: boolean; encostado: boolean }) => o.distancia + (o.frenteBalcao ? 80 : 0) + (o.encostado ? 0 : 40)
+
+/** Grade sem as células onde há gente parada: a primeira tentativa de caminho contorna quem espera em vez de passar no meio. */
+export const semGente = (livre: (cx: number, cy: number) => boolean, gente: P[], C = 8) =>
+  (cx: number, cy: number) => livre(cx, cy) && !gente.some(([x, y]) => Math.abs(cx * C + C / 2 - x) < 6 && Math.abs(cy * C + C / 2 - y) < 6)
+
 /**
  * BFS numa grade de células CxC, 8 vizinhos sem cortar quina. A célula de destino conta como livre
  * (o destino é a cadeira, que é móvel). Devolve os centros das células e termina exatamente em `ate`.
