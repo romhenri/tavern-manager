@@ -1,0 +1,33 @@
+#cena {
+  --largura-cena: min(100vw, 177.7778dvh);
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: var(--largura-cena);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background: var(--stone);
+}
+
+#cena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+#cena a, .tela-titulo a { text-decoration: none; }
+#cena .painel { padding: .45em .8em; }
+#cena .btn[aria-pressed="true"] { color: var(--gold); }
+#cena :is(header, aside, footer) { position: absolute; font-size: clamp(8px, 2.15cqw, 34px); }
+.cena-topo, .cena-rodape { left: 1%; right: 1%; display: flex; gap: .4em; justify-content: space-between; align-items: center; }
+.cena-topo { top: 1.3%; }
+.cena-rodape { bottom: 1.3%; }
+.cena-avisos { right: 1%; top: 12%; color: var(--gold); }
+.cena-recursos, .cena-tempo, .cena-ficha, .cena-recursos span { display: flex; align-items: center; gap: .35em; }
+.cena-recursos b, .cena-ficha b { color: var(--gold); font-weight: normal; }
+.cena-recursos svg { width: .95em; height: .95em; }
+.cena-ficha svg { width: 1.75em; height: 1.75em; }
+.cena-tempo .btn { padding: 0 .26em; margin: 0 1px; }
+.cena-tempo span { margin-right: .25em; white-space: nowrap; }
