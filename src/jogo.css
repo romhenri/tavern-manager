@@ -1,0 +1,28 @@
+#cena .modal { position: absolute; inset: 0; display: grid; place-items: center; background: #0009; font-size: clamp(8px, 2.15cqw, 34px); }
+#cena .modal[hidden] { display: none; }
+.modal > .painel { width: min(60%, 34em); max-height: 88%; overflow: auto; display: grid; gap: .5em; padding: .8em 1em; }
+.modal .lista { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
+.modal .lista .btn { display: flex; align-items: center; gap: .5em; text-align: left; padding: .3em .5em; }
+.modal .lista svg { width: 1.8em; height: 1.8em; flex: none; }
+.modal b { font-weight: normal; }
+.modal h3 { margin: .2em 0 0; font-weight: normal; }
+#cena canvas { touch-action: none; } /* arrastar no celular sem rolar a página */
+.cena-rodape .linha { gap: .4em; }
+#cena [hidden] { display: none; }
+.cena-ficha.dica { animation: dica 1.2s steps(6) 2; }
+@keyframes dica { 50% { box-shadow: 0 0 0 3px var(--gold); } }
+.modal .abas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; }
+.modal .abas .btn[aria-selected="true"] { color: var(--gold); }
+/* céu do HUD: o sol anda de manhã à noite e vira lua depois das 18h */
+.cena-tempo .ceu { position: relative; width: 5em; height: .55em; margin: 0 .5em; border: 1px solid #000;
+  background: linear-gradient(90deg, #f0a050, #5cc8e6 25%, #5cc8e6 55%, #e07030 72%, #2a2a6a 82%, #120d2a); }
+.cena-tempo .ceu i { position: absolute; top: 50%; translate: -50% -55%; font-style: normal; font-size: 1.1em; line-height: 1; text-shadow: 1px 1px 0 #000; }
+.cena-tempo .ceu .sol { color: #ffd23b; }
+.cena-tempo .ceu .lua { color: #e8f0ff; }
+#ouro.sobe { color: #fff0a0; text-shadow: 0 0 4px var(--gold); }
+/* resumo do dia */
+.modal .estrelas { display: flex; justify-content: center; gap: .3em; font-size: 2.4em; color: #3d322a; }
+.modal .estrelas .ganhou { color: var(--gold); text-shadow: 2px 2px 0 #000; animation: estrela .4s steps(4) backwards; }
+@keyframes estrela { from { scale: 2.2; opacity: 0; } }
+.modal .recorde { text-align: center; color: var(--gold); animation: dica 1s steps(4) infinite; }
+#cena a.btn { text-decoration: none; }
