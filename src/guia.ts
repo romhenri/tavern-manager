@@ -2,9 +2,9 @@
 import './style.css'
 import './guia.css'
 import { ANOES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
-import { BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PEGADAS_G } from './arte.ts'
+import { BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { ALQUIMIA_DESDE, EMPREGADOS_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -107,6 +107,12 @@ const DIAS: Record<string, string> = {
       <div>${anao(comuns[0].id)}<span>Sits while waiting</span><p>A guest waiting for a seat or food sits down on it.</p></div><i>→</i>
       <div>${svg(ESTRELA, 40)}<span>More patience</span><p>Sitting, they wait much longer before giving up.</p></div>
     </div>
+    <h2 class="painel-titulo">Drinking bench</h2>
+    <div class="ciclo">
+      <div>${svg(BANCO_G, 40)}<span>Build a bench</span><p>The Shop's Furniture tab has a Drinking bench. It needs no table.</p></div><i>→</i>
+      <div>${svg(icone('B'), 40)}<span>Drinks only</span><p>Guests who order a drink can sit there. Anyone who wants food still needs a table.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>More room</span><p>Drinkers free up the tables for the hungry ones.</p></div>
+    </div>
     <h2 class="painel-titulo">Groups</h2>
     <div class="ciclo">
       <div><em class="grupo">${comuns.slice(0, 3).map((a) => anao(a.id)).join('')}</em><span>They arrive together</span><p>They come in side by side and wait next to each other.</p></div><i>→</i>
@@ -130,10 +136,44 @@ const DIAS: Record<string, string> = {
   [EMPREGADOS_DESDE]: `<h2 class="painel-titulo">Staff</h2>
     <div class="ciclo">
       <div><em class="grupo">${['grikk', 'elena', 'bram'].map((id) => anao(id)).join('')}</em><span>Hire helpers</span><p>A new button at the top right opens the staff panel: pick one candidate for cleaning and another for collecting.</p></div><i>→</i>
-      <div>${svg(MANCHA_G, 40)}<span>They work alone</span><p>The cleaner mops spills and footprints, the collector picks up tips and empty dishes, no clicks needed.</p></div><i>→</i>
+      <div>${svg(MANCHA_G, 40)}<span>They work alone</span><p>The cleaner mops spills and footprints, the collector picks up tips and empty dishes. No clicks needed.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Daily wages</span><p>Goblins are cheap but some keep part of the tips. Goodbros cost more and are the best.</p></div>
     </div>
-    <p class="nota">Not hired, they still come in as guests.</p>`,
+    <p class="nota">Not hired, they still come in as guests.</p>
+    <h2 class="painel-titulo">Snow days</h2>
+    <div class="ciclo">
+      <div>${svg(PEGADAS_G, 40)}<span>It snows</span><p>Some days now bring snow, and few guests leave home in the cold.</p></div><i>→</i>
+      <div>${svg(LAREIRA_G, 40)}<span>Build a Fireplace</span><p>Find it in the Shop's Furniture tab. One is enough to keep the tavern warm.</p></div><i>→</i>
+      <div>${feliz('hidromel')}<span>Warm and full</span><p>With a fireplace, guests keep coming on snowy days as usual.</p></div>
+    </div>`,
+  [DECOR_DESDE]: `<h2 class="painel-titulo">A prettier tavern</h2>
+    <div class="ciclo">
+      <div>${svg(props.l, 40)}<span>Decorate</span><p>Decor from the Shop has always raised fame. From now on it does more.</p></div><i>→</i>
+      <div>${feliz('hidromel')}<span>Nicer visits</span><p>Guests enjoy a well decorated hall: their visit counts for more in your day rating.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>One more round!</span><p>In a pretty tavern, guests sometimes order again before leaving, and the tip grows each round.</p></div>
+    </div>
+    <p class="nota">The more decor you place, the stronger it gets, up to a limit.</p>
+    <h2 class="painel-titulo">The Furnace</h2>
+    <div class="ciclo">
+      <div>${svg(FORNALHA_G, 40)}<span>Build a Furnace</span><p>The Shop's Workshop tab has a Furnace for fancy dishes: Honey cake, Mushroom pasta and Roast boar.</p></div><i>→</i>
+      <div>${svg(henridu, 40)}<span>Prepare</span><p>Like the Alchemy table, someone must prepare it first. Henridu does it, or hire a cook in the Staff panel's Cooking tab.</p></div><i>→</i>
+      <div>${svg(icone('Q'), 40)}<span>Big profits</span><p>They cost more to cook, but each serving sells for much more than anything bought ready.</p></div>
+    </div>
+    <p class="nota">The cook also prepares drinks at the Alchemy table, so Henridu stays free.</p>`,
+  [ENTRETENIMENTO_DESDE]: `<h2 class="painel-titulo">Entertainment</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${svg(PALCO_G.magia, 40)}${svg(PALCO_G.musica, 40)}${svg(PALCO_G.piadas, 40)}</em><span>Build stages</span><p>The Shop has a new Entertainment tab: a magic stage, a music stage and a comedy stage.</p></div><i>→</i>
+      <div>${anao('scarlett')}<span>Hire a performer</span><p>Click a stage to pick who goes on it. Better performers cost more each day.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>One more round!</span><p>A fun show makes guests order again before leaving, and every round leaves a bigger tip.</p></div>
+    </div>
+    <p class="nota">A famous singer on your stage won't come in as a guest that day.</p>
+    <h2 class="painel-titulo">The supplier</h2>
+    <div class="ciclo">
+      <div>${svg(BALCAO_G, 40)}<span>Running low</span><p>The Staff panel's Supply tab opens today. The supplier watches the counters and restocks them before they run out.</p></div><i>→</i>
+      <div>${svg(FORNALHA_G, 40)}<span>Fancy orders</span><p>Drinks and furnace dishes can't be bought ready, so the supplier orders them from the cook, then carries them to a counter.</p></div><i>→</i>
+      <div>${svg(icone('B'), 40)}<span>Never empty</span><p>A counter that empties while the supplier works gets the same dish again. One that was already empty stays empty.</p></div>
+    </div>
+    <p class="nota">Restocks are paid from your gold, so keep some coins in the till.</p>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `

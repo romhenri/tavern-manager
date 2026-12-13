@@ -19,9 +19,9 @@ document.querySelector<HTMLElement>('#guia')!.innerHTML = `
     }).join('')}</div>
   </section>
   <section class="painel"><h2 class="painel-titulo">Foods and drinks by day</h2>
-    <p>The day each dish or drink unlocks in the shop, the stove and the barrel. From day ${ALQUIMIA_DESDE}, the ones marked Alchemy are only brewed at an Alchemy table.</p>
+    <p>The day each dish or drink unlocks in the shop, the stove and the barrel. From day ${ALQUIMIA_DESDE}, the ones marked Alchemy are only brewed at an Alchemy table. The ones marked Furnace are only cooked at a Furnace.</p>
     <div class="fregueses">${[...new Set(porDia.map((r) => r.dia))].map((dia) => `<div class="fregues"><b>Day ${dia}</b>${porDia.filter((r) => r.dia === dia).map((r) =>
-      `<span>${svg(icone(r.icone), 24)} ${r.nome}${publicoDaReceita(r) === 'alcool' ? ' <span class="tipo-publico">Alcohol</span>' : ''}${daAlquimia(r) ? ' <span class="tipo-publico">Alchemy</span>' : ''}</span>`).join('')}</div>`).join('')}</div>
+      `<span>${svg(icone(r.icone), 24)} ${r.nome}${publicoDaReceita(r) === 'alcool' ? ' <span class="tipo-publico">Alcohol</span>' : ''}${daAlquimia(r) ? ' <span class="tipo-publico">Alchemy</span>' : ''}${r.fornalha ? ' <span class="tipo-publico">Furnace</span>' : ''}</span>`).join('')}</div>`).join('')}</div>
   </section>
   <section class="painel"><h2 class="painel-titulo">Street stall specials</h2>
     <p>The stall always shows up on day ${BARRACA_DESDE}, then on about 1 day in 5, selling one special. Click it, then an empty counter: ${ESPECIAIS[0].porcoes} servings for ${precoPronto(ESPECIAIS[0])}g, ${ESPECIAIS[0].preco}g each. Leftovers stay on the counter for the next day.</p>
