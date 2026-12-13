@@ -4,7 +4,7 @@ import './guia.css'
 import { ANOES, HENRIDU, type Anao } from './anoes.ts'
 import { BALCAO_G, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PEGADAS_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -87,6 +87,13 @@ const DIAS: Record<string, string> = {
       <div>${svg(ESTRELA, 40)}<span>Lower rating</span><p>A guest who leaves hungry rates the visit badly.</p></div>
     </div>
     <p class="nota">Keep dishes on the counters and seats free so the line stays short.</p>`,
+  [GRUPOS_DESDE]: `<h2 class="painel-titulo">Groups</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${comuns.slice(0, 3).map((a) => anao(a.id)).join('')}</em><span>They arrive together</span><p>Look for the same colored mark above their heads.</p></div><i>→</i>
+      <div><em class="grupo">${svg(CADEIRA_G, 32)}${svg(MESA_G, 32)}${svg(MESA_G, 32)}${svg(CADEIRA_G, 32)}</em><span>One table for all</span><p>They only sit together. Tables placed side by side count as one. Until there is room, they wait.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Bigger tips</span><p>Seated together, every one of them tips more.</p></div>
+    </div>
+    <p class="nota">More tables and chairs, joined into bigger tables, keep groups from waiting.</p>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `
