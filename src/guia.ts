@@ -2,12 +2,14 @@
 import './style.css'
 import './guia.css'
 import { ANOES, HENRIDU, type Anao } from './anoes.ts'
-import { BALCAO_G, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PEGADAS_G } from './arte.ts'
+import { BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PEGADAS_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
-import { CADEADO, ESTRELA, PEPITA, dwarfSprite, icone, svg } from './sprites.ts'
+import { ALQUIMIA_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
+/** O balão "proibido grupo" do jogo, em tamanho de ícone. */
+const SOZINHO_G = compose([['................', '...kkkkkkkkkk...', '..kwwwwwwwwwwk..', '..kwwrrrrrwwwk..', '..kwrwpwrrrwwk..', '..kwrpppwrwrwk..', '..kwrwrwpwprwk..', '..kwrrrwppprwk..', '..kwwrrrrrwwwk..', '..kwwwwwwwwwwk..', '...kkkkwkkkkk...', '.......kk.......', '................', '................', '................', '................']], { w: '#f4ecd8', r: '#e02a3a', p: '#3d322a' })
 const henridu = dwarfSprite(HENRIDU.nome, HENRIDU.oficio, 'feliz', HENRIDU.visual)
 /** Os dois primeiros fregueses de um prato, pela mesma regra do jogo. */
 const comuns = ANOES.filter((a) => !VIPS.includes(a.id)), gosto = gostos(comuns.map((a) => a.id))
@@ -56,7 +58,7 @@ const DIAS: Record<string, string> = {
   [CHUVA_DESDE]: `<h2 class="painel-titulo">Rain and muddy footprints</h2>
     <div class="ilustrada">
       <div class="quadro">${svg(PEGADAS_G, 64)}<span class="cursor">${svg(CURSOR_G, 24)}</span></div>
-      <div><p><span class="icone-chuva" aria-hidden="true">☂</span> Rain can bring muddy footprints into the tavern.</p><p><b>Click each footprint once</b> to clean it.</p><p class="fama">${bravo('licor')} <span>Dirt lowers the experience</span></p></div>
+      <div><p><span class="icone-chuva" aria-hidden="true">☂</span> Rain can bring muddy footprints into the tavern.</p><p><b>Click each footprint</b> and Henridu will clean it.</p><p class="fama">${bravo('licor')} <span>Dirt lowers the experience</span></p></div>
     </div>`,
   [BARRACA_DESDE]: `<h2 class="painel-titulo">Street stall specials</h2>
     <div class="ciclo">
@@ -79,6 +81,12 @@ const DIAS: Record<string, string> = {
       <div><span class="area-trancada" aria-hidden="true">${svg(CADEADO, 24)}</span><span>Locked area</span><p>The dark, striped parts of the hall.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Click to unlock</span><p>Its price is written on it. Each new area costs more than the last.</p></div><i>→</i>
       <div><em class="grupo">${svg(MESA_G, 40)}${svg(CADEIRA_G, 40)}</em><span>More room</span><p>Space for more tables and decor.</p></div>
+    </div>
+    <h2 class="painel-titulo">No room!</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${fas('cerveja').map(anao).join('')}</em><span>A packed hall</span><p>Far more guests inside than chairs to sit on.</p></div><i>→</i>
+      <div>${bravo('licor')}<span>Turns back at the door</span><p>A newcomer sees it from the first step inside and leaves hungry.</p></div><i>→</i>
+      <div><em class="grupo">${svg(MESA_G, 40)}${svg(CADEIRA_G, 40)}</em><span>More seats</span><p>Unlock areas and add tables and chairs so everyone fits.</p></div>
     </div>`,
   [FILA_DESDE]: `<h2 class="painel-titulo">Long lines</h2>
     <div class="ciclo">
@@ -86,14 +94,39 @@ const DIAS: Record<string, string> = {
       <div>${bravo('licor')}<span>Newcomers give up</span><p>The longer the line, the more likely they turn back without waiting.</p></div><i>→</i>
       <div>${svg(ESTRELA, 40)}<span>Lower rating</span><p>A guest who leaves hungry rates the visit badly.</p></div>
     </div>
-    <p class="nota">Keep dishes on the counters and seats free so the line stays short.</p>`,
-  [GRUPOS_DESDE]: `<h2 class="painel-titulo">Groups</h2>
+    <p class="nota">Keep dishes on the counters and seats free so the line stays short.</p>
+    <h2 class="painel-titulo">Tip thieves</h2>
     <div class="ciclo">
-      <div><em class="grupo">${comuns.slice(0, 3).map((a) => anao(a.id)).join('')}</em><span>They arrive together</span><p>Look for the same colored mark above their heads.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>A tip left on the table</span><p>Waiting for Henridu to collect it.</p></div><i>→</i>
+      <div>${anao(comuns[1].id)}<span>Some guests sit right there</span><p>Some pick that very seat and pocket the tip.</p></div><i>→</i>
+      <div>${svg(COPO_VAZIO, 40)}<span>Not with dishes</span><p>A table with an empty plate or cup is never taken. Click tips fast!</p></div>
+    </div>`,
+  [GRUPOS_DESDE]: `<h2 class="painel-titulo">Waiting bench</h2>
+    <div class="ciclo">
+      <div>${svg(CADEIRA_G, 40)}<span>A chair with no table</span><p>Nobody eats there, but it is a fine place to wait.</p></div><i>→</i>
+      <div>${anao(comuns[0].id)}<span>Sits while waiting</span><p>A guest waiting for a seat or food sits down on it.</p></div><i>→</i>
+      <div>${svg(ESTRELA, 40)}<span>More patience</span><p>Sitting, they wait much longer before giving up.</p></div>
+    </div>
+    <h2 class="painel-titulo">Groups</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${comuns.slice(0, 3).map((a) => anao(a.id)).join('')}</em><span>They arrive together</span><p>They come in side by side and wait next to each other.</p></div><i>→</i>
       <div><em class="grupo">${svg(CADEIRA_G, 32)}${svg(MESA_G, 32)}${svg(MESA_G, 32)}${svg(CADEIRA_G, 32)}</em><span>One table for all</span><p>They only sit together. Tables placed side by side count as one. Until there is room, they wait.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Bigger tips</span><p>Seated together, every one of them tips more.</p></div>
     </div>
     <p class="nota">More tables and chairs, joined into bigger tables, keep groups from waiting.</p>`,
+  [ALQUIMIA_DESDE]: `<h2 class="painel-titulo">Alchemy table</h2>
+    <div class="ciclo">
+      <div>${svg(props['>'], 40)}<span>Pick a drink</span><p>Stout and juice are now brewed here, not bought ready. Ale and mead are still bought ready.</p></div><i>→</i>
+      <div>${svg(henridu, 40)}<span>Henridu mixes</span><p>He walks over and mixes it, then it brews for a while.</p></div><i>→</i>
+      <div>${svg(icone('m'), 40)}<span>Collect it</span><p>When ready, it waits on the table. Click it to put it on a counter.</p></div>
+    </div>
+    <p class="nota">Each table brews one drink at a time: buy more tables to brew more at once.</p>
+    <h2 class="painel-titulo">Guests who want to be alone</h2>
+    <div class="ciclo">
+      <div>${svg(SOZINHO_G, 40)}<span>No company, please</span><p>Some guests show this balloon: they came to be alone.</p></div><i>→</i>
+      <div><em class="grupo">${svg(barG(false, true), 32)}${svg(barG(true, false), 32)}</em><span>Only at the Bar</span><p>They never sit at a table, only on a chair in front of a Bar.</p></div><i>→</i>
+      <div>${svg(CADEIRA_G, 40)}<span>Keep bar seats</span><p>With no free bar seat they keep waiting, and may leave hungry.</p></div>
+    </div>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `
