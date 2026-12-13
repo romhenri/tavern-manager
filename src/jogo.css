@@ -3,22 +3,24 @@
 .modal > .painel { width: min(60%, 34em); max-height: 88%; overflow: auto; display: grid; gap: .5em; padding: .8em 1em; }
 .modal .lista { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
 .modal .lista .btn { display: flex; align-items: center; gap: .5em; text-align: left; padding: .3em .5em; }
+.modal .lista .quantidade { white-space: nowrap; }
+.modal .lista .btn b { white-space: nowrap; }
 .modal .lista svg { width: 1.8em; height: 1.8em; flex: none; }
 .modal b { font-weight: normal; }
 .modal h3 { margin: .2em 0 0; font-weight: normal; }
 #cena canvas { touch-action: none; } /* arrastar no celular sem rolar a página */
 .cena-rodape .linha { gap: .4em; }
 #cena [hidden] { display: none; }
-.cena-ficha.dica { animation: dica 1.2s steps(6) 2; }
 @keyframes dica { 50% { box-shadow: 0 0 0 3px var(--gold); } }
-.modal .abas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; }
+.modal .abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3em; }
 .modal .abas .btn[aria-selected="true"] { color: var(--gold); }
 /* céu do HUD: o sol anda de manhã à noite e vira lua depois das 18h */
 .cena-tempo .ceu { position: relative; width: 5em; height: .55em; margin: 0 .5em; border: 1px solid #000;
-  background: linear-gradient(90deg, #f0a050, #5cc8e6 25%, #5cc8e6 55%, #e07030 72%, #2a2a6a 82%, #120d2a); }
-.cena-tempo .ceu i { position: absolute; top: 50%; translate: -50% -55%; font-style: normal; font-size: 1.1em; line-height: 1; text-shadow: 1px 1px 0 #000; }
-.cena-tempo .ceu .sol { color: #ffd23b; }
-.cena-tempo .ceu .lua { color: #e8f0ff; }
+  background: linear-gradient(90deg, #a8906c, #8a9ca4 50%, #3a3648); } /* manhã, dia, noite: três tons apagados */
+.cena-tempo .ceu i { position: absolute; top: 50%; width: .5em; height: .5em; translate: -50% -50%; background: #e8e8e8; box-shadow: 0 0 0 2px #000; } /* claro com contorno preto: aparece no tom claro e no escuro */
+.cena-tempo .ceu::after { content: attr(data-hora); position: absolute; top: 140%; left: 50%; translate: -50% 0; padding: .1em .4em; white-space: nowrap;
+  color: var(--ink); background: #1b1410; box-shadow: 0 0 0 2px #3d322a; opacity: 0; pointer-events: none; z-index: 2; }
+.cena-tempo .ceu:hover::after { opacity: 1; }
 #ouro.sobe { color: #fff0a0; text-shadow: 0 0 4px var(--gold); }
 /* resumo do dia */
 .modal .estrelas { display: flex; justify-content: center; gap: .3em; font-size: 2.4em; color: #3d322a; }
@@ -26,3 +28,36 @@
 @keyframes estrela { from { scale: 2.2; opacity: 0; } }
 .modal .recorde { text-align: center; color: var(--gold); animation: dica 1s steps(4) infinite; }
 #cena a.btn { text-decoration: none; }
+/* recursos em duas linhas, só ícone e número; o nome aparece ao passar o mouse */
+#cena .recursos { display: flex; flex-direction: column; align-items: flex-start; gap: .4em; align-self: flex-start; } /* duas caixas: fama e servidos em cima, ouro sozinho embaixo */
+#cena .cena-recursos { gap: .8em; }
+#cena .cena-recursos b { color: var(--ink); }
+/* Loja quadrada, com o dobro da altura de um botão */
+#cena #loja { height: calc(2 * (1.15em + 4px)); aspect-ratio: 1; padding: 0; }
+#cena .cena-rodape .linha { align-items: flex-end; } /* só a Loja cresce; os outros ficam no tamanho normal, alinhados pela base */
+#cena #loja svg { width: 70%; height: 70%; }
+#cena .direita { align-self: flex-start; display: flex; flex-direction: column; align-items: flex-end; gap: .4em; } /* barra do tempo no topo e, embaixo, o botão do guia */
+#cena .cena-topo .painel::before, #cena .cena-topo .painel::after { display: none; } /* sem rebites nas caixas do topo */
+#cena .cena-recursos { padding: .25em .5em; } /* caixas do canto esquerdo mais justas */
+#cena #loja svg { filter: none; } #cena #loja svg rect { fill: #6a4410; } /* banca em silhueta marrom-dourada, mais suave que preto */
+/* rótulo dos recursos ao passar o mouse, no mesmo estilo da hora */
+#cena .cena-recursos span { position: relative; }
+#cena .cena-recursos span::after { content: attr(data-rotulo); position: absolute; top: 140%; left: 0; padding: .1em .4em; white-space: nowrap;
+  color: var(--ink); background: #1b1410; box-shadow: 0 0 0 2px #3d322a; opacity: 0; pointer-events: none; z-index: 2; }
+#cena .cena-recursos span:hover::after { opacity: 1; }
+/* botão do guia: círculo em degraus de pixel, com borda e a mesma sombra da barra */
+#cena .guia-btn { position: relative; isolation: isolate; display: grid; place-items: center; width: 1.8em; height: 1.8em; margin-right: .5em;
+  text-decoration: none; color: var(--ink); filter: drop-shadow(0 2px 0 #000) drop-shadow(0 2px 3px #0004); }
+#cena .guia-btn::before, #cena .guia-btn::after { content: ''; position: absolute; z-index: -1; clip-path: polygon(37.5% 0, 62.5% 0, 62.5% 6.25%, 75% 6.25%, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 93.75% 25%, 93.75% 37.5%, 100% 37.5%, 100% 62.5%, 93.75% 62.5%, 93.75% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 93.75%, 62.5% 93.75%, 62.5% 100%, 37.5% 100%, 37.5% 93.75%, 25% 93.75%, 25% 87.5%, 12.5% 87.5%, 12.5% 75%, 6.25% 75%, 6.25% 62.5%, 0 62.5%, 0 37.5%, 6.25% 37.5%, 6.25% 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5%, 25% 6.25%, 37.5% 6.25%); }
+#cena .guia-btn::before { inset: 0; background: #6a5a4a; } /* borda */
+#cena .guia-btn::after { inset: 2px; background: linear-gradient(var(--stone), #221b17); } /* miolo, igual à barra */
+#cena .guia-btn:hover { filter: brightness(1.2) drop-shadow(0 2px 0 #000) drop-shadow(0 2px 3px #0004); }
+#cena .cena-ficha { max-width: 50%; } /* painel de dicas no máximo até o meio da tela; o texto quebra linha */
+/* sombras da interface mais leves: mantém o chanfro de pixel, tira o borrão grande */
+#cena .painel { box-shadow: 0 -2px 0 0 var(--stone-hi), 0 2px 0 0 #000, -2px 0 0 0 var(--stone-hi), 2px 0 0 0 #000, 0 2px 4px #0004; }
+#cena .cena-ficha { transition: opacity .4s; } #cena .cena-ficha.oculto { opacity: 0; pointer-events: none; } /* aviso some depois de 6 s */
+/* celular em pé: o jogo é 16:9, pede para deitar a tela */
+.girar-celular { display: none; }
+@media (pointer: coarse) and (orientation: portrait) {
+  .girar-celular { display: grid; place-items: center; position: fixed; inset: 0; z-index: 10; padding: 2em; text-align: center; font-size: 22px; color: var(--gold); background: #120d0b; }
+}
