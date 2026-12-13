@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { caminho, chanceEntrar, chanceVip, custoCozinha, estrelas, fama, gorjeta, hora, intervalo, pico } from './regras.ts'
+import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -10,19 +10,26 @@ test('mais fama e mais dias, mais clientes', () => {
   expect(intervalo(0, 5)).toBeLessThan(intervalo(0, 1))
   expect(intervalo(1e6, 99)).toBe(1.2)
 })
-test('gorjeta mínima 1 e cresce com a fama', () => {
-  expect(gorjeta(3, 0)).toBe(1)
-  expect(gorjeta(10, 75)).toBe(7)
+const refeicao = { dia: 4, preco: 3, fama: 0, sujeira: 0, cadeiraLivre: false, espera: 0, vip: false }
+test('antes do dia 4 não há gorjeta mesmo com cadeira livre', () => {
+  for (const dia of [1, 2, 3]) expect(gorjeta({ ...refeicao, dia, cadeiraLivre: true })).toBe(0)
 })
-test('hora do rush: almoço e jantar trazem gente mais rápido', () => {
-  expect(pico(hora(0))).toBe(false)
-  expect(pico(12.5)).toBe(true)
-  expect(pico(19)).toBe(true)
-  expect(intervalo(10, 2, true)).toBeLessThan(intervalo(10, 2))
+test('salão cheio mantém a gorjeta mínima de 1 e o efeito da fama e da sujeira', () => {
+  expect(gorjeta(refeicao)).toBe(1)
+  const cara = { ...refeicao, preco: 10, fama: 75 }
+  expect(gorjeta(cara)).toBe(7)
+  expect(gorjeta({ ...cara, sujeira: 1 })).toBe(5)
 })
-test('VIP fica mais comum com fama, até 35%', () => {
-  expect(chanceVip(100)).toBeGreaterThan(chanceVip(0))
-  expect(chanceVip(1e6)).toBe(0.35)
+test('cadeira livre soma 1 à gorjeta antes do triplo do VIP', () => {
+  expect(gorjeta({ ...refeicao, cadeiraLivre: true })).toBe(2)
+  expect(gorjeta({ ...refeicao, dia: 8, cadeiraLivre: true, vip: true })).toBe(6)
+  expect(gorjeta({ ...refeicao, preco: 10, fama: 75, sujeira: 1, cadeiraLivre: true })).toBe(6)
+})
+test('VIP só aparece do dia 8 em diante, com chance de até 35%', () => {
+  for (let dia = 1; dia < 8; dia++) expect(chanceVip(1e6, dia)).toBe(0)
+  expect(chanceVip(0, 8)).toBe(0.08)
+  expect(chanceVip(100, 8)).toBeGreaterThan(chanceVip(0, 8))
+  expect(chanceVip(1e6, 9)).toBe(0.35)
 })
 test('caminho contorna a parede pela única passagem', () => {
   // grade 5x5, parede na coluna 2 menos na linha 4
@@ -35,9 +42,11 @@ test('caminho contorna a parede pela única passagem', () => {
 test('sem passagem, vai reto', () => {
   expect(caminho((x) => x !== 2, 5, 5, [4, 4], [36, 4])).toEqual([[36, 4]])
 })
-test('feira da manhã: 30% mais barato antes das 11h', () => {
-  expect(custoCozinha(10, 9)).toBe(7)
-  expect(custoCozinha(10, 11)).toBe(10)
+test('barraca: nunca antes do dia 7, garantida no 7, depois 1 em 5', () => {
+  expect(temBarraca(6, 0)).toBe(false)
+  expect(temBarraca(7, 0.99)).toBe(true)
+  expect(temBarraca(8, 0.1)).toBe(true)
+  expect(temBarraca(8, 0.3)).toBe(false)
 })
 test('cardápio e chuva puxam passantes para dentro', () => {
   expect(chanceEntrar(3, false)).toBeGreaterThan(chanceEntrar(0, false))
@@ -49,4 +58,85 @@ test('estrelas do dia', () => {
   expect(estrelas({ servidos: 3, bravos: 2 }, 1)).toBe(1)
   expect(estrelas({ servidos: 3, bravos: 0 }, 1)).toBe(2)
   expect(estrelas({ servidos: 6, bravos: 0 }, 1)).toBe(3)
+})
+test('cada anão comum gosta de dois pratos diferentes, e todo prato tem fregueses', () => {
+  const ids = Array.from({ length: 14 }, (_, i) => `anao${i}`)
+  const g = gostos(ids)
+  expect(Object.keys(g)).toHaveLength(14)
+  for (const [a, b] of Object.values(g)) expect(a).not.toBe(b)
+  for (const r of RECEITAS) expect(Object.values(g).flat()).toContain(r.id)
+})
+test('limite de clientes cresce gradualmente sem impedir as três estrelas', () => {
+  expect(maxClientes(1)).toBe(2)
+  expect(maxClientes(2)).toBe(8)
+  expect(maxClientes(3)).toBe(10)
+  expect(maxClientes(4)).toBe(12)
+  for (let dia = 2; dia <= 8; dia++) {
+    expect(maxClientes(dia)).toBeGreaterThan(maxClientes(dia - 1))
+    expect(estrelas({ servidos: maxClientes(dia), bravos: 0 }, dia)).toBe(3)
+  }
+  expect(maxClientes(9)).toBe(Infinity)
+})
+test('nos primeiros dias o intervalo evita chegadas rápidas', () => {
+  expect(intervalo(100, 3)).toBeGreaterThanOrEqual(8)
+})
+test('salão em grade 3x3: começa com o 2x2 de cima à esquerda, o resto custa', () => {
+  expect(areaEm(180, 40)).toBe(0)
+  expect(areaEm(460, 40)).toBe(2)
+  expect(areaEm(180, 190)).toBe(6)
+  expect(areaEm(460, 190)).toBe(8)
+  expect(areaEm(100, 100)).toBe(-1)
+  for (let k = 0; k < 9; k++) {
+    const [x0, y0, x1, y1] = caixaArea(k)
+    expect(areaEm((x0 + x1) / 2, (y0 + y1) / 2)).toBe(k)
+  }
+})
+test('experiência: lugar limpo é 1, cada sujeira tira um quarto, mínimo 0,25', () => {
+  expect(experiencia(0)).toBe(1)
+  expect(experiencia(1)).toBe(0.75)
+  expect(experiencia(10)).toBe(0.25)
+})
+
+test('esperar reduz a gorjeta, mantendo o mínimo', () => {
+  const cliente = { ...refeicao, preco: 10, fama: 75 }
+  expect(gorjeta({ ...cliente, espera: 10 })).toBeLessThan(gorjeta(cliente))
+  expect(gorjeta({ ...cliente, espera: 20 })).toBe(1)
+})
+
+test('mesas lado a lado formam grupos transitivos e diagonais ficam separadas', () => {
+  const mesas = [{ id: 1, x: 100, y: 100 }, { id: 2, x: 116, y: 100 }, { id: 3, x: 116, y: 116 }, { id: 4, x: 132, y: 132 }]
+  expect(mesasConectadas(mesas, 1).sort()).toEqual([1, 2, 3])
+  expect(mesasConectadas(mesas, 4)).toEqual([4])
+})
+test('classifica público: álcool de um lado, comida e bebida sem álcool do outro', () => {
+  expect(publicoDaReceita(RECEITAS.find((r) => r.id === 'cerveja')!)).toBe('alcool')
+  expect(publicoDaReceita(RECEITAS.find((r) => r.id === 'suco')!)).toBe('food') // bebida sem álcool fica com a comida
+  expect(publicoDaReceita(RECEITAS.find((r) => r.id === 'maca-crua')!)).toBe('food')
+})
+
+test('compartilhar mesa com outro público reduz gorjeta a partir do dia 5', () => {
+  const cliente = { ...refeicao, preco: 10, fama: 75 }
+  expect(gorjeta({ ...cliente, dia: 4, publicoMisturado: true })).toBe(gorjeta(cliente))
+  expect(gorjeta({ ...cliente, dia: 5, publicoMisturado: true })).toBeLessThan(gorjeta({ ...cliente, dia: 5 }))
+})
+test('experiência: 0 sem servir, 3 limpo, +1 com 2 favoritos e +1,5 com 3 no dia 9, sujeira tira 1-2, espera limita a 2', () => {
+  const ok = { servido: true, esperou: false, sujeira: 0, opcoes: 1, dia: 5 }
+  expect(exp({ ...ok, servido: false })).toBe(0)
+  expect(exp(ok)).toBe(3)
+  expect(exp({ ...ok, opcoes: 2 })).toBe(3)
+  expect(exp({ ...ok, opcoes: 2, dia: 9 })).toBe(4)
+  expect(exp({ ...ok, opcoes: 3, dia: 9 })).toBe(4.5)
+  expect(exp({ ...ok, sujeira: 2 })).toBe(2)
+  expect(exp({ ...ok, sujeira: 5 })).toBe(1)
+  expect(exp({ ...ok, opcoes: 3, dia: 9, esperou: true })).toBe(2)
+})
+test('áreas trancadas: 50g a primeira, dobrando a cada compra', () => {
+  expect([0, 1, 2, 3, 4].map(precoArea)).toEqual([50, 100, 200, 400, 800])
+})
+test('desistir da fila (dia 11+): 0 com menos de 3 em pé, 40% com 3, sobe 15% por anão, até 90%', () => {
+  expect(chanceDesistir(2)).toBe(0)
+  expect(chanceDesistir(5, 10)).toBe(0) // só a partir do dia 11
+  expect(chanceDesistir(3)).toBeCloseTo(0.4)
+  expect(chanceDesistir(4)).toBeCloseTo(0.55)
+  expect(chanceDesistir(10)).toBe(0.9)
 })

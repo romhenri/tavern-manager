@@ -1,15 +1,33 @@
 // Regras puras da taverna: o que cozinha, quanto custa e como a fama puxa clientes.
 
-export type Receita = { id: string; nome: string; icone: string; onde: 'forno' | 'barril'; custo: number; tempo: number; porcoes: number; preco: number; dia: number }
+export type Receita = { id: string; nome: string; icone: string; onde: 'forno' | 'barril'; custo: number; tempo: number; porcoes: number; preco: number; dia: number; alcool?: true }
 
 /** Tempo em segundos de jogo. Cada receita destrava num dia. */
 export const RECEITAS: Receita[] = [
-  { id: 'cerveja', nome: 'Ale', icone: 'B', onde: 'barril', custo: 5, tempo: 6, porcoes: 6, preco: 3, dia: 1 },
-  { id: 'cogumelo', nome: 'Mushroom stew', icone: 'g', onde: 'forno', custo: 8, tempo: 10, porcoes: 8, preco: 4, dia: 1 },
+  { id: 'maca-crua', nome: 'Apple', icone: 'a', onde: 'forno', custo: 2, tempo: 4, porcoes: 6, preco: 3, dia: 1 }, // a mais barata
+  { id: 'cerveja', nome: 'Ale', icone: 'B', onde: 'barril', custo: 5, tempo: 6, porcoes: 6, preco: 4, dia: 1, alcool: true },
+  { id: 'cogumelo', nome: 'Mushroom stew', icone: 'g', onde: 'forno', custo: 8, tempo: 10, porcoes: 8, preco: 5, dia: 1 },
   { id: 'torta', nome: 'Berry pie', icone: 'b', onde: 'forno', custo: 25, tempo: 25, porcoes: 10, preco: 7, dia: 2 },
-  { id: 'hidromel', nome: 'Honey mead', icone: 'm', onde: 'barril', custo: 20, tempo: 20, porcoes: 8, preco: 7, dia: 3 },
+  { id: 'hidromel', nome: 'Honey mead', icone: 'm', onde: 'barril', custo: 20, tempo: 20, porcoes: 8, preco: 7, dia: 3, alcool: true },
   { id: 'maca', nome: 'Roast apple', icone: 'a', onde: 'forno', custo: 40, tempo: 40, porcoes: 12, preco: 10, dia: 4 },
+  { id: 'nozes', nome: 'Coal-roasted nuts', icone: 'z', onde: 'forno', custo: 30, tempo: 30, porcoes: 10, preco: 8, dia: 5 },
+  { id: 'cerveja-preta', nome: 'Dwarven stout', icone: 'S', onde: 'barril', custo: 35, tempo: 35, porcoes: 10, preco: 10, dia: 5, alcool: true },
   { id: 'ovos', nome: 'Scrambled eggs', icone: 'o', onde: 'forno', custo: 60, tempo: 50, porcoes: 14, preco: 13, dia: 6 },
+  { id: 'pera', nome: 'Baked pear', icone: 'P', onde: 'forno', custo: 45, tempo: 35, porcoes: 12, preco: 11, dia: 7 },
+  { id: 'suco', nome: 'Berry juice', icone: 'J', onde: 'barril', custo: 30, tempo: 25, porcoes: 10, preco: 9, dia: 7 }, // bebida sem álcool: conta como comida
+  { id: 'ensopado-amanita', nome: 'Amanita stew', icone: 'e', onde: 'forno', custo: 80, tempo: 60, porcoes: 14, preco: 15, dia: 8 },
+  { id: 'pao-cevada', nome: 'Black barley bread', icone: 'c', onde: 'forno', custo: 100, tempo: 70, porcoes: 16, preco: 17, dia: 9 },
+]
+
+/** Barraca da rua: garantida no dia 7, depois aparece 1 dia em 5, sempre com uma especial. */
+export const BARRACA_DESDE = 7
+export const temBarraca = (dia: number, sorte = Math.random()) => dia === BARRACA_DESDE || (dia > BARRACA_DESDE && sorte < 0.2)
+/** Especiais da barraca: só se compram prontas, e cada uma atrai o seu VIP (do dia 8 em diante). */
+export const ESPECIAIS: (Receita & { vip: string })[] = [
+  { id: 'bolo-carvao', nome: 'Coal cake', icone: 'k', onde: 'forno', custo: 40, tempo: 0, porcoes: 6, preco: 12, dia: BARRACA_DESDE, vip: 'teclados' },
+  { id: 'cha-lirio', nome: 'Star-lily tea', icone: 'R', onde: 'barril', custo: 40, tempo: 0, porcoes: 6, preco: 12, dia: BARRACA_DESDE, vip: 'nobre' },
+  { id: 'cha-violeta', nome: 'Violet tea', icone: 'r', onde: 'barril', custo: 40, tempo: 0, porcoes: 6, preco: 12, dia: BARRACA_DESDE, vip: 'scarlett' },
+  { id: 'bactris', nome: 'Bactris fruit', icone: 't', onde: 'forno', custo: 40, tempo: 0, porcoes: 6, preco: 12, dia: BARRACA_DESDE, vip: 'formigas' },
 ]
 
 /** `k` é a chave do prop na arte da taverna. `nivel` é a fama mínima: rústico, fino e real. */
@@ -30,13 +48,17 @@ export const NIVEIS: [number, string][] = [[0, 'Rustic'], [25, 'Fine'], [50, 'Ro
 
 /** Anões famosos: pedem um prato certo, pagam o dobro e dão gorjeta tripla. */
 export const VIPS = ['teclados', 'nobre', 'formigas', 'scarlett']
-export const chanceVip = (fama: number) => Math.min(0.35, 0.08 + fama / 400)
+export const VIP_DESDE = 8
+export const chanceVip = (fama: number, dia: number) => dia < VIP_DESDE ? 0 : Math.min(0.35, 0.08 + fama / 400)
 export const PACIENCIA_VIP = 30
+/** Quem chega e vê FILA_CHEIA ou mais anões esperando em pé pode desistir na hora, sem esperar a barra acabar. */
+export const FILA_CHEIA = 3
+export const FILA_DESDE = 11
+/** Do dia FILA_DESDE: 40% com FILA_CHEIA em pé, +15% por anão a mais, até 90%. */
+export const chanceDesistir = (emPe: number, dia = FILA_DESDE) => dia < FILA_DESDE || emPe < FILA_CHEIA ? 0 : Math.min(0.9, 0.4 + 0.15 * (emPe - FILA_CHEIA))
 
 /** Hora do relógio da taverna: abre às 8, fecha às 22. */
 export const hora = (relogio: number) => 8 + Math.min(1, relogio / DIA) * 14
-/** Almoço e jantar: a taverna lota. */
-export const pico = (h: number) => (h >= 12 && h < 13.5) || (h >= 18.5 && h < 20)
 
 export const DIA = 120 // segundos de jogo por dia
 export const PACIENCIA = 20 // quanto o cliente espera comida
@@ -49,11 +71,7 @@ export function fama(o: { decor: number; variedade: number; sat: number; sujeira
 }
 
 /** Segundos entre clientes: cai com a fama e com os dias. */
-export const intervalo = (fama: number, dia: number, lotado = false) =>
-  lotado ? Math.max(0.8, 9 / (1 + fama / 20 + (dia - 1) * 0.15) / 2.5) : Math.max(1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
-
-/** Gorjeta além do pagamento: cresce com a fama. */
-export const gorjeta = (preco: number, fama: number) => Math.max(1, Math.round(preco * (0.2 + fama / 150)))
+export const intervalo = (fama: number, dia: number) => Math.max(dia <= 4 ? 8 : 1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
 
 /** Móveis vendidos separados. Fornos e barris encarecem a cada um. */
 export const MOVEIS = [
@@ -64,9 +82,6 @@ export const MOVEIS = [
   { tipo: 'forno', nome: 'Stove', base: 60, sobe: 60 },
 ] as const
 export type Tipo = (typeof MOVEIS)[number]['tipo'] | 'decor'
-/** Feira da rua: até as 11h os ingredientes saem 30% mais baratos. */
-export const FEIRA_ATE = 11
-export const custoCozinha = (custo: number, h: number) => (h < FEIRA_ATE ? Math.round(custo * 0.7) : custo)
 
 /** Placa na frente da taverna: quanto mais bonita, mais fama. */
 export const PLACAS = [
@@ -82,6 +97,65 @@ export const chanceEntrar = (pratos: number, chuva: boolean) => Math.min(0.8, 0.
 export function estrelas(o: { servidos: number; bravos: number }, dia: number) {
   if (!o.servidos) return 0
   return 1 + (o.bravos <= o.servidos / 10 ? 1 : 0) + (o.servidos >= 4 + dia * 2 ? 1 : 0)
+}
+
+/** Cada anão comum gosta de dois pratos: o primeiro em rodízio pelas receitas, o segundo meia lista adiante, então nunca repete. */
+export const gostos = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, [RECEITAS[i % RECEITAS.length].id, RECEITAS[(i + Math.ceil(RECEITAS.length / 2)) % RECEITAS.length].id]]))
+/** Limite diário cresce gradualmente após o tutorial e desaparece no dia 9. */
+export const maxClientes = (dia: number) => dia === 1 ? 2 : dia <= 8 ? 4 + dia * 2 : Infinity
+
+/** A limpeza de manchas é liberada neste dia. */
+export const SUJEIRA_DESDE = 3
+/** Chuva e pegadas de lama começam neste dia. */
+export const CHUVA_DESDE = 6
+
+/**
+ * O salão é uma grade 3x3 de áreas (índice = linha * 3 + coluna). Começa só com as 4 do canto de cima à esquerda:
+ *   U U L
+ *   U U L
+ *   L L L
+ * A partir do dia EXPANSAO_DESDE dá para comprar as trancadas, em qualquer ordem: a primeira custa 50g e cada compra dobra o preço.
+ */
+export const SALAO: [number, number, number, number] = [176, 32, 464, 192]
+export const AREAS_INICIAIS = [0, 1, 3, 4]
+export const EXPANSAO_DESDE = 10
+/** Preço da próxima área, dado quantas já foram compradas: 50, 100, 200, 400, 800. */
+export const precoArea = (compradas: number) => 50 * 2 ** compradas
+/** Área da grade onde cai o ponto (x, y); -1 fora do salão. */
+export function areaEm(x: number, y: number) {
+  const [x0, y0, x1, y1] = SALAO
+  if (x < x0 || x >= x1 || y < y0 || y >= y1) return -1
+  return Math.floor(((y - y0) / (y1 - y0)) * 3) * 3 + Math.floor(((x - x0) / (x1 - x0)) * 3)
+}
+/** Retângulo da área k em pixels: [x0, y0, x1, y1]. */
+export function caixaArea(k: number): [number, number, number, number] {
+  const [x0, y0, x1, y1] = SALAO, w = (x1 - x0) / 3, h = (y1 - y0) / 3
+  return [x0 + (k % 3) * w, y0 + Math.floor(k / 3) * h, x0 + ((k % 3) + 1) * w, y0 + (Math.floor(k / 3) + 1) * h]
+}
+
+/** Experiência (0 a 5) de um anão, dada quando ele vai embora. Não servido: 0. Servido com tudo limpo: 3.
+ * Do dia ESCOLHA_DESDE, ter escolha soma: 2 favoritos no balcão ao mesmo tempo +1, 3 ou mais +1,5. Poças e manchas tiram 1 (1-2) ou 2 (3+).
+ * Se a paciência caiu abaixo de 75%, no máximo 2. Sujeira e espera contam pelo pior momento da visita. */
+export const ESCOLHA_DESDE = 9
+export const bonusEscolha = (opcoes: number) => (opcoes >= 3 ? 1.5 : opcoes >= 2 ? 1 : 0)
+export function exp(o: { servido: boolean; esperou: boolean; sujeira: number; opcoes: number; dia: number }) {
+  if (!o.servido) return 0
+  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) - (o.sujeira >= 3 ? 2 : o.sujeira > 0 ? 1 : 0)
+  return Math.max(0, Math.min(o.esperou ? 2 : 5, n))
+}
+
+/** Gorjeta só existe a partir deste dia. */
+export const GORJETA_DESDE = 4
+/** Experiência do cliente (0,25 a 1): cada sujeira à vista (mancha, pegada, mesa suja) tira um quarto. */
+export const experiencia = (sujeira: number) => Math.max(0.25, 1 - 0.25 * sujeira)
+
+/** Uma cadeira disponível ao fim da refeição dá um único bônus, antes do multiplicador VIP. */
+export const BONUS_CADEIRA = 1
+export function gorjeta(o: { dia: number; preco: number; fama: number; sujeira: number; cadeiraLivre: boolean; espera: number; publicoMisturado?: boolean; vip: boolean }) {
+  if (o.dia < GORJETA_DESDE) return 0
+  const base = Math.round(o.preco * (0.2 + o.fama / 150))
+  const valor = Math.max(1, Math.round(base * experiencia(o.sujeira)))
+  return Math.max(1, Math.round((valor + (o.cadeiraLivre ? BONUS_CADEIRA : 0)) * Math.max(0, 1 - o.espera / (o.vip ? PACIENCIA_VIP : PACIENCIA)) * (o.dia >= PUBLICO_DESDE && o.publicoMisturado ? 0.5 : 1))) * (o.vip ? 3 : 1)
 }
 
 /** Comida pronta na loja: mais cara que cozinhar, mas chega na hora. */
@@ -116,4 +190,26 @@ export function caminho(livre: (cx: number, cy: number) => boolean, cols: number
   const pts: P[] = []
   for (let i = veio[b]; i !== a; i = veio[i]) pts.unshift([(i % cols) * C + C / 2, Math.floor(i / cols) * C + C / 2])
   return [...pts, ate]
+}
+
+/** A connected group of tables forms one social table. */
+export const PUBLICO_DESDE = 5
+/** Quem bebe álcool e quem não bebe: bebida sem álcool conta como comida. */
+export type Publico = 'alcool' | 'food'
+export const publicoDaReceita = (r: Receita): Publico => r.alcool ? 'alcool' : 'food'
+export function mesasConectadas(mesas: { id: number; x: number; y: number }[], inicio: number): number[] {
+  const grupo = new Set([inicio]), fila = [inicio]
+  while (fila.length) {
+    const id = fila.shift()!
+    const atual = mesas.find((m) => m.id === id)
+    if (!atual) continue
+    for (const m of mesas) {
+      const dx = Math.abs(m.x - atual.x), dy = Math.abs(m.y - atual.y)
+      if (!grupo.has(m.id) && ((dx >= 15 && dx <= 20 && dy <= 4) || (dy >= 15 && dy <= 20 && dx <= 4))) {
+        grupo.add(m.id)
+        fila.push(m.id)
+      }
+    }
+  }
+  return [...grupo]
 }
