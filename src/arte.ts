@@ -49,3 +49,57 @@ export const MANCHA_G = compose([['................', '................', '.....
 export const PEGADAS_G = compose([['................', '................', '..........mm....', '.........mmmm...', '.........mmmm...', '..........mm....', '...mm...........', '..mmmm..........', '..mmmm.....mm...', '...mm.....mmmm..', '..........mmmm..', '...........mm...', '....mm..........', '...mmmm.........', '...mmmm.........', '....mm..........']], { m: '#f3a348' })
 /** Ponteiro do mouse em pixel, para as dicas de "clique aqui". */
 export const CURSOR_G = compose([['k...............', 'kk..............', 'kwk.............', 'kwwk............', 'kwwwk...........', 'kwwwwk..........', 'kwwwwwk.........', 'kwwwwwwk........', 'kwwwwkkkk.......', 'kwkwwk..........', 'kk.kwwk.........', 'k..kwwk.........', '....kwwk........', '....kwwk........', '.....kk.........', '................']], { w: '#f4ecd8' })
+
+/** Palco 32x20: cortina com emblema (estrela, nota ou máscara) e tablado de madeira na frente. */
+const EMBLEMAS: Record<'magia' | 'musica' | 'piadas', string[]> = {
+  magia: ['..e...', '..e...', 'eeeee.', '.eee..', '.e.e..', '......'],
+  musica: ['...ee.', '...e.e', '...e..', '.eee..', 'eeee..', '.ee...'],
+  piadas: ['.eeee.', 'e.ee.e', 'eeeeee', 'e....e', '.eeee.', '......'],
+}
+const COR_PALCO = { magia: { c: '#5a2a8a', C: '#3a1a5a', e: '#ffd23b' }, musica: { c: '#a8202a', C: '#6a1018', e: '#f4ecd8' }, piadas: { c: '#2a7a3a', C: '#1a4a24', e: '#ffd23b' } }
+function palcoG(k: 'magia' | 'musica' | 'piadas') {
+  const cortina = (y: number) => 'k' + Array.from({ length: 30 }, (_, x) => { const em = EMBLEMAS[k][y - 4]?.[x - 12]; return em === 'e' ? 'e' : x % 4 === 1 ? 'C' : 'c' }).join('') + 'k'
+  const linhas = ['.' + 'k'.repeat(30) + '.', 'k' + 'Y'.repeat(30) + 'k', 'k' + 'yY'.repeat(15) + 'k', ...Array.from({ length: 9 }, (_, i) => cortina(i + 3)),
+    'k' + 'L'.repeat(30) + 'k', 'k' + 'N'.repeat(30) + 'k', ...Array(3).fill('k' + 'n'.repeat(15) + 'N' + 'n'.repeat(14) + 'k'), 'k' + 'd'.repeat(30) + 'k', 'k'.repeat(32)]
+  const pal: Record<string, string> = { k: '#1b1410', ...MADEIRA, Y: '#d8a83c', y: '#8a6020', ...COR_PALCO[k] }
+  return linhas.map((r) => [...r].map((c) => (c === '.' ? null : pal[c])))
+}
+export const PALCO_G = { magia: palcoG('magia'), musica: palcoG('musica'), piadas: palcoG('piadas') }
+
+/** Druida: alto e magro (26 px, mais que um anão), pele verde, coroa de folhas, manto mágico estrelado e cajado com orbe. */
+const DRUIDA_LINHAS = ['......kkk.....k.', '.....klllk...kok', '....kllLllk..kok', '...klllllllk..k.', '...kgggggggk..w.', '...kgegggegk..w.', '...kgggggggk..w.', '....kgGGGgk...w.', '....kkgggkk...w.', '...kRRkkkRRk..w.', '..kRrrrsrrrRk.w.', '..kRrrrrrrrRkgw.', '.kgkrrsrrrrkkkw.', '.kgkrrrrrsrk..w.', '.kkkrrrrrrrk..w.', '...kYYYYYYYk..w.', '...krrrrrsrk..w.', '...krsrrrrrk..w.', '..krrrrrrrrrk.w.', '..krrrrsrrrrk.w.', '..krrrrrrrrrk.w.', '.krrsrrrrrrrrkw.', '.krrrrrrrrrsrkw.', '.kRRRRRRRRRRRkw.', '..kkkkkkkkkkk.w.', '...kGGk.kGGk..k.']
+const COR_DRUIDA: Record<string, string> = { k: '#1b1410', l: '#2e7a2a', L: '#6cdc4a', g: '#6aa84a', G: '#4a7a34', e: '#ffe14a', r: '#2a5a5a', R: '#1a3a3a', s: '#9ff0e0', Y: '#d8a83c', w: '#8a5a2a', o: '#5ce6e6' }
+export const DRUIDA_G = DRUIDA_LINHAS.map((r) => [...r].map((c) => (c === '.' ? null : COR_DRUIDA[c])))
+
+/** Fornalha (dia 15): um bloco de pedra quadrado, topo mais claro, fenda em cima e boca de fogo na frente. Três estados: apagada, cozinhando e pronta. */
+type EstadoFornalha = 'vazia' | 'cozinhando' | 'pronta'
+const BOCA: Record<EstadoFornalha, string[]> = {
+  vazia: ['xxxxxx', 'xxxxxx', 'xxxxxx', 'aaxaax'], // apagada: só cinza no fundo
+  cozinhando: ['xyxxYx', 'yYyyYy', 'YyYYyY', 'oyoyyo'], // chamas
+  pronta: ['xxxxxx', 'xxxxxx', 'xoxxox', 'ooooo o'.replace(' ', '')], // brasa baixa
+}
+function fornalhaG(e: EstadoFornalha) {
+  const pedra = (x: number, y: number) => ((x * 7 + y * 13 + ((x * y) % 5)) % 9 < 2 ? 'd' : (x + y * 3) % 4 === 0 ? 'S' : 's')
+  const linhas = Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) => {
+    if (x === 0 || x === 15 || y === 0 || y === 15) return 'k'
+    if (y <= 2) return (x + y) % 3 ? 'L' : 'l' // topo claro
+    if (y === 3) return 'd'
+    if (y >= 5 && y <= 6 && x >= 4 && x <= 11) return y === 5 ? 'k' : 'x' // fenda de cima
+    if (y >= 8 && y <= 13 && x >= 4 && x <= 11) return y === 8 || y === 13 || x === 4 || x === 11 ? 'k' : BOCA[e][y - 9][x - 5] // boca
+    return pedra(x, y)
+  }).join(''))
+  const pal: Record<string, string> = { k: '#141012', L: '#7a7a82', l: '#64646c', s: '#54545c', S: '#62626a', d: '#36363c', x: '#141416', a: '#44444a', o: '#c83a1a', y: '#ff8a2a', Y: '#ffd23b' }
+  return linhas.map((r) => [...r].map((c) => (c === '.' ? null : pal[c])))
+}
+export const FORNALHA_ESTADOS = { vazia: fornalhaG('vazia'), cozinhando: fornalhaG('cozinhando'), pronta: fornalhaG('pronta') }
+export const FORNALHA_G = FORNALHA_ESTADOS.vazia
+
+/** Lareira de pedra (dia 14): cornija em cima, fogo aceso e lenha. */
+const LAREIRA_LINHAS = ['kkkkkkkkkkkkkkkkkkkkkkkk', 'kWWwWWWwWWWwWWWwWWWwWWWk', 'kWwWWWwWWWwWWWwWWWwWWWwk', 'kkkkkkkkkkkkkkkkkkkkkkkk', 'kSSSSSLSsSSSSLSSsSSSLSSk', 'kSSSLSSSsSSLSSSSsSLSSSSk', 'kssssssssssssssssssssssk', 'kSSSskkkkkkkkkkkkkkSsLSk', 'kSSSskddddddddddddkLsSSk', 'ksssskddddddddddddkssssk', 'kLSSSkddddddddddddkSSSLk', 'kSSSSkddddddddddddkSLSSk', 'ksssskoddoddoddoddkssssk', 'kSLSskoddoddoddoddkSsSSk', 'kSSSskoddoddoddoddkSsLSk', 'ksssskyoyoyoyoyoyokssssk', 'kSSLSkoyoyoyoyoyoykSSSSk', 'kLSSSkyoyoyoyoyoyokSSSLk', 'ksssskyYyyYyyYyyYykssssk', 'kSSSskyYyyYyyYyyYykSsSSk', 'kSLSskyYyyYyyYyyYykSsSSk', 'ksssskNnnNnnNnnNnnkssssk', 'kSSSSknnNnnNnnNnnNkLSSSk', 'kSSLSknNnnNnnNnnNnkSSSSk', 'kssssssssssssssssssssssk', 'kkkkkkkkkkkkkkkkkkkkkkkk']
+const COR_LAREIRA: Record<string, string> = { k: '#1b1410', S: '#8a7a6a', L: '#9a8a7a', s: '#5a4a3e', w: '#5a3418', W: '#7a4a22', d: '#2a1a12', o: '#c83a1a', y: '#ff8a2a', Y: '#ffd23b', n: '#6a4018', N: '#4a2a10' }
+export const LAREIRA_G = LAREIRA_LINHAS.map((r) => [...r].map((c) => (c === '.' ? null : COR_LAREIRA[c])))
+
+/** Banco de beber (dia 12): sem mesa, só para quem pede bebida. */
+const BANCO_LINHAS = ['................', '................', '.kkkkkkkkkkkkkk.', 'kWWWWWWWWWWWWWWk', 'kwwwwwwwwwwwwwwk', '.kkkkkkkkkkkkkk.', '..kd........dk..', '..kd........dk..', '..kd........dk..', '..kk........kk..']
+const COR_BANCO: Record<string, string> = { k: '#1b1410', W: '#a8703a', w: '#7a4a22', d: '#5a3418' }
+export const BANCO_G = BANCO_LINHAS.map((r) => [...r].map((c) => (c === '.' ? null : COR_BANCO[c])))

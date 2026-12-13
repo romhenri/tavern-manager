@@ -1,5 +1,5 @@
 // A fortaleza: Henridu anda por ela coletando ingredientes e conversa com os outros anões, cada um no seu canto.
-import { ANOES, GOBLIN, HENRIDU, retrato } from './anoes.ts'
+import { ANOES, ELFO, GOBLIN, HENRIDU, KOBOLD, ORC, retrato } from './anoes.ts'
 import { BARRIL, PEPITA, compose, dwarfSprite, icone, svg, type Grid } from './sprites.ts'
 
 // Um caractere por tile de 16x16. Gerado à mão: salas separadas por rocha, com portas.
@@ -542,12 +542,6 @@ const BICHO: Record<string, Grid> = { P: PORCO, G: GALINHA, h: OVELHA, Q: FORMIG
 
 // Gente que não é anão: fala como os anões, mas não tem fase.
 // Elfo: alto e esguio, 1 tile de largura e 2 de altura; cabelo longo e orelhas pontudas. Linhas pela metade, espelhadas.
-const ELFO = grade([
-  '........', '.....kkk', '....kyyy', '...kyyyy', '...kyyyy', '...kyyss', 'k..kysss', 'ksskyess',
-  '.kkkysss', '...kyyss', '...kyykk', '...kykgg', '..kyykgg', '..kykggG', '.kgkgggg', '.kgkgggg',
-  '.kgkgGgg', '.kgkgggg', '.kskgggg', '.kkkbbbb', '...kgggg', '...kgggg', '...kgggk', '....kddk',
-  '....kddk', '....kddk', '....kddk', '....kddk', '...kDDDk', '...kDDDk', '...kDDDk', '...kkkkk',
-].map((r) => r + [...r].reverse().join('')), { y: '#f0e070', s: '#f0c8a0', e: '#1b1410', g: '#2f7a3a', G: '#6cdc4a', b: '#8a5a2a', d: '#5a4a2a', D: '#3a2a18' })
 // 32x32, dormindo em cima do ouro
 const DRAGAO = grade([
   '................................', '................................', '..........k.....................', '.........kSk.........k...k......',
@@ -561,18 +555,7 @@ const DRAGAO = grade([
 ], { r: '#c43a1a', R: '#8a1424', o: '#ffb02a', h: '#e8d8a8', w: '#f4ecd8', s: '#8a1424', S: '#5a0a14', g: '#f0c040', G: '#fff0a0' })
 /** Ocupam s x s tiles a partir de (x, y); sprite maior que isso sobra para cima e para os lados. */
 // Orc: 1,5 tile de largura e 2 de altura, bem maior que anões e goblins. Linhas pela metade, espelhadas.
-const ORC = grade([
-  '............', '.......kkkkk', '......kGGGGG', '......kggggg',
-  '....k.kkkggg', '....kgkgeggg', '.....kkggggg', '......kgwggg',
-  '......kwwkkk', '.......kgggg', '....kkkkkkkk', '...kaAAAAAAA',
-  '..kaAAkAAAAA', '..kAAAkAAAAA', '..kkkkkAAAaA', '.kggk.kAAAAA',
-  '.kggk.kAAAAA', '.kggk.kAaAAA', '.kggk.kAAAAA', '.kGGk.kmmmmm',
-  '.kkkk.kAAAAA', '......kAAkAA', '......kddddk', '......kddddk',
-  '......kddddk', '......kddddk', '......kddddk', '......kddddk',
-  '.....kDDDDDk', '.....kDDDDDk', '.....kDDDDDk', '.....kkkkkkk',
-].map((r) => r + [...r].reverse().join('')), { g: '#5a7a3a', G: '#3e5a28', e: '#ff3b2f', w: '#f4ecd8', A: '#4a4a52', a: '#8a8f99', m: '#6a4a2a', d: '#3a2a18', D: '#2a1e12' })
 // Kobold: lagartinho de escamas cor de ferrugem, chifres claros e olhos amarelos.
-const KOBOLD = compose([['........', '..k.....', '..kh....', '...khkkk', '...krrrr', '..krrerr', '..krrrrr', '...krrRR', '....kkkk', '...kbbbb', '..krbbbb', '..krbbbb', '...kbbbb', '....krrk', '....krrk', '....kkkk']], { r: '#a8502a', R: '#d88a5a', h: '#e8d8a8', e: '#ffe14a', b: '#5a3a1a' })
 /** Anão deitado no tile esquerdo da cama: cabeça no travesseiro e o cobertor por cima do corpo. */
 const deitado = (anao: Grid) => {
   const g: Grid = Array.from({ length: 16 }, (_, i) => Array.from({ length: 16 }, (_, j) => (j >= 4 ? anao[j - 4]?.[15 - i] ?? null : null))) // girado: a cabeça fica à esquerda
@@ -836,7 +819,7 @@ const BARRACA_TAVERNA = grade([
   'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
   '................................',], { ...BENS, h: '#ff5a5a', H: '#fffaf0', a: '#e02a3a', A: '#f4ecd8', d: '#b01e2e', D: '#d4c8b0', l: '#b47a3a', g: '#84561f', L: '#dca060' })
 export const arteTaverna = { props: PROP, estatuaAzul: tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#0a2a4a', '#1a5aa8', '#3a8ae0', '#a8e0ff']), // ícone da fama no HUD
-  barraca: BARRACA_TAVERNA, piso, sprite, arvore, trote: TROTE, cavalo: CAVALO }
+  barraca: BARRACA_TAVERNA, orc: ORC, kobold: KOBOLD, piso, sprite, arvore, trote: TROTE, cavalo: CAVALO }
 
 /** Chão com objetos, e à parte o que entra no Y-sort com os bonecos: árvores e o que se atravessa (trigo, cogumelo, cadeira, flores). */
 function desenhaMapa() {

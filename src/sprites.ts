@@ -175,6 +175,12 @@ export function dwarfSprite(name: string, profession: string, expr: Expressao = 
 // ---------------------------------------------------------------- balcão: ingredientes e ações
 
 const ICONES: Record<string, Grid> = {
+  // Bolo de mel: camadas de massa e creme rosa, cereja em cima, num prato
+  L: compose([['........', '.......r', '......kr', '.....kww', '...kkwww', '..kwwwww', '..kwWwww', '..kppppp', '..kccccc', '..kccccc', '..kwwwww', '..kppppp', '..kccccc', '..kkkkkk', '.kdddddd', '..kkkkkk']], { w: '#fff6e0', W: '#ffffff', p: '#ff8ab0', c: '#e8b060', r: '#e0283a', d: '#c8c0b0' }),
+  // Macarrão com cogumelo: tigela azul com massa amarela e molho
+  N: compose([['........', '........', '.....y.y', '....yyry', '...yrrry', '..yyrryy', '.kyyyyyy', '.kyyyyyy', 'kbbbbbbb', 'kBbbbbbb', '.kbbbbbb', '..kbbbbb', '...kkkkk', '........', '........', '........']], { y: '#f0d060', r: '#c83a1a', b: '#4a7ab0', B: '#8ab0e0' }),
+  // Javali assado: peça dourada com os ossos para fora, num prato
+  Q: compose([['........', '........', '........', '..ww....', '.wwkkkkk', '..kmmmmm', '.kmMmmmm', '.kmmmmmm', '.kmmmmMm', '.kmmmmmm', '..kmmmmm', '...kkkkk', '.kdddddd', '..kkkkkk', '........', '........']], { m: '#8a4a1a', M: '#c0783a', w: '#f4ecd8', d: '#c8c0b0' }),
   // Bactris: fruto de palmeira, laranja e espinhoso
   t: compose([[
     '..g....g',

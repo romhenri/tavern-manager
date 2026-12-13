@@ -8,7 +8,9 @@ export type Anao = {
   /** Aparência fixa; sem ela o sprite sai do hash do nome. */
   visual?: Visual
   /** Quem pode ser contratado no dia 14 (até lá, e se não for contratado, vem como freguês). */
-  empregado?: { tipo: 'goblin' | 'humano' | 'bom' | 'mestre' } // a mesma pessoa limpa ou recolhe, mas só faz uma das duas
+  empregado?: { tipo: 'goblin' | 'humano' | 'bom' | 'mestre' }
+  /** Freguês que não é anão (só a partir do dia 20). */
+  raca?: 'goblin' | 'troll' | 'kobold' | 'elfo' // a mesma pessoa limpa ou recolhe, mas só faz uma das duas
 }
 
 /** O jogador: anão novo na fortaleza, ninguém o conhece ainda. */
@@ -38,6 +40,14 @@ export const ANOES: Anao[] = [
   { id: 'grikk', nome: 'Grikk Quickfingers', oficio: 'Peasant', empregado: { tipo: 'goblin' } },
   { id: 'elena', nome: 'Elena Penny', oficio: 'Peasant', visual: { cabelo: '#5a3a1a', pele: '#f0d0b0', barba: 'nenhuma', longo: true, roupa: '#8a6a3a' }, empregado: { tipo: 'humano' } },
   { id: 'bram', nome: 'Bram Goodbrew', oficio: 'Brewer', visual: { cabelo: '#c87a2a', barba: 'cheia', roupa: '#2a7a5a' }, empregado: { tipo: 'bom' } },
+  // fregueses de fora (dia 20+): goblins às vezes levam uma gorjeta, o troll come 3 de uma vez
+  { id: 'snag', nome: 'Snag the Goblin', oficio: 'Peasant', raca: 'goblin' },
+  { id: 'rikket', nome: 'Rikket Shinygrab', oficio: 'Peasant', raca: 'goblin' },
+  { id: 'grob', nome: 'Grob the Troll', oficio: 'Peasant', raca: 'troll' },
+  { id: 'ziz', nome: 'Ziz the Kobold', oficio: 'Peasant', raca: 'kobold' },
+  { id: 'kreeb', nome: 'Kreeb Tunnelnose', oficio: 'Peasant', raca: 'kobold' },
+  { id: 'lirael', nome: 'Lirael Moonleaf', oficio: 'Peasant', raca: 'elfo' },
+  { id: 'thalion', nome: 'Thalion Silverbough', oficio: 'Peasant', raca: 'elfo' },
   { id: 'torvik', nome: 'Torvik Deepstone', oficio: 'Miner', visual: { cabelo: '#6a6a6a', barba: 'cheia', roupa: '#5a4a3a' }, empregado: { tipo: 'mestre' } }, // ex-capataz da mina
 ]
 
@@ -59,6 +69,30 @@ export const GOBLIN = compose([[
 ]], { g: '#6a9a2a', e: '#ff3b2f', w: '#f4ecd8', c: '#5a3a1a' })
 /** Goblin só aparece como freguês a partir deste dia (contratado, trabalha desde o dia 14). */
 export const GOBLIN_CLIENTE_DESDE = 20
-export const ehGoblin = (a: Anao) => a.empregado?.tipo === 'goblin'
+export const ehGoblin = (a: Anao) => a.empregado?.tipo === 'goblin' || a.raca === 'goblin'
+/** Goblins, troll, kobolds e elfos: só entram como fregueses do dia GOBLIN_CLIENTE_DESDE. */
+export const deFora = (a: Anao) => ehGoblin(a) || !!a.raca
 /** Sprite de qualquer um: goblin usa o do Forager; o resto sai do gerador de anões. */
-export const spriteDe = (a: Anao, h: Expressao = 'feliz'): Grid => (ehGoblin(a) ? GOBLIN : dwarfSprite(a.nome, a.oficio, h, a.visual))
+export const spriteDe = (a: Anao, h: Expressao = 'feliz'): Grid => (ehGoblin(a) ? GOBLIN : a.raca === 'troll' ? ORC : a.raca === 'kobold' ? KOBOLD : a.raca === 'elfo' ? ELFO : dwarfSprite(a.nome, a.oficio, h, a.visual))
+
+// Sprites do Tavern Forager (os mesmos de lá), para os fregueses de fora.
+const grade = (rows: string[], pal: Record<string, string>): Grid => rows.map((r) => [...r].map((c) => (c === '.' ? null : (pal[c] ?? '#1b1410'))))
+/** Elfo: alto e esguio, 1 tile de largura e 2 de altura. */
+export const ELFO = grade([
+  '........', '.....kkk', '....kyyy', '...kyyyy', '...kyyyy', '...kyyss', 'k..kysss', 'ksskyess',
+  '.kkkysss', '...kyyss', '...kyykk', '...kykgg', '..kyykgg', '..kykggG', '.kgkgggg', '.kgkgggg',
+  '.kgkgGgg', '.kgkgggg', '.kskgggg', '.kkkbbbb', '...kgggg', '...kgggg', '...kgggk', '....kddk',
+  '....kddk', '....kddk', '....kddk', '....kddk', '...kDDDk', '...kDDDk', '...kDDDk', '...kkkkk',
+].map((r) => r + [...r].reverse().join('')), { y: '#f0e070', s: '#f0c8a0', e: '#1b1410', g: '#2f7a3a', G: '#6cdc4a', b: '#8a5a2a', d: '#5a4a2a', D: '#3a2a18' })
+/** Orc do Forager, usado como o troll: 1,5 tile de largura e 2 de altura. */
+export const ORC = grade([
+  '............', '.......kkkkk', '......kGGGGG', '......kggggg',
+  '....k.kkkggg', '....kgkgeggg', '.....kkggggg', '......kgwggg',
+  '......kwwkkk', '.......kgggg', '....kkkkkkkk', '...kaAAAAAAA',
+  '..kaAAkAAAAA', '..kAAAkAAAAA', '..kkkkkAAAaA', '.kggk.kAAAAA',
+  '.kggk.kAAAAA', '.kggk.kAaAAA', '.kggk.kAAAAA', '.kGGk.kmmmmm',
+  '.kkkk.kAAAAA', '......kAAkAA', '......kddddk', '......kddddk',
+  '......kddddk', '......kddddk', '......kddddk', '......kddddk',
+  '.....kDDDDDk', '.....kDDDDDk', '.....kDDDDDk', '.....kkkkkkk',
+].map((r) => r + [...r].reverse().join('')), { g: '#5a7a3a', G: '#3e5a28', e: '#ff3b2f', w: '#f4ecd8', A: '#4a4a52', a: '#8a8f99', m: '#6a4a2a', d: '#3a2a18', D: '#2a1e12' })
+export const KOBOLD = compose([['........', '..k.....', '..kh....', '...khkkk', '...krrrr', '..krrerr', '..krrrrr', '...krrRR', '....kkkk', '...kbbbb', '..krbbbb', '..krbbbb', '...kbbbb', '....krrk', '....krrk', '....kkkk']], { r: '#a8502a', R: '#d88a5a', h: '#e8d8a8', e: '#ffe14a', b: '#5a3a1a' })
