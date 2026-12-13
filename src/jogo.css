@@ -46,7 +46,7 @@
   color: var(--ink); background: #1b1410; box-shadow: 0 0 0 2px #3d322a; opacity: 0; pointer-events: none; z-index: 2; }
 #cena .cena-recursos span:hover::after { opacity: 1; }
 /* botão do guia: círculo em degraus de pixel, com borda e a mesma sombra da barra */
-#cena .guia-btn { position: relative; isolation: isolate; display: grid; place-items: center; width: 1.8em; height: 1.8em; margin-right: .5em;
+#cena .guia-btn { position: relative; isolation: isolate; display: grid; place-items: center; width: 1.8em; height: 1.8em;
   text-decoration: none; color: var(--ink); filter: drop-shadow(0 2px 0 #000) drop-shadow(0 2px 3px #0004); }
 #cena .guia-btn::before, #cena .guia-btn::after { content: ''; position: absolute; z-index: -1; clip-path: polygon(37.5% 0, 62.5% 0, 62.5% 6.25%, 75% 6.25%, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 93.75% 25%, 93.75% 37.5%, 100% 37.5%, 100% 62.5%, 93.75% 62.5%, 93.75% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 93.75%, 62.5% 93.75%, 62.5% 100%, 37.5% 100%, 37.5% 93.75%, 25% 93.75%, 25% 87.5%, 12.5% 87.5%, 12.5% 75%, 6.25% 75%, 6.25% 62.5%, 0 62.5%, 0 37.5%, 6.25% 37.5%, 6.25% 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5%, 25% 6.25%, 37.5% 6.25%); }
 #cena .guia-btn::before { inset: 0; background: #6a5a4a; } /* borda */
@@ -61,3 +61,28 @@
 @media (pointer: coarse) and (orientation: portrait) {
   .girar-celular { display: grid; place-items: center; position: fixed; inset: 0; z-index: 10; padding: 2em; text-align: center; font-size: 22px; color: var(--gold); background: #120d0b; }
 }
+#cena .cena-tempo .ponto-divisor { margin: 0 .15em 0 .2em; color: var(--muted); } /* separa a configuração dos botões de velocidade */
+#cena .cena-tempo #config { margin-right: 0; }
+.modal .nota-dia { text-align: center; }
+#cena .cena-tempo { padding-right: .3em; } /* configuração encostada na borda direita do painel, sem o respiro grande */
+#cena .cena-rodape { align-items: flex-end; } /* botões presos na base: a dica crescer (texto longo no modo arrumar/colocar) não empurra a Loja para cima */
+/* configuração: sons lado a lado, atalhos em grade, placar da taverna em blocos */
+.modal .config-sons { display: grid; gap: .3em; }
+.modal .config-sons label { display: grid; grid-template-columns: 4.5em 8em 2.6em; justify-content: start; align-items: center; gap: .6em; } /* colunas fixas: os dois sliders com a mesma largura */
+.modal .config-sons b { color: #c8a878; text-align: right; }
+/* slider em pixel: trilho afundado de pedra, parte cheia em bronze apagado, alça quadrada chanfrada como os botões */
+.modal .config-sons input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: .5em; margin: 0; border-radius: 0; cursor: pointer;
+  background: linear-gradient(90deg, #8a6a3a var(--v, 0%), #1b1410 var(--v, 0%)); box-shadow: 0 0 0 2px #000, inset 0 2px 0 #0008; }
+.modal .config-sons input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: .7em; height: 1.2em; border: 0; border-radius: 0;
+  background: #a8865a; box-shadow: inset 2px 2px 0 #d8bc8a, inset -2px -2px 0 #5a4024, 0 0 0 2px #000; }
+.modal .config-sons input[type="range"]::-moz-range-thumb { width: .7em; height: 1.2em; border: 0; border-radius: 0;
+  background: #a8865a; box-shadow: inset 2px 2px 0 #d8bc8a, inset -2px -2px 0 #5a4024, 0 0 0 2px #000; }
+.modal .config-sons input[type="range"]::-moz-range-track { background: transparent; }
+.modal .config-sons input[type="range"]:focus-visible { outline: 2px solid #c8a878; outline-offset: 3px; }
+.modal .config-dicas { justify-content: flex-start; } .modal .config-dicas b { color: var(--muted); } .modal .config-dicas [aria-pressed="true"] b { color: var(--gold); }
+.modal .config-teclas { display: grid; grid-template-columns: 1fr 1fr; gap: .2em .8em; }
+.modal .config-teclas kbd { display: inline-block; min-width: 1.6em; padding: 0 .3em; text-align: center; font: inherit; color: var(--gold); background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
+.modal .config-placar { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; }
+.modal .config-placar span { display: grid; text-align: center; padding: .2em; color: var(--muted); background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
+.modal .config-placar b { color: var(--gold); }
+.modal .perigo { color: var(--red); }
