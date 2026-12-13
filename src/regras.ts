@@ -55,6 +55,15 @@ export const PACIENCIA_VIP = 30
 export const FILA_CHEIA = 3
 export const FILA_DESDE = 11
 /** Do dia FILA_DESDE: 40% com FILA_CHEIA em pé, +15% por anão a mais, até 90%. */
+/** Do dia LOTACAO_DESDE, quem passa da porta conta a gente lá dentro: se não cabe nas cadeiras liberadas mais uma fila curta, vai embora na hora. */
+export const LOTACAO_DESDE = 10
+export const lotado = (pessoas: number, assentos: number, dia: number) => dia >= LOTACAO_DESDE && pessoas >= assentos + FILA_CHEIA
+/** Do dia GORJETA_ALHEIA_DESDE, 1 em 3 fregueses senta onde ficou uma gorjeta (sem louça) e embolsa ela. */
+export const GORJETA_ALHEIA_DESDE = 11
+export const CHANCE_PEGA_GORJETA = 1 / 3
+/** Do dia BANCO_DESDE, cadeira sem mesa vira banco de espera: sentado, a paciência dura o dobro. */
+export const BANCO_DESDE = 12
+export const PACIENCIA_BANCO = 2
 export const chanceDesistir = (emPe: number, dia = FILA_DESDE) => dia < FILA_DESDE || emPe < FILA_CHEIA ? 0 : Math.min(0.9, 0.4 + 0.15 * (emPe - FILA_CHEIA))
 
 /** Hora do relógio da taverna: abre às 8, fecha às 22. */
@@ -80,7 +89,18 @@ export const MOVEIS = [
   { tipo: 'balcao', nome: 'Counter (1 dish)', base: 25, sobe: 0 },
   { tipo: 'barril', nome: 'Barrel', base: 40, sobe: 40 },
   { tipo: 'forno', nome: 'Stove', base: 60, sobe: 60 },
+  { tipo: 'alquimia', nome: 'Alchemy table', base: 80, sobe: 40 }, // faz as bebidas, menos a cerveja
 ] as const
+/** Bebidas que saem da mesa de alquimia (levam o tempo da receita): todas menos a cerveja, que vem pronta da loja. */
+/** Porções que cabem num balcão. */
+export const MAX_BALCAO = 24
+export const ALQUIMIA_DESDE = 13
+/** Do dia SOZINHO_DESDE, alguns fregueses vêm para ficar sozinhos: só sentam no bar, nunca em mesa. */
+export const SOZINHO_DESDE = 13
+export const CHANCE_SOZINHO = 0.25
+/** Henridu leva este tempo misturando na mesa de alquimia antes de a bebida começar a fermentar. */
+export const PREPARO = 4
+export const daAlquimia = (r: Receita) => r.onde === 'barril' && r.id !== 'cerveja' && r.id !== 'hidromel' && r.tempo > 0 // cerveja e hidromel seguem prontos; chás da barraca (tempo 0) ficam de fora
 export type Tipo = (typeof MOVEIS)[number]['tipo'] | 'decor'
 
 /** Placa na frente da taverna: quanto mais bonita, mais fama. */

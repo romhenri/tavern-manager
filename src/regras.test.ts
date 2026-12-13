@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto } from './regras.ts'
+import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto, lotado, LOTACAO_DESDE } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -154,4 +154,10 @@ test('caminho reto: anda em L (só horizontal e vertical, uma curva só)', () =>
     if (i > 2) { const [xa, ya] = todos[i - 2]; if ((xa === x0) !== (x0 === x1) || (ya === y0) !== (y0 === y1)) curvas++ }
   }
   expect(curvas).toBeLessThanOrEqual(2)
+})
+
+test('lotação na porta: só do dia 10, quando a gente passa das cadeiras mais uma fila curta', () => {
+  expect(lotado(20, 4, LOTACAO_DESDE - 1)).toBe(false)
+  expect(lotado(6, 4, LOTACAO_DESDE)).toBe(false)
+  expect(lotado(7, 4, LOTACAO_DESDE)).toBe(true)
 })
