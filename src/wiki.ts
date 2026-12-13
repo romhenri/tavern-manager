@@ -1,7 +1,7 @@
 // Wiki secreta (sem link em lugar nenhum): os dois pratos favoritos de cada anão comum, tirado das mesmas regras do jogo.
 import './style.css'
 import './guia.css'
-import { ANOES } from './anoes.ts'
+import { ANOES, spriteDe } from './anoes.ts'
 import { ALQUIMIA_DESDE, BARRACA_DESDE, ESPECIAIS, RECEITAS, daAlquimia, VIPS, VIP_DESDE, gostos, precoPronto, publicoDaReceita } from './regras.ts'
 import { dwarfSprite, icone, svg } from './sprites.ts'
 
@@ -15,7 +15,7 @@ document.querySelector<HTMLElement>('#guia')!.innerHTML = `
   <section class="painel"><h2 class="painel-titulo">Guests and favorites</h2>
     <div class="fregueses">${comuns.map((a) => {
       const rs = RECEITAS.filter((x) => gosto[a.id].includes(x.id))
-      return `<div class="fregues">${svg(dwarfSprite(a.nome, a.oficio, 'feliz', a.visual), 40)}<b>${a.nome}</b>${rs.map((r) => `<span>${svg(icone(r.icone), 24)} ${r.nome}${publicoDaReceita(r) === 'alcool' ? ' <span class="tipo-publico">Alcohol</span>' : ''}</span>`).join('')}</div>`
+      return `<div class="fregues">${svg(spriteDe(a), 40)}<b>${a.nome}</b>${rs.map((r) => `<span>${svg(icone(r.icone), 24)} ${r.nome}${publicoDaReceita(r) === 'alcool' ? ' <span class="tipo-publico">Alcohol</span>' : ''}</span>`).join('')}</div>`
     }).join('')}</div>
   </section>
   <section class="painel"><h2 class="painel-titulo">Foods and drinks by day</h2>

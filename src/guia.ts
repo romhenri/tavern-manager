@@ -1,10 +1,10 @@
 // Guia do jogo em linha do tempo: um divisor por dia e, embaixo, a seção daquele dia.
 import './style.css'
 import './guia.css'
-import { ANOES, HENRIDU, type Anao } from './anoes.ts'
+import { ANOES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
 import { BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PEGADAS_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { ALQUIMIA_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { ALQUIMIA_DESDE, EMPREGADOS_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -15,9 +15,9 @@ const henridu = dwarfSprite(HENRIDU.nome, HENRIDU.oficio, 'feliz', HENRIDU.visua
 const comuns = ANOES.filter((a) => !VIPS.includes(a.id)), gosto = gostos(comuns.map((a) => a.id))
 const fas = (receita: string) => comuns.filter((a) => gosto[a.id][0] === receita).slice(0, 2).map((a) => a.id)
 /** Anão de cara fechada, para "experiência ruim". */
-const bravo = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(dwarfSprite(a.nome, a.oficio, 'bravo', a.visual), 24) }
-const feliz = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(dwarfSprite(a.nome, a.oficio, 'feliz', a.visual), 40) }
-const anao = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(dwarfSprite(a.nome, a.oficio, 'feliz', a.visual), 40) }
+const bravo = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(spriteDe(a, 'bravo'), 24) }
+const feliz = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(spriteDe(a), 40) }
+const anao = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(spriteDe(a), 40) }
 
 /** As chaves numéricas ordenam o guia por dia de desbloqueio. */
 const DIAS: Record<string, string> = {
@@ -127,6 +127,13 @@ const DIAS: Record<string, string> = {
       <div><em class="grupo">${svg(barG(false, true), 32)}${svg(barG(true, false), 32)}</em><span>Only at the Bar</span><p>They never sit at a table, only on a chair in front of a Bar.</p></div><i>→</i>
       <div>${svg(CADEIRA_G, 40)}<span>Keep bar seats</span><p>With no free bar seat they keep waiting, and may leave hungry.</p></div>
     </div>`,
+  [EMPREGADOS_DESDE]: `<h2 class="painel-titulo">Staff</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${['grikk', 'elena', 'bram'].map((id) => anao(id)).join('')}</em><span>Hire helpers</span><p>A new button at the top right opens the staff panel: pick one candidate for cleaning and another for collecting.</p></div><i>→</i>
+      <div>${svg(MANCHA_G, 40)}<span>They work alone</span><p>The cleaner mops spills and footprints, the collector picks up tips and empty dishes, no clicks needed.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Daily wages</span><p>Goblins are cheap but some keep part of the tips. Goodbros cost more and are the best.</p></div>
+    </div>
+    <p class="nota">Not hired, they still come in as guests.</p>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `
