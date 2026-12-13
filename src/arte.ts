@@ -3,8 +3,12 @@ import { compose } from './sprites.ts'
 
 /** Uma madeira só para mesa, cadeira, balcão e porta, num tom perto do piso (#6a4018). */
 export const MADEIRA = { n: '#7a4c22', N: '#8c5a2c', d: '#5a3616', L: '#a06a36' }
-/** Balcão de servir: tampo com quina de latão e frente com corrimão de latão e cantoneiras, para não confundir com mesa nem bar. */
-export const BALCAO_G = compose([['................', '................', 'kkkkkkkkkkkkkkkk', 'kYLLLLLLLLLLLLYk', 'kNNNNNNNNNNNNNNk', 'kNNnNNNNNNNNnNNk', 'kNNNNNNNNNNNNNNk', 'kNNNNNNnNNNNNNNk', 'kNNNNNNNNNNNNNNk', 'kYYYYYYYYYYYYYYk', 'kddddddddddddddk', 'kynnynnnnnnynnyk', 'kYYYYYYYYYYYYYYk', 'kkkkkkkkkkkkkkkk', '................', '................']], { ...MADEIRA, Y: '#e0b048', y: '#9a6a20' }) // visto de cima: tampo grande, frente curta com corrimão
+/** Balcão de servir: frente com corrimão de latão, para não confundir com mesa nem bar. */
+const BALCAO_LINHAS = ['................', '................', 'kkkkkkkkkkkkkkkk', 'kLLLLLLLLLLLLLLk', 'kNNNNNNNNNNNNNNk', 'kNNnNNNNNNNNnNNk', 'kNNNNNNNNNNNNNNk', 'kNNNNNNnNNNNNNNk', 'kNNNNNNNNNNNNNNk', 'kNnNNNNNNNNNNNNk', 'kddddddddddddddk', 'kynnynnnnnnynnyk', 'kYYYYYYYYYYYYYYk', 'kkkkkkkkkkkkkkkk', '................', '................'] // visto de cima: tampo grande, frente curta com corrimão
+const COR_BALCAO = { ...MADEIRA, Y: '#b8903c', y: '#7a5a24' } // latão fosco: só o corrimão da frente marca o balcão
+export const BALCAO_G = compose([BALCAO_LINHAS], COR_BALCAO)
+/** Balcão com outro colado à direita: sem a linha da direita, para os dois dividirem uma linha só (a do vizinho). */
+export const BALCAO_EMENDADO_G = compose([BALCAO_LINHAS.map((r) => (/^k+$/.test(r) || r[0] === '.' ? r : r.slice(0, 15) + r[14]))], COR_BALCAO)
 /** Mesa vista de cima: tampo de tábuas quase do tamanho do tile, emendas escuras e as pernas aparecendo embaixo. */
 export const MESA_G = compose([[
   '................', '.kkkkkkkkkkkkkk.', 'kLLLLLLLLLLLLLLk', 'kNNNNNNNNNNNNNNk',
