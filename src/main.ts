@@ -268,6 +268,7 @@ cena.innerHTML = `
     <a class="guia-btn" href="/guide" target="_blank" rel="noopener" aria-label="Open the guide">?</a>
     </div>
   </header>
+  <aside class="painel cena-rapida" id="rapida" aria-label="Quick shop"></aside>
   <footer class="cena-rodape">
     <div class="painel cena-ficha">${svg(dwarfSprite(HENRIDU.nome, HENRIDU.oficio, 'feliz', HENRIDU.visual), 25)}
       <div><span id="aviso"></span></div>
@@ -307,6 +308,7 @@ function hud() {
   $('clima').setAttribute('aria-label', s.chuva ? 'Rainy weather' : 'Clear weather')
   $('clima').title = s.chuva ? 'Rainy' : 'Clear'
   $('dia').textContent = `Day ${s.dia}${relogio >= DIA ? ' · Closed' : ''}`
+  rapida()
 }
 
 function abrir(html: string, acoes: Record<string, () => void> = {}) {
@@ -340,20 +342,6 @@ function cardapio(i: number) {
   }).join('')}</div>`, acoes)
 }
 
-/** Compra: a peça entra no primeiro lugar livre; sem lugar, devolve o erro. */
-function compra(p: Peca, preco: number) {
-  if (s.ouro < preco) return
-  s.pecas.push(p)
-  vivo.push(novoVivo())
-  const pos = lugarLivre(s.pecas.length - 1)
-  if (!pos) return s.pecas.pop(), vivo.pop(), som.erro(), avisar('No free spot: arrange the tavern first')
-  ;[p.x, p.y] = pos
-  p.pago = preco
-  s.ouro -= preco
-  som.moeda()
-  modal.hidden = true
-  modoArrumar(true, s.pecas.length - 1) // comprou: já cai no modo arrumar com a peça nova selecionada
-}
 
 type Aba = 'moveis' | 'decor' | 'comida'
 const ABAS: [Aba, string][] = [['comida', 'Food'], ['moveis', 'Furniture'], ['decor', 'Decor']]
@@ -367,11 +355,11 @@ function loja() {
   let corpo = ''
   if (abaLoja === 'moveis') corpo = `<div class="lista">${MOVEIS.filter((m) => m.tipo !== 'forno' && m.tipo !== 'barril').map((m) => {
     const preco = precoMovel(m, indices(m.tipo).length)
-    acoes[m.tipo] = () => compra({ tipo: m.tipo, x: 0, y: 0 }, preco)
+    acoes[m.tipo] = () => segura({ tipo: m.tipo, x: 0, y: 0 }, preco)
     return botao(m.tipo, m.nome, GRADES[m.tipo], preco)
   }).join('')}</div><p class="muted small">Guests sit on chairs beside a table. Each counter holds one dish.</p>`
   if (abaLoja === 'decor') {
-    for (const d of DECOR) acoes[d.k] = () => compra({ tipo: 'decor', k: d.k, x: 0, y: 0 }, d.preco)
+    for (const d of DECOR) acoes[d.k] = () => segura({ tipo: 'decor', k: d.k, x: 0, y: 0 }, d.preco)
     corpo = NIVEIS.map(([n, nome]) => `<h3 class="${f < n ? 'muted' : 'ouro'}">${nome}${f < n ? ` · ${n}% fame` : ''}</h3>
       <div class="lista">${DECOR.filter((d) => d.nivel === n).map((d) => botao(d.k, `${d.nome} +${d.fama}%`, props[d.k], d.preco, f < d.nivel ? `Needs ${d.nivel}% fame` : undefined)).join('')}</div>`).join('')
   }
@@ -386,6 +374,36 @@ function loja() {
 $('loja').addEventListener('click', () => ((balcaoAlvo = undefined), loja()))
 /** Balcão vazio clicado: abre a loja na comida e o prato escolhido já vai para ele. */
 let balcaoAlvo: number | undefined
+
+// ---------------------------------------------------------------- loja rápida: coluna à esquerda com 4 itens da categoria; Q troca a categoria
+const ABAS_RAPIDA: [Aba, string][] = [['moveis', 'Furniture'], ['comida', 'Food']] // decoração só na loja grande
+let abaRapida = 0, rapidaVista = ''
+type ItemRapido = { nome: string; g: Grid; preco: number; trava?: string; faz: () => void }
+function itensRapidos(): ItemRapido[] {
+  const aba = ABAS_RAPIDA[abaRapida][0]
+  if (aba === 'moveis') return (['balcao', 'mesa', 'cadeira'] as const).map((tipo) => {
+    const m = MOVEIS.find((x) => x.tipo === tipo)!, preco = precoMovel(m, indices(tipo).length)
+    return { nome: m.nome, g: GRADES[tipo], preco, faz: () => segura({ tipo, x: 0, y: 0 }, preco) }
+  })
+  return RECEITAS.filter((r) => r.id !== 'maca').slice(0, 5).map((r) => ({ nome: `${r.nome} ×${r.porcoes}`, g: icone(r.icone), preco: precoPronto(r), faz: () => ((balcaoAlvo = undefined), colocar(r)) }))
+}
+/** Redesenha só quando algo visível mudou (ouro, categoria, fama, peças). */
+function rapida() {
+  const itens = itensRapidos(), chave = `${abaRapida}|${s.ouro}|${itens.map((i) => `${i.preco}${i.trava ?? ''}`).join()}`
+  if (chave === rapidaVista) return
+  rapidaVista = chave
+  $('rapida').innerHTML = `<button class="rapida-aba" data-r="aba" title="Change category (Q)"><span class="rapida-q"><i data-r="ant" aria-label="Previous category">◂</i><kbd>Q</kbd><i data-r="prox" aria-label="Next category">▸</i></span><small>${ABAS_RAPIDA[abaRapida][1]}</small></button>
+    ${itens.map((it, k) => `<button class="btn rapida-slot" data-r="${k}" title="${it.trava ?? `${it.nome} · ${it.preco}g`}" ${it.trava || it.preco > s.ouro ? 'disabled' : ''}>${svg(it.g, 24)}<span>${it.preco}g</span></button>`).join('')}
+    ${'<span class="rapida-slot vazio" aria-hidden="true"></span>'.repeat(Math.max(0, 5 - itens.length))}` // sempre 5 slots: a coluna não muda de tamanho no Q
+}
+const trocaRapida = (passo = 1) => ((abaRapida = (abaRapida + passo + ABAS_RAPIDA.length) % ABAS_RAPIDA.length), rapida())
+$('rapida').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-r]')
+  if (!b || b.disabled || fimDoDia) return
+  if (b.dataset.r === 'aba' || b.dataset.r === 'prox') return trocaRapida()
+  if (b.dataset.r === 'ant') return trocaRapida(-1)
+  itensRapidos()[Number(b.dataset.r)]?.faz()
+})
 
 /** Modo colocar comida: a loja fecha, os balcões vazios piscam e o clique num deles põe o lote lá. */
 let colocando: Receita | undefined
@@ -423,7 +441,7 @@ function config(confirmar = false) {
     <h3>Tips</h3>
     <div class="linha config-dicas"><button class="btn" data-a="dicas" aria-pressed="${!s.semDicas}">Tips <b>${s.semDicas ? 'off' : 'on'}</b></button><button class="btn" data-a="rever">Show all tips again</button></div>
     <h3>Controls</h3>
-    <div class="config-teclas">${tecla('E', 'Shop')}${tecla('R', 'Arrange')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('A D', 'Move camera')}${tecla('Drag', 'Move camera (touch)')}</div>
+    <div class="config-teclas">${tecla('E', 'Shop')}${tecla('Q', 'Quick shop category')}${tecla('R', 'Arrange')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('A D', 'Move camera')}${tecla('Drag', 'Move camera (touch)')}</div>
     <p class="muted small">Arrange mode: arrows/WASD move the selected piece, Space places it, Enter is Done, Esc cancels.</p>
     <h3>Your tavern</h3>
     <div class="config-placar">
@@ -943,7 +961,9 @@ const ponto = (ev: MouseEvent): Ponto => {
   return [cam.x + ((ev.clientX - r.left) / r.width) * W, cam.y + ((ev.clientY - r.top) / r.height) * H]
 }
 const pecaEm = (p: Ponto) => s.pecas.map((_, i) => i).reverse().find((i) => dentro(p, caixaDe(i)))
-let arrasto: { i: number; dx: number; dy: number; de: Ponto; ok: boolean } | undefined
+/** `novo`: peça da loja rápida presa no cursor, ainda não paga (o preço sai só ao confirmar o lugar). */
+let arrasto: { i: number; dx: number; dy: number; de: Ponto; ok: boolean; novo?: number } | undefined
+let ultimoPonto: Ponto | undefined // onde o mouse está no mundo: a peça nova aparece ali
 let toque: { cx: number; camx: number; ponto: Ponto; mexeu: boolean } | undefined
 canvas.addEventListener('pointerdown', (ev) => {
   const [x, y] = ponto(ev)
@@ -951,6 +971,13 @@ canvas.addEventListener('pointerdown', (ev) => {
   if (!arrumando) { // arrastar move a câmera (celular sem teclado); toque sem arrastar é clique
     toque = { cx: ev.clientX, camx: cam.x, ponto: [x, y], mexeu: false }
     return canvas.setPointerCapture(ev.pointerId)
+  }
+  if (arrasto?.novo !== undefined) { // peça nova no cursor: o clique (ou toque) diz onde ela vai
+    const p = s.pecas[arrasto.i]
+    ;[p.x, p.y] = [Math.round(x / 4) * 4, Math.round(y / 4) * 4]
+    arrasto.ok = cabe(arrasto.i, [p.x, p.y])
+    if (!arrasto.ok) return som.erro(), avisar("It doesn't fit there")
+    return solta()
   }
   solta() // uma peça movida pelo teclado e não confirmada é validada antes de pegar outra
   const i = pecaEm([x, y])
@@ -969,6 +996,7 @@ canvas.addEventListener('pointermove', (ev) => {
     return
   }
   const [x, y] = ponto(ev)
+  ultimoPonto = [x, y]
   if (!arrasto) return void (canvas.style.cursor = arrumando ? (pecaEm([x, y]) !== undefined ? 'grab' : '') : alvo(x, y) ? 'pointer' : '')
   const p = s.pecas[arrasto.i]
   ;[p.x, p.y] = [Math.round((x - arrasto.dx) / 4) * 4, Math.round((y - arrasto.dy) / 4) * 4]
@@ -984,6 +1012,16 @@ canvas.addEventListener('pointercancel', () => (toque = undefined))
 /** Termina o arrasto (mouse ou teclado): se não cabe, volta para onde estava. */
 function solta() {
   if (!arrasto) return
+  if (arrasto.novo !== undefined) { // peça da loja rápida: paga só agora; se não cabe ou falta ouro, some sem cobrar
+    const i = arrasto.i, preco = arrasto.novo, p = s.pecas[i]
+    arrasto = undefined
+    if (!cabe(i, [p.x, p.y]) || s.ouro < preco) return tiraNova(i), som.erro(), avisar(s.ouro < preco ? 'Not enough gold' : "It doesn't fit there")
+    s.ouro -= preco
+    p.pago = preco
+    som.moeda()
+    explode(p.x, p.y, 6, POEIRA, 20)
+    return avisar('Placed!')
+  }
   const p = s.pecas[arrasto.i]
   const mexeu = p.x !== arrasto.de[0] || p.y !== arrasto.de[1]
   if (!arrasto.ok) [p.x, p.y] = arrasto.de, som.erro(), avisar("It doesn't fit there")
@@ -1003,8 +1041,30 @@ function empurra([dx, dy]: Ponto) {
   arrasto!.ok = cabe(i, [p.x, p.y])
 }
 /** Esc no meio de um movimento pelo teclado: a peça volta para onde estava. */
+/** Desfaz a peça nova não paga (é sempre a última da lista). */
+function tiraNova(i: number) {
+  s.pecas.splice(i, 1)
+  vivo.splice(i, 1)
+  escolhe(undefined)
+}
+/** Comprou (loja grande ou rápida): a peça fica presa no cursor até o clique que confirma o lugar, e só então é paga. */
+function segura(nova: Peca, preco: number) {
+  if (arrasto?.novo !== undefined) cancelaArrasto()
+  if (s.ouro < preco) return som.erro()
+  modal.hidden = true
+  s.pecas.push(nova)
+  vivo.push(novoVivo())
+  const i = s.pecas.length - 1, p = s.pecas[i]
+  ;[p.x, p.y] = ultimoPonto ? [Math.round(ultimoPonto[0] / 4) * 4, Math.round(ultimoPonto[1] / 4) * 4] : lugarLivre(i) ?? [cam.x + W / 2, cam.y + H / 2]
+  if (!arrumando) modoArrumar(true, i)
+  else escolhe(i)
+  arrasto = { i, dx: 0, dy: 0, de: [p.x, p.y], ok: cabe(i, [p.x, p.y]), novo: preco }
+  const nome = nova.tipo === 'decor' ? DECOR.find((d) => d.k === nova.k)!.nome : MOVEIS.find((m) => m.tipo === nova.tipo)!.nome
+  avisar(`Click where the ${nome.toLowerCase()} goes (${preco}g on placing). Esc cancels.`)
+}
 function cancelaArrasto() {
   if (!arrasto) return false
+  if (arrasto.novo !== undefined) { const i = arrasto.i; arrasto = undefined; tiraNova(i); avisar('Cancelled.'); return true }
   ;[s.pecas[arrasto.i].x, s.pecas[arrasto.i].y] = arrasto.de
   arrasto = undefined
   avisar('Cancelled.')
@@ -1043,6 +1103,7 @@ $('girar').addEventListener('click', () => {
 $('vender').addEventListener('click', () => {
   const i = escolhida
   if (i === undefined) return
+  if (arrasto?.novo !== undefined && arrasto.i === i) return void cancelaArrasto() // peça ainda não paga: vender só desiste dela
   const p = s.pecas[i], v = vivo[i]
   if (presa(i) || v.prato || v.receita || clientes.some((c) => c.estado === 'buscando' && c.balcao === i)) return som.erro(), avisar('It is in use: empty it before selling')
   s.ouro += reembolso(p)
@@ -1498,6 +1559,7 @@ addEventListener('keydown', (e) => {
   }
   if (aberto) return
   if (k === 'e') $('loja').click()
+  if (k === 'q') trocaRapida()
   if (k === 'r') $('arrumar').click()
 })
 requestAnimationFrame(quadro)

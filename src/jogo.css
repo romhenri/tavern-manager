@@ -86,3 +86,35 @@
 .modal .config-placar span { display: grid; text-align: center; padding: .2em; color: var(--muted); background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
 .modal .config-placar b { color: var(--gold); }
 .modal .perigo { color: var(--red); }
+/* loja rápida: coluna no meio da borda esquerda */
+#cena .cena-rapida { left: 1%; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: .3em; padding: .35em; }
+#cena .rapida-aba { font: inherit; color: var(--muted); background: none; border: 0; padding: 0 0 .1em; cursor: pointer; white-space: nowrap; }
+#cena .rapida-aba kbd { font: inherit; color: #c8a878; padding: 0 .25em; background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
+#cena .rapida-slot { display: grid; justify-items: center; gap: .1em; padding: .25em .3em; }
+#cena .rapida-slot svg { width: 1.8em; height: 1.8em; }
+#cena .rapida-slot span { font-size: .85em; color: #c8a878; }
+#cena .rapida-slot:disabled { opacity: .45; }
+/* loja rápida menor */
+#cena .cena-rapida { font-size: clamp(7px, 1.6cqw, 24px); gap: .25em; padding: .3em; }
+#cena .rapida-slot { padding: .15em .25em; }
+#cena .rapida-slot svg { width: 1.4em; height: 1.4em; }
+/* tamanho fixo: 4 slots iguais e largura que não depende do nome da categoria nem do preço */
+#cena .cena-rapida { width: 5.4em; box-sizing: border-box; }
+#cena .rapida-aba { overflow: hidden; text-overflow: ellipsis; text-align: left; }
+#cena .rapida-slot { height: 2.6em; box-sizing: border-box; align-content: center; }
+#cena .rapida-slot.vazio { background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
+/* mais estreita: Q em cima e o nome da categoria pequeno embaixo */
+#cena .cena-rapida { width: 3.6em; padding: .25em; }
+#cena .rapida-aba { display: grid; justify-items: center; gap: .1em; text-align: center; }
+#cena .rapida-aba small { font-size: .7em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#cena .rapida-slot { padding: .15em 0; }
+#cena .rapida-slot span { font-size: .75em; }
+/* nada na coluna muda de tamanho com a categoria: cabeçalho de altura fixa, nome numa linha só, filhos sem largura mínima */
+#cena .rapida-aba { height: 2.1em; overflow: hidden; }
+#cena .rapida-aba small { white-space: nowrap; display: block; }
+#cena .cena-rapida > * { min-width: 0; width: 100%; }
+#cena .rapida-slot, #cena .rapida-slot.vazio { flex: none; margin: 0; }
+/* setinhas dos lados do Q: dá para trocar a categoria para os dois lados */
+#cena .rapida-q { display: flex; align-items: center; justify-content: center; gap: .15em; }
+#cena .rapida-q i { font-style: normal; font-size: .8em; color: var(--muted); cursor: pointer; }
+#cena .rapida-q i:hover { color: #c8a878; }
