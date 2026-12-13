@@ -776,10 +776,10 @@ function cliente(c: Cliente, dt: number) {
     if (vip) hoje.vips++
     // O cliente ainda ocupa sua cadeira. Só outro lugar pronto para receber alguém dá o bônus.
     const valor = gorjeta({ dia: s.dia, preco: prato.preco, fama: famaAgora(), sujeira: sujo(), cadeiraLivre: livres().length > 0, espera: c.espera, publicoMisturado: !!c.publicoMisturado, vip, grupo: !!c.grupo })
-    const louca = prato.id === 'hidromel' ? COPO_VAZIO : null // só o hidromel deixa louça (o copo) na mesa
+    const louca = ['cerveja', 'cerveja-preta', 'hidromel'].includes(prato.id) ? COPO_VAZIO : null // cervejas e hidromel deixam o copo vazio na mesa
     if (louca || valor) vivo[c.cadeira].resto = { louca, gorjeta: valor, vip, limpar: false }
     if (valor) dica('gorjeta', `Click the tip to clear the table. Serve guests quickly and keep the tavern clean for bigger tips.`, GORJETA_DESDE)
-    else if (louca) dica('louca', 'Honey mead leaves an empty cup. Click it and Henridu will clear it so another guest can sit.', 1)
+    else if (louca) dica('louca', 'Beer and mead leave an empty cup. Click it and Henridu will clear it so another guest can sit.', 1)
     s.sat = Math.min(30, s.sat + (vip ? 3 : 1))
     sair(c, true) // avalia antes de derrubar a própria mancha
     if (s.dia >= SUJEIRA_DESDE && Math.random() < (s.dicas.includes('mancha') ? 0.25 : 0.5)) sujeira.push([c.x, c.y + 8]), dica('mancha', 'A spill on the floor! Click it to clean: dirt spoils the guests\' visit and holds your fame back.', SUJEIRA_DESDE)
