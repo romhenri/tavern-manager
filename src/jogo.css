@@ -118,3 +118,16 @@
 #cena .rapida-q { display: flex; align-items: center; justify-content: center; gap: .15em; }
 #cena .rapida-q i { font-style: normal; font-size: .8em; color: var(--muted); cursor: pointer; }
 #cena .rapida-q i:hover { color: #c8a878; }
+/* cartão da loja: texto à esquerda, preço numa coluna fixa, foto fixa à direita */
+.modal .lista .btn.produto { display: grid; grid-template-columns: 1fr 3.2em 2.4em; align-items: center; gap: .4em; min-height: 3.2em; }
+.modal .lista .produto-info { display: grid; gap: .1em; min-width: 0; }
+.modal .lista .produto-info b { overflow: hidden; text-overflow: ellipsis; }
+.modal .lista .produto-info .muted { font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal .lista .produto-preco { color: var(--gold); text-align: right; white-space: nowrap; }
+.modal .lista .btn.produto svg { width: 2.4em; height: 2.4em; justify-self: end; }
+/* fechar: ícone no canto de cima à direita do painel */
+.modal > .painel { position: relative; }
+.modal .btn.fechar { position: absolute; top: .4em; right: .4em; width: 1.6em; height: 1.6em; padding: 0; display: grid; place-items: center; line-height: 1; z-index: 1; }
+.modal > .painel > .painel-titulo { padding-right: 2em; }
+/* item trancado na loja: bem mais apagado que o que só falta ouro */
+.modal .lista .btn.produto.trancado:disabled { opacity: .25; }
