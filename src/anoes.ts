@@ -1,4 +1,4 @@
-import { dwarfSprite, type Visual } from './sprites.ts'
+import { compose, dwarfSprite, type Expressao, type Grid, type Visual } from './sprites.ts'
 
 export type Anao = {
   id: string
@@ -7,6 +7,8 @@ export type Anao = {
   oficio: string
   /** Aparência fixa; sem ela o sprite sai do hash do nome. */
   visual?: Visual
+  /** Quem pode ser contratado no dia 14 (até lá, e se não for contratado, vem como freguês). */
+  empregado?: { tipo: 'goblin' | 'humano' | 'bom' | 'mestre' } // a mesma pessoa limpa ou recolhe, mas só faz uma das duas
 }
 
 /** O jogador: anão novo na fortaleza, ninguém o conhece ainda. */
@@ -32,6 +34,11 @@ export const ANOES: Anao[] = [
   { id: 'papagaios', nome: 'Gui of the Parrots', oficio: 'Animal Trainer', visual: { cabelo: '#2a2020', pele: '#5a3420', barba: 'nenhuma', roupa: '#2a9a4a' } },
   { id: 'scarlett', nome: 'Scarlett', oficio: 'Dancer', visual: { cabelo: '#d8281a', pele: '#f2d0b0', barba: 'nenhuma', longo: true, roupa: '#8a1424' } },
   { id: 'formigas', nome: 'The Ant Master', oficio: 'Mestre', visual: { cabelo: '#f0f0e8', pele: '#f0c8a0', barba: 'curta', roupa: '#7a6a5a' } },
+  // candidatos a ajudante (no fim da lista: não mudam os favoritos de quem já existe)
+  { id: 'grikk', nome: 'Grikk Quickfingers', oficio: 'Peasant', empregado: { tipo: 'goblin' } },
+  { id: 'elena', nome: 'Elena Penny', oficio: 'Peasant', visual: { cabelo: '#5a3a1a', pele: '#f0d0b0', barba: 'nenhuma', longo: true, roupa: '#8a6a3a' }, empregado: { tipo: 'humano' } },
+  { id: 'bram', nome: 'Bram Goodbrew', oficio: 'Brewer', visual: { cabelo: '#c87a2a', barba: 'cheia', roupa: '#2a7a5a' }, empregado: { tipo: 'bom' } },
+  { id: 'torvik', nome: 'Torvik Deepstone', oficio: 'Miner', visual: { cabelo: '#6a6a6a', barba: 'cheia', roupa: '#5a4a3a' }, empregado: { tipo: 'mestre' } }, // ex-capataz da mina
 ]
 
 // Aniversário: a Gabi vai de chapéu de festa listrado, com pompom.
@@ -44,3 +51,14 @@ export const retrato = (a: Anao) => {
   return g
 }
 export const GABI = ANOES.find((a) => a.id === 'teclados')!
+
+/** Goblin do Tavern Forager (o mesmo sprite de lá): um só rosto, sem expressões. */
+export const GOBLIN = compose([[
+  '........', '........', '....kkkk', 'kk.kgggg', 'kgkggggg', '.kgggegg', '..kggggg', '...kgkww',
+  '...kkggg', '..kccccc', '.kgkcccc', '.kgkcccc', '..kkcccc', '...kcckk', '...kggk.', '...kkkk.',
+]], { g: '#6a9a2a', e: '#ff3b2f', w: '#f4ecd8', c: '#5a3a1a' })
+/** Goblin só aparece como freguês a partir deste dia (contratado, trabalha desde o dia 14). */
+export const GOBLIN_CLIENTE_DESDE = 20
+export const ehGoblin = (a: Anao) => a.empregado?.tipo === 'goblin'
+/** Sprite de qualquer um: goblin usa o do Forager; o resto sai do gerador de anões. */
+export const spriteDe = (a: Anao, h: Expressao = 'feliz'): Grid => (ehGoblin(a) ? GOBLIN : dwarfSprite(a.nome, a.oficio, h, a.visual))

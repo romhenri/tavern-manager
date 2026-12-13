@@ -1,5 +1,5 @@
 // A fortaleza: Henridu anda por ela coletando ingredientes e conversa com os outros anões, cada um no seu canto.
-import { ANOES, HENRIDU, retrato } from './anoes.ts'
+import { ANOES, GOBLIN, HENRIDU, retrato } from './anoes.ts'
 import { BARRIL, PEPITA, compose, dwarfSprite, icone, svg, type Grid } from './sprites.ts'
 
 // Um caractere por tile de 16x16. Gerado à mão: salas separadas por rocha, com portas.
@@ -143,7 +143,7 @@ export const andavel = (x: number, y: number) => !SOLIDO.includes(MAPA[y]?.[x] ?
 
 const PISO: Record<string, [string, string]> = {
   '#': ['#2a221d', '#3d322a'], '.': ['#4a3c30', '#3d322a'], p: ['#2a221d', '#5a4e44'], x: ['#5e5652', '#3e3834'],
-  s: ['#3e3834', '#5e5652'], v: ['#8a6438', '#6a4420'], ',': ['#3a3018', '#5a8a2a'], w: ['#6a4018', '#543214'],
+  s: ['#3e3834', '#5e5652'], v: ['#8a6438', '#6a4420'], ',': ['#2c5620', '#376428'], w: ['#6a4018', '#543214'],
   r: ['#8a1424', '#b0302a'], '~': ['#1a3a6a', '#5ce6e6'], '=': ['#9c6a2f', '#5a3a18'], '-': ['#6a5e52', '#3d322a'], a: ['#5a3a1a', '#3a2410'],
 }
 const MADEIRA = { n: '#9c6a2f', N: '#c88a4a' }
@@ -235,7 +235,7 @@ const BIGORNA = compose([[
   '........', '........', '........', '........', '.kkkkkkk', 'kiIIIIII', 'kiiiiiii', '.kkkiiii',
   '...kkiii', '....kiii', '...kkiii', '..kiiiii', '..kiiiii', '..kkkkkk', '........', '........',
 ]], { i: '#4a4a52', I: '#8a8f99' })
-const VERDE = { g: '#3a8a2a', G: '#6cdc4a' }
+const VERDE = { g: '#3f8a30', G: '#5cae44' } // tons de folha próximos: menos contraste
 /** Copa 32x22: meio tile para cada lado e por cima do tronco. Elipse com borda irregular e brilho espalhado. */
 // Copa feita de tufos redondos: cada tufo tem luz em cima à esquerda, sombra embaixo à direita e um traço que o separa do vizinho.
 const TUFOS = [[16, 6, 7], [9, 10, 7], [23, 10, 7], [5, 15, 5], [27, 15, 5], [12, 15, 6], [20, 15, 6], [16, 12, 6]]
@@ -248,10 +248,9 @@ const tufo = (i: number, j: number) => {
 const COPA: Grid = Array.from({ length: 22 }, (_, j) => Array.from({ length: 32 }, (_, i) => {
   const t = tufo(i, j)
   if (!t) return null
-  if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !tufo(i + a, j + b))) return '#1b1410'
-  if (t.borda && tufo(i, j + 1)?.n !== t.n && t.dy > 0) return '#1f4a1a' // dobra entre tufos
-  if ((i * 7 + j * 13) % 19 === 0) return '#9cf06a' // folha solta brilhando
-  return t.dx + t.dy < -0.7 ? VERDE.G : t.dx + t.dy > 0.4 ? '#2a6a22' : VERDE.g
+  if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !tufo(i + a, j + b))) return '#1e3a16' // contorno verde-escuro, não preto
+  if (t.borda && tufo(i, j + 1)?.n !== t.n && t.dy > 0) return '#2e6226' // dobra entre tufos
+  return t.dx + t.dy < -0.7 ? VERDE.G : t.dx + t.dy > 0.4 ? '#367a2c' : VERDE.g
 }))
 const ARVORE = compose([[
   '.....knn', '.....knn', '.....knn', '.....knn', '.....knn', '.....knn', '.....kNn', '.....knn',
@@ -271,8 +270,8 @@ const FOLHAGEM = [
   'kgdgrrgggrwrgddk', '.kdddgggggrgdddk',
   '..kdddddddddddk.', '...kkkkkkkkkkk..',
 ]
-const ARBUSTO = compose([FOLHAGEM], { ...VERDE, d: '#2a6a22', r: '#e02a3a', w: '#ffb0b8' })
-const ARBUSTO_COLHIDO = compose([FOLHAGEM], { ...VERDE, d: '#2a6a22', r: VERDE.g, w: VERDE.g })
+const ARBUSTO = compose([FOLHAGEM], { ...VERDE, k: '#1e3a16', d: '#367a2c', r: '#e02a3a', w: '#ffb0b8' })
+const ARBUSTO_COLHIDO = compose([FOLHAGEM], { ...VERDE, k: '#1e3a16', d: '#367a2c', r: VERDE.g, w: VERDE.g })
 const FLORES = compose([[
   '................', '................', '...r.......y....', '..rwr.....ywy...', '...r.......y....', '...g.......g....',
   '...g...p...g....', '......pwp.......', '.......p........', '.......g........',
@@ -542,10 +541,6 @@ const OVELHA = compose([[
 const BICHO: Record<string, Grid> = { P: PORCO, G: GALINHA, h: OVELHA, Q: FORMIGA, V: CAVALO, z: COBRA }
 
 // Gente que não é anão: fala como os anões, mas não tem fase.
-const GOBLIN = compose([[
-  '........', '........', '....kkkk', 'kk.kgggg', 'kgkggggg', '.kgggegg', '..kggggg', '...kgkww',
-  '...kkggg', '..kccccc', '.kgkcccc', '.kgkcccc', '..kkcccc', '...kcckk', '...kggk.', '...kkkk.',
-]], { g: '#6a9a2a', e: '#ff3b2f', w: '#f4ecd8', c: '#5a3a1a' })
 // Elfo: alto e esguio, 1 tile de largura e 2 de altura; cabelo longo e orelhas pontudas. Linhas pela metade, espelhadas.
 const ELFO = grade([
   '........', '.....kkk', '....kyyy', '...kyyyy', '...kyyyy', '...kyyss', 'k..kysss', 'ksskyess',
@@ -807,8 +802,41 @@ function arvore(macas = false) {
 }
 
 /** Assets compartilhados com a cena da taverna. */
+// Barraca da rua na taverna: o mesmo desenho, só com mais cor: toldo em degradê (luz em cima, sombra embaixo) e veio na madeira.
+const BARRACA_TAVERNA = grade([
+  '.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
+  'khhhhHHHHhhhhHHHHhhhhHHHHhhhhHHk',
+  'kaaaaAAAAaaaaAAAAaaaaAAAAaaaaAAk',
+  'kaaaaAAAAaaaaAAAAaaaaAAAAaaaaAAk',
+  'kaaaaAAAAaaaaAAAAaaaaAAAAaaaaAAk',
+  'kddddDDDDddddDDDDddddDDDDddddDDk',
+  'kddddDDDDddddDDDDddddDDDDddddDDk',
+  '.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
+  '..kddkkDDkkddkkDDkkddkkDDkkddk..',
+  '...kk..kk..kk..kk..kk..kk..kk...',
+  '..kn........................nk..',
+  '..kl........................gk..',
+  '..kl........................nk..',
+  '..kn........................nk..',
+  '..kl........................nk..',
+  '..kl........................gk..',
+  '..kn........................nk..',
+  '..kl........................nk..',
+  '..kl........................nk..',
+  '..kn........................gk..',
+  '..kl........................nk..',
+  'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
+  'kLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLk',
+  'knnnnnnnnnNnnnnnnnnnnNnnnnnnnnnk',
+  'knnnnnnngnNnnnnnnnnnnNnngnnnnnnk',
+  'knnngnnnnnNnnnnnnngnnNnnnnnnnnnk',
+  'knnnnnnnnnNnngnnnnnnnNnnnngnnnnk',
+  'kngnnnnnnnNnnnnnnnnnnNnnnnnnnnnk',
+  'kgggggggggNggggggggggNgggggggggk',
+  'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
+  '................................',], { ...BENS, h: '#ff5a5a', H: '#fffaf0', a: '#e02a3a', A: '#f4ecd8', d: '#b01e2e', D: '#d4c8b0', l: '#b47a3a', g: '#84561f', L: '#dca060' })
 export const arteTaverna = { props: PROP, estatuaAzul: tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#0a2a4a', '#1a5aa8', '#3a8ae0', '#a8e0ff']), // ícone da fama no HUD
-  barraca: grade(barraca(false), { ...BENS, a: '#e02a3a', A: '#f4ecd8' }), piso, sprite, arvore, trote: TROTE, cavalo: CAVALO }
+  barraca: BARRACA_TAVERNA, piso, sprite, arvore, trote: TROTE, cavalo: CAVALO }
 
 /** Chão com objetos, e à parte o que entra no Y-sort com os bonecos: árvores e o que se atravessa (trigo, cogumelo, cadeira, flores). */
 function desenhaMapa() {
