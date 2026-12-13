@@ -161,3 +161,9 @@ test('lotação na porta: só do dia 10, quando a gente passa das cadeiras mais 
   expect(lotado(6, 4, LOTACAO_DESDE)).toBe(false)
   expect(lotado(7, 4, LOTACAO_DESDE)).toBe(true)
 })
+
+test('caminho sem saída devolve só o destino: quem chama precisa tratar, senão o anão atravessa parede', () => {
+  const livre = (cx: number, cy: number) => !(cx === 2 || cy === 2) // parede em cruz isolando o canto de cima
+  const r = caminho(livre, 6, 6, [4, 4], [36, 36])
+  expect(r).toEqual([[36, 36]])
+})
