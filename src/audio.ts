@@ -1,7 +1,7 @@
 // Sons sintetizados na hora (WebAudio), nada de arquivo: bipes de 8 bits e ruído filtrado.
 let ac: AudioContext | undefined
 let canalMusica: GainNode | undefined
-export const audio = { mudo: false, musica: true }
+export const audio = { mudo: false, musica: true, volEfeitos: 1, volMusica: 1 } // volumes de 0 a 1
 
 function contexto(musica = false) {
   if (!musica && audio.mudo) return
@@ -18,8 +18,8 @@ function tom(freq: number, dur: number, tipo: OscillatorType = 'square', vol = 0
   o.type = tipo
   o.frequency.setValueAtTime(freq, t)
   if (ate) o.frequency.exponentialRampToValueAtTime(ate, t + dur)
-  g.gain.setValueAtTime(vol, t)
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur)
+  g.gain.setValueAtTime(em === undefined ? vol * audio.volEfeitos : vol, t) // música tem o volume no canal dela
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   if (em !== undefined) {
     if (!canalMusica) {
       canalMusica = c.createGain()
@@ -43,8 +43,8 @@ function ruido(dur: number, de: number, ate: number, vol = 0.05, tipo: BiquadFil
   f.type = tipo
   f.frequency.setValueAtTime(de, t)
   f.frequency.exponentialRampToValueAtTime(ate, t + dur)
-  g.gain.setValueAtTime(vol, t)
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur)
+  g.gain.setValueAtTime(vol * audio.volEfeitos, t)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   src.connect(f).connect(g).connect(c.destination)
   src.start(t)
 }
@@ -80,7 +80,7 @@ const BAIXO = 'A2 E2 G2 D2 F2 C3 E2 B2 A2 E2 D2 A2 E2 B2 A2 A2'.split(' ') // um
 let passo = 0, proxima = 0, timer: number | undefined
 export const musica = { pausada: false }
 export function atualizarMusica() {
-  if (canalMusica) canalMusica.gain.setValueAtTime(audio.musica && !musica.pausada ? 1 : 0, ac!.currentTime)
+  if (canalMusica) canalMusica.gain.setValueAtTime(audio.musica && !musica.pausada ? audio.volMusica : 0, ac!.currentTime)
 }
 /** Agenda notas um pouco à frente do relógio do áudio. */
 function agenda() {
