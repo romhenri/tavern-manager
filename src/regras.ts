@@ -90,8 +90,8 @@ export const PLACAS = [
   { nome: 'Golden sign', fama: 12, preco: 300, cor: '#ffd23b' },
 ]
 
-/** Quem passa na rua olha o cardápio da porta: cada prato diferente no balcão puxa mais gente. */
-export const chanceEntrar = (pratos: number, chuva: boolean) => Math.min(0.8, 0.08 + 0.12 * pratos + (chuva ? 0.25 : 0))
+/** Quem passa na calçada entra com chance igual à fama: 40% de fama, 40% dos passantes entram. */
+export const chanceEntrar = (fama: number) => Math.max(0, Math.min(100, fama)) / 100
 
 /** Estrelas do dia (0 a 3): serviu alguém, quase ninguém saiu com fome, e serviu bastante para o dia. */
 export function estrelas(o: { servidos: number; bravos: number }, dia: number) {
@@ -151,11 +151,15 @@ export const experiencia = (sujeira: number) => Math.max(0.25, 1 - 0.25 * sujeir
 
 /** Uma cadeira disponível ao fim da refeição dá um único bônus, antes do multiplicador VIP. */
 export const BONUS_CADEIRA = 1
-export function gorjeta(o: { dia: number; preco: number; fama: number; sujeira: number; cadeiraLivre: boolean; espera: number; publicoMisturado?: boolean; vip: boolean }) {
+/** Grupos de 2 a 4 anões: do dia GRUPOS_DESDE, parte das chegadas. Só sentam juntos e, juntos, dão gorjeta maior. */
+export const GRUPOS_DESDE = 12
+export const CHANCE_GRUPO = 0.3
+export const BONUS_GRUPO = 1.5
+export function gorjeta(o: { dia: number; preco: number; fama: number; sujeira: number; cadeiraLivre: boolean; espera: number; publicoMisturado?: boolean; vip: boolean; grupo?: boolean }) {
   if (o.dia < GORJETA_DESDE) return 0
   const base = Math.round(o.preco * (0.2 + o.fama / 150))
   const valor = Math.max(1, Math.round(base * experiencia(o.sujeira)))
-  return Math.max(1, Math.round((valor + (o.cadeiraLivre ? BONUS_CADEIRA : 0)) * Math.max(0, 1 - o.espera / (o.vip ? PACIENCIA_VIP : PACIENCIA)) * (o.dia >= PUBLICO_DESDE && o.publicoMisturado ? 0.5 : 1))) * (o.vip ? 3 : 1)
+  return Math.max(1, Math.round((valor + (o.cadeiraLivre ? BONUS_CADEIRA : 0)) * Math.max(0, 1 - o.espera / (o.vip ? PACIENCIA_VIP : PACIENCIA)) * (o.dia >= PUBLICO_DESDE && o.publicoMisturado ? 0.5 : 1) * (o.grupo ? BONUS_GRUPO : 1))) * (o.vip ? 3 : 1)
 }
 
 /** Comida pronta na loja: mais cara que cozinhar, mas chega na hora. */
@@ -189,6 +193,35 @@ export function caminho(livre: (cx: number, cy: number) => boolean, cols: number
   if (veio[b] < 0) return [ate]
   const pts: P[] = []
   for (let i = veio[b]; i !== a; i = veio[i]) pts.unshift([(i % cols) * C + C / 2, Math.floor(i / cols) * C + C / 2])
+  return [...pts, ate]
+}
+
+/** Caminho só na horizontal e na vertical, com custo extra por curva: anda pelos catetos, em L, sem escadinha. */
+export function caminhoReto(livre: (cx: number, cy: number) => boolean, cols: number, rows: number, de: P, ate: P, C = 8, VIRA = 4): P[] {
+  const cel = ([x, y]: P) => Math.min(cols - 1, Math.max(0, Math.floor(x / C))) + Math.min(rows - 1, Math.max(0, Math.floor(y / C))) * cols
+  const a = cel(de), b = cel(ate)
+  const ok = (cx: number, cy: number) => cx + cy * cols === b || livre(cx, cy)
+  const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+  const custo = new Float64Array(cols * rows * 4).fill(Infinity), veio = new Int32Array(cols * rows * 4).fill(-1)
+  const filas: number[][] = [] // fila por custo (custos inteiros pequenos)
+  const poe = (st: number, c: number) => (filas[c] ??= []).push(st)
+  for (let d = 0; d < 4; d++) custo[a * 4 + d] = 0, poe(a * 4 + d, 0)
+  let fim = -1
+  for (let c = 0; c < filas.length && fim < 0; c++) for (const st of filas[c] ?? []) {
+    if (custo[st] !== c) continue
+    const i = st >> 2, d = st & 3
+    if (i === b) { fim = st; break }
+    const x = i % cols, y = (i - x) / cols
+    for (let nd = 0; nd < 4; nd++) {
+      const nx = x + D4[nd][0], ny = y + D4[nd][1]
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || !ok(nx, ny)) continue
+      const ns = (nx + ny * cols) * 4 + nd, nc = c + 1 + (nd !== d && i !== a ? VIRA : 0)
+      if (nc < custo[ns]) custo[ns] = nc, veio[ns] = st, poe(ns, nc)
+    }
+  }
+  if (fim < 0) return [ate]
+  const pts: P[] = []
+  for (let st = veio[fim]; st >= 0 && st >> 2 !== a; st = veio[st]) pts.unshift([((st >> 2) % cols) * C + C / 2, Math.floor((st >> 2) / cols) * C + C / 2])
   return [...pts, ate]
 }
 

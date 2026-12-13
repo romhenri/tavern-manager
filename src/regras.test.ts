@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir } from './regras.ts'
+import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -48,10 +48,10 @@ test('barraca: nunca antes do dia 7, garantida no 7, depois 1 em 5', () => {
   expect(temBarraca(8, 0.1)).toBe(true)
   expect(temBarraca(8, 0.3)).toBe(false)
 })
-test('cardápio e chuva puxam passantes para dentro', () => {
-  expect(chanceEntrar(3, false)).toBeGreaterThan(chanceEntrar(0, false))
-  expect(chanceEntrar(0, true)).toBeGreaterThan(chanceEntrar(0, false))
-  expect(chanceEntrar(99, true)).toBe(0.8)
+test('passante entra com chance igual à % de fama', () => {
+  expect(chanceEntrar(0)).toBe(0)
+  expect(chanceEntrar(40)).toBe(0.4)
+  expect(chanceEntrar(100)).toBe(1)
 })
 test('estrelas do dia', () => {
   expect(estrelas({ servidos: 0, bravos: 0 }, 1)).toBe(0)
@@ -139,4 +139,19 @@ test('desistir da fila (dia 11+): 0 com menos de 3 em pé, 40% com 3, sobe 15% p
   expect(chanceDesistir(3)).toBeCloseTo(0.4)
   expect(chanceDesistir(4)).toBeCloseTo(0.55)
   expect(chanceDesistir(10)).toBe(0.9)
+})
+test('grupo sentado junto deixa gorjeta 1,5x', () => {
+  const g = { ...refeicao, dia: GRUPOS_DESDE, preco: 10, fama: 75 }
+  expect(gorjeta({ ...g, grupo: true })).toBe(Math.round(gorjeta(g) * 1.5))
+})
+test('caminho reto: anda em L (só horizontal e vertical, uma curva só)', () => {
+  const pts = caminhoReto(() => true, 10, 10, [4, 4], [60, 52])
+  const todos = [[4, 4], ...pts]
+  let curvas = 0
+  for (let i = 1; i < todos.length; i++) {
+    const [x0, y0] = todos[i - 1], [x1, y1] = todos[i]
+    if (i > 1) expect(x0 === x1 || y0 === y1).toBe(true) // sem diagonal (o primeiro passo só centraliza na célula)
+    if (i > 2) { const [xa, ya] = todos[i - 2]; if ((xa === x0) !== (x0 === x1) || (ya === y0) !== (y0 === y1)) curvas++ }
+  }
+  expect(curvas).toBeLessThanOrEqual(2)
 })
