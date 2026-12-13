@@ -95,6 +95,17 @@ export const MOVEIS = [
 /** Porções que cabem num balcão. */
 export const MAX_BALCAO = 24
 export const ALQUIMIA_DESDE = 13
+/** Do dia EMPREGADOS_DESDE dá para contratar um ajudante para limpar o chão e outro para recolher gorjeta e louça. */
+export const EMPREGADOS_DESDE = 14
+export type Funcao = 'limpeza' | 'coleta'
+export type TipoEmpregado = 'goblin' | 'humano' | 'bom' | 'mestre'
+/** salario: por dia, cobrado no fim do dia. coleta/limpeza: rapidez (1 = normal). rouba: parte da gorjeta que fica com ele. */
+export const EMPREGADOS: Record<TipoEmpregado, { nome: string; salario: number; coleta: number; limpeza: number; rouba: number }> = {
+  goblin: { nome: 'Goblin', salario: 5, coleta: 2.2, limpeza: 1, rouba: 0.3 },
+  humano: { nome: 'Human', salario: 10, coleta: 1, limpeza: 1, rouba: 0 },
+  bom: { nome: 'Goodbro', salario: 25, coleta: 1.6, limpeza: 1.6, rouba: 0 },
+  mestre: { nome: 'Foreman', salario: 14, coleta: 1, limpeza: 1, rouba: 0 }, // não é rápido: escolhe primeiro o serviço perto de quem está esperando
+}
 /** Do dia SOZINHO_DESDE, alguns fregueses vêm para ficar sozinhos: só sentam no bar, nunca em mesa. */
 export const SOZINHO_DESDE = 13
 export const CHANCE_SOZINHO = 0.25
@@ -184,6 +195,8 @@ export function gorjeta(o: { dia: number; preco: number; fama: number; sujeira: 
 
 /** Comida pronta na loja: mais cara que cozinhar, mas chega na hora. */
 export const precoPronto = (r: Receita) => Math.round(r.custo * 1.5) + 5
+/** Bar (mesa de balcão, sem cadeira do outro lado): mais barato que a mesa comum. */
+export const PRECO_BAR = 14
 export const precoMovel = (m: (typeof MOVEIS)[number], tem: number) => m.base + m.sobe * tem
 
 type P = [number, number]
