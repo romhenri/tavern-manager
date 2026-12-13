@@ -624,3 +624,15 @@ export const PEPITA = compose([[
   '................',
   '................',
 ]], { y: '#f0c040', Y: '#fff0a0', o: '#a87418' })
+
+/** Gorjeta na mesa e no palco: a mesma pepita do ouro, redesenhada em tamanho menor. */
+export const MOEDAS = compose([[
+  '................',
+  '......kkk.......',
+  '.....kyYyk......',
+  '....kyYyyykk....',
+  '....kyyyyoyk....',
+  '....kyoyyyyk....',
+  '.....kyyoook....',
+  '......kkkkk.....',
+]], { y: '#f0c040', Y: '#fff0a0', o: '#a87418' })
