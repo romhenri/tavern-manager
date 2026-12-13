@@ -3,8 +3,8 @@ import { compose } from './sprites.ts'
 
 /** Uma madeira só para mesa, cadeira, balcão e porta, num tom perto do piso (#6a4018). */
 export const MADEIRA = { n: '#7a4c22', N: '#8c5a2c', d: '#5a3616', L: '#a06a36' }
-/** Balcão liso, sem canecos nem taças: só o prato que estiver em cima. */
-export const BALCAO_G = compose([['................', '................', 'kkkkkkkkkkkkkkkk', 'kLLLLLLLLLLLLLLk', 'kNNNNNNNNNNNNNNk', 'kNNnNNNNNNNNnNNk', 'kNNNNNNNNNNNNNNk', 'kNNNNNNnNNNNNNNk', 'kNNNNNNNNNNNNNNk', 'kNnNNNNNNNNNNNNk', 'kddddddddddddddk', 'knnnnnnnnnnnnnnk', 'knnNnnnnnnnnNnnk', 'kkkkkkkkkkkkkkkk', '................', '................']], MADEIRA) // visto de cima: tampo grande, frente curta
+/** Balcão de servir: tampo com quina de latão e frente com corrimão de latão e cantoneiras, para não confundir com mesa nem bar. */
+export const BALCAO_G = compose([['................', '................', 'kkkkkkkkkkkkkkkk', 'kYLLLLLLLLLLLLYk', 'kNNNNNNNNNNNNNNk', 'kNNnNNNNNNNNnNNk', 'kNNNNNNNNNNNNNNk', 'kNNNNNNnNNNNNNNk', 'kNNNNNNNNNNNNNNk', 'kYYYYYYYYYYYYYYk', 'kddddddddddddddk', 'kynnynnnnnnynnyk', 'kYYYYYYYYYYYYYYk', 'kkkkkkkkkkkkkkkk', '................', '................']], { ...MADEIRA, Y: '#e0b048', y: '#9a6a20' }) // visto de cima: tampo grande, frente curta com corrimão
 /** Mesa vista de cima: tampo de tábuas quase do tamanho do tile, emendas escuras e as pernas aparecendo embaixo. */
 export const MESA_G = compose([[
   '................', '.kkkkkkkkkkkkkk.', 'kLLLLLLLLLLLLLLk', 'kNNNNNNNNNNNNNNk',
@@ -12,6 +12,20 @@ export const MESA_G = compose([[
   'kNNNNnNNNNNNNNNk', 'kddddddddddddddk', 'kNNNNNNNNNNNNnNk', 'kNNNNNNNNNNNNNNk',
   'kNnNNNNNNNNNNNNk', 'kddddddddddddddk', '.kkkkkkkkkkkkkk.', '.kdk........kdk.',
 ]], MADEIRA)
+/** Balcão de bar: tampo fino e frente fechada até o chão, só a metade de baixo do tile; recebe cadeira só pela frente. Pontas retas para emendar um no outro. */
+const BAR_LINHAS = [
+  '................', '................', '................', '................',
+  '................', '................', '................', 'kkkkkkkkkkkkkkkk',
+  'kLLLLLLLLLLLLLLk', 'kNNNNNNnNNNNNNNk', 'kNNnNNNNNNNNnNNk', 'kddddddddddddddk',
+  'knnnnnnnnnnnnnnk', 'knnNnnnnnnnnNnnk', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk',
+] // sem pés: a frente vai inteira até o chão
+/** Bar com a borda do lado tirada onde encosta em outro bar, para virar um balcão contínuo. */
+const bares = new Map<string, ReturnType<typeof compose>>()
+export function barG(semEsq = false, semDir = false) {
+  const k = `${semEsq}${semDir}`
+  if (!bares.has(k)) bares.set(k, compose([BAR_LINHAS.map((r) => /^k+$/.test(r) || r[0] === '.' ? r : (semEsq ? r[1] : r[0]) + r.slice(1, 15) + (semDir ? r[14] : r[15]))], MADEIRA))
+  return bares.get(k)!
+}
 /** Cadeira vista de cima: assento quadrado, encosto escuro à esquerda (olha para a direita; espelha quando a mesa fica à esquerda). */
 export const CADEIRA_G = compose([['................', '................', '................', '...kkkkkkkkkk...', '...kdkLLLLLLk...', '...kdkNNNNNNk...', '...kdkNnNNNNk...', '...kdkNNNNNNk...', '...kdkNNNNnNk...', '...kdkNNNNNNk...', '...kdknnnnnnk...', '...kkkkkkkkkk...', '...kdk....kdk...', '...kkk....kkk...', '................', '................']], MADEIRA)
 /** Mesa redonda vista de cima, com o pé central aparecendo embaixo. */
