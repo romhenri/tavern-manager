@@ -1,6 +1,6 @@
 // Regras puras da taverna: o que cozinha, quanto custa e como a fama puxa clientes.
 
-export type Receita = { id: string; nome: string; icone: string; onde: 'forno' | 'barril'; custo: number; tempo: number; porcoes: number; preco: number; dia: number; alcool?: true }
+export type Receita = { id: string; nome: string; icone: string; onde: 'forno' | 'barril'; custo: number; tempo: number; porcoes: number; preco: number; dia: number; alcool?: true; fornalha?: true } // fornalha: só sai da fornalha (dia 15)
 
 /** Tempo em segundos de jogo. Cada receita destrava num dia. */
 export const RECEITAS: Receita[] = [
@@ -17,6 +17,10 @@ export const RECEITAS: Receita[] = [
   { id: 'suco', nome: 'Berry juice', icone: 'J', onde: 'barril', custo: 30, tempo: 25, porcoes: 10, preco: 9, dia: 7 }, // bebida sem álcool: conta como comida
   { id: 'ensopado-amanita', nome: 'Amanita stew', icone: 'e', onde: 'forno', custo: 80, tempo: 60, porcoes: 14, preco: 15, dia: 8 },
   { id: 'pao-cevada', nome: 'Black barley bread', icone: 'c', onde: 'forno', custo: 100, tempo: 70, porcoes: 16, preco: 17, dia: 9 },
+  // pratos da fornalha (dia 15): só se cozinham lá, levam preparo e rendem bem mais por porção do que comprar pronto
+  { id: 'bolo', nome: 'Honey cake', icone: 'L', onde: 'forno', custo: 120, tempo: 60, porcoes: 12, preco: 26, dia: 15, fornalha: true },
+  { id: 'macarrao', nome: 'Mushroom pasta', icone: 'N', onde: 'forno', custo: 100, tempo: 50, porcoes: 12, preco: 22, dia: 15, fornalha: true },
+  { id: 'assado', nome: 'Roast boar', icone: 'Q', onde: 'forno', custo: 160, tempo: 80, porcoes: 14, preco: 30, dia: 15, fornalha: true },
 ]
 
 /** Barraca da rua: garantida no dia 7, depois aparece 1 dia em 5, sempre com uma especial. */
@@ -90,22 +94,45 @@ export const MOVEIS = [
   { tipo: 'barril', nome: 'Barrel', base: 40, sobe: 40 },
   { tipo: 'forno', nome: 'Stove', base: 60, sobe: 60 },
   { tipo: 'alquimia', nome: 'Alchemy table', base: 80, sobe: 40 }, // faz as bebidas, menos a cerveja
+  { tipo: 'fornalha', nome: 'Furnace', base: 90, sobe: 45 }, // pratos complexos (dia 15), com preparo como a alquimia
+  { tipo: 'lareira', nome: 'Fireplace', base: 70, sobe: 70 }, // dia 14: com ela, dia de neve não espanta a freguesia
+  { tipo: 'palco', nome: 'Stage', base: 60, sobe: 0 }, // entretenimento (dia 16): o preço de cada palco está em PALCOS
 ] as const
 /** Bebidas que saem da mesa de alquimia (levam o tempo da receita): todas menos a cerveja, que vem pronta da loja. */
 /** Porções que cabem num balcão. */
 export const MAX_BALCAO = 24
 export const ALQUIMIA_DESDE = 13
+/** Dias de neve: do dia NEVE_DESDE, 1 dia em 4. Sem lareira, a freguesia cai muito (as chegadas demoram NEVE_SEM_LAREIRA vezes mais). */
+export const NEVE_DESDE = 14
+export const CHANCE_NEVE = 0.25
+export const NEVE_SEM_LAREIRA = 3
+/** Fornecedor (aba Supply da equipe): do dia ESTOQUE_DESDE. */
+export const ESTOQUE_DESDE = 16
+/** Fornalha e cozinheiro: do dia FORNALHA_DESDE. */
+export const FORNALHA_DESDE = 15
 /** Do dia EMPREGADOS_DESDE dá para contratar um ajudante para limpar o chão e outro para recolher gorjeta e louça. */
 export const EMPREGADOS_DESDE = 14
-export type Funcao = 'limpeza' | 'coleta'
+export type Funcao = 'limpeza' | 'coleta' | 'cozinha' | 'estoque'
 export type TipoEmpregado = 'goblin' | 'humano' | 'bom' | 'mestre'
 /** salario: por dia, cobrado no fim do dia. coleta/limpeza: rapidez (1 = normal). rouba: parte da gorjeta que fica com ele. */
-export const EMPREGADOS: Record<TipoEmpregado, { nome: string; salario: number; coleta: number; limpeza: number; rouba: number }> = {
-  goblin: { nome: 'Goblin', salario: 5, coleta: 2.2, limpeza: 1, rouba: 0.3 },
-  humano: { nome: 'Human', salario: 10, coleta: 1, limpeza: 1, rouba: 0 },
-  bom: { nome: 'Goodbro', salario: 25, coleta: 1.6, limpeza: 1.6, rouba: 0 },
-  mestre: { nome: 'Foreman', salario: 14, coleta: 1, limpeza: 1, rouba: 0 }, // não é rápido: escolhe primeiro o serviço perto de quem está esperando
+export const EMPREGADOS: Record<TipoEmpregado, { nome: string; salario: number; coleta: number; limpeza: number; cozinha: number; rouba: number }> = {
+  goblin: { nome: 'Goblin', salario: 5, coleta: 2.2, limpeza: 1, cozinha: 0.7, rouba: 0.3 },
+  humano: { nome: 'Human', salario: 10, coleta: 1, limpeza: 1, cozinha: 1, rouba: 0 },
+  bom: { nome: 'Goodbro', salario: 25, coleta: 1.6, limpeza: 1.6, cozinha: 1.6, rouba: 0 },
+  mestre: { nome: 'Foreman', salario: 14, coleta: 1, limpeza: 1, cozinha: 1, rouba: 0 }, // não é rápido: escolhe primeiro o serviço perto de quem está esperando
 }
+/** Do dia ENTRETENIMENTO_DESDE dá para construir palcos (um de cada) e contratar um artista para cada um. */
+export const ENTRETENIMENTO_DESDE = 16
+export type Palco = 'magia' | 'musica' | 'piadas'
+export const PALCOS: { k: Palco; nome: string; preco: number }[] = [
+  { k: 'magia', nome: 'Magic stage', preco: 60 },
+  { k: 'musica', nome: 'Music stage', preco: 70 },
+  { k: 'piadas', nome: 'Comedy stage', preco: 50 },
+]
+/** Diversão (soma da graça dos artistas, 0 a 9): chance de o anão comprar de novo depois de comer. No máximo 3 compras por visita. */
+export const chanceRepetir = (diversao: number, rodada: number) => (rodada >= 2 ? 0 : Math.min(0.6, diversao * 0.07) / (rodada + 1))
+/** Cada rodada a mais deixa gorjeta maior: +50% por rodada. */
+export const gorjetaRodada = (valor: number, rodada: number) => Math.round(valor * (1 + 0.5 * rodada))
 /** Do dia SOZINHO_DESDE, alguns fregueses vêm para ficar sozinhos: só sentam no bar, nunca em mesa. */
 export const SOZINHO_DESDE = 13
 export const CHANCE_SOZINHO = 0.25
@@ -131,7 +158,8 @@ export function estrelas(o: { servidos: number; bravos: number }, dia: number) {
 }
 
 /** Cada anão comum gosta de dois pratos: o primeiro em rodízio pelas receitas, o segundo meia lista adiante, então nunca repete. */
-export const gostos = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, [RECEITAS[i % RECEITAS.length].id, RECEITAS[(i + Math.ceil(RECEITAS.length / 2)) % RECEITAS.length].id]]))
+const BASE_GOSTOS = RECEITAS.filter((r) => !r.fornalha) // pratos da fornalha ficam de fora: os favoritos de quem já existe não mudam
+export const gostos = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, [BASE_GOSTOS[i % BASE_GOSTOS.length].id, BASE_GOSTOS[(i + Math.ceil(BASE_GOSTOS.length / 2)) % BASE_GOSTOS.length].id]]))
 /** Limite diário cresce gradualmente após o tutorial e desaparece no dia 9. */
 export const maxClientes = (dia: number) => dia === 1 ? 2 : dia <= 8 ? 4 + dia * 2 : Infinity
 
@@ -169,9 +197,15 @@ export function caixaArea(k: number): [number, number, number, number] {
  * Se a paciência caiu abaixo de 75%, no máximo 2. Sujeira e espera contam pelo pior momento da visita. */
 export const ESCOLHA_DESDE = 9
 export const bonusEscolha = (opcoes: number) => (opcoes >= 3 ? 1.5 : opcoes >= 2 ? 1 : 0)
-export function exp(o: { servido: boolean; esperou: boolean; sujeira: number; opcoes: number; dia: number }) {
+/** Do dia DECOR_DESDE a decoração faz mais que dar fama: melhora a visita e faz o anão comprar de novo. */
+export const DECOR_DESDE = 15
+/** Decoração (soma da fama dos enfeites): salão bonito deixa a visita melhor. */
+export const bonusDecor = (decor: number) => (decor >= 40 ? 1 : decor >= 15 ? 0.5 : 0)
+/** Decoração também anima: vale como graça extra no show (até 3, como um artista dos bons). */
+export const gracaDecor = (decor: number) => Math.min(3, decor / 15)
+export function exp(o: { servido: boolean; esperou: boolean; sujeira: number; opcoes: number; dia: number; decor?: number }) {
   if (!o.servido) return 0
-  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) - (o.sujeira >= 3 ? 2 : o.sujeira > 0 ? 1 : 0)
+  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) - (o.sujeira >= 3 ? 2 : o.sujeira > 0 ? 1 : 0)
   return Math.max(0, Math.min(o.esperou ? 2 : 5, n))
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto, lotado, LOTACAO_DESDE } from './regras.ts'
+import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -64,7 +64,7 @@ test('cada anão comum gosta de dois pratos diferentes, e todo prato tem fregues
   const g = gostos(ids)
   expect(Object.keys(g)).toHaveLength(14)
   for (const [a, b] of Object.values(g)) expect(a).not.toBe(b)
-  for (const r of RECEITAS) expect(Object.values(g).flat()).toContain(r.id)
+  for (const r of RECEITAS.filter((r) => !r.fornalha)) expect(Object.values(g).flat()).toContain(r.id) // pratos da fornalha não entram nos favoritos
 })
 test('limite de clientes cresce gradualmente sem impedir as três estrelas', () => {
   expect(maxClientes(1)).toBe(2)
@@ -166,4 +166,27 @@ test('caminho sem saída devolve só o destino: quem chama precisa tratar, senã
   const livre = (cx: number, cy: number) => !(cx === 2 || cy === 2) // parede em cruz isolando o canto de cima
   const r = caminho(livre, 6, 6, [4, 4], [36, 36])
   expect(r).toEqual([[36, 36]])
+})
+
+test('diversão: mais graça, mais chance de comprar de novo; nunca passa de 3 compras e a gorjeta cresce a cada rodada', () => {
+  expect(chanceRepetir(0, 0)).toBe(0)
+  expect(chanceRepetir(9, 0)).toBeGreaterThan(chanceRepetir(3, 0))
+  expect(chanceRepetir(9, 1)).toBeLessThan(chanceRepetir(9, 0))
+  expect(chanceRepetir(9, 2)).toBe(0)
+  expect(chanceRepetir(100, 0)).toBeLessThanOrEqual(0.6)
+  expect(gorjetaRodada(4, 0)).toBe(4)
+  expect(gorjetaRodada(4, 1)).toBe(6)
+  expect(gorjetaRodada(4, 2)).toBe(8)
+})
+
+test('decoração: melhora a visita (com teto) e conta como graça para comprar de novo', () => {
+  const ok = { servido: true, esperou: false, sujeira: 0, opcoes: 0, dia: 15 }
+  expect(exp({ ...ok, dia: 14, decor: 40 })).toBe(3) // antes do dia 15 a decoração só dá fama
+  expect(exp({ ...ok, decor: 0 })).toBe(3)
+  expect(exp({ ...ok, decor: 15 })).toBe(3.5)
+  expect(exp({ ...ok, decor: 40 })).toBe(4)
+  expect(exp({ ...ok, esperou: true, decor: 40 })).toBe(2) // quem esperou continua com teto 2
+  expect(gracaDecor(0)).toBe(0)
+  expect(gracaDecor(1000)).toBe(3)
+  expect(chanceRepetir(gracaDecor(30), 0)).toBeGreaterThan(0)
 })
