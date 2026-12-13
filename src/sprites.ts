@@ -43,7 +43,7 @@ export function svg(grid: Grid, size: number, cls = '') {
       x += w
     }
   })
-  return `<svg class="sprite ${cls}" viewBox="0 0 16 16" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`
+  return `<svg class="sprite ${cls}" viewBox="0 0 ${grid[0].length} ${grid.length}" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`
 }
 
 function shade(hex: string, f: number) {
@@ -270,25 +270,25 @@ const ICONES: Record<string, Grid> = {
     '........',
     '........',
   ]], { y: '#ffc23a', b: '#9c6a2f', B: '#d8a060' }),
-  // Bater: caneca chacoalhando
+  // Cerveja: caneca de vidro com cerveja âmbar e espuma transbordando
   B: compose([[
     '................',
-    '..w.........w...',
-    '.w..kkkkkkk..w..',
-    'w..kwwwwwwwk..w.',
-    '...kiiiiiiik....',
-    'w..knnNnnnnkkk..',
-    '.w.knnNnnnnk.k..',
-    '...kiiiiiiik.k..',
-    '...knnNnnnnk.k..',
-    '...knnNnnnnkkk..',
-    '...kiiiiiiik....',
-    '....kkkkkkk.....',
+    '....w..ww.......',
+    '...wwwwwwww.....',
+    '..wwwWwwwwww....',
+    '..kwwwwwwwwk....',
+    '..kyYyyyyyyk....',
+    '..kyYyyyyyykkk..',
+    '..kyYyyyyoyk.k..',
+    '..kyYyyyyyyk.k..',
+    '..kyYyoyyyyk.k..',
+    '..kyYyyyyyykkk..',
+    '..kyYyyyyyyk....',
+    '..kooooooook....',
+    '..kkkkkkkkkk....',
     '................',
-    '.w..........w...',
-    '..w........w....',
     '................',
-  ]], { w: '#f4ecd8', n: '#9c6a2f', N: '#c88a4a', i: '#8a8f99' }),
+  ]], { w: '#f4ecd8', W: '#ffffff', y: '#e8a02a', Y: '#ffd23b', o: '#b0701a' }),
   // Mexer: colher de ferro girando
   M: compose([[
     '............kk..',
@@ -498,8 +498,103 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
   ]], { A: '#5ce6e6', W: '#e8ffff', c: '#2a9ab0' }),
+  // Pera: a grade da maçã em verde-amarelo
+  P: compose([[
+    '................',
+    '........k.......',
+    '.......kgk......',
+    '....kkkkgkkk....',
+    '...krrWrkrrrk...',
+    '..krWWrrrrrrrk..',
+    '..krWrrrrrrrrk..',
+    '..krrrrrrrrrRk..',
+    '..krrrrrrrrrRk..',
+    '..krrrrrrrrRRk..',
+    '...krrrrrrRRk...',
+    '....krrkkrRk....',
+    '.....kk..kk.....',
+    '................',
+    '................',
+    '................',
+  ]], { r: '#b8d84a', R: '#7a9a2a', W: '#f0ffb0', g: '#3a8a2a' }),
+  // Cerveja preta: a caneca com cerveja escura e espuma creme
+  S: compose([[
+    '................',
+    '....w..ww.......',
+    '...wwwwwwww.....',
+    '..wwwWwwwwww....',
+    '..kwwwwwwwwk....',
+    '..kyYyyyyyyk....',
+    '..kyYyyyyyykkk..',
+    '..kyYyyyyoyk.k..',
+    '..kyYyyyyyyk.k..',
+    '..kyYyoyyyyk.k..',
+    '..kyYyyyyyykkk..',
+    '..kyYyyyyyyk....',
+    '..kooooooook....',
+    '..kkkkkkkkkk....',
+    '................',
+    '................',
+  ]], { w: '#e8d8b0', W: '#fff6e0', y: '#4a2a1a', Y: '#7a4a2a', o: '#2a1810' }),
+  // Suco de bagas: a caneca roxa, sem espuma de cerveja
+  J: compose([[
+    '................',
+    '....w..ww.......',
+    '...wwwwwwww.....',
+    '..wwwWwwwwww....',
+    '..kwwwwwwwwk....',
+    '..kyYyyyyyyk....',
+    '..kyYyyyyyykkk..',
+    '..kyYyyyyoyk.k..',
+    '..kyYyyyyyyk.k..',
+    '..kyYyoyyyyk.k..',
+    '..kyYyyyyyykkk..',
+    '..kyYyyyyyyk....',
+    '..kooooooook....',
+    '..kkkkkkkkkk....',
+    '................',
+    '................',
+  ]], { w: '#e070b0', W: '#ffb0e0', y: '#a02a6a', Y: '#d04a8a', o: '#6a1440' }),
 }
 export const icone = (s: string) => ICONES[s]
+/** Cadeado: argola de ferro e corpo de latão com o buraco da chave. */
+export const CADEADO = compose([[
+  '........',
+  '........',
+  '.....kkk',
+  '....kiii',
+  '...kik..',
+  '...kIk..',
+  '...kik..',
+  '.kkkkkkk',
+  '.kyyyyyy',
+  '.kyYyyyy',
+  '.kyyyyyk',
+  '.kyyyyyk',
+  '.kyyyyyy',
+  '.kkkkkkk',
+  '........',
+  '........',
+]], { k: '#1b1410', i: '#8a8f99', I: '#d8dce4', y: '#e0a82a', Y: '#fff0a0' })
+/** Estrela de ouro (ícone da experiência), nas cores da antiga estátua de ouro. */
+export const ESTRELA = compose([[
+  '........',
+  '.......k',
+  '......kw',
+  '......kw',
+  '.....kyw',
+  'kkkkkkyy',
+  'kwwyyyyy',
+  '.kyyyyyy',
+  '..kyyyyy',
+  '...kyyyy',
+  '...kyyyy',
+  '..kyyyYY',
+  '..kyyYkk',
+  '.kyYkk..',
+  '.kkk....',
+  '........',
+]], { k: '#4a2e05', y: '#e0a82a', Y: '#a87418', w: '#fff0a0' })
 
 export const BARRIL = ICONES.F
 

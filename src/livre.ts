@@ -322,14 +322,14 @@ const FORNALHA = grade(Array.from({ length: 32 }, (_, j) => Array.from({ length:
 }).join('')), { m: '#3a3a42', s: '#6a6a72', S: '#8a8a92', x: '#1b1410', ...FOGO })
 // Barraca 2x2: toldo listrado, postes e balcão com quatro montes de mercadoria.
 const MONTE_BENS = ['..1..', '.111.', '1w111', '11111']
-const BARRACA = [
+const barraca = (bens = true) => [
   '.' + 'k'.repeat(30) + '.',
   ...Array.from({ length: 6 }, () => 'k' + 'aaaaAAAA'.repeat(4).slice(0, 30) + 'k'),
   '.' + 'k'.repeat(30) + '.',
   '..' + Array.from({ length: 7 }, (_, i) => (i % 2 ? 'kAAk' : 'kaak')).join('') + '..',
   '..' + '.kk.'.repeat(7) + '..',
   ...Array(7).fill('..kn' + '.'.repeat(24) + 'nk..'),
-  ...MONTE_BENS.map((m) => '..kn' + [1, 2, 3, 1].map((n) => '.' + m.replaceAll('1', String(n))).join('') + 'nk..'),
+  ...MONTE_BENS.map((m) => '..kn' + (bens ? [1, 2, 3, 1].map((n) => '.' + m.replaceAll('1', String(n))).join('') : '.'.repeat(24)) + 'nk..'),
   'k'.repeat(32),
   'k' + 'N'.repeat(30) + 'k',
   ...Array(6).fill('k' + 'n'.repeat(9) + 'N' + 'n'.repeat(10) + 'N' + 'n'.repeat(9) + 'k'),
@@ -528,9 +528,9 @@ const PROP: Record<string, Grid> = {
   A: compose([BALCAO, CANECO], { ...MADEIRA, y: '#e8a02a', f: '#fff6e0', 2: '#8a1424' }),
   W: compose([BALCAO, TACAS], { ...MADEIRA, w: '#fff6e0', 3: '#3a5aa8', g: '#6cdc4a' }),
   D: BONECO, S: ESPADA, H: ESCUDO, M: MARTELO, X: MACHADO, m: MONTE,
-  J: grade(BARRACA, { ...BENS, a: '#e02a3a', A: '#f4ecd8', 1: '#e02a3a', 2: '#ffb02a', 3: '#6cdc4a' }), // frutas
-  K: grade(BARRACA, { ...BENS, a: '#3a5aa8', A: '#f4ecd8', 1: '#c070e0', 2: '#5ce6e6', 3: '#ffd23b' }), // tecidos
-  Z: grade(BARRACA, { ...BENS, a: '#3a8a2a', A: '#ffd23b', 1: '#5ce6e6', 2: '#e83a1a', 3: '#c070e0' }), // poções
+  J: grade(barraca(), { ...BENS, a: '#e02a3a', A: '#f4ecd8', 1: '#e02a3a', 2: '#ffb02a', 3: '#6cdc4a' }), // frutas
+  K: grade(barraca(), { ...BENS, a: '#3a5aa8', A: '#f4ecd8', 1: '#c070e0', 2: '#5ce6e6', 3: '#ffd23b' }), // tecidos
+  Z: grade(barraca(), { ...BENS, a: '#3a8a2a', A: '#ffd23b', 1: '#5ce6e6', 2: '#e83a1a', 3: '#c070e0' }), // poções
   '(': CARRINHO,
   j: LAPIDARIO, q: MOSTRUARIO, y: GEMAS, i: COLMEIA, e: AMANITA, n: PARDOS,
   '{': BANCADA_CARP, '}': TABUAS, '<': TORAS, '*': ESCRIVANINHA, '?': BAU, '>': BANCADA_ALQ, '|': POCOES, '/': MATO, k: CAMA, '"': OURO, '0': TINA, _: LATRINA, ':': BACIA, '`': ESTATUA_PEDRA, ')': ESQUELETO, á: TEAR, é: ROLOS, ó: ROCA, ò: BOLO, í: GRADE, ì: TRANCA, ú: PALHA, ç: PAREDE_CAVADA, ã: PORTEIRA, ü: PORTA_COFRE,
@@ -714,9 +714,18 @@ function piso(ctx: CanvasRenderingContext2D, qual: string, x: number, y: number,
     if (MAPA[y + 1][x] !== '-') rect('#8a7e72', 0, 12, T, 2), rect(mancha, 0, 14, T, 1), rect('#1b1410', 0, 15, T, 1)
     if (MAPA[y][x - 1] !== '-') rect('#1b1410', 0, 0, 1, T)
     if (MAPA[y][x + 1] !== '-') rect('#1b1410', 15, 0, 1, T)
+  } else if (qual === 'w') { // tábuas de madeira com ~3 tiles cada, desencontradas por fileira: um tom por tábua, veios e nós sorteados
+    const h = (a: number, b: number) => ((Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0)
+    const desloca = h(7, y) % 3, tabua = Math.floor((x + desloca) / 3)
+    rect(['#6a4018', '#6c421a', '#684017'][h(tabua, y) % 3], 0, 0, T, T) // mesma tábua, mesmo tom
+    let semente = h(x, y)
+    const sorte = (n: number) => ((semente = (Math.imul(semente, 1103515245) + 12345) >>> 0) >>> 8) % n
+    for (let k = 0, n = 2 + sorte(3); k < n; k++) rect(mancha, sorte(13), 1 + sorte(13), 2 + sorte(4), 1) // veios
+    if ((x + desloca) % 3 === 0) rect(mancha, 0, 0, 1, 15) // emenda: começo da tábua
+    if (sorte(9) === 0) { const nx = 3 + sorte(10), ny = 3 + sorte(9); rect('#4a2a10', nx, ny, 2, 2), rect('#7a4c22', nx, ny, 1, 1) } // nó
+    rect(mancha, 0, 15, T, 1) // junta entre fileiras
   } else {
-    for (let k = 0; k < 6; k++) rect(mancha, (x * 7 + y * 13 + k * 5) % 15, (x * 3 + y * 11 + k * 7) % 15, qual === 'w' ? 4 : 1, 1)
-    if (qual === 'w') rect(mancha, 0, 15, T, 1) // tábuas
+    for (let k = 0; k < 6; k++) rect(mancha, (x * 7 + y * 13 + k * 5) % 15, (x * 3 + y * 11 + k * 7) % 15, 1, 1)
   }
   if (qual === '#' && !rocha(x, y + 1)) { // face da parede: blocos talhados
     rect('#4a3c30', 0, 4, T, 12)
@@ -798,7 +807,8 @@ function arvore(macas = false) {
 }
 
 /** Assets compartilhados com a cena da taverna. */
-export const arteTaverna = { props: PROP, piso, sprite, arvore, trote: TROTE, cavalo: CAVALO }
+export const arteTaverna = { props: PROP, estatuaAzul: tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#0a2a4a', '#1a5aa8', '#3a8ae0', '#a8e0ff']), // ícone da fama no HUD
+  barraca: grade(barraca(false), { ...BENS, a: '#e02a3a', A: '#f4ecd8' }), piso, sprite, arvore, trote: TROTE, cavalo: CAVALO }
 
 /** Chão com objetos, e à parte o que entra no Y-sort com os bonecos: árvores e o que se atravessa (trigo, cogumelo, cadeira, flores). */
 function desenhaMapa() {

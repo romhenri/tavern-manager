@@ -1,5 +1,6 @@
 // Sons sintetizados na hora (WebAudio), nada de arquivo: bipes de 8 bits e ruído filtrado.
 let ac: AudioContext | undefined
+let canalMusica: GainNode | undefined
 export const audio = { mudo: false, musica: true }
 
 function contexto(musica = false) {
@@ -19,7 +20,14 @@ function tom(freq: number, dur: number, tipo: OscillatorType = 'square', vol = 0
   if (ate) o.frequency.exponentialRampToValueAtTime(ate, t + dur)
   g.gain.setValueAtTime(vol, t)
   g.gain.exponentialRampToValueAtTime(0.001, t + dur)
-  o.connect(g).connect(c.destination)
+  if (em !== undefined) {
+    if (!canalMusica) {
+      canalMusica = c.createGain()
+      canalMusica.connect(c.destination)
+      atualizarMusica()
+    }
+    o.connect(g).connect(canalMusica)
+  } else o.connect(g).connect(c.destination)
   o.start(t)
   o.stop(t + dur)
 }
@@ -70,14 +78,17 @@ const MELODIA = (
 const BAIXO = 'A2 E2 G2 D2 F2 C3 E2 B2 A2 E2 D2 A2 E2 B2 A2 A2'.split(' ') // um a cada 3 colcheias
 
 let passo = 0, proxima = 0, timer: number | undefined
-export const musica = { rapida: false }
-/** Agenda notas um pouco à frente do relógio do áudio; corre mais rápido na hora do rush. */
+export const musica = { pausada: false }
+export function atualizarMusica() {
+  if (canalMusica) canalMusica.gain.setValueAtTime(audio.musica && !musica.pausada ? 1 : 0, ac!.currentTime)
+}
+/** Agenda notas um pouco à frente do relógio do áudio. */
 function agenda() {
   const c = ac
-  if (!c || !audio.musica) return
+  if (!c || !audio.musica || musica.pausada) return
   if (proxima < c.currentTime) proxima = c.currentTime + 0.05
   while (proxima < c.currentTime + 0.12) {
-    const colcheia = musica.rapida ? 0.15 : 0.2, n = MELODIA[passo % MELODIA.length]
+    const colcheia = 0.2, n = MELODIA[passo % MELODIA.length]
     if (n !== '-') tom(hz(n), colcheia * 0.9, 'square', 0.009, 0, undefined, proxima)
     if (passo % 3 === 0) tom(hz(BAIXO[(passo / 3) % BAIXO.length]), colcheia * 2.6, 'triangle', 0.03, 0, undefined, proxima)
     passo++

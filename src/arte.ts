@@ -16,3 +16,18 @@ export const MESA_G = compose([[
 export const CADEIRA_G = compose([['................', '................', '................', '...kkkkkkkkkk...', '...kdkLLLLLLk...', '...kdkNNNNNNk...', '...kdkNnNNNNk...', '...kdkNNNNNNk...', '...kdkNNNNnNk...', '...kdkNNNNNNk...', '...kdknnnnnnk...', '...kkkkkkkkkk...', '...kdk....kdk...', '...kkk....kkk...', '................', '................']], MADEIRA)
 /** Mesa redonda vista de cima, com o pé central aparecendo embaixo. */
 export const MESA_REDONDA_G = compose([['................', '.....kkkkkk.....', '...kkLLLLLLkk...', '..kLLNNNNNNNNk..', '.kLNNNNnNNNNNNk.', '.kNNNNNNNNNNNNk.', 'kLNNNNNNNNNnNNNk', 'kNNNnNNNNNNNNNNk', 'kNNNNNNNNNNNNNNk', 'kNNNNNNNNnNNNNNk', '.kNNNNNNNNNNNNk.', '.kdNNNNNNNNNNdk.', '..kddNNNNNNddk..', '...kkddddddkk...', '.....kkkkkk.....', '.......kk.......']], MADEIRA)
+/** Prato vazio de cerâmica com migalhas. */
+export const PRATO_VAZIO = compose([[
+  '................', '................', '................', '....kkkkkkkk....',
+  '..kkwwwwwwwwkk..', '.kwwwggggggwwwk.', 'kwwggwwwwwwggwwk', 'kwgwwwbwwwwwwgwk',
+  'kwgwwwwwwbbwwgwk', 'kgwggwwwwwwggwgk', '.kgwwggggggwwgk.', '..kkggwwwwggkk..',
+  '....kkkkkkkk....', '................', '................', '................',
+]], { w: '#f4ecd8', g: '#a0a8b0', b: '#9c5c28' })
+/** Copo vazio que fica na mesa depois de uma bebida: vidro, resto de espuma e um fundo de cerveja. */
+export const COPO_VAZIO = compose([['................', '................', '................', '..kkkkkkkkkk....', '..kGgggggggk....', '..kGgggggggkkk..', '..kGgggggggk.k..', '..kGgggggggk.k..', '..kGgggggggk.k..', '..kGgggggggkkk..', '..kGwwgwggwk....', '..kyyyyyyyyk....', '..kooooooook....', '..kkkkkkkkkk....', '................', '................']], { g: '#5a6a72', G: '#a8c0c8', w: '#f4ecd8', y: '#e8a02a', o: '#8a8f99' })
+/** Mancha de bebida no chão, igual à do jogo. */
+export const MANCHA_G = compose([['................', '................', '................', '................', '................', '.....cccc.......', '...cccbbccc.....', '..ccbbbbbbccc...', '.ccbbbabbbbbcc..', '.cbbbbbbbbbbbc..', '..ccbbbbbbbcc...', '....cccbbcc.....', '.......cc.......', '................', '................', '................']], { c: '#6a4a1a', b: '#8a6a2a', a: '#a88a4a' })
+/** Pegadas de lama (dia de chuva). */
+export const PEGADAS_G = compose([['................', '................', '..........mm....', '.........mmmm...', '.........mmmm...', '..........mm....', '...mm...........', '..mmmm..........', '..mmmm.....mm...', '...mm.....mmmm..', '..........mmmm..', '...........mm...', '....mm..........', '...mmmm.........', '...mmmm.........', '....mm..........']], { m: '#f3a348' })
+/** Ponteiro do mouse em pixel, para as dicas de "clique aqui". */
+export const CURSOR_G = compose([['k...............', 'kk..............', 'kwk.............', 'kwwk............', 'kwwwk...........', 'kwwwwk..........', 'kwwwwwk.........', 'kwwwwwwk........', 'kwwwwkkkk.......', 'kwkwwk..........', 'kk.kwwk.........', 'k..kwwk.........', '....kwwk........', '....kwwk........', '.....kk.........', '................']], { w: '#f4ecd8' })
