@@ -6,10 +6,10 @@ import { ANOES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, ehGoblin, spriteD
 import { arteTaverna } from './livre.ts'
 import { audio, musica, som, tocarMusica, atualizarMusica } from './audio.ts'
 import { BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G } from './arte.ts'
-import { ESTRELA, PEPITA, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
+import { ESTRELA, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   BONUS_CADEIRA, CHUVA_DESDE, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
-  BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, NEVE_SEM_LAREIRA, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
+  BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, NEVE_SEM_LAREIRA, andando, pratosDe, enfileira, semGente, custoVaga, faixaDaPorta, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
@@ -32,7 +32,7 @@ const INICIO: Peca[] = [
   { tipo: 'mesa', k: 'bar', x: 352, y: 84, pago: 14 },
 ]
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
-const s = { manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string>>, casas: {} as Partial<Record<Funcao, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>> } // artistas: id do artista contratado em cada palco // casas: onde cada ajudante espera sem serviço (arrastado no modo arrumar) // equipe: id do ajudante contratado em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string>>, casas: {} as Partial<Record<Funcao, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde cada ajudante espera sem serviço (arrastado no modo arrumar) // equipe: id do ajudante contratado em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
 let salvo: Partial<typeof s> = {}
 try { salvo = JSON.parse(localStorage.getItem(CHAVE) ?? '{}') } catch { /* sem save, começa do zero */ }
@@ -118,7 +118,7 @@ type Cliente = {
   rodada?: number; guardada?: number; porcoes?: number; lama?: number; marcas?: number; emote?: Emote; emoteT?: number; vaga?: Ponto // posição reservada enquanto espera
 }
 type Prato = { receita: Receita; porcoes: number }
-type Emote = 'amor' | 'bravo' | 'sono' | 'sozinho'
+type Emote = 'amor' | 'joinha' | 'meh' | 'ruim' | 'bravo' | 'lotado' | 'sono' | 'espera' | 'sozinho'
 type Resto = { louca: Grid | null; gorjeta: number; vip: boolean; limpar: boolean }
 type Vivo = { receita?: Receita; espera?: Receita; t: number; prato: Prato | null; cliente?: Cliente; resto?: Resto }
 const novoVivo = (): Vivo => ({ t: 0, prato: null })
@@ -189,7 +189,9 @@ const temCozinheiro = () => ajudantes.some((a) => a.funcao === 'cozinha')
 const limpezas: Limpeza[] = []
 let relogio = s.dia === 1 ? DIA / 2 : 0, chegada = 4.5, // o dia 1 (tutorial) já abre no meio do dia, às 15h
   fimDoDia = false, arrumando = false
-let hoje = { servidos: 0, bravos: 0, vendas: 0, gorjetas: 0, vips: 0, chegaram: 0, exp: 0, avaliados: 0, barraca: false }
+let hoje = { servidos: 0, bravos: 0, vendas: 0, gorjetas: 0, custos: 0, vips: 0, chegaram: 0, exp: 0, avaliados: 0, barraca: false }
+/** Gasto para servir (comida, ingredientes, reposição): sai do ouro e entra nos custos do dia. */
+const gasta = (v: number) => ((s.ouro -= v), (hoje.custos += v))
 
 const decorFama = () => s.pecas.reduce((n, p) => n + (DECOR.find((d) => d.k === p.k)?.fama ?? 0), 0)
 const variedade = () => new Set(vivo.map((v) => v.prato?.receita.id).filter(Boolean)).size
@@ -224,15 +226,19 @@ function rota(de: Ponto, ate: Ponto, reto = false): Ponto[] {
   fora.push([QUADRO[0] - 11, QUADRO[1] - 9, QUADRO[0] + 11, QUADRO[1] + 2]) // quadro da porta, mais largo
   if (s.barraca) fora.push([BANCA[0] - 18, BANCA[1] - 12, BANCA[0] + 18, BANCA[1] + 2])
   const bases = s.pecas.map((_, i) => { const c = caixaDe(i); return [c[0] - 3, Math.max(c[1], c[3] - 14), c[2] + 3, c[3]] as Caixa })
+  const faixa = faixaDaPorta(de[0], ate[0], PORTA[0])
   const parede = (cx: number, cy: number) => {
     const p: Ponto = [cx * 8 + 4, cy * 8 + 4]
-    if (p[0] >= 160 && p[0] < 176 && p[1] !== 116) return true // na porta só pela faixa do meio: o corpo não encosta nas tábuas de cima nem de baixo
+    if (p[0] >= 160 && p[0] < 176 && p[1] !== faixa) return true // na porta só por uma faixa: entrando pela do meio, saindo pela de baixo (mão dupla, sem trombada)
     return (mapa[Math.floor(p[1] / 16)]?.[Math.floor(p[0] / 16)] ?? '#') === '#' || (areaEm(...p) >= 0 && !aberta(...p)) || fora.some((b) => dentro(p, b))
   }
   const livre = (cx: number, cy: number) => !parede(cx, cy) && !bases.some((b) => dentro([cx * 8 + 4, cy * 8 + 4], b))
   const acha = reto ? caminhoReto : caminho
   const achou = (r: Ponto[]) => r.length > 1 || Math.hypot(r[0][0] - de[0], r[0][1] - de[1]) < 12 // [ate] sozinho e longe = não achou caminho
-  let r = acha(livre, COLS, LINHAS, de, ate)
+  // primeiro contorna quem está parado (esperando, ajudante ocioso); se não der, passa por eles; se nem assim, por cima dos móveis
+  const gente = noChao().filter((o) => !o.rota.length && Math.hypot(o.x - de[0], o.y - de[1]) > 4 && Math.hypot(o.x - ate[0], o.y - ate[1]) > 4).map((o): Ponto => [o.x, o.y])
+  let r = gente.length ? acha(semGente(livre, gente), COLS, LINHAS, de, ate) : acha(livre, COLS, LINHAS, de, ate)
+  if (gente.length && !achou(r)) r = acha(livre, COLS, LINHAS, de, ate)
   // sem caminho (ex.: preso entre móveis): tenta de novo passando por cima dos móveis, mas nunca pelas paredes
   if (!achou(r)) r = caminho((cx, cy) => !parede(cx, cy), COLS, LINHAS, de, ate)
   return achou(r) ? r : Object.assign([] as Ponto[], { ate }) // nem assim: fica parado tentando de novo (anda() refaz a rota); não conta como chegada
@@ -247,9 +253,10 @@ const PACIENCIA_PASSO = 40 // px que deixaria de andar esperando; depois passa m
 /** Quem está de pé no chão (sentados comendo não contam). */
 const noChao = (): Ator[] => [henridu, ...ajudantes, ...clientes.filter((c) => !(c.estado === 'comendo' && !c.rota.length)), ...passantes]
 /** Alguém logo à frente no caminho? Parado sempre bloqueia; andando, só quem chegou antes (id menor), para dois de frente não travarem. */
+const daEquipe = (a: Ator) => a === henridu || ajudantes.includes(a as Ajudante)
 function bloqueado(a: Ator, tx: number, ty: number) {
   const d = Math.hypot(tx - a.x, ty - a.y)
-  if (!d) return false
+  if (!d || daEquipe(a)) return false // equipe passa por todo mundo
   const dx = (tx - a.x) / d, dy = (ty - a.y) / d
   return noChao().some((o) => {
     if (o === a) return false
@@ -258,7 +265,7 @@ function bloqueado(a: Ator, tx: number, ty: number) {
     const ox = o.x - a.x, oy = o.y - a.y, dist = Math.hypot(ox, oy)
     if (dist >= ESPACO || dist === 0) return false
     if (ox * dx + oy * dy < dist * 0.5) return false // não está na frente
-    return !o.rota.length || idDe(o) < idDe(a)
+    return seguraPasso({ equipe: false }, { equipe: daEquipe(o), andando: o.rota.length > 0, antes: idDe(o) < idDe(a) }) // parado é atravessado: só fila andando segura
   })
 }
 /** Anda pela rota; true quando chega no fim. */
@@ -294,13 +301,22 @@ function anda(a: Ator, v: number) {
 
 // ---------------------------------------------------------------- arrumar e colocar peças
 const aberta = (x: number, y: number) => s.areas.includes(areaEm(x, y))
-function cabe(i: number, pos: Ponto) {
+/** Por que a peça não cabe ali (texto para o jogador), ou undefined se cabe. */
+function porQueNao(i: number, pos: Ponto): string | undefined {
   const c = caixaDe(i, pos)
-  if (c[0] < CHAO[0] || c[2] > CHAO[2] || c[1] < CHAO[1] || pos[1] > CHAO[3] - 4 || cruza(c, ENTRADA)) return false
+  if (cruza(c, ENTRADA)) return 'Too close to the door'
+  if (c[0] < CHAO[0] || c[2] > CHAO[2] || c[1] < CHAO[1] || pos[1] > CHAO[3] - 4) return 'Off the floor'
   const topo = Math.max(c[1], 32) // o topo do sprite pode encostar na parede de trás
-  if (![[c[0], topo], [c[2] - 1, topo], [c[0], c[3] - 1], [c[2] - 1, c[3] - 1]].every(([x, y]) => aberta(x, y))) return false // só em área liberada
-  if (s.pecas[i].tipo === 'cadeira' && !ehBanco(i) && indices('mesa').some((m) => ehBar(m) && Math.abs(s.pecas[m].x - pos[0]) <= 8 && s.pecas[m].y + 4 - pos[1] >= 6 && s.pecas[m].y + 4 - pos[1] <= 22)) return false // bar só tem cadeira na frente: atrás não cabe
-  return !s.pecas.some((_, j) => j !== i && cruza(c, caixaDe(j)))
+  if (![[c[0], topo], [c[2] - 1, topo], [c[0], c[3] - 1], [c[2] - 1, c[3] - 1]].every(([x, y]) => aberta(x, y))) return 'That area is locked: buy it first' // só em área liberada
+  if (s.pecas[i].tipo === 'cadeira' && !ehBanco(i) && indices('mesa').some((m) => ehBar(m) && Math.abs(s.pecas[m].x - pos[0]) <= 8 && s.pecas[m].y + 4 - pos[1] >= 6 && s.pecas[m].y + 4 - pos[1] <= 22)) return "Chairs can't go behind a bar"
+  const j = s.pecas.findIndex((_, j) => j !== i && cruza(c, caixaDe(j)))
+  return j < 0 ? undefined : `Bumps into the ${nomePeca(s.pecas[j]).toLowerCase()}`
+}
+function cabe(i: number, pos: Ponto) { return porQueNao(i, pos) === undefined }
+/** Nome de uma peça para mensagens (sem o "(1 dish)" do balcão). */
+function nomePeca(p: Peca) {
+  const nome = p.tipo === 'decor' ? DECOR.find((d) => d.k === p.k)!.nome : p.k === 'bar' ? 'Bar' : p.tipo === 'palco' ? PALCOS.find((pl) => pl.k === p.k)!.nome : p.k === 'banco' ? 'Drinking bench' : MOVEIS.find((m) => m.tipo === p.tipo)!.nome
+  return nome.replace(/ \(.*\)$/, '')
 }
 /** Cadeira procura lado livre de mesa, balcão encosta em balcão; o resto varre o salão. */
 function lugarLivre(i: number): Ponto | undefined {
@@ -339,6 +355,8 @@ const ICONE_PAUSA = ic(['....www..www....', '....www..www....', '....www..www...
 const ICONE_PLAY = ic(['.....w..........', '.....ww.........', '.....www........', '.....wwww.......', '.....wwwww......', '.....wwww.......', '.....www........', '.....ww.........', '.....w..........'])
 const ICONE_2X = ic(['...w....w.......', '...ww...ww......', '...www..www.....', '...wwww.wwww....', '...wwww.wwww....', '...www..www.....', '...ww...ww......', '...w....w.......'])
 const ICONE_3X = ic(['..w...w...w.....', '..ww..ww..ww....', '..www.www.www...', '..www.www.www...', '..ww..ww..ww....', '..w...w...w.....'])
+/** Cifrão sozinho, sem a moeda em volta: botão de finanças. */
+const ICONE_FINANCAS = ic(['.......ww.......', '....wwwwwwww....', '...ww..ww..ww...', '...ww..ww.......', '....wwwww.......', '......wwwwww....', '.......ww..ww...', '...ww..ww..ww...', '....wwwwwwww....', '.......ww.......']) // traço fino (2 px), mais leve que o de antes
 const ICONE_EQUIPE = ic(['......wwww......', '.....wwwwww.....', '.....wwwwww.....', '......wwww......', '................', '....wwwwwwww....', '...wwwwwwwwww...', '...wwwwwwwwww...', '...wwwwwwwwww...'])
 const ICONE_CONFIG = ic(['.......ww.......', '...w..wwww..w...', '...wwwwwwwwww...', '....ww....ww....', '..www......www..', '..www......www..', '....ww....ww....', '...wwwwwwwwww...', '...w..wwww..w...', '.......ww.......'])
 const ICONE_SOL = ic(['.......y........', '..y....y....y...', '...y.......y....', '.....yyyyy......', '....yyyyyyy.....', 'yy..yyyyyyy..yy.', '....yyyyyyy.....', '.....yyyyy......', '...y.......y....', '..y....y....y...', '.......y........'], { y: '#ffd23b' })
@@ -367,7 +385,8 @@ cena.innerHTML = `
       <span class="ponto-divisor" aria-hidden="true">·</span>
       <button class="btn" id="config" aria-label="Settings">${svg(ICONE_CONFIG, 16)}</button>
     </div>
-    <button class="guia-btn" id="equipe" aria-label="Staff" title="Staff" hidden>${svg(ICONE_EQUIPE, 16)}</button>
+    <button class="guia-btn" id="equipe" aria-label="Staff" title="Staff">${svg(ICONE_EQUIPE, 16)}</button>
+    <button class="guia-btn" id="financas" aria-label="Finances" title="Finances">${svg(ICONE_FINANCAS, 16)}</button>
     <a class="guia-btn" href="/guide" target="_blank" rel="noopener" aria-label="Open the guide">?</a>
     </div>
   </header>
@@ -392,7 +411,8 @@ function avisar(txt: string) {
   clearTimeout(someAviso)
   someAviso = window.setTimeout(() => ficha.classList.add('oculto'), 6000)
 }
-avisar(novo ? 'Day 1: sit back and watch. Your first guest is coming!' : 'Click a stove or a barrel to cook')
+avisar(novo ? 'Day 1: sit back and watch. Your first guest is coming!' : 'Welcome back!')
+dica('camera', 'Move the camera with A/D or the arrow keys, by dragging, or by resting the mouse on the left or right edge of the screen.', 1) // desde o dia 1: quem já tem save também vê, uma vez
 let ouroVisto = s.ouro
 function hud() {
   const d = s.ouro - ouroVisto // o ouro conta até o valor novo
@@ -411,7 +431,9 @@ function hud() {
   $('clima').setAttribute('aria-label', s.neve ? 'Snowy weather' : s.chuva ? 'Rainy weather' : 'Clear weather')
   $('clima').title = s.neve ? (temLareira() ? 'Snowy (the fireplace keeps guests coming)' : 'Snowy: few guests without a fireplace') : s.chuva ? 'Rainy' : 'Clear'
   $('dia').textContent = `Day ${s.dia}${relogio >= DIA ? ' · Closed' : ''}`
-  $('equipe').hidden = s.dia < EMPREGADOS_DESDE
+  const equipeTrancada = s.dia < EMPREGADOS_DESDE && !s.gratis // sempre visível; antes do dia certo fica apagado e só avisa quando abre
+  $('equipe').classList.toggle('trancado', equipeTrancada)
+  $('equipe').title = equipeTrancada ? `Staff · ${travaDia(EMPREGADOS_DESDE)}` : 'Staff'
   rapida()
 }
 
@@ -433,12 +455,12 @@ function cardapio(i: number) {
   const lista = e.tipo === 'alquimia' ? RECEITAS.filter(daAlquimia) : e.tipo === 'fornalha' ? RECEITAS.filter((r) => r.fornalha) : RECEITAS.filter((r) => r.onde === e.tipo && !soAlquimia(r)) // do dia 13, o barril só faz cerveja
   const acoes = Object.fromEntries(lista.map((r) => [r.id, () => {
     if (s.ouro < r.custo) return
-    s.ouro -= r.custo
+    gasta(r.custo)
     modal.hidden = true
     if (comPreparo(i)) { // alguém vai até lá e prepara; só depois começa a contar
       v.espera = r
       const cozinheiro = ajudantes.find((a) => a.funcao === 'cozinha')
-      if (!cozinheiro) limpezas.push({ tipo: 'alquimia', peca: i }) // sem cozinheiro, o Henridu faz
+      if (!cozinheiro) enfileira(limpezas, { tipo: 'alquimia', peca: i }) // sem cozinheiro, o Henridu faz
       return avisar(`${cozinheiro ? cozinheiro.quem.nome.split(' ')[0] : 'Henridu'} will prepare the ${r.nome}, then it ${e.tipo === 'fornalha' ? 'cooks' : 'brews'} for ${r.tempo}s`)
     }
     v.receita = r
@@ -449,7 +471,7 @@ function cardapio(i: number) {
   abrir(`<h2 class="painel-titulo">${e.tipo === 'forno' ? 'Stove' : e.tipo === 'alquimia' ? 'Alchemy table' : e.tipo === 'fornalha' ? 'Furnace' : 'Barrel'}</h2><div class="lista">${lista.map((r) =>
     {
     return `<button class="btn" data-a="${r.id}" ${r.dia > s.dia || r.custo > s.ouro ? 'disabled' : ''}>${svg(icone(r.icone), 24)}
-      <span><b>${r.nome}</b><br><span class="muted">${r.dia > s.dia ? `Unlocks on day ${r.dia}` : `${r.custo}g · ${r.tempo}s · ${r.porcoes} servings × ${r.preco}g`}</span></span></button>`
+      <span><b>${r.nome}</b><br><span class="muted">${r.dia > s.dia ? travaDia(r.dia) : `${r.custo}g · ${r.tempo}s · ${r.porcoes} servings × ${r.preco}g`}</span></span></button>`
   }).join('')}</div>`, acoes)
 }
 
@@ -457,6 +479,12 @@ function cardapio(i: number) {
 type Aba = 'moveis' | 'oficina' | 'decor' | 'comida' | 'show'
 /** Móveis de cada aba: Furniture é onde o freguês fica; Workshop é onde a comida sai. */
 type ItemMovel = { id: string; nome: string; peca: Peca }
+/** Selo de cada novidade no "Unlocks tomorrow": nome curto e o desenho da peça (a estrela quando é regra nova, não peça). */
+const NOVIDADE: Record<Novidade, [string, Grid]> = {
+  areas: ['New areas', ESTRELA], grupos: ['Groups', ESTRELA], banco: ['Drinking bench', BANCO_G], equipe: ['Staff', ESTRELA],
+  neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Cook', ESTRELA],
+  palcos: ['Stages', PALCO_G.musica], estoque: ['Supply', ESTRELA], forasteiros: ['Outside guests', ESTRELA],
+}
 const ITENS_ABA: Record<'moveis' | 'oficina', ItemMovel[]> = {
   moveis: [{ id: 'mesa', nome: 'Table', peca: { tipo: 'mesa', x: 0, y: 0 } }, { id: 'bar', nome: 'Bar', peca: { tipo: 'mesa', k: 'bar', x: 0, y: 0 } }, { id: 'cadeira', nome: 'Chair', peca: { tipo: 'cadeira', x: 0, y: 0 } }, { id: 'banco', nome: 'Drinking bench', peca: { tipo: 'cadeira', k: 'banco', x: 0, y: 0 } }, { id: 'lareira', nome: 'Fireplace', peca: { tipo: 'lareira', x: 0, y: 0 } }],
   oficina: [{ id: 'balcao', nome: 'Counter', peca: { tipo: 'balcao', x: 0, y: 0 } }, { id: 'alquimia', nome: 'Alchemy table', peca: { tipo: 'alquimia', x: 0, y: 0 } }, { id: 'fornalha', nome: 'Furnace', peca: { tipo: 'fornalha', x: 0, y: 0 } }],
@@ -464,7 +492,7 @@ const ITENS_ABA: Record<'moveis' | 'oficina', ItemMovel[]> = {
 /** Itens da aba com preço de agora (o bar tem preço fixo, mais barato que a mesa). */
 const itensDa = (aba: 'moveis' | 'oficina') => ITENS_ABA[aba].map((it) => {
   const m = MOVEIS.find((x) => x.tipo === it.peca.tipo)!
-  const trava = it.id === 'alquimia' && s.dia < ALQUIMIA_DESDE ? `Unlocks on day ${ALQUIMIA_DESDE}` : it.id === 'fornalha' && s.dia < FORNALHA_DESDE ? `Unlocks on day ${FORNALHA_DESDE}` : it.id === 'lareira' && s.dia < NEVE_DESDE ? `Unlocks on day ${NEVE_DESDE}` : it.id === 'banco' && s.dia < BANCO_DESDE ? `Unlocks on day ${BANCO_DESDE}` : undefined // trancado aparece, mas não compra
+  const trava = it.id === 'alquimia' && s.dia < ALQUIMIA_DESDE ? travaDia(ALQUIMIA_DESDE) : it.id === 'fornalha' && s.dia < FORNALHA_DESDE ? travaDia(FORNALHA_DESDE) : it.id === 'lareira' && s.dia < NEVE_DESDE ? travaDia(NEVE_DESDE) : it.id === 'banco' && s.dia < BANCO_DESDE ? travaDia(BANCO_DESDE) : undefined // trancado aparece, mas não compra
   return { ...it, g: gradeDe(it.peca), preco: it.id === 'bar' ? PRECO_BAR : precoMovel(m, indices(it.peca.tipo).length), trava }
 })
 const ABAS: [Aba, string][] = [['comida', 'Food'], ['moveis', 'Furniture'], ['oficina', 'Workshop'], ['decor', 'Decor'], ['show', 'Entertainment']]
@@ -484,7 +512,7 @@ function loja() {
   }).join('')}</div><p class="muted small">${abaLoja === 'moveis' ? 'Guests sit on chairs beside a table. A Bar takes chairs on its front side only. A chair alone is a waiting bench.' : `Each counter holds one dish.${s.dia >= ALQUIMIA_DESDE ? ' The Alchemy table brews drinks.' : ''}${s.dia >= FORNALHA_DESDE ? ' The Furnace cooks fancy dishes.' : ''}`}</p>`
   if (abaLoja === 'show') corpo = `<div class="lista">${PALCOS.map((pl) => {
     const feito = s.pecas.some((p) => p.tipo === 'palco' && p.k === pl.k) // um palco de cada
-    const trava = s.dia < ENTRETENIMENTO_DESDE ? `Unlocks on day ${ENTRETENIMENTO_DESDE}` : feito ? 'Already built' : undefined
+    const trava = s.dia < ENTRETENIMENTO_DESDE ? travaDia(ENTRETENIMENTO_DESDE) : feito ? 'Already built' : undefined
     if (!trava) acoes[`palco-${pl.k}`] = () => segura({ tipo: 'palco', k: pl.k, x: 0, y: 0 }, pl.preco)
     return botao(`palco-${pl.k}`, pl.nome, PALCO_G[pl.k], pl.preco, trava)
   }).join('')}</div><p class="muted small">Click a built stage to hire a performer. The more fun the show, the more guests order again and tip.</p>`
@@ -494,10 +522,10 @@ function loja() {
       <div class="lista">${DECOR.filter((d) => d.nivel === n).map((d) => botao(d.k, `${d.nome} +${d.fama}%`, props[d.k], d.preco, f < d.nivel ? `Needs ${d.nivel}% fame` : undefined)).join('')}</div>`).join('') + `<p class="muted small">Decor raises fame.${s.dia >= DECOR_DESDE ? ' A pretty tavern also makes visits nicer and gets guests ordering again.' : ''}</p>`
   }
   if (abaLoja === 'comida') corpo = `<div class="lista">${RECEITAS.filter((r) => r.id !== 'maca').sort((a, b) => Number(a.dia > s.dia || soAlquimia(a)) - Number(b.dia > s.dia || soAlquimia(b))).map((r) => { // trancados no fim
-    const trava = r.dia > s.dia ? `Unlocks on day ${r.dia}` : r.fornalha ? 'Cook it at a Furnace' : soAlquimia(r) ? 'Brew it at an Alchemy table' : undefined
+    const trava = r.dia > s.dia ? travaDia(r.dia) : r.fornalha ? 'Ingredients · Furnace' : soAlquimia(r) ? 'Ingredients · Alchemy' : undefined
     if (!trava) acoes[`comida-${r.id}`] = () => colocar(r)
-    return botao(`comida-${r.id}`, r.nome, icone(r.icone), precoPronto(r), trava, r.porcoes)
-  }).join('')}</div><p class="muted small">Pick a dish, then click an empty counter to place it. ${s.dia >= ALQUIMIA_DESDE ? 'Other drinks are brewed at an Alchemy table (Workshop).' : 'Cooking it yourself is cheaper.'}</p>`
+    return botao(`comida-${r.id}`, r.nome, icone(r.icone), r.dia <= s.dia && (r.fornalha || soAlquimia(r)) ? r.custo : precoPronto(r), trava, r.porcoes) // feito em casa: mostra o custo dos ingredientes, não um preço de compra
+  }).join('')}</div><p class="muted small">Pick a dish, then click an empty counter to place it. ${s.dia >= ALQUIMIA_DESDE ? 'Other drinks are brewed at an Alchemy table (Workshop).' : ''}</p>`
   abrir(`<h2 class="painel-titulo">Shop · ${s.ouro}g</h2>
     <div class="abas" role="tablist">${ABAS.map(([id, nome]) => `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaLoja}">${nome}</button>`).join('')}</div>
     ${corpo}`, acoes)
@@ -513,8 +541,9 @@ let abaRapida = 0, rapidaVista = ''
 type ItemRapido = { nome: string; g: Grid; preco: number; trava?: string; faz: () => void }
 function itensRapidos(): ItemRapido[] {
   const aba = ABAS_RAPIDA[abaRapida][0]
-  if (aba === 'moveis' || aba === 'oficina') return itensDa(aba).filter((it) => !it.trava).map((it) => ({ nome: it.nome, g: it.g, preco: it.preco, faz: () => segura({ ...it.peca }, it.preco) }))
-  return RECEITAS.filter((r) => r.id !== 'maca' && !soAlquimia(r) && r.dia <= s.dia).slice(0, 5).map((r) => ({ nome: `${r.nome} ×${r.porcoes}`, g: icone(r.icone), preco: precoPronto(r), faz: () => ((balcaoAlvo = undefined), colocar(r)) }))
+  if (aba === 'moveis' || aba === 'oficina') return itensDa(aba).map((it) => ({ nome: it.nome, g: it.g, preco: it.preco, trava: it.trava, faz: () => segura({ ...it.peca }, it.preco) })) // trancado aparece apagado, com o dia em que abre
+  return RECEITAS.filter((r) => r.id !== 'maca' && !soAlquimia(r) && !r.fornalha).sort((a, b) => Number(a.dia > s.dia) - Number(b.dia > s.dia)).slice(0, 5) // liberados primeiro, os trancados completam os 5
+    .map((r) => ({ nome: `${r.nome} ×${r.porcoes}`, g: icone(r.icone), preco: precoPronto(r), trava: r.dia > s.dia ? travaDia(r.dia) : undefined, faz: () => ((balcaoAlvo = undefined), colocar(r)) }))
 }
 /** Redesenha só quando algo visível mudou (ouro, categoria, fama, peças). */
 function rapida() {
@@ -522,7 +551,7 @@ function rapida() {
   if (chave === rapidaVista) return
   rapidaVista = chave
   $('rapida').innerHTML = `<button class="rapida-aba" data-r="aba" title="Change category (Q)"><span class="rapida-q"><i data-r="ant" aria-label="Previous category">◂</i><kbd>Q</kbd><i data-r="prox" aria-label="Next category">▸</i></span><small>${ABAS_RAPIDA[abaRapida][1]}</small></button>
-    ${itens.map((it, k) => `<button class="btn rapida-slot" data-r="${k}" title="${it.trava ?? `${it.nome} · ${it.preco}g (${k + 1})`}" ${it.trava || it.preco > s.ouro ? 'disabled' : ''}><kbd class="rapida-num">${k + 1}</kbd>${svg(it.g, 24)}<span>${it.preco}g</span></button>`).join('')}
+    ${itens.map((it, k) => `<button class="btn rapida-slot${it.trava ? ' trancado' : ''}" data-r="${k}" title="${it.trava ? `${it.nome} · ${it.trava}` : `${it.nome} · ${it.preco}g (${k + 1})`}" ${it.trava || it.preco > s.ouro ? 'disabled' : ''}><kbd class="rapida-num">${k + 1}</kbd>${svg(it.g, 24)}<span>${it.trava ? it.trava.replace('From day', 'Day') : `${it.preco}g`}</span></button>`).join('')}
     ${'<span class="rapida-slot vazio" aria-hidden="true"></span>'.repeat(Math.max(0, 5 - itens.length))}` // sempre 5 slots: a coluna não muda de tamanho no Q
 }
 const trocaRapida = (passo = 1) => ((abaRapida = (abaRapida + passo + ABAS_RAPIDA.length) % ABAS_RAPIDA.length), rapida())
@@ -565,7 +594,7 @@ let colocando: Receita | undefined
 const balcoesVazios = () => indices('balcao').filter((b) => !vivo[b].prato)
 function colocar(r: Receita) {
   if (s.ouro < precoPronto(r)) return som.erro()
-  if (!balcoesVazios().length) return som.erro(), avisar('No empty counter: buy one in Furniture.')
+  if (!balcoesVazios().length) return som.erro(), avisar('No empty counter: buy one in Workshop.')
   colocando = r
   modal.hidden = true
   const b = balcaoAlvo
@@ -578,7 +607,7 @@ function colocaEm(x: number, y: number) {
   colocando = undefined
   const b = balcoesVazios().find((b) => dentro([x, y], caixaDe(b)))
   if (b === undefined) return avisar('Cancelled.')
-  s.ouro -= precoPronto(r)
+  gasta(precoPronto(r))
   vivo[b].prato = { receita: r, porcoes: r.porcoes }
   if (r === especialHoje()) hoje.barraca = true
   som.moeda()
@@ -660,13 +689,16 @@ const CANDIDATOS = ANOES.filter((a) => a.empregado)
 type Estoque = { tipo: 'repor'; b: number } | { tipo: 'encomenda'; est: number; r: Receita } | { tipo: 'entrega'; est: number }
 type Ajudante = Ator & { lembra?: Map<number, Receita>; estoque?: Estoque; roubado?: number; quem: Anao; funcao: Funcao; alvo?: { tipo: 'mancha' | 'pegada'; ponto: Ponto } | { tipo: 'mesa'; cadeira: number } | { tipo: 'palco'; k: Palco }; preparo?: number; trabalho: number } // preparo: estação que o cozinheiro vai preparar
 const ajudantes: Ajudante[] = []
-const novoAjudante = (id: string, funcao: Funcao): Ajudante => ({ quem: ANOES.find((a) => a.id === id)!, funcao, x: 196, y: 116, rota: [], trabalho: 0 })
+const INICIO_AJUDANTE: Ponto = [196, 116] // logo depois da porta, área sempre liberada
+const novoAjudante = (id: string, funcao: Funcao): Ajudante => ({ quem: ANOES.find((a) => a.id === id)!, funcao, x: INICIO_AJUDANTE[0], y: INICIO_AJUDANTE[1], rota: [], trabalho: 0 })
+/** Lugar de espera: o escolhido pelo jogador se ainda estiver em chão liberado, senão o padrão encostado na parede. */
+const casaDe = (f: Funcao) => { const c = s.casas[f]; return c && corpoLivre(c[0], c[1], s.areas) ? c : casaPadrao(f) }
 for (const [f, id] of Object.entries(s.equipe) as [Funcao, string][]) { if (CANDIDATOS.some((c) => c.id === id)) ajudantes.push(novoAjudante(id, f)); else delete s.equipe[f] } // save com ajudante que não existe mais: vaga livre
 const tipoDe = (a: Ajudante) => EMPREGADOS[a.quem.empregado!.tipo]
 /** Sem lugar escolhido: espera encostado na parede de cima, livre de móveis (pela esquerda, longe do canto da direita que fica sob os botões do topo; quem recolhe fica logo ao lado de quem limpa). */
 function casaPadrao(f: Funcao): Ponto | undefined {
   const xs = Array.from({ length: 34 }, (_, k) => 188 + k * 8), y = 46
-  const ok = (x: number) => (areaEm(x, y) < 0 || aberta(x, y)) && !s.pecas.some((_, i) => { const [x0, y0, x1, y1] = caixaDe(i); return x >= x0 - 14 && x <= x1 + 14 && y >= y0 - 2 && y <= y1 + 14 }) // folga larga: a comida e o número do balcão sobem por cima de quem fica logo atrás
+  const ok = (x: number) => corpoLivre(x, y, s.areas) && !s.pecas.some((_, i) => { const [x0, y0, x1, y1] = caixaDe(i); return x >= x0 - 14 && x <= x1 + 14 && y >= y0 - 2 && y <= y1 + 14 }) // folga larga: a comida e o número do balcão sobem por cima de quem fica logo atrás
   // um ao lado do outro, na ordem limpeza, coleta, cozinha
   let x: number | undefined, antes = -Infinity
   for (const g of ['limpeza', 'coleta', 'cozinha', 'estoque'] as Funcao[]) { x = xs.find((x) => ok(x) && x >= antes + 16); if (g === f || x === undefined) break; antes = x }
@@ -683,7 +715,7 @@ function cozinha2(a: Ajudante, dt: number) {
     const nossa = (i: number) => vivo[i].espera && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'alquimia' && t.peca === i)
     const i = s.pecas.map((_, i) => i).filter((i) => comPreparo(i) && nossa(i)).sort((p, q) => Math.hypot(s.pecas[p].x - a.x, s.pecas[p].y - a.y) - Math.hypot(s.pecas[q].x - a.x, s.pecas[q].y - a.y))[0]
     if (i === undefined) {
-      const casa = s.casas.cozinha ?? casaPadrao('cozinha')
+      const casa = casaDe('cozinha')
       if (casa && !a.rota.length && !('ate' in a.rota) && Math.hypot(casa[0] - a.x, casa[1] - a.y) > 4) a.rota = rota([a.x, a.y], casa)
       return void anda(a, 40 * dt)
     }
@@ -726,7 +758,7 @@ function fornece(a: Ajudante, dt: number) {
       if (est !== undefined && s.ouro >= r.custo) { a.estoque = { tipo: 'encomenda', est, r }; break }
     }
     if (!a.estoque) {
-      const casa = s.casas.estoque ?? casaPadrao('estoque')
+      const casa = casaDe('estoque')
       if (casa && !a.rota.length && !('ate' in a.rota) && Math.hypot(casa[0] - a.x, casa[1] - a.y) > 4) a.rota = rota([a.x, a.y], casa)
       return void anda(a, 40 * dt)
     }
@@ -741,7 +773,7 @@ function fornece(a: Ajudante, dt: number) {
     if (!r) return
     const n = Math.min(r.porcoes, MAX_BALCAO - (pr?.porcoes ?? 0)), preco = Math.ceil((precoPronto(r) * n) / r.porcoes * (goblin ? 1.3 : 1)) // goblin embolsa o troco
     if (!n || s.ouro < preco) return
-    s.ouro -= preco
+    gasta(preco)
     if (pr) pr.porcoes += n
     else vivo[e.b].prato = { receita: r, porcoes: n } // ficou vazio na frente dele: põe de novo
     som.moeda()
@@ -758,12 +790,13 @@ function fornece(a: Ajudante, dt: number) {
     return
   }
   if (!v || v.receita || v.espera || s.ouro < e.r.custo) return
-  s.ouro -= e.r.custo
+  gasta(e.r.custo)
   v.espera = e.r
-  if (!temCozinheiro()) limpezas.push({ tipo: 'alquimia', peca: e.est }) // sem cozinheiro, o Henridu prepara
+  if (!temCozinheiro()) enfileira(limpezas, { tipo: 'alquimia', peca: e.est }) // sem cozinheiro, o Henridu prepara
   flutua(`${temCozinheiro() ? 'Cook' : 'Henridu'}, make ${e.r.nome}!`, p.x, p.y - 30, '#ffd23b')
 }
 function trabalha(a: Ajudante, dt: number) {
+  if (!corpoLivre(a.x, a.y, s.areas, 0)) [a.x, a.y] = INICIO_AJUDANTE, a.rota = [] // pé dentro de área trancada (só o pé: andando rente à borda é normal): volta para a entrada
   if (a.funcao === 'cozinha') return cozinha2(a, dt)
   if (a.funcao === 'estoque') return fornece(a, dt)
   const k = a.funcao === 'limpeza' ? tipoDe(a).limpeza : tipoDe(a).coleta
@@ -783,7 +816,7 @@ function trabalha(a: Ajudante, dt: number) {
       a.alvo = perto([...mesas.map((ci) => ({ tipo: 'mesa' as const, cadeira: ci })), ...palcos.map((k) => ({ tipo: 'palco' as const, k }))], ondeE)
     }
     if (!a.alvo) { // sem serviço: volta para o lugar de espera (se tiver um) e fica por ali
-      const casa = s.casas[a.funcao] ?? casaPadrao(a.funcao)
+      const casa = casaDe(a.funcao)
       if (casa && !a.rota.length && !('ate' in a.rota) && Math.hypot(casa[0] - a.x, casa[1] - a.y) > 4) a.rota = rota([a.x, a.y], casa)
       return void anda(a, 40 * dt)
     }
@@ -815,7 +848,7 @@ function trabalha(a: Ajudante, dt: number) {
     if (i >= 0) lista.splice(i, 1), som.limpa(), explode(alvo.ponto[0], alvo.ponto[1], 8, AGUA, 25)
   }
 }
-const salarios = () => ajudantes.reduce((n, a) => n + tipoDe(a).salario, 0) + artistasNoPalco().reduce((n, a) => n + a.cache, 0)
+const salarios = () => ajudantes.reduce((n, a) => n + (s.gratis ? 0 : tipoDe(a).salario), 0) + artistasNoPalco().reduce((n, a) => n + a.cache, 0)
 
 // ---------------------------------------------------------------- entretenimento (dia 16): um artista em cada palco; quanto mais graça, mais os anões compram de novo
 type Artista = { id: string; palco: Palco; nome: string; tipo: string; desc: string; cache: number; graca: number | 'sorte'; g: () => Grid; vip?: string }
@@ -866,7 +899,7 @@ function painelPalco(k: Palco) {
       else s.artistas[k] = a.id, som.moeda(), avisar(`${a.nome} is on stage!`)
       painelPalco(k)
     }
-    return `<button class="btn produto${meu ? ' contratado' : ''}" data-a="${a.id}"><span class="produto-info"><b>${a.nome}</b><span class="muted">${a.tipo}</span>${meu ? '<span class="muted">Hired</span>' : ''}</span><span class="produto-preco">${a.cache}g/day</span>${svg(a.g(), 24)}<span class="produto-nota">${a.desc}</span></button>`
+    return `<button class="btn produto${meu ? ' contratado' : ''}" data-a="${a.id}"><span class="produto-info"><b title="${a.nome}">${nomeCurto(a.nome)}</b><span class="muted">${a.tipo}</span>${meu ? '<span class="muted">Hired</span>' : ''}</span><span class="produto-preco">${a.cache}g/day</span>${svg(a.g(), 24)}<span class="produto-nota">${a.desc}</span></button>`
   }).join('')
   abrir(`<h2 class="painel-titulo">${pl.nome}</h2><div class="lista">${cartoes}</div>
     <p class="muted small">One performer per stage, paid at the end of each day. A better show makes guests order again and tip more.</p>`, acoes)
@@ -874,7 +907,7 @@ function painelPalco(k: Palco) {
 let abaEquipe: Funcao = 'limpeza'
 /** Abas do painel: duas funções abertas e duas trancadas, para funções futuras. */
 const ABAS_EQUIPE: [string, string, string][] = [['limpeza', 'Cleaning', 'Mops spills and footprints'], ['coleta', 'Collecting', 'Picks up tips and empty dishes'], ['cozinha', 'Cooking', 'Prepares at the Furnace and the Alchemy table'], ['estoque', 'Supply', 'Restocks counters that are running low']]
-const abaAberta = (id: string) => id === 'limpeza' || id === 'coleta' || (id === 'cozinha' && s.dia >= FORNALHA_DESDE) || (id === 'estoque' && s.dia >= ESTOQUE_DESDE)
+const abaAberta = (id: string) => s.gratis || id === 'limpeza' || id === 'coleta' || (id === 'cozinha' && s.dia >= FORNALHA_DESDE) || (id === 'estoque' && s.dia >= ESTOQUE_DESDE)
 function equipe() {
   const acoes: Record<string, () => void> = {}
   if (!abaAberta(abaEquipe)) abaEquipe = 'limpeza'
@@ -887,20 +920,51 @@ function equipe() {
       const i = ajudantes.findIndex((a) => a.funcao === funcao)
       if (i >= 0) ajudantes.splice(i, 1)
       if (meu) delete s.equipe[funcao], avisar(`${c.nome} was dismissed.`)
-      if (meu && funcao === 'cozinha') s.pecas.forEach((_, i) => { if (comPreparo(i) && vivo[i].espera && !limpezas.some((t) => t.tipo === 'alquimia' && t.peca === i)) limpezas.push({ tipo: 'alquimia', peca: i }) }) // o que ficou para preparar volta para o Henridu
+      if (meu && funcao === 'cozinha') s.pecas.forEach((_, i) => { if (comPreparo(i) && vivo[i].espera && !limpezas.some((t) => t.tipo === 'alquimia' && t.peca === i)) enfileira(limpezas, { tipo: 'alquimia', peca: i }) }) // o que ficou para preparar volta para o Henridu
       else s.equipe[funcao] = c.id, ajudantes.push(novoAjudante(c.id, funcao)), som.moeda(), avisar(`${c.nome} is hired!`)
       equipe()
     }
-    return `<button class="btn produto${meu ? ' contratado' : outra ? ' trancado' : ''}" data-a="${c.id}" ${outra ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${t.nome}</span>${meu ? '<span class="muted">Hired</span>' : outra ? `<span class="muted">Already ${outra === 'limpeza' ? 'cleaning' : outra === 'coleta' ? 'collecting' : outra === 'cozinha' ? 'cooking' : 'supplying'}</span>` : ''}</span><span class="produto-preco">${t.salario}g/day</span>${svg(rosto(c, 'feliz'), 24)}<span class="produto-nota">${desc}</span></button>`
+    return `<button class="btn produto${meu ? ' contratado' : outra ? ' trancado' : ''}" data-a="${c.id}" ${outra ? 'disabled' : ''}><span class="produto-info"><b title="${c.nome}">${nomeCurto(c.nome)}</b><span class="muted">${t.nome}</span>${meu ? '<span class="muted">Hired</span>' : outra ? `<span class="muted">Already ${outra === 'limpeza' ? 'cleaning' : outra === 'coleta' ? 'collecting' : outra === 'cozinha' ? 'cooking' : 'supplying'}</span>` : ''}</span><span class="produto-preco">${s.gratis ? 'Free' : `${t.salario}g/day`}</span>${svg(rosto(c, 'feliz'), 24)}<span class="produto-nota">${desc}</span></button>`
   }).join('')}</div>`
   abrir(`<h2 class="painel-titulo">Staff</h2>
     <div class="abas" role="tablist">${ABAS_EQUIPE.map(([id, nome]) => abaAberta(id)
       ? `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaEquipe}">${nome}</button>`
       : `<button class="btn trancado" role="tab" disabled title="Unlocks on day ${id === 'estoque' ? ESTOQUE_DESDE : FORNALHA_DESDE}">${nome}</button>`).join('')}</div>
     ${secao(abaEquipe, ABAS_EQUIPE.find(([id]) => id === abaEquipe)![2])}
-    <p class="muted small">Each one does only one job. Wages are paid at the end of each day. Not hired, they still come in as guests.</p>`, acoes)
+    <p class="muted small">Each one does only one job. ${s.gratis ? 'Cheat on: no wages.' : 'Wages are paid at the end of each day.'} Not hired, they still come in as guests.</p>`, acoes)
 }
-$('equipe').addEventListener('click', () => equipe())
+$('equipe').addEventListener('click', () => (s.dia < EMPREGADOS_DESDE && !s.gratis ? (som.erro(), avisar(`Staff unlocks on day ${EMPREGADOS_DESDE}: hire helpers to clean, collect, cook and restock.`)) : equipe()))
+$('financas').addEventListener('click', () => financas())
+
+// ---------------------------------------------------------------- finanças: relatório dos dias fechados
+/** Barras de um valor por dia (os últimos 14): verde para cima, vermelho quando negativo; `b` empilha uma segunda série em vermelho. */
+function barras(h: DiaFechado[], a: (d: DiaFechado) => number, b?: (d: DiaFechado) => number) {
+  const dias = h.slice(-14), topo = Math.max(1, ...dias.map((d) => Math.abs(a(d)) + (b ? b(d) : 0)))
+  return `<div class="fin-barras">${dias.map((d) => {
+    const va = a(d), vb = b ? b(d) : 0, pct = (v: number) => `${Math.round((Math.abs(v) / topo) * 100)}%`
+    return `<div class="fin-coluna" title="Day ${d.dia}: ${va}${b ? ` / ${vb}` : ''}"><div class="fin-pilha">${b ? `<i class="fin-b" style="height:${pct(vb)}"></i>` : ''}<i class="${va < 0 ? 'fin-neg' : 'fin-a'}" style="height:${pct(va)}"></i></div><small>${d.dia}</small></div>`
+  }).join('')}</div>`
+}
+function financas() {
+  const h = s.historico, t = totaisHistorico(h)
+  const cartao = (rotulo: string, valor: string, cls = '') => `<div class="dia-cartao fin-cartao"><span>${rotulo}</span><b class="dia-valor ${cls}">${valor}</b></div>`
+  const linhas = [...h].reverse().map((d) => `<tr><td>${d.dia}</td><td>${d.vendas + d.gorjetas}g</td><td class="vermelho">${d.custos + d.salarios}g</td><td class="${d.lucro < 0 ? 'vermelho' : 'ouro'}">${d.lucro}g</td><td>${d.gorjetas}g</td><td>${d.servidos}</td><td class="vermelho">${d.bravos}</td><td>${d.nota ?? '-'}</td></tr>`).join('')
+  abrir(`<h2 class="painel-titulo">Finances</h2>${!h.length ? '<p class="muted">Reports start when your next day closes.</p>' : `
+    <div class="dia-grade fin-grade">
+      ${cartao('Total profit', `${t.lucro}g`, t.lucro < 0 ? 'vermelho' : '')}
+      ${cartao('Tips', `${t.gorjetas}g`)}
+      ${cartao('Served', String(t.servidos))}
+      ${cartao('Left hungry', String(t.bravos), 'vermelho')}
+      ${cartao('Best day', t.melhor ? `Day ${t.melhor.dia} · ${t.melhor.lucro}g` : '-')}
+      ${cartao('Avg rating', t.nota === null ? '-' : t.nota.toFixed(1))}
+    </div>
+    <h3 class="fin-titulo">Profit by day</h3>${barras(h, (d) => d.lucro)}
+    <h3 class="fin-titulo">Guests by day <small class="muted">served · <span class="vermelho">left hungry</span></small></h3>${barras(h, (d) => d.servidos, (d) => d.bravos)}
+    <h3 class="fin-titulo">Tips by day</h3>${barras(h, (d) => d.gorjetas)}
+    <h3 class="fin-titulo">Every day</h3>
+    <table class="fin-tabela"><thead><tr><th>Day</th><th>Earned</th><th>Costs</th><th>Profit</th><th>Tips</th><th>Served</th><th>Hungry</th><th>Rating</th></tr></thead><tbody>${linhas}</tbody></table>`}`)
+  if (h.length) caixa.classList.add('loja-painel') // com relatório: painel alto que rola, como a loja; vazio fica pequeno
+}
 
 function resumo() {
   fimDoDia = true
@@ -911,6 +975,8 @@ function resumo() {
   if (total > s.recorde) s.recorde = total
   const pago = Math.min(s.ouro, salarios()) // salário do dia
   s.ouro -= pago
+  const dia = contaDoDia({ vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago })
+  s.historico = [...s.historico.filter((d) => d.dia !== s.dia), { dia: s.dia, vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago, lucro: dia.lucro, servidos: hoje.servidos, bravos: hoje.bravos, vips: hoje.vips, nota: hoje.avaliados ? Math.round(media * 10) / 10 : null, fama: famaAgora() }] // vai para o save junto com o dia fechado
   const conta = (v: number, cls = 'ouro') => `<b class="${cls}" data-n="${v}">0</b>`
   const cartao = (g: Grid, rotulo: string, valor: string) => `<div class="dia-cartao">${svg(g, 24)}<span>${rotulo}</span><b class="dia-valor">${valor}</b></div>`
   // o que destrava amanhã, cada um com o seu sprite
@@ -918,15 +984,16 @@ function resumo() {
     ...novas.map((r) => `<span class="dia-novo">${svg(icone(r.icone), 24)}${r.nome}</span>`),
     ...(s.dia + 1 === ALQUIMIA_DESDE ? [`<span class="dia-novo">${svg(GRADES.alquimia, 24)}Alchemy table</span>`] : []),
     ...(s.dia + 1 === FORNALHA_DESDE ? [`<span class="dia-novo">${svg(FORNALHA_G, 24)}Furnace</span>`] : []),
+    ...novidades(s.dia + 1, GOBLIN_CLIENTE_DESDE).map((n) => `<span class="dia-novo">${svg(NOVIDADE[n][1], 24)}${NOVIDADE[n][0]}</span>`),
   ]
   abrir(`<h2 class="painel-titulo">Day ${s.dia} closed</h2>
     <p class="estrelas" aria-label="Day rating ${media.toFixed(1)} of 5">${[0, 1, 2, 3, 4].map((k) => `<span class="${k < n ? 'ganhou' : ''}" style="animation-delay:${0.3 + k * 0.35}s">${svg(ESTRELA, 32)}</span>`).join('')}</p>
     <p class="nota-dia">Day rating: <b>${hoje.avaliados ? media.toFixed(1) : '-'}</b> / 5</p>
     <div class="dia-grade">
-      ${cartao(PEPITA, 'Gold earned', `${conta(total, '')}g`)}
-      ${cartao(rosto(COMUNS[0], 'feliz'), 'Served', `${conta(hoje.servidos, '')}${s.dia >= VIP_DESDE ? ` <small>(${conta(hoje.vips, '')} VIP)</small>` : ''}`)}
+      ${cartao(PEPITA, 'Profit', `<small>${conta(dia.ganho, '')} - ${conta(dia.custo, 'vermelho')} =</small> ${conta(dia.lucro, dia.lucro < 0 ? 'vermelho' : '')}g`)}
+      ${cartao(rosto(COMUNS[0], 'feliz'), 'Served', `${conta(hoje.servidos, '')}${hoje.vips ? ` <small>(${conta(hoje.vips, '')} VIP)</small>` : ''}`)}
     </div>
-    <p class="dia-linha">Left hungry ${conta(hoje.bravos, 'vermelho')}${s.dia >= GORJETA_DESDE ? ` · Sales ${conta(hoje.vendas, '')}g · Tips ${conta(hoje.gorjetas, '')}g` : ''} ${pago ? ` · Wages -${pago}g` : ''} · Fame <b>${famaAgora()}%</b></p>
+    <p class="dia-linha">Left hungry ${conta(hoje.bravos, 'vermelho')}${s.dia >= GORJETA_DESDE ? ` · Sales ${conta(hoje.vendas, '')}g · Tips ${conta(hoje.gorjetas, '')}g` : ''}${hoje.custos ? ` · Food -${hoje.custos}g` : ''}${pago ? ` · Wages -${pago}g` : ''} · Fame <b>${famaAgora()}%</b></p>
     ${destrava.length ? `<div class="dia-amanha"><span class="muted">Unlocks tomorrow</span><div>${destrava.join('')}</div></div>` : ''}
     <div class="linha"><button class="btn btn-gold" data-a="abrir">Open day ${s.dia + 1}</button></div>`, {
     abrir: () => {
@@ -948,7 +1015,7 @@ function resumo() {
       if (s.dia === CHUVA_DESDE) dica('chuva', 'Rain can bring muddy footprints. Click each footprint and Henridu will clean it.', CHUVA_DESDE)
       if (especialHoje()) avisar(`A stall is on the street selling ${especialHoje()!.nome}, a special famous guests love!`)
       relogio = chegada = 0
-      hoje = { servidos: 0, bravos: 0, vendas: 0, gorjetas: 0, vips: 0, chegaram: 0, exp: 0, avaliados: 0, barraca: false }
+      hoje = { servidos: 0, bravos: 0, vendas: 0, gorjetas: 0, custos: 0, vips: 0, chegaram: 0, exp: 0, avaliados: 0, barraca: false }
       fimDoDia = false
       modal.hidden = true
     },
@@ -972,7 +1039,7 @@ const COMUNS = ANOES.filter((a) => !VIPS.includes(a.id))
 /** O prato favorito de cada anão comum: ele espera pelo prato favorito e só come ele. */
 const GOSTO = gostos(COMUNS.map((a) => a.id))
 const gostosDe = (a: Anao) => (Object.values(s.equipe).includes(a.id) || (deFora(a) && s.dia < GOBLIN_CLIENTE_DESDE) ? [] : // contratado não vem como freguês; goblin, troll, kobold e elfo só do dia 20
-   RECEITAS.filter((r) => GOSTO[a.id].includes(r.id))) // contratado não vem mais como freguês
+   pratosDe(GOSTO[a.id])) // contratado não vem mais como freguês; pratos da fornalha valem para todos
 const sentado = (ci: number): Ponto => [s.pecas[ci].x, s.pecas[ci].y - 2]
 /** Porções já prometidas a quem está indo buscar nesse balcão: ainda estão lá, mas ninguém mais conta com elas. */
 const reservas = (b: number) => clientes.filter((o) => o.estado === 'buscando' && o.balcao === b).length
@@ -1010,14 +1077,22 @@ function esperaEm(c: Cliente): Ponto | undefined {
   const pontos: Ponto[] = []
   for (let y = 52; y <= 180; y += 24) for (let x = 196; x <= 452; x += 20) {
     const p: Ponto = [x, y]
-    if (!aberta(x, y) || naCaixa(p, PORTA, 20, 20)) continue
+    if (!aberta(x, y) || naCaixa(p, PORTA, 40, 30) || naCaixa(p, [PORTA[0], PORTA[1] + 30], 40, 30)) continue // longe da porta: quem espera ali tampa a entrada
     if (colado(p)) continue
     if (reservadas.some(([px, py]) => Math.abs(x - px) < 20 && Math.abs(y - py) < 24)) continue
     pontos.push(p)
   }
   const b = indices('balcao')[0], junto = c.grupo?.find((o) => o !== c && o.vaga)?.vaga // grupo espera colado: perto de quem já tem lugar
   const origem: Ponto = junto ?? (b === undefined ? PORTA : [s.pecas[b].x, s.pecas[b].y + 34])
-  pontos.sort((a, b) => Math.hypot(a[0] - origem[0], a[1] - origem[1]) - Math.hypot(b[0] - origem[0], b[1] - origem[1]))
+  // fora do corredor: longe da frente dos balcões e encostado em parede ou móvel (o meio do salão é passagem)
+  const frentes = indices('balcao').map((i): Ponto => [s.pecas[i].x, s.pecas[i].y + 18])
+  const custo = (p: Ponto) => custoVaga({
+    distancia: junto ? Math.hypot(p[0] - origem[0], p[1] - origem[1]) : Math.hypot(p[0] - origem[0], p[1] - origem[1]) / 2, // grupo fica colado; sozinho aceita andar mais para sair do caminho
+    frenteBalcao: frentes.some(([fx, fy]) => Math.abs(p[0] - fx) < 22 && Math.abs(p[1] - fy) < 26),
+    encostado: p[0] - SALAO[0] < 24 || SALAO[2] - p[0] < 24 || p[1] - SALAO[1] < 28 || SALAO[3] - p[1] < 24
+      || s.pecas.some((_, i) => { const [x0, y0, x1, y1] = caixaDe(i); return p[0] >= x0 - 18 && p[0] <= x1 + 18 && p[1] >= y0 - 10 && p[1] <= y1 + 22 }),
+  })
+  pontos.sort((a, b) => custo(a) - custo(b))
   return (c.vaga = pontos[0])
 }
 /** n cadeiras livres numa mesma mesa (mesas encostadas contam como uma), sem gente do outro público. */
@@ -1120,8 +1195,9 @@ function busca(c: Cliente) {
 }
 
 /** Sai com fome: cara feia, conta em "left hungry" e vai embora com nota 0. `sat`: quanto derruba a satisfação. */
-function vaiEmboraBravo(c: Cliente, txt: string, sat = 0) {
-  c.humor = c.emote = 'bravo'
+function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo') {
+  c.humor = 'bravo'
+  c.emote = balao
   c.emoteT = 2.5
   s.sat = Math.max(0, s.sat - sat)
   hoje.bravos++
@@ -1146,6 +1222,7 @@ function sair(c: Cliente, servido = false) {
   s.exp.n++
   hoje.exp += nota
   hoje.avaliados++
+  if (servido) c.emote = emoteDaNota(nota), c.emoteT = 2.5 // sai mostrando o que achou: coração, joinha, mais ou menos ou não gostou
   c.vaga = c.banco = undefined
   c.estado = 'saindo'
   if (c.cadeira >= 0) vivo[c.cadeira].cliente = undefined
@@ -1170,7 +1247,7 @@ function segueGrupo(c: Cliente) {
 }
 function cliente(c: Cliente, dt: number) {
   if (c.rota.length && !c.solto && segueGrupo(c)) return
-  if (c.rota.length) {
+  if (andando(c.rota)) { // rota impossível também entra aqui: anda() tenta de novo, senão o anão fica parado para sempre e o dia não fecha
     const [x0, y0] = [c.x, c.y], chegou = anda(c, 45 * dt)
     if (c.grupo?.[0] === c && c.rastro) { // líder deixa o rastro que os outros pisam (um ponto por px)
       const u = c.rastro.at(-1)
@@ -1186,7 +1263,7 @@ function cliente(c: Cliente, dt: number) {
       const pessoas = clientes.filter((o) => o !== c && o.estado !== 'saindo').length
       if (!c.grupo && c.cadeira < 0 && lotado(pessoas, assentos().length, s.dia)) {
         dica('lotado', 'Too many guests for your seats: newcomers turn back at the door. Unlock areas and add tables and chairs!', LOTACAO_DESDE)
-        return vaiEmboraBravo(c, 'No room!')
+        return vaiEmboraBravo(c, 'No room!', 0, 'lotado')
       }
     }
     if (!chegou) return
@@ -1222,9 +1299,7 @@ function cliente(c: Cliente, dt: number) {
       }
       c.estado = 'comendo'
       c.t = 0
-      c.humor = 'feliz'
-      c.emote = 'amor'
-      c.emoteT = 2
+      c.humor = 'feliz' // o balão vem na saída, pela nota da visita
       if (s.dia >= PUBLICO_DESDE && mesaDa(c.cadeira) >= 0) {
         const grupo = grupoMesa(mesaDa(c.cadeira))
         for (const outro of clientes) {
@@ -1240,7 +1315,7 @@ function cliente(c: Cliente, dt: number) {
       c.t = 0
       const emPe = clientes.filter((o) => o !== c && o.estado === 'esperando' && !o.rota.length).length
       const capataz = clientes.some((o) => o !== c && o.quem.id === 'torvik' && o.estado !== 'saindo') // ninguém quer parecer impaciente na frente do velho capataz
-      if (Math.random() < chanceDesistir(emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!') // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
+      if (Math.random() < chanceDesistir(emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!', 0, 'lotado') // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
     }
     if (c.estado === 'saindo') clientes.splice(clientes.indexOf(c), 1)
     return
@@ -1380,10 +1455,10 @@ function passo(dt: number) {
   if (fimDoDia || arrumando || vendendo || colocando || !modal.hidden) return // vender pausa como arrumar
   relogio += dt
   if (relogio < DIA && (chegada += dt) >= intervalo(famaAgora(), s.dia) / (s.chuva && s.dia > 4 ? 1.3 : 1) * (s.neve && !temLareira() ? NEVE_SEM_LAREIRA : 1)) chegada = 0, entra() // neve sem lareira: bem menos gente
-  for (const v of vivo) if (v.receita) {
+  for (const [i, v] of vivo.entries()) if (v.receita) {
     const antes = pronto(v)
     v.t += dt
-    if (!antes && pronto(v)) som.pronto()
+    if (!antes && pronto(v)) som.pronto(), flutua(`${v.receita.nome} ready!`, s.pecas[i].x, s.pecas[i].y - 30, '#6cdc4a') // aviso visível: senão estraga sem ninguém ver
   }
   for (const c of [...clientes]) cliente(c, dt)
   limpador(dt)
@@ -1393,7 +1468,29 @@ function passo(dt: number) {
   for (const c of clientes) if (c.rota.length && c.emoteT) c.emoteT = Math.max(0, c.emoteT - dt) // quem anda também esquece
   for (const t of textos) t.t += dt
   textos.splice(0, textos.length, ...textos.filter((t) => t.t < 1.2))
+  forcaFechar()
   if (relogio >= DIA && !clientes.length && !henridu.tarefa && !limpezas.length && henridu.mistura <= 0) resumo()
+}
+
+/** Rede de segurança do fim do dia: se algo prende um cliente (ou o Henridu), o dia fecha mesmo assim, sem travar para sempre. */
+function forcaFechar() {
+  const fase = fechamento(relogio)
+  if (fase === 2) for (const c of clientes) { // quem ainda come termina agora (conta como servido); o resto vai embora
+    if (c.estado === 'comendo') c.t = Math.max(c.t, COMER)
+    else if (c.estado !== 'saindo') vaiEmboraBravo(c, 'Closing time!')
+  }
+  if (fase < 3) return
+  for (const c of clientes) if (c.cadeira >= 0 && vivo[c.cadeira]?.cliente === c) vivo[c.cadeira].cliente = undefined
+  clientes.length = 0
+  for (const t of [henridu.tarefa, ...limpezas]) if (t?.tipo === 'alquimia' && vivo[t.peca]?.espera) { // preparo pago não se perde: começa direto
+    const v = vivo[t.peca]
+    v.receita = v.espera
+    v.espera = undefined
+    v.t = 0
+  }
+  limpezas.length = 0
+  henridu.tarefa = undefined
+  henridu.mistura = 0
 }
 
 // ---------------------------------------------------------------- cliques
@@ -1421,7 +1518,7 @@ function reabastece(b: number) {
       <span class="produto-preco">${n ? `${preco}g` : ''}</span>${svg(icone(r.icone), 24)}</button></div>`, {
     mais: () => {
       if (!vivo[b].prato || vivo[b].prato!.receita !== r || s.ouro < preco) return som.erro()
-      s.ouro -= preco
+      gasta(preco)
       vivo[b].prato!.porcoes += n
       som.moeda()
       modal.hidden = true // comprou: fecha o painel
@@ -1530,7 +1627,7 @@ canvas.addEventListener('pointerdown', (ev) => {
     const p = s.pecas[arrasto.i]
     ;[p.x, p.y] = [Math.round((x - arrasto.dx) / 4) * 4, Math.round((y - arrasto.dy) / 4) * 4]
     arrasto.ok = cabe(arrasto.i, [p.x, p.y])
-    if (!arrasto.ok) return som.erro(), avisar("It doesn't fit there")
+    if (!arrasto.ok) return som.erro(), avisar(porQueNao(arrasto.i, [p.x, p.y])!)
     const molde: Peca = { tipo: p.tipo, k: p.k, x: 0, y: 0 }
     solta()
     if (ev.shiftKey && s.pecas.at(-1) === p && p.pago !== undefined && molde.tipo !== 'palco') segura(molde, precoDe(molde)) // Shift: pagou e já pega outro igual (o palco é um de cada)
@@ -1583,7 +1680,7 @@ function soltaAjudante() {
 function larga() {
   const { a, de } = puxado!, p: Ponto = [Math.round(a.x), Math.round(a.y)]
   puxado = undefined
-  const chao = (mapa[Math.floor(p[1] / 16)]?.[Math.floor(p[0] / 16)] ?? '#') !== '#' && (areaEm(...p) < 0 || aberta(...p)) && pecaEm(p) === undefined
+  const chao = (mapa[Math.floor(p[1] / 16)]?.[Math.floor(p[0] / 16)] ?? '#') !== '#' && corpoLivre(p[0], p[1], s.areas) && pecaEm(p) === undefined
   if (!chao) return void ([a.x, a.y] = de), som.erro(), avisar("They can't wait there")
   s.casas[a.funcao] = p
   som.poe(), avisar(`${a.quem.nome.split(' ')[0]} will wait here`)
@@ -1595,7 +1692,8 @@ function solta() {
     const i = arrasto.i, preco = arrasto.novo, p = s.pecas[i], sai = arrasto.sai
     arrasto = undefined
     if (sai) modoArrumar(false)
-    if (!cabe(i, [p.x, p.y]) || s.ouro < preco) return tiraNova(i), som.erro(), avisar(s.ouro < preco ? 'Not enough gold' : "It doesn't fit there")
+    const motivo = porQueNao(i, [p.x, p.y])
+    if (motivo || s.ouro < preco) return tiraNova(i), som.erro(), avisar(s.ouro < preco ? 'Not enough gold' : motivo!)
     s.ouro -= preco
     p.pago = preco
     som.moeda()
@@ -1604,7 +1702,7 @@ function solta() {
   }
   const p = s.pecas[arrasto.i]
   const mexeu = p.x !== arrasto.de[0] || p.y !== arrasto.de[1]
-  if (!arrasto.ok) [p.x, p.y] = arrasto.de, som.erro(), avisar("It doesn't fit there")
+  if (!arrasto.ok) som.erro(), avisar(porQueNao(arrasto.i, [p.x, p.y]) ?? 'No room there'), [p.x, p.y] = arrasto.de
   else if (mexeu) som.poe(), explode(p.x, p.y, 6, POEIRA, 20), avisar('Placed!')
   arrasto = undefined
 }
@@ -1650,7 +1748,7 @@ function segura(nova: Peca, preco: number) {
   if (sai) modoArrumar(true, i)
   else escolhe(i)
   arrasto = { i, dx, dy, de: [p.x, p.y], ok: cabe(i, [p.x, p.y]), novo: preco, sai }
-  const nome = nova.tipo === 'decor' ? DECOR.find((d) => d.k === nova.k)!.nome : nova.k === 'bar' ? 'Bar' : nova.tipo === 'palco' ? PALCOS.find((pl) => pl.k === nova.k)!.nome : MOVEIS.find((m) => m.tipo === nova.tipo)!.nome
+  const nome = nomePeca(nova)
   avisar(`Click where the ${nome.toLowerCase()} goes (${preco}g on placing). Hold Shift to place more. Esc cancels.`)
 }
 function cancelaArrasto() {
@@ -1672,7 +1770,10 @@ function modoArrumar(liga: boolean, peca?: number) {
   escolhe(peca)
   if (!arrumando) for (const a of [...clientes, henridu]) if (a.rota.length) a.rota = rota([a.x, a.y], a.rota.at(-1)!, (a as { reto?: boolean }).reto) // móveis mudaram: refaz o caminho
 }
-$('arrumar').addEventListener('click', () => (vendendo && modoVender(false), modoArrumar(!arrumando)))
+/** Done com a peça comprada ainda vermelha (não cabe ali): não joga a compra fora, avisa e continua segurando. */
+const novaSemLugar = () => arrasto?.novo !== undefined && !cabe(arrasto.i, [s.pecas[arrasto.i].x, s.pecas[arrasto.i].y])
+const terminaArrumar = () => (novaSemLugar() ? (som.erro(), avisar(`${porQueNao(arrasto!.i, [s.pecas[arrasto!.i].x, s.pecas[arrasto!.i].y])}: click a free spot, or Esc to cancel`)) : modoArrumar(false))
+$('arrumar').addEventListener('click', () => (vendendo && modoVender(false), arrumando ? terminaArrumar() : modoArrumar(true)))
 
 // ---------------------------------------------------------------- vender e virar a peça escolhida
 let escolhida: number | undefined
@@ -1878,9 +1979,17 @@ const DIRECOES: Record<string, Ponto> = { a: [-1, 0], arrowleft: [-1, 0], d: [1,
 const teclas = new Set<string>()
 addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (k in DIRECOES && !arrumando && !(e.target as HTMLElement).closest?.('input')) teclas.add(k), e.preventDefault() }) // arrumando: câmera parada, as setas movem a peça
 addEventListener('keyup', (e) => teclas.delete(e.key.toLowerCase()))
-addEventListener('blur', () => teclas.clear())
+addEventListener('blur', () => ((teclas.clear()), (borda = 0)))
+/** Mouse parado na borda esquerda ou direita do canvas move a câmera (só mouse: no toque a câmera vem do arrasto). */
+let borda = 0
+canvas.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType !== 'mouse') return
+  const r = canvas.getBoundingClientRect()
+  borda = bordaCamera((ev.clientX - r.left) / r.width)
+})
+canvas.addEventListener('pointerleave', () => (borda = 0)) // em cima da loja rápida ou de um painel não rola
 function moveCamera(seg: number) {
-  let dx = 0, dy = 0
+  let dx = modal.hidden ? borda * 0.7 : 0, dy = 0 // pela borda anda um pouco mais devagar que pelo teclado
   for (const k of teclas) (dx += DIRECOES[k][0]), (dy += DIRECOES[k][1])
   cam.x = Math.min(MW - W, Math.max(0, cam.x + dx * 150 * seg))
   cam.y = Math.min(MH - H, Math.max(0, cam.y + dy * 150 * seg))
@@ -2004,6 +2113,11 @@ const EMOTES: Record<Emote, [string, string[]]> = {
   bravo: ['#e02a3a', ['r..r..r', '.r.r.r.', '..rrr..', 'rrr.rrr', '..rrr..', '.r.r.r.']],
   sono: ['#3a5aa8', ['rrrr...', '..r....', '.r..rrr', 'rrrr..r', '.....r.', '....rrr']],
   sozinho: ['#e02a3a', ['.rrrrr.', 'r.p.rrr', 'rpppr.r', 'r.rp.pr', 'rrr.ppr', '.rrrrr.']], // proibido grupo: gente (p) cortada pela faixa
+  joinha: ['#3a9a3a', ['...r...', '..rr...', 'rrrrrr.', 'rrrrrrr', 'rrrrrr.', 'rrrrr..']], // gostou (nota boa, não ótima)
+  meh: ['#c8902a', ['.rrrrr.', 'rr.r.rr', 'rrrrrrr', 'r.....r', 'rrrrrrr', '.rrrrr.']], // mais ou menos: boca reta
+  ruim: ['#8a3a2a', ['rrrrr..', 'rrrrrr.', 'rrrrrrr', 'rrrrrr.', '..rr...', '...r...']], // não gostou: joinha para baixo
+  lotado: ['#e02a3a', ['p.p.p.p', 'ppppppp', 'ppppppp', '.......', 'rrrrrrr', '.......']], // gente demais: multidão riscada
+  espera: ['#c8502a', ['rrrrrrr', '.r...r.', '..r.r..', '..r.r..', '.r.r.r.', 'rrrrrrr']], // ampulheta: a paciência está acabando
 }
 function emote(e: Emote, x: number, base: number) {
   const [cor, linhas] = EMOTES[e]
@@ -2062,7 +2176,7 @@ function quadro(agora: number) {
   for (const a of artistasNoPalco()) { // artista no tablado, pulando no ritmo; de vez em quando solta brilho, confete ou risada
     const p = s.pecas[palcoDe(a.palco)]
     objs.push([p.y + 0.05, () => desenha(a.g(), p.x, p.y - 6 - Math.abs(Math.round(Math.sin(tempo / 180) * 2)))])
-    if (gorjetaPalco[a.palco]) objs.push([p.y + 0.06, () => desenha(recorte(PEPITA), p.x + 9, p.y - 2)]) // moedas na beira do tablado
+    if (gorjetaPalco[a.palco]) objs.push([p.y + 0.06, () => desenha(recorte(MOEDAS), p.x + 9, p.y - 2)]) // moedas na beira do tablado
     if (relogio < DIA && !fimDoDia && Math.random() < 0.004 * Math.max(1, gracaDe(a))) {
       if (a.palco === 'piadas') flutua('Ha!', p.x + (Math.random() * 20 - 10), p.y - 28, '#ffd23b')
       else explode(p.x, p.y - 20, 6, a.palco === 'magia' ? OURO : CONFETE, 30)
@@ -2130,7 +2244,7 @@ function quadro(agora: number) {
     const [x, y] = pratoEm(ci)
     objs.push([(mi >= 0 ? s.pecas[mi].y : y) + 0.3, () => {
       const bob = Math.round(Math.sin(tempo / 200 + x) * 1.5)
-      desenha(recorte(resto.vip ? icone('d') : PEPITA), x + 1, y - 1 + bob)
+      desenha(recorte(resto.vip ? icone('d') : MOEDAS), x + 1, y - 1 + bob)
       if (resto.vip && Math.floor(tempo / 200) % 3 === 0) rect('#ffffff', x + 5, y - 11 + bob, 1, 1)
     }])
   }
@@ -2180,7 +2294,7 @@ function quadro(agora: number) {
   for (const c of clientes) {
     if (c.pedido) rect('#ffd23b', c.x - 2, c.y - 17, 5, 1), rect('#ffd23b', c.x - 2, c.y - 19, 1, 2), rect('#ffd23b', c.x, c.y - 19, 1, 2), rect('#ffd23b', c.x + 2, c.y - 19, 1, 2) // coroa na cabeça
     const espera = c.estado === 'esperando' && !c.rota.length
-    const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera && !c.pedido && c.t > PACIENCIA / 2 ? 'sono' : undefined // quem quer ficar sozinho mostra isso enquanto espera
+    const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera ? emoteDaEspera(c.t, c.pedido ? PACIENCIA_VIP : PACIENCIA) : undefined // quem quer ficar sozinho mostra isso enquanto espera
     const alto = Math.max(0, recorte(rosto(c.quem, 'neutro')).length - 16) // troll e elfo são mais altos: tudo sobe junto com a cabeça
     if (humor) emote(humor, c.x, c.y - (espera ? 28 : 19) - alto)
     if (!espera) continue
@@ -2239,7 +2353,7 @@ controles.forEach((b) => b.addEventListener('click', () => {
   marca()
 }))
 marca()
-// trapaças de teste: segurar O e P e apertar = (mais um dia) ou M (+1000 de ouro)
+// trapaças de teste: segurar O e P e apertar = (mais um dia), M (+1000 de ouro) ou E (equipe de graça, todas as abas)
 const seguradas = new Set<string>()
 addEventListener('keyup', (e) => seguradas.delete(e.key.toLowerCase()))
 addEventListener('blur', () => seguradas.clear())
@@ -2247,8 +2361,10 @@ addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase()
   seguradas.add(k)
   if (!seguradas.has('o') || !seguradas.has('p') || e.repeat) return
+  if (k === '=' || k === '+' || k === 'm' || k === 'e') e.stopImmediatePropagation() // não abre a loja (E) nem outro atalho
   if (k === '=' || k === '+') s.dia++, avisar(`Cheat: day ${s.dia}`), hud()
   if (k === 'm') s.ouro += 1000, som.moeda(), avisar('Cheat: +1000 gold'), hud()
+  if (k === 'e') s.gratis = true, avisar('Cheat: free staff'), hud(), equipe()
 })
 // atalhos: E loja, R arrumar, Espaço pausa/volta, Esc fecha a janela aberta ou abre a configuração
 let antesDaPausa = 1
@@ -2261,7 +2377,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return
   if (arrumando && !aberto) {
     if (k === ' ') return e.preventDefault(), solta()
-    if (k === 'enter') return e.preventDefault(), modoArrumar(false) // Enter = Done (confirma a peça e sai)
+    if (k === 'enter') return e.preventDefault(), terminaArrumar() // Enter = Done (confirma a peça e sai)
     if (k === 'escape') return e.preventDefault(), cancelaArrasto() || modoArrumar(false)
   }
   if (k === 'escape' && vendendo && !aberto) return e.preventDefault(), modoVender(false), avisar('Cancelled.')
