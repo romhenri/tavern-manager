@@ -2657,7 +2657,7 @@ function luzes(h: number) {
   escuridao(h)
   const cor = corLuz()
   if (!cor) return
-  // luz colorida, dia e noite: banha o salão e brilha em volta de cada lanterna e poste
+  // luz colorida, dia e noite: banha o salão e brilha em volta de cada lanterna e poste dos terrenos (os da rua não são da taverna)
   ctx.save()
   ctx.globalCompositeOperation = 'overlay'
   ctx.globalAlpha = 0.25
@@ -2673,7 +2673,6 @@ function luzes(h: number) {
     ctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
   LANTERNAS.forEach((x, k) => { if (aberta(x, 40)) brilho(x, 26, 44 + chama(k), 0.4) })
-  POSTES.forEach(([x, y], k) => brilho(x, y - 22, 40 + chama(k + 4), 0.4))
   for (const [x, y] of postesFazenda()) brilho(x, y - 10, 70, 0.4)
   ctx.restore()
 }
@@ -2905,10 +2904,10 @@ function chuvaNoAr() {
   ctx.fillStyle = '#a8c8ffa0'
   caindo(1020, (k) => [k * 0.7549 * TOTAL + tempo * 0.02, k * 0.5698 * ALTO + tempo * 0.3], (x, y) => ctx.fillRect(x, y, 1, 4))
 }
-function poste(x: number, y: number, acesa: boolean) {
+function poste(x: number, y: number, acesa: boolean, cor = '#ffd23b') {
   rect('#1b1410', x - 1, y - 20, 3, 20)
   rect('#1b1410', x - 4, y - 26, 9, 7)
-  rect(acesa ? corLuz() ?? '#ffd23b' : '#5a4e44', x - 3, y - 25, 7, 5)
+  rect(acesa ? cor : '#5a4e44', x - 3, y - 25, 7, 5)
 }
 
 /** Balão de humor: coração servido, raiva saindo com fome, sono esperando demais. */
@@ -3076,7 +3075,7 @@ function anexo(l: Lado) {
   const casais = uso === 'casais' // quartos: corredor em y 208, camas de y 226 a 304
   for (let k = 0; k < QUARTOS; k++) {
     const x = 208 + k * 56
-    rect(casais ? '#6a1c34' : '#3a5a4a', x + 6, 238, 44, 58), rect(casais ? '#8a2c48' : '#4c7460', x + 8, 240, 40, 54) // tapete
+    rect(cortina()?.C ?? (casais ? '#6a1c34' : '#3a5a4a'), x + 6, 238, 44, 58), rect(cortina()?.c ?? (casais ? '#8a2c48' : '#4c7460'), x + 8, 240, 40, 54) // tapete na cor dos palcos
     if (k) rect('#1b1410', x - 2, 224, 4, 80), rect('#6a5040', x - 1, 225, 2, 79)
     rect('#1b1410', x, 222, 18, 5), rect('#6a5040', x, 223, 17, 3), rect('#1b1410', x + 38, 222, 18, 5), rect('#6a5040', x + 39, 223, 17, 3) // parede com o vão da porta
     const cama = (cx: number, cy: number, w: number) => { rect('#1b1410', cx - w / 2 - 1, cy - 15, w + 2, 30), rect('#8c5a2c', cx - w / 2, cy - 14, w, 28), rect('#f4ecd8', cx - w / 2 + 1, cy - 12, w - 2, 7), rect(manta, cx - w / 2 + 1, cy - 4, w - 2, 16), rect(clara, cx - w / 2 + 1, cy - 4, w - 2, 2) }
@@ -3212,7 +3211,8 @@ function quadro(agora: number) {
   CASAS.forEach((c, k) => { for (const [g, x, y] of MOVEIS_CASA[k % MOVEIS_CASA.length]) objs.push([c.y * 16 + y, () => desenha(g, x - 80, c.y * 16 + y)]) })
   ARVORES.forEach(([x, y], k) => construido(x, y) || objs.push([y, () => ctx.drawImage(TRONCOS[k], x - 16, y - TRONCOS[k].height)]))
   for (const [k, [x, y]] of CANTEIROS) if (!construido(x, y)) objs.push([y, () => desenha(props[k], x, y)])
-  for (const [x, y] of [...POSTES, ...postesFazenda()]) objs.push([y, () => poste(x, y, acende(h))])
+  for (const [x, y] of POSTES) objs.push([y, () => poste(x, y, h >= ACENDE)])
+  for (const [x, y] of postesFazenda()) objs.push([y, () => poste(x, y, acende(h), corLuz())])
   const especial = especialHoje()
   if (especial) objs.push([BANCA[1], () => {
     desenha(arteTaverna.barraca, ...BANCA)
