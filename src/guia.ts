@@ -4,7 +4,7 @@ import './guia.css'
 import { ANOES, ARTISTAS_AJUDANTES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
 import { APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -276,6 +276,14 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('Q'), 32)}</em><span>Bar & Restaurant</span><p>Pick a second subtitle. The guests who come for them are split between the two.</p></div>
     </div>`,
+  [ANEXO_DESDE]: `<h2 class="painel-titulo">Build above and below</h2>
+    <div class="ciclo">
+      ${ANEXOS.filter((a) => a.lado === 'cima').map((a) => { const r = DOS_ANEXOS.find((x) => x.id === a.uso)!; return `<div>${svg(icone(r.icone), 40)}<span>${a.nome}, ${a.preco}g</span><p>${a.desc}. A batch of ${r.porcoes} every ${r.tempo}s, ${r.preco}g each. Click it when it is ready.</p></div>` }).join('<i>or</i>')}
+    </div>
+    <div class="ciclo">
+      ${ANEXOS.filter((a) => a.lado === 'baixo').map((a) => { const e = ESTADIA[a.uso as keyof typeof ESTADIA]; return `<div>${svg(a.uso === 'casais' ? icone('V') : props.k, 40)}<span>${a.nome}, ${a.preco}g</span><p>${a.desc}. ${QUARTOS} rooms, ${e.preco}g per guest for ${e.tempo}s.</p></div>` }).join('<i>or</i>')}
+    </div>
+    <p class="nota">One building on each side, and the choice is final. The rooms need the hall area at the bottom middle. Couples only come if you serve alcohol. More of them come while a show is on. Keep a counter free for the wine or the fish.</p>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `

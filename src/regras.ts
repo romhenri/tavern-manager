@@ -274,8 +274,8 @@ export function estrelas(o: { servidos: number; bravos: number }, dia: number) {
 /** Cada anão comum gosta de dois pratos: o primeiro em rodízio pelas receitas, o segundo meia lista adiante, então nunca repete. */
 const BASE_GOSTOS = RECEITAS.filter((r) => !r.fornalha) // pratos da fornalha ficam de fora: os favoritos de quem já existe não mudam
 export const gostos = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, [BASE_GOSTOS[i % BASE_GOSTOS.length].id, BASE_GOSTOS[(i + Math.ceil(BASE_GOSTOS.length / 2)) % BASE_GOSTOS.length].id]]))
-/** O que um freguês aceita comer: os favoritos dele e qualquer prato da fornalha (ninguém recusa um prato fino). */
-export const pratosDe = (favoritos: string[]) => RECEITAS.filter((r) => favoritos.includes(r.id) || r.fornalha)
+/** O que um freguês aceita comer: os favoritos dele, qualquer prato da fornalha e o que sai dos anexos (ninguém recusa um prato fino). */
+export const pratosDe = (favoritos: string[]): Receita[] => [...RECEITAS.filter((r) => favoritos.includes(r.id) || r.fornalha), ...DOS_ANEXOS]
 /** Limite diário cresce gradualmente após o tutorial e desaparece no dia 9. */
 export const maxClientes = (dia: number) => dia === 1 ? 2 : dia <= 8 ? 4 + dia * 2 : Infinity
 
@@ -296,6 +296,34 @@ export const AREAS_INICIAIS = [0, 1, 3, 4]
 export const EXPANSAO_DESDE = 10
 /** Preço da próxima área, dado quantas já foram compradas: 50, 100, 200, 400, 800. */
 export const precoArea = (compradas: number) => 50 * 2 ** compradas
+/** Anexos (dia 32): um prédio em cima da taverna (produz) e um embaixo (quartos). Cada lado aceita um uso só, para sempre. */
+export const ANEXO_DESDE = 32
+export type Lado = 'cima' | 'baixo'
+export type UsoAnexo = 'vinho' | 'peixe' | 'hospedagem' | 'casais'
+export type Anexo = { uso: UsoAnexo; t: number } // t: segundos de produção do lote atual (só em cima)
+/** O terreno de cada um, em tiles: colunas 12 a 27, encostado na parede da taverna. */
+export const TILES_ANEXO: Record<Lado, [number, number, number, number]> = { cima: [12, -7, 27, -1], baixo: [12, 13, 27, 19] }
+export const caixaAnexo = (l: Lado): [number, number, number, number] => { const [a, b, c, d] = TILES_ANEXO[l]; return [a * 16, b * 16, (c + 1) * 16, (d + 1) * 16] }
+export const ANEXOS: { uso: UsoAnexo; lado: Lado; nome: string; desc: string; preco: number }[] = [
+  { uso: 'vinho', lado: 'cima', nome: 'Winery', desc: 'Ferments grapes into expensive wine. Brings in drinkers', preco: 8000 },
+  { uso: 'peixe', lado: 'cima', nome: 'Fish farm', desc: 'Raises fish for your counters. Brings in food lovers', preco: 7000 },
+  { uso: 'hospedagem', lado: 'baixo', nome: 'Guest rooms', desc: 'Families eat, then pay for a long stay', preco: 4000 },
+  { uso: 'casais', lado: 'baixo', nome: 'Couples lounge', desc: 'Couples drink, then pay more for a short stay', preco: 5000 },
+]
+/** O que os prédios de cima produzem: `tempo` por lote, sem custo. Não se vende na loja nem é favorito de ninguém em especial: todos aceitam. */
+export const DOS_ANEXOS: Receita[] = [
+  { id: 'vinho', nome: 'Wine', icone: 'V', onde: 'barril', custo: 0, tempo: 40, porcoes: 8, preco: 50, dia: ANEXO_DESDE, alcool: true },
+  { id: 'peixe', nome: 'Grilled fish', icone: 'X', onde: 'forno', custo: 0, tempo: 30, porcoes: 12, preco: 24, dia: ANEXO_DESDE },
+]
+/** Parte das chegadas que vem só pelo que o prédio de cima produz, enquanto houver no balcão. */
+export const FOCO_ANEXO = 0.25
+export const QUARTOS = 4
+/** Segundos no quarto e preço por pessoa: a família fica muito, o casal pouco e paga mais. */
+export const ESTADIA = { hospedagem: { tempo: 40, preco: 30 }, casais: { tempo: 12, preco: 45 } }
+/** Chance de a próxima chegada vir pelo quarto livre; o casal vem mais quando há show. */
+export const chanceQuarto = (uso: 'hospedagem' | 'casais', comShow: boolean) => uso === 'casais' && comShow ? 0.4 : 0.2
+/** Primeiro quarto sem ninguém com reserva. */
+export const quartoLivre = (ocupados: (number | undefined)[]) => Array.from({ length: QUARTOS }, (_, k) => k).find((k) => !ocupados.includes(k))
 /** Fazenda abandonada à direita da taverna: 6 terrenos (áreas 9 a 14) em 3 linhas e 2 colunas, com corredores entre eles.
  * De alto a baixo: a altura da taverna (0 a 208) mais um quarto do espaço acima e um quarto do de baixo (24 de cada). */
 export const FAZENDA_DESDE = 18
@@ -399,12 +427,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'cor', 'materiais', 'doisEstilos'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'cor', 'materiais', 'doisEstilos', 'anexos'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }

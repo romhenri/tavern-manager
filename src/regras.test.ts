@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, caixaAnexo, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 import { ANOES, deFora } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
@@ -343,7 +343,7 @@ test('pratos da fornalha vendem: todo freguês aceita os seus favoritos e qualqu
     const ok = pratosDe(fav)
     for (const r of fornalha) expect(ok).toContain(r)
     for (const id of fav) expect(ok.map((r) => r.id)).toContain(id)
-    expect(ok.filter((r) => !r.fornalha).length).toBe(fav.length) // os favoritos comuns não mudam
+    expect(ok.filter((r) => !r.fornalha && !DOS_ANEXOS.includes(r)).length).toBe(fav.length) // os favoritos comuns não mudam
   }
 })
 
@@ -485,4 +485,25 @@ test('caminho contorna gente parada quando dá', () => {
   const desvio = caminho(semGente(livre, [[20, 12]]), 6, 3, [4, 12], [44, 12])
   expect(desvio.some(([x, y]) => x === 20 && y === 12)).toBe(false) // com alguém parado ali, dá a volta
   expect(desvio.at(-1)).toEqual([44, 12])
+})
+
+test('anexos: dia 32, dois usos por lado, todos caros e fora da taverna', () => {
+  expect(novidades(ANEXO_DESDE, 20)).toEqual(['anexos'])
+  for (const l of ['cima', 'baixo'] as const) expect(ANEXOS.filter((a) => a.lado === l)).toHaveLength(2)
+  expect(Math.min(...ANEXOS.map((a) => a.preco))).toBeGreaterThanOrEqual(4000)
+  expect(caixaAnexo('cima')[3]).toBe(0)
+  expect(caixaAnexo('baixo')[1]).toBe(208)
+})
+test('anexos: vinho é bebida cara, peixe é comida, e todos aceitam os dois', () => {
+  const [vinho, peixe] = DOS_ANEXOS
+  expect([publicoDaReceita(vinho), publicoDaReceita(peixe)]).toEqual(['alcool', 'food'])
+  expect(vinho.preco).toBeGreaterThan(Math.max(...RECEITAS.map((r) => r.preco)))
+  expect(pratosDe([])).toEqual(expect.arrayContaining(DOS_ANEXOS))
+})
+test('quartos: família fica mais, casal paga mais e vem mais com show', () => {
+  expect(ESTADIA.hospedagem.tempo).toBeGreaterThan(ESTADIA.casais.tempo)
+  expect(ESTADIA.casais.preco).toBeGreaterThan(ESTADIA.hospedagem.preco)
+  expect(chanceQuarto('casais', true)).toBeGreaterThan(chanceQuarto('casais', false))
+  expect(quartoLivre([undefined, 0, 2])).toBe(1)
+  expect(quartoLivre(Array.from({ length: QUARTOS }, (_, k) => k))).toBeUndefined()
 })

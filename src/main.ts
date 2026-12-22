@@ -8,6 +8,7 @@ import { audio, musica, som, tocarMusica, atualizarMusica } from './audio.ts'
 import { GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G } from './arte.ts'
 import { ESTRELA, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
+  ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, TILES_ANEXO, caixaAnexo, chanceQuarto, quartoLivre, type Anexo, type Lado,
   FAZENDA_DESDE, PLOT_0, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
@@ -42,7 +43,7 @@ const INICIO: Peca[] = [
   { tipo: 'mesa', k: 'bar', x: 352, y: 84, pago: 14 },
 ]
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
-const s = { manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string>>, casas: {} as Partial<Record<Funcao, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde cada ajudante espera sem serviço (arrastado no modo arrumar) // equipe: id do ajudante contratado em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Anexo>>, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string>>, casas: {} as Partial<Record<Funcao, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde cada ajudante espera sem serviço (arrastado no modo arrumar) // equipe: id do ajudante contratado em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
 let salvo: Partial<typeof s> = {}
 try { salvo = JSON.parse(localStorage.getItem(CHAVE) ?? '{}') } catch { /* sem save, começa do zero */ }
@@ -79,6 +80,13 @@ const temFazenda = () => Object.keys(s.fazenda).length > 0
 /** Casas da vila no extremo esquerdo, vistas de cima e feitas dos mesmos tiles da taverna: 5x6 tiles a partir da coluna -5. `y`: primeira linha; `porta`: linha da porta e do caminho até a rua. */
 const CASAS = [{ y: -11, porta: -8 }, { y: -3, porta: 0 }, { y: 5, porta: 9 }, { y: 13, porta: 17 }, { y: 21, porta: 24 }]
 const emCasa = (x: number, y: number) => x >= -80 && x < 0 && CASAS.some((c) => y >= c.y * 16 && y < (c.y + 6) * 16)
+const LADOS: Lado[] = ['cima', 'baixo']
+/** Onde se pisa no salão para ir a cada anexo: em frente à passagem. */
+const PASSAGEM: Record<Lado, Ponto> = { cima: [320, 40], baixo: [320, 186] }
+/** O lado cujo terreno contém o ponto (com ou sem prédio), do dia ANEXO_DESDE em diante. */
+const loteEm = (x: number, y: number) => s.dia < ANEXO_DESDE ? undefined : LADOS.find((l) => { const [a, b, c, d] = caixaAnexo(l); return x >= a && x < c && y >= b && y < d })
+/** Dentro de um prédio já comprado: ali não tem árvore, poça nem neve. */
+const construido = (x: number, y: number) => !!s.anexos[loteEm(x, y)!]
 /** Tile do mundo; `y` pode sair de 0..12 (cenário acima e abaixo da taverna). */
 const tile = (x: number, y: number) => {
   if (x < -ESQ / 16 || x >= LARGO / 16) return '#'
@@ -89,6 +97,11 @@ const tile = (x: number, y: number) => {
   }
   if (x < 10) return (x >= 2 && x <= 4) || ((y === 6 || y === 7) && x > 4) ? 'p' : ',' // calçada e grama
   if (x === 29 && (y === 6 || y === 7) && temFazenda()) return 'p' // porta dos fundos: abre com o primeiro terreno comprado
+  for (const l of LADOS) if (s.anexos[l]) {
+    const [a, b, c, d] = TILES_ANEXO[l]
+    if (x >= a && x <= c && y >= b && y <= d) return x === a || x === c || (l === 'cima' ? y < b + 2 : y === d) ? '#' : 'w'
+    if ((x === 19 || x === 20) && (l === 'cima' ? y === 0 || y === 1 : y === 12)) return 'p' // passagem na parede da taverna
+  }
   if (y < 0 || y > 12 || x >= 30) return ',' // grama em volta da taverna
   if (x === 10 && (y === 6 || y === 7)) return 'p' // soleira
   return y < 2 || y === 12 || x === 10 || x === 29 ? '#' : 'w'
@@ -98,7 +111,7 @@ function pintaFundo() {
   const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => tile(x - ESQ / 16, y - FORA / 16)))
   const c = fundo.getContext('2d')!, pinta = (cor: string, x: number, y: number, w: number, h: number) => ((c.fillStyle = cor), c.fillRect(x, y, w, h))
   mapa.forEach((linha, y) => linha.forEach((t, x) => {
-    const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12 // só a taverna troca de material, as casas não
+    const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = (tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12) || LADOS.some((l) => { const [a, b, c, d] = TILES_ANEXO[l]; return s.anexos[l] && tx >= a && tx <= c && ty >= b && ty <= d }) // só a taverna (e os anexos dela) troca de material, as casas não
     const mat = dentro && t === 'w' ? PISOS[s.piso] : dentro && t === '#' ? PAREDES[s.parede] : undefined
     piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, mapa)
   }))
@@ -175,8 +188,9 @@ const dentro = ([x, y]: Ponto, c: Caixa) => x >= c[0] && x <= c[2] && y >= c[1] 
 
 // ---------------------------------------------------------------- estado vivo de cada peça (mesmo índice de s.pecas)
 type Cliente = {
-  quem: Anao; x: number; y: number; rota: Ponto[]; estado: 'indo' | 'buscando' | 'levando' | 'esperando' | 'comendo' | 'dormindo' | 'brigando' | 'assistindo' | 'fila' | 'saindo'
+  quem: Anao; x: number; y: number; rota: Ponto[]; estado: 'indo' | 'buscando' | 'levando' | 'esperando' | 'comendo' | 'dormindo' | 'brigando' | 'assistindo' | 'fila' | 'subindo' | 'quarto' | 'saindo' // subindo: a caminho do quarto
   t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; pacienciaGasta?: number; sujeiraMax?: number; opcoes?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number; sono?: number; brigas?: number // sono: gorjeta que deixa ao acordar; brigas: quantas viu sem ninguém separar // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
+  quarto?: number // quarto reservado no anexo de baixo
   palco?: LugarPalco; incomodo?: boolean // palco: veio só pelo show; incomodo: não gostou de quem viu no salão
   rodada?: number; guardada?: number; porcoes?: number; lama?: number; marcas?: number; emote?: Emote; emoteT?: number; vaga?: Ponto // posição reservada enquanto espera
 }
@@ -188,7 +202,7 @@ const novoVivo = (): Vivo => ({ t: 0, prato: null })
 const vivo: Vivo[] = s.pecas.map(novoVivo)
 // comida nos balcões ao abrir o dia: taverna nova abre com 5 cervejas; senão, o que sobrou do dia anterior
 for (const [i, id, porcoes] of novo ? [[0, 'cerveja', 5] as const] : s.balcao) {
-  const receita = [...RECEITAS, ...ESPECIAIS].find((r) => r.id === id)
+  const receita = [...RECEITAS, ...ESPECIAIS, ...DOS_ANEXOS].find((r) => r.id === id)
   if (receita && vivo[i]) vivo[i].prato = { receita, porcoes }
 }
 const indices = (tipo: Tipo) => s.pecas.flatMap((p, i) => (p.tipo === tipo ? [i] : []))
@@ -196,6 +210,8 @@ const indices = (tipo: Tipo) => s.pecas.flatMap((p, i) => (p.tipo === tipo ? [i]
 /** A cadeira pode estar em qualquer lado da mesa. */
 /** Banco de beber: senta sem mesa, só quem pediu bebida. */
 const ehBanco = (i: number) => s.pecas[i]?.tipo === 'cadeira' && s.pecas[i].k === 'banco'
+/** Especial da barraca ou produto de anexo: não se compra na loja, nem se repõe. */
+const semReposicao = (id: string) => [...ESPECIAIS, ...DOS_ANEXOS].some((e) => e.id === id)
 const ehBebida = (r?: Receita) => r?.onde === 'barril'
 function mesaDa(ci: number) {
   const c = s.pecas[ci]
@@ -242,7 +258,7 @@ const clientes: Cliente[] = []
 const sujeira: Ponto[] = s.manchas
 const pegadas: Ponto[] = [] // lama da chuva, entra com os anões
 const textos: { txt: string; x: number; y: number; t: number; cor: string }[] = []
-type Limpeza = { tipo: 'mesa'; cadeira: number } | { tipo: 'mancha'; ponto: Ponto } | { tipo: 'pegada'; ponto: Ponto } | { tipo: 'alquimia'; peca: number } | { tipo: 'goblin'; quem: Ajudante } | { tipo: 'briga'; briga: Briga } | { tipo: 'acorda'; quem: Cliente } | { tipo: 'horta'; k: number }
+type Limpeza = { tipo: 'mesa'; cadeira: number } | { tipo: 'mancha'; ponto: Ponto } | { tipo: 'pegada'; ponto: Ponto } | { tipo: 'alquimia'; peca: number } | { tipo: 'goblin'; quem: Ajudante } | { tipo: 'briga'; briga: Briga } | { tipo: 'acorda'; quem: Cliente } | { tipo: 'horta'; k: number } | { tipo: 'anexo' }
 /** Dois fregueses brigando dentro da nuvem. `mesa`: a mesa de apostas, quando a briga saiu do jogo. */
 type Briga = { a: Cliente; b: Cliente; antes: [Cliente['estado'], Cliente['estado']]; t: number; x: number; y: number; mesa?: Peca }
 const brigas: Briga[] = []
@@ -286,10 +302,12 @@ const flutua = (txt: string, x: number, y: number, cor = '#ffd23b') => textos.pu
 const sorteia = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
 
 // ---------------------------------------------------------------- caminhos: grade de 8px, móveis bloqueiam pela base
+/** A faixa de pedra na frente do tablado de um palco grande: ali a plateia pisa. */
+const naPlateia = (x: number, y: number) => { const k = areaEm(x, y); return s.fazenda[k]?.uso === 'palco' && y >= caixaArea(k)[3] - 18 }
 const colunas = () => (temFazenda() ? MW + 160 : MW) / 8, LINHAS = ALTO / 8
 /** `reto`: só anda em L pelos catetos (2 em 3 clientes); senão corta em diagonal. */
 function rota(de: Ponto, ate: Ponto, reto = false): Ponto[] {
-  if (ate[0] >= SALAO[0] && (ate[0] < MW || areaEm(...ate) >= 0)) ate = pisavel(ate, s.areas) // os corredores da fazenda são livres; destino do lado de dentro nunca cai em área trancada nem na parede (a rua, à esquerda, continua valendo)
+  if (ate[0] >= SALAO[0] && (ate[0] < MW || areaEm(...ate) >= 0) && !naPlateia(...ate)) ate = pisavel(ate, s.areas) // os corredores da fazenda são livres; destino do lado de dentro nunca cai em área trancada nem na parede (a rua, à esquerda, continua valendo)
   // área ocupada de cada móvel: a base inteira (até 14 px de altura) e 3 px de folga dos lados, para nenhum anão atravessar a mesa
   // lá fora: pé de poste, arbusto, tronco, placa, quadro e a barraca (quando tem) também bloqueiam, como parede
   const fora: Caixa[] = [...POSTES, ...CANTEIROS.map(([, p]) => p), ...ARVORES].filter(([x]) => x > -8 && x < 168) // o resto fica onde ninguém anda
@@ -302,7 +320,7 @@ function rota(de: Ponto, ate: Ponto, reto = false): Ponto[] {
     const p: Ponto = [cx * 8 + 4, cy * 8 + 4 - FORA]
     if (p[0] >= 176 && (p[1] < 0 || p[1] >= MH) && (p[0] < MW || p[1] < -32 || p[1] >= 240)) return true // grama atrás da taverna e fora da fazenda: ninguém passa, e a busca fica curta
     if (p[0] >= 160 && p[0] < 176 && p[1] !== faixa) return true // na porta só por uma faixa: entrando pela do meio, saindo pela de baixo (mão dupla, sem trombada)
-    return tile(Math.floor(p[0] / 16), Math.floor(p[1] / 16)) === '#' || (areaEm(...p) >= 0 && !aberta(...p)) || fora.some((b) => dentro(p, b))
+    return tile(Math.floor(p[0] / 16), Math.floor(p[1] / 16)) === '#' || (areaEm(...p) >= 0 && !aberta(...p) && !naPlateia(...p)) || fora.some((b) => dentro(p, b))
   }
   const livre = (cx: number, cy: number) => !parede(cx, cy) && !bases.some((b) => dentro([cx * 8 + 4, cy * 8 + 4 - FORA], b))
   // a grade começa em y = -FORA: entra e sai deslocado
@@ -326,7 +344,7 @@ const ESPACO = 10 // distância mínima entre dois anões andando
 const PACIENCIA_PASSO = 40 // px que deixaria de andar esperando; depois passa mesmo assim (ninguém fica preso para sempre)
 /** Quem está de pé no chão (sentados comendo não contam). */
 const sentou = (c: Cliente) => c.estado === 'comendo' || c.estado === 'dormindo'
-const noChao = (): Ator[] => [henridu, ...ajudantes, ...clientes.filter((c) => !((sentou(c) || c.estado === 'brigando') && !c.rota.length)), ...passantes]
+const noChao = (): Ator[] => [henridu, ...ajudantes, ...clientes.filter((c) => c.estado !== 'quarto' && !((sentou(c) || c.estado === 'brigando') && !c.rota.length)), ...passantes]
 /** Alguém logo à frente no caminho? Parado sempre bloqueia; andando, só quem chegou antes (id menor), para dois de frente não travarem. */
 const daEquipe = (a: Ator) => a === henridu || ajudantes.includes(a as Ajudante)
 function bloqueado(a: Ator, tx: number, ty: number) {
@@ -582,7 +600,7 @@ type ItemMovel = { id: string; nome: string; peca: Peca }
 /** Selo de cada novidade no "Unlocks tomorrow": nome curto e o desenho da peça (a estrela quando é regra nova, não peça). */
 const NOVIDADE: Record<Novidade, [string, Grid]> = {
   areas: ['New areas', ESTRELA], grupos: ['Groups (2)', ESTRELA], grupos3: ['Groups (2-3)', ESTRELA], grupos4: ['Groups (2-4)', ESTRELA], banco: ['Drinking bench', BANCO_G], equipe: ['Staff: Cleaner', ESTRELA],
-  neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Staff: Cook', ESTRELA], coleta: ['Staff: Collector', ESTRELA], fazendeiro: ['Staff: Farmer', ESTRELA], seguranca: ['Staff: Security', ESTRELA], conserto: ['Staff: Repairs', ESTRELA], financas: ['Finances', ESTRELA], politicas: ['Policies', ESTRELA], fila: ['A line at the door', ESTRELA], estilo: ['Name and subtitle', ESTRELA], cor: ['Tavern color', ESTRELA], materiais: ['Floor, walls and furniture', ESTRELA], doisEstilos: ['A second subtitle', ESTRELA],
+  neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Staff: Cook', ESTRELA], coleta: ['Staff: Collector', ESTRELA], fazendeiro: ['Staff: Farmer', ESTRELA], seguranca: ['Staff: Security', ESTRELA], conserto: ['Staff: Repairs', ESTRELA], financas: ['Finances', ESTRELA], politicas: ['Policies', ESTRELA], fila: ['A line at the door', ESTRELA], estilo: ['Name and subtitle', ESTRELA], cor: ['Tavern color', ESTRELA], materiais: ['Floor, walls and furniture', ESTRELA], anexos: ['Tavern expansions', ESTRELA], doisEstilos: ['A second subtitle', ESTRELA],
   palcos: ['Stages', PALCO_G.musica], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA],
 }
 const ITENS_ABA: Record<'moveis' | 'oficina', ItemMovel[]> = {
@@ -854,12 +872,12 @@ function fornece(a: Ajudante, dt: number) {
   const longe = (i: number) => Math.hypot(s.pecas[i].x - a.x, s.pecas[i].y - a.y)
   // lembra o prato de cada balcão que viu com comida; balcão que já estava vazio quando foi contratado fica vazio
   a.lembra ??= new Map()
-  for (const b of indices('balcao')) { const r = vivo[b].prato?.receita; if (r && !ESPECIAIS.some((e) => e.id === r.id)) a.lembra.set(b, r) }
+  for (const b of indices('balcao')) { const r = vivo[b].prato?.receita; if (r && !semReposicao(r.id)) a.lembra.set(b, r) }
   const pratoDe = (b: number) => vivo[b].prato?.receita ?? a.lembra!.get(b)
   if (!a.estoque) {
     const pronta = s.pecas.map((_, i) => i).filter((i) => comPreparo(i) && pronto(vivo[i]) && !estragou(vivo[i])).sort((p, q) => longe(p) - longe(q))[0]
     const sobra = (b: number) => vivo[b].prato?.porcoes ?? 0
-    const baixo = indices('balcao').filter((b) => pratoDe(b) && sobra(b) <= POUCO && !ESPECIAIS.some((e) => e.id === pratoDe(b)!.id)).sort((p, q) => sobra(p) - sobra(q))
+    const baixo = indices('balcao').filter((b) => pratoDe(b) && sobra(b) <= POUCO && !semReposicao(pratoDe(b)!.id)).sort((p, q) => sobra(p) - sobra(q))
     if (pronta !== undefined) a.estoque = { tipo: 'entrega', est: pronta }
     else for (const b of baixo) {
       const r = pratoDe(b)!
@@ -1155,6 +1173,43 @@ function painelHorta(k: number) {
     <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id)!; return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${r.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(r.icone), 24)}</button>` }).join('')}</div>
     <p class="muted small">Plant, water, wait ${CRESCE}s and harvest. The food goes to a counter.</p>`, acoes)
 }
+/** Compra o prédio de cima ou o de baixo: um dos dois usos, para sempre. */
+function comprarAnexo(l: Lado) {
+  if (!aberta(...PASSAGEM[l])) return som.erro(), avisar('No way through yet: unlock the hall area next to it first.')
+  const usos = ANEXOS.filter((a) => a.lado === l), G: Record<Anexo['uso'], Grid> = { vinho: icone('V'), peixe: icone('X'), hospedagem: props.k, casais: PALCO_G.musica }
+  const acoes = Object.fromEntries(usos.map((a) => [a.uso, () => {
+    if (s.ouro < a.preco) return som.erro()
+    s.ouro -= a.preco
+    s.anexos[l] = { uso: a.uso, t: 0 }
+    pintaFundo()
+    modal.hidden = true
+    som.fanfarra()
+    const [x0, y0, x1, y1] = caixaAnexo(l)
+    explode((x0 + x1) / 2, (y0 + y1) / 2, 40, CONFETE, 80)
+    avisar(l === 'cima' ? `${a.nome} ready! Click it when a batch is done and Henridu takes it to a counter.` : `${a.nome} ready! Guests go there by themselves after their meal.`)
+  }]))
+  abrir(`<h2 class="painel-titulo">${l === 'cima' ? 'Build above the tavern' : 'Build below the tavern'}</h2><p class="muted small">Choose one. This choice is final.</p>
+    <div class="lista uma-coluna">${usos.map((a) => `<button class="btn produto" data-a="${a.uso}" ${s.ouro < a.preco ? 'disabled' : ''}><span class="produto-info"><b>${a.nome}</b><span class="muted">${a.desc}</span></span><span class="produto-preco">${a.preco}g</span>${svg(G[a.uso], 24)}</button>`).join('')}</div>`, acoes)
+}
+const produto = () => DOS_ANEXOS.find((r) => r.id === s.anexos.cima?.uso)
+const loteAnexo = () => { const r = produto(); return !!r && s.anexos.cima!.t >= r.tempo }
+function cliqueAnexo(l: Lado) {
+  if (!s.anexos[l]) return comprarAnexo(l)
+  if (l === 'baixo') { const { tempo: t, preco } = ESTADIA[s.anexos.baixo!.uso as keyof typeof ESTADIA], livres = QUARTOS - new Set(clientes.flatMap((c) => c.quarto ?? [])).size; return avisar(`${livres} of ${QUARTOS} rooms free. ${preco}g per guest, ${t}s each visit.`) }
+  if ([henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'anexo')) return avisar('Henridu is on his way.')
+  const r = produto()!
+  if (!loteAnexo()) return avisar(`${r.nome}: next batch in ${Math.ceil(r.tempo - s.anexos.cima!.t)}s`)
+  limpezas.push({ tipo: 'anexo' })
+  som.serve()
+  falaHenridu()
+}
+/** Henridu chegou na passagem de cima: leva o lote para um balcão (sem balcão livre, o lote espera). */
+function pegaLote() {
+  const r = produto()
+  if (!r || !loteAnexo() || !noBalcao(r, r.porcoes)) return
+  s.anexos.cima!.t = 0
+  som.pronto(), explode(PASSAGEM.cima[0], 20, 16, OURO, 35), flutua(`+${r.porcoes} ${r.nome}`, PASSAGEM.cima[0], 14, '#6cdc4a')
+}
 /** O clique num terreno; no pátio nada: o que vale é o que está em cima dele. */
 function cliquePlot(k: number): (() => void) | undefined {
   const p = s.fazenda[k]
@@ -1185,6 +1240,8 @@ function cuidaHorta(k: number) {
   }
 }
 function cresce(dt: number) {
+  const r = produto()
+  if (r && relogio < DIA && !loteAnexo() && (s.anexos.cima!.t += dt) >= r.tempo) som.pronto(), flutua(`${r.nome} ready!`, 320, -40, '#6cdc4a')
   for (const k of PLOTS) {
     const p = s.fazenda[k]
     if (p?.fase !== 'crescendo' || p.t! >= CRESCE) continue
@@ -1393,6 +1450,7 @@ function resumo() {
       if (s.dia === COR_DESDE) dica('cor', 'New in Customize: pick the color your staff wear.', COR_DESDE)
       if (s.dia === MATERIAL_DESDE) dica('materiais', 'New in Customize: buy a new floor, new walls and new wood for your furniture.', MATERIAL_DESDE)
       if (s.dia === DOIS_ESTILOS_DESDE) dica('doisEstilos', 'New in Customize: your tavern can now have two subtitles!', DOIS_ESTILOS_DESDE)
+      if (s.dia === ANEXO_DESDE) dica('anexos', 'New: build above and below the tavern! Click the empty land: wine or fish above, guest rooms or a couples lounge below.', ANEXO_DESDE)
       if (s.dia === BRIGA_DESDE) dica('briga', 'Drinkers may now start fights! Click the dust cloud fast: Henridu drops everything to break it up.', BRIGA_DESDE)
       if (s.dia === SONO_DESDE) dica('sono', 'Some drinkers now fall asleep at the table. Click to wake them (no tip), or let them nap for a double tip.', SONO_DESDE)
       if (s.dia === FAZENDA_DESDE) dica('fazenda', 'The abandoned farm to the right is for sale! Click a plot to turn it into a crop field, a patio or a big stage. The camera also goes further in every direction.', FAZENDA_DESDE)
@@ -1495,17 +1553,18 @@ function assentosJuntos(n: number, publico: Publico): number[] | undefined {
   }
 }
 /** Grupo de 2 até maxGrupo(dia) fregueses do mesmo público (comida ou álcool), cada um com o seu prato favorito. */
-function entraGrupo(temGosto: (a: Anao) => Receita[]) {
-  const publicos = (['food', 'alcool'] as Publico[]).filter((p) => COMUNS.filter((a) => temGosto(a).some((r) => publicoDaReceita(r) === p)).length >= 2)
+function entraGrupo(temGosto: (a: Anao) => Receita[], quarto?: number) {
+  const casal = quarto !== undefined && s.anexos.baixo?.uso === 'casais' // casal bebe, família come
+  const publicos = (quarto === undefined ? ['food', 'alcool'] as Publico[] : [casal ? 'alcool' : 'food'] as Publico[]).filter((p) => COMUNS.filter((a) => temGosto(a).some((r) => publicoDaReceita(r) === p)).length >= 2)
   if (!publicos.length) return false
   const publico = sorteia(publicos)
   const fas = COMUNS.filter((a) => temGosto(a).some((r) => publicoDaReceita(r) === publico)).sort(() => Math.random() - 0.5)
-  const n = Math.min(fas.length, 2 + Math.floor(Math.random() * (maxGrupo(s.dia) - 1)))
+  const n = casal ? 2 : Math.min(fas.length, 2 + Math.floor(Math.random() * (maxGrupo(s.dia) - 1)))
   const lugares = assentosJuntos(n, publico)
   const [ox, oy] = sorteia(pontasRua()), grupo: Cliente[] = [], reto = Math.random() < 2 / 3 // o grupo anda do mesmo jeito
   for (const quem of fas.slice(0, n)) {
     const quer = sorteia(temGosto(quem).filter((r) => publicoDaReceita(r) === publico))
-    const c: Cliente = { quem, x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: lugares?.[grupo.length] ?? -1, publico, humor: 'neutro', quer, grupo, reto, rastro: grupo.length ? undefined : [], marcas: Math.random() < 0.25 ? 0 : 2 }
+    const c: Cliente = { quem, x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: lugares?.[grupo.length] ?? -1, publico, humor: 'neutro', quer, grupo, quarto, reto, rastro: grupo.length ? undefined : [], marcas: Math.random() < 0.25 ? 0 : 2 }
     const espera = esperaEm(c)
     if (!espera) { // sem lugar para todos esperarem: o grupo nem entra
       for (const o of grupo) clientes.splice(clientes.indexOf(o), 1), o.cadeira >= 0 && (vivo[o.cadeira].cliente = undefined)
@@ -1518,7 +1577,7 @@ function entraGrupo(temGosto: (a: Anao) => Receita[]) {
   }
   hoje.chegaram += n
   for (const c of grupo) busca(c)
-  flutua(`Group of ${n}!`, PORTA[0], PORTA[1] - 16, '#ffd23b')
+  flutua(quarto === undefined ? `Group of ${n}!` : casal ? 'A couple!' : `Family of ${n}!`, PORTA[0], PORTA[1] - 16, '#ffd23b')
   return true
 }
 /** Vem só pelo show: fica em pé perto de um palco, não consome e deixa moedas nele. */
@@ -1526,10 +1585,10 @@ function entraPlateia() {
   const cenas = emCena()
   if (!cenas.length) return false
   const { l } = sorteia(cenas), [px, py] = posPalco(l)!, k = l[0] === 'g' ? Number(l.slice(1)) : -1
-  // no palco grande, assiste dos corredores em volta do terreno; no salão, em duas filas na frente (quatro com o subtítulo de entretenimento)
-  const [x0, y0, x1, y1] = k >= 0 ? caixaArea(k) : [0, 0, 0, 0]
-  const pontos = k >= 0 ? [...[20, 34, 48, 62].map((d): Ponto => [x0 - 4, y0 + d]), ...[6, 20, 34, 48].map((d): Ponto => [x0 + d, y1 + 4])] : (s.estilos.includes('entretenimento') ? [14, 28, 42, 56] : [14, 28]).flatMap((dy) => [0, -14, 14, -28, 28].map((dx): Ponto => [px + dx, py + dy]))
-  const vaga = pontos.find((p) => (k >= 0 ? p[0] < x1 : aberta(...p) && !colado(p)) && !clientes.some((c) => c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
+  // na frente do palco, em filas: no grande, na faixa de pedra e no corredor logo abaixo; no salão, duas filas (quatro com o subtítulo de entretenimento)
+  const [x0, , x1, y1] = k >= 0 ? caixaArea(k) : [0, 0, 0, 0]
+  const pontos = k >= 0 ? [-10, 3].flatMap((dy) => [0, -13, 13, -26, 26].map((dx): Ponto => [(x0 + x1) / 2 + dx, y1 + dy])) : (s.estilos.includes('entretenimento') ? [14, 28, 42, 56] : [14, 28]).flatMap((dy) => [0, -14, 14, -28, 28].map((dx): Ponto => [px + dx, py + dy]))
+  const vaga = pontos.find((p) => (k >= 0 || (aberta(...p) && !colado(p))) && !clientes.some((c) => c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
   const gente = COMUNS.filter((a) => !Object.values(s.equipe).includes(a.id) && !(a.raca && banido(a.raca)))
   if (!vaga || !gente.length) return false
   const [x, y] = sorteia(pontasRua()), c: Cliente = { quem: sorteia(gente), x, y, rota: [], estado: 'assistindo', t: 0, espera: 0, cadeira: -1, publico: 'food', humor: 'feliz', palco: l, vaga, reto: Math.random() < 2 / 3 }
@@ -1548,13 +1607,18 @@ function entra(de?: Passante) {
   const doEstilo = (a: Anao) => todos(a).filter((r) => atrai(estilo!, deFora(a), publicoDaReceita(r)))
   // com subtítulo, parte das chegadas sai só do público dele (se houver alguém); no de apostas, só se há mesa de jogo
   const puxa = !!estilo && Math.random() < FOCO && (estilo !== 'apostas' || assentos().some(ehAposta)) && (de ? [de.quem] : COMUNS).some((a) => doEstilo(a).length)
-  const temGosto = puxa ? doEstilo : todos, joga = puxa && estilo === 'apostas' // jogador vem sem grupo e direto para a mesa de jogo
+  // parte das chegadas vem pelo vinho ou pelo peixe do anexo, enquanto houver no balcão
+  const daCasa = DOS_ANEXOS.find((r) => r.id === s.anexos.cima?.uso), soDaCasa = (a: Anao) => todos(a).filter((r) => r === daCasa)
+  const pelaCasa = !puxa && Math.random() < FOCO_ANEXO && (de ? [de.quem] : COMUNS).some((a) => soDaCasa(a).length)
+  const temGosto = puxa ? doEstilo : pelaCasa ? soDaCasa : todos, joga = puxa && estilo === 'apostas' // jogador vem sem grupo e direto para a mesa de jogo
   if (!noBalcao.size || (de && !temGosto(de.quem).length)) return false
   // VIP só vem se a especial dele estiver no balcão
   const especialDe = (a: Anao) => ESPECIAIS.find((e) => e.vip === a.id)
   const vipsFora = ANOES.filter((x) => VIPS.includes(x.id) && !artistasNoPalco().some((a) => a.vip === x.id) && noBalcao.has(especialDe(x)!) && !clientes.some((c) => c.quem === x))
   const vip = !de && vipsFora.length > 0 && Math.random() < chanceVip(famaAgora(), s.dia)
   if (!de && !vip && s.dia >= POLITICAS_DESDE && !banido('show') && Math.random() < (estilo === 'entretenimento' ? PLATEIA_FOCO : CHANCE_PLATEIA) && entraPlateia()) return true
+  const baixo = s.anexos.baixo?.uso as keyof typeof ESTADIA | undefined, quarto = baixo && quartoLivre(clientes.map((c) => c.quarto))
+  if (!de && !vip && quarto !== undefined && Math.random() < chanceQuarto(baixo!, emCena().length > 0) && entraGrupo(todos, quarto)) return true
   const fregueses = COMUNS.filter((a) => temGosto(a).length)
   if (!de && !vip && !fregueses.length) return false
   if (!de && !vip && !joga && s.dia >= GRUPOS_DESDE && Math.random() < (banido('alcool') ? CHANCE_FAMILIA : CHANCE_GRUPO) && entraGrupo(temGosto)) return true
@@ -1658,8 +1722,10 @@ function sair(c: Cliente, servido = false, avalia = true) {
   }
   if (servido) c.emote = emoteDaNota(nota), c.emoteT = 2.5 // sai mostrando o que achou: coração, joinha, mais ou menos ou não gostou
   c.vaga = c.banco = undefined
-  c.estado = 'saindo'
   if (c.cadeira >= 0) vivo[c.cadeira].cliente = undefined
+  if (servido && c.quarto !== undefined) return void ((c.estado = 'subindo'), (c.rota = rota([c.x, c.y], PASSAGEM.baixo, c.reto))) // comeu: agora o quarto
+  c.quarto = undefined
+  c.estado = 'saindo'
   c.rota = rota([c.x, c.y], sorteia(pontasRua()), c.reto)
 }
 
@@ -1714,7 +1780,7 @@ function perdeBriga(g: Briga) {
   const lugares = [g.a, g.b].flatMap((c) => (c.cadeira >= 0 ? [c.cadeira, mesaDa(c.cadeira)] : [])).filter((i) => i >= 0).map((i) => s.pecas[i])
   const perto = s.pecas.filter((p) => (p.tipo === 'mesa' || p.tipo === 'cadeira') && Math.hypot(p.x - g.x, p.y - g.y) < 48)
   const inteiros = (g.mesa && Math.random() < 0.5 ? [g.mesa] : lugares.length ? lugares : perto).filter((p) => !p.quebrado && s.pecas.includes(p))
-  for (const c of clientes) if (c !== g.a && c !== g.b && c.estado !== 'saindo' && c.x >= SALAO[0]) c.brigas = (c.brigas ?? 0) + 1
+  for (const c of clientes) if (c !== g.a && c !== g.b && c.estado !== 'saindo' && c.estado !== 'quarto' && c.x >= SALAO[0]) c.brigas = (c.brigas ?? 0) + 1
   vaiEmboraBravo(g.a, 'Out of here!', 3)
   vaiEmboraBravo(g.b, 'Bah!', 3)
   const p = inteiros.length ? sorteia(inteiros) : undefined
@@ -1730,7 +1796,7 @@ const bebado = (c: Cliente) => c.publico === 'alcool' && !c.pedido && !c.rota.le
 function confusao(dt: number) {
   for (const g of [...brigas]) if ((g.t += dt) >= BRIGA_TEMPO) perdeBriga(g)
   if (relogio >= DIA) return
-  const dentroDaCasa = clientes.filter((c) => c.estado !== 'saindo' && c.x >= SALAO[0]).length
+  const dentroDaCasa = clientes.filter((c) => c.estado !== 'saindo' && c.estado !== 'quarto' && c.x >= SALAO[0]).length
   if (!semBriga() && podeBrigar(s.dia, dentroDaCasa, hoje.brigas) && Math.random() < CHANCE_BRIGA * dt) {
     const a = sorteia(clientes.filter(bebado)), b = a && clientes.filter((c) => c !== a && bebado(c) && Math.hypot(c.x - a.x, c.y - a.y) < 72)[0]
     if (b) hoje.brigas++, comecaBriga(a, b)
@@ -1750,10 +1816,24 @@ function confusao(dt: number) {
   }
 }
 /** Mais gente do que a casa aguenta, sem contar `c`, quem sai e quem está na fila lá fora. */
-const cheia = (c: Cliente) => lotado(clientes.filter((o) => o !== c && o.estado !== 'saindo' && o.estado !== 'fila').length, assentos().length, s.dia)
+const cheia = (c: Cliente) => lotado(clientes.filter((o) => o !== c && !['saindo', 'fila', 'subindo', 'quarto'].includes(o.estado)).length, assentos().length, s.dia)
 /** Quem espera do lado de fora, na ordem de chegada. */
 const naFila = () => clientes.filter((c) => c.estado === 'fila')
+/** Lugar de cada um dentro do quarto: família nas camas, casal lado a lado. */
+const noQuarto = (c: Cliente): Ponto => { const n = c.grupo?.indexOf(c) ?? 0, x = 208 + c.quarto! * 56; return s.anexos.baixo?.uso === 'casais' ? [x + 21 + n * 14, 262] : [x + 14 + (n % 2) * 28, n < 2 ? 256 : 290] }
 function cliente(c: Cliente, dt: number) {
+  if (c.estado === 'quarto') {
+    const uso = s.anexos.baixo!.uso as keyof typeof ESTADIA
+    if (relogio >= DIA && uso === 'hospedagem') return void clientes.splice(clientes.indexOf(c), 1) // a família dorme ali; amanhã já foi
+    if ((c.t += dt) < ESTADIA[uso].tempo && relogio < DIA) return
+    ;[c.x, c.y] = PASSAGEM.baixo
+    c.quarto = undefined
+    c.estado = 'saindo'
+    c.emote = 'amor'
+    c.emoteT = 2.5
+    c.rota = rota([c.x, c.y], sorteia(pontasRua()), c.reto)
+    return
+  }
   if (c.estado === 'brigando') return
   if (c.estado === 'dormindo') {
     c.t += dt
@@ -1862,6 +1942,17 @@ function cliente(c: Cliente, dt: number) {
       const capataz = clientes.some((o) => o !== c && o.quem.id === 'torvik' && o.estado !== 'saindo') // ninguém quer parecer impaciente na frente do velho capataz
       if (Math.random() < chanceDesistir(emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!', 0, 'lotado', false) // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
     }
+    if (c.estado === 'subindo') { // paga e entra
+      const { preco } = ESTADIA[s.anexos.baixo!.uso as keyof typeof ESTADIA]
+      s.ouro += preco
+      hoje.vendas += preco
+      flutua(`+${preco} room`, c.x, c.y - 18)
+      som.pago()
+      c.estado = 'quarto'
+      c.t = c.emoteT = 0
+      ;[c.x, c.y] = noQuarto(c)
+      return
+    }
     if (c.estado === 'saindo') clientes.splice(clientes.indexOf(c), 1)
     return
   }
@@ -1870,7 +1961,7 @@ function cliente(c: Cliente, dt: number) {
   if (c.estado === 'esperando') c.espera += dt, c.pacienciaGasta = (c.pacienciaGasta ?? 0) + gasto / (c.pedido ? PACIENCIA_VIP : PACIENCIA) // fração da paciência gasta: pesa na nota, e no banco pesa menos
   // a experiência muda durante a visita: guarda o pior da sujeira, e se viu os dois favoritos juntos
   c.sujeiraMax = Math.max(c.sujeiraMax ?? 0, s.dia < SUJEIRA_DESDE ? 0 : sujeira.length + pegadas.length)
-  if (!c.incomodo && s.dia >= GOBLIN_CLIENTE_DESDE && !c.quem.raca && c.x >= SALAO[0] && implicante(c.quem.id) && clientes.some((o) => (o.quem.raca === 'goblin' || o.quem.raca === 'elfo') && o.estado !== 'saindo' && o.x >= SALAO[0])) c.incomodo = true, c.emote = 'ruim', c.emoteT = 2
+  if (!c.incomodo && s.dia >= GOBLIN_CLIENTE_DESDE && !c.quem.raca && c.x >= SALAO[0] && implicante(c.quem.id) && clientes.some((o) => (o.quem.raca === 'goblin' || o.quem.raca === 'elfo') && o.estado !== 'saindo' && o.estado !== 'quarto' && o.x >= SALAO[0])) c.incomodo = true, c.emote = 'ruim', c.emoteT = 2
   if (!c.pedido && s.dia >= ESCOLHA_DESDE) c.opcoes = Math.max(c.opcoes ?? 0, gostosDe(c.quem).filter((r) => vivo.some((v) => v.prato?.receita === r)).length)
   if (c.estado === 'esperando' && c.vaga && c.banco === undefined && colado(c.vaga)) { // um móvel foi posto em cima de quem espera: ele chega para o lado
     const vaga = esperaEm(c)
@@ -1933,6 +2024,7 @@ function limpador(dt: number) {
       : tarefa.tipo === 'alquimia' ? [s.pecas[tarefa.peca].x, s.pecas[tarefa.peca].y + 8]
       : tarefa.tipo === 'goblin' ? [tarefa.quem.x, tarefa.quem.y]
       : tarefa.tipo === 'horta' ? pontoPlot(tarefa.k)
+      : tarefa.tipo === 'anexo' ? PASSAGEM.cima
       : tarefa.tipo === 'briga' ? [tarefa.briga.a.x, tarefa.briga.a.y + 8]
       : tarefa.tipo === 'acorda' ? [tarefa.quem.x, tarefa.quem.y + 10]
       : tarefa.ponto
@@ -1948,8 +2040,9 @@ function limpador(dt: number) {
     if (Math.hypot(g.x - henridu.x, g.y - henridu.y) > 14) return void ((henridu.tarefa = tarefa), (henridu.rota = rota([henridu.x, henridu.y], [g.x, g.y])))
     return cobra(g)
   }
-  if (tarefa.tipo === 'horta') {
-    cuidaHorta(tarefa.k)
+  if (tarefa.tipo === 'horta' || tarefa.tipo === 'anexo') {
+    if (tarefa.tipo === 'anexo') pegaLote()
+    else cuidaHorta(tarefa.k)
     if (!limpezas.length) henridu.rota = rota([henridu.x, henridu.y], canto()) // volta para dentro
     return
   }
@@ -2073,7 +2166,7 @@ function noBalcao(r: Receita, porcoes: number) {
 function reabastece(b: number) {
   const pr = vivo[b].prato!, r = pr.receita, cabe = MAX_BALCAO - pr.porcoes
   const n = Math.min(r.porcoes, cabe), preco = Math.ceil((precoPronto(r) * n) / r.porcoes)
-  const especial = ESPECIAIS.some((e) => e.id === r.id) // especial da barraca só se compra na barraca
+  const especial = semReposicao(r.id) // especial da barraca só se compra na barraca
   const ok = n > 0 && preco <= s.ouro && !especial && !soAlquimia(r)
   abrir(`<h2 class="painel-titulo">${r.nome}</h2>
     <p class="muted">${pr.porcoes} / ${MAX_BALCAO} servings on this counter</p>
@@ -2156,6 +2249,8 @@ function alvo(x: number, y: number): (() => void) | undefined {
     if (s.ouro < preco) return som.erro(), avisar(`Fixing it costs ${preco}g.`)
     conserta(quebrado, preco)
   }
+  const lote = loteEm(x, y)
+  if (lote) return () => cliqueAnexo(lote)
   const area = areaEm(x, y)
   if (area >= PLOT_0) { const acao = cliquePlot(area); if (acao) return acao }
   if (area >= 0 && !s.areas.includes(area)) return () => comprarArea(area)
@@ -2559,7 +2654,7 @@ function luzes(h: number) {
     nctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
   // a luz enche só as áreas liberadas do salão (e a parede acima delas); trancadas e rua continuam escuras
-  const acesas = s.areas.map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] })
+  const acesas = s.areas.map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(LADOS.filter((l) => s.anexos[l]).map((l) => caixaAnexo(l)))
   nctx.fillStyle = 'rgba(0,0,0,0.85)'
   for (const [x0, y0, x1, y1] of acesas) nctx.fillRect(x0, y0, x1 - x0, y1 - y0)
   LANTERNAS.forEach((x, k) => { if (aberta(x, 40)) furo(x, 30, 34 + chama(k)) }) // foco menor
@@ -2725,21 +2820,23 @@ function pintaFora(cor: string) {
   ctx.beginPath()
   ctx.rect(-ESQ, -FORA, ESQ + 160, ALTO)
   for (const c of CASAS) ctx.rect(-80, c.y * 16, 80, 96) // dentro das casas não
+  ctx.rect(160, -FORA, LARGO - 160, FORA)
+  ctx.rect(160, MH, LARGO - 160, FORA)
+  ctx.rect(MW, 0, LARGO - MW, MH)
+  for (const l of LADOS) if (s.anexos[l]) { const [x0, y0, x1, y1] = caixaAnexo(l); ctx.rect(x0, y0, x1 - x0, y1 - y0) } // nem dentro dos anexos
   ctx.fill('evenodd')
-  ctx.fillRect(160, -FORA, LARGO - 160, FORA)
-  ctx.fillRect(160, MH, LARGO - 160, FORA)
-  ctx.fillRect(MW, 0, LARGO - MW, MH)
 }
 /** Espalha `n` gotas ou flocos pelo mundo, só onde é céu aberto. Os passos 0.7549 e 0.5698 (sequência R2) espalham sem formar linhas. */
 function caindo(n: number, pos: (k: number) => Ponto, desenhaUm: (x: number, y: number, k: number) => void) {
   for (let k = 0; k < n; k++) {
     const [px, py] = pos(k), x = Math.floor(px % TOTAL) - ESQ, y = Math.floor(py % ALTO) - FORA
-    if ((x < 160 && !emCasa(x, y)) || x >= MW || (x >= 160 && (y < -4 || y >= MH))) desenhaUm(x, y, k)
+    if ((x < 160 && !emCasa(x, y)) || x >= MW || (x >= 160 && (y < -4 || y >= MH) && !construido(x, y))) desenhaUm(x, y, k)
   }
 }
 function chuvaNoChao() {
   if (!s.chuva) return
   POCAS.forEach(([x, y], k) => {
+    if (construido(x, y)) return
     rect('#3a5a7a90', x - 6, y - 1, 12, 3)
     rect('#6a9aca80', x - 4, y - 2, 8, 1)
     const t = (tempo / 500 + k * 0.37) % 1 // respingo abrindo
@@ -2858,6 +2955,102 @@ function avisosFazenda() {
     else if (acao === 'esperar') rect('#1b1410', x - 13, y - 3, 26, 5), rect('#6cdc4a', x - 12, y - 2, Math.round((24 * (p.t ?? 0)) / CRESCE), 3)
   }
 }
+/** Da uva à garrafa, da esquerda para a direita: parreira, prensa, duas tinas que enchem com o lote, barris deitados e a mesa de engarrafar. */
+function vinicola(cheio: number) {
+  const K = '#1b1410', M = '#8c5a2c', E = '#5a3616', C = '#a87440', ferro = '#5a5a64'
+  const cacho = (x: number, y: number) => { rect('#3a1450', x, y, 7, 4), rect('#7a3a9a', x, y, 3, 2), rect('#7a3a9a', x + 4, y, 3, 2), rect('#5a2478', x + 1, y + 4, 5, 2), rect('#9a5ac0', x + 1, y, 1, 1), rect('#5a2478', x + 2, y + 6, 3, 2) }
+  // prateleiras de garrafas na parede do fundo
+  for (const x of [262, 326, 372]) {
+    rect(K, x - 1, -97, 48, 18), rect('#3d2814', x, -96, 46, 16), rect(M, x, -81, 46, 2)
+    for (let n = 0; n < 9; n++) { const cor = ['#2a5a3a', '#6a1430', '#2a5a3a', '#7a6420'][(n + x) % 4]; rect(cor, x + 2 + n * 5, -89, 3, 8), rect(cor, x + 3 + n * 5, -93, 1, 4), rect('#f4ecd8', x + 2 + n * 5, -86, 3, 2) }
+  }
+  // parreira em cima da terra
+  rect(K, 210, -14, 48, 11), rect('#4a2e18', 211, -13, 46, 9), rect('#5a3a20', 211, -13, 46, 3)
+  for (const x of [212, 233, 253]) rect(K, x - 1, -78, 5, 68), rect(M, x, -77, 3, 66)
+  for (const y of [-70, -46, -24]) {
+    rect(E, 212, y, 44, 1)
+    for (let n = 0; n < 11; n++) rect(n % 3 ? '#3a8a2a' : '#2a6a1e', 211 + n * 4, y - 4 + ((n * 5) % 4), 6, 5), rect('#6cdc4a', 212 + n * 4, y - 3 + ((n * 5) % 4), 2, 1)
+    for (let n = 0; n < 4; n++) cacho(213 + n * 11, y + 3 + (n % 2) * 2)
+  }
+  // prensa: rosca, prato que sobe e desce, cesto de ripas e o suco escorrendo no balde
+  const aperta = Math.round((Math.sin(tempo / 700) + 1) * 3)
+  rect(K, 265, -72, 30, 4), rect(ferro, 266, -71, 28, 2), rect(K, 265, -72, 4, 48), rect(E, 266, -70, 2, 44), rect(K, 291, -72, 4, 48), rect(E, 292, -70, 2, 44)
+  rect(K, 278, -76, 4, 22 + aperta), rect('#9a9aa4', 279, -75, 2, 20 + aperta), rect(K, 272, -77, 16, 3), rect(C, 273, -77, 14, 1)
+  rect(K, 270, -54 + aperta, 20, 5), rect(C, 271, -53 + aperta, 18, 3)
+  rect('#5a2478', 271, -48 + aperta, 18, 8)
+  rect(K, 269, -42, 22, 18)
+  for (let n = 0; n < 5; n++) rect(n % 2 ? M : C, 270 + n * 4, -41, 3, 16)
+  rect(ferro, 270, -37, 20, 1), rect(ferro, 270, -29, 20, 1)
+  rect(K, 264, -25, 32, 6), rect(E, 265, -24, 30, 4)
+  rect('#9a1c3c', 280, -20, 1, 7), rect('#e05a78', 280, -20 + (Math.floor(tempo / 110) % 6), 1, 2)
+  rect(K, 274, -13, 13, 11), rect('#7a7a84', 275, -12, 11, 9), rect('#9a1c3c', 276, -12, 9, 3), rect('#a8a8b4', 275, -8, 11, 1)
+  // tinas redondas: ripas, aros, o suco que sobe com o lote e as bolhas da fermentação
+  for (const [k, x] of [304, 344].entries()) {
+    rect(K, x + 2, -66, 30, 60), rect(K, x, -60, 34, 50)
+    for (let n = 0; n < 8; n++) rect(n % 2 ? M : '#7a4c22', x + 1 + n * 4, -46, 4, n === 0 || n === 7 ? 34 : 38)
+    for (const y of [-42, -26, -13]) rect(ferro, x + 1, y, 32, 2), rect('#8a8a96', x + 4, y, 6, 1)
+    rect(C, x + 3, -65, 28, 20), rect(C, x + 1, -60, 32, 13), rect('#2a0c18', x + 5, -63, 24, 16), rect('#2a0c18', x + 3, -59, 28, 10)
+    const a = Math.round(14 * cheio)
+    rect('#9a1c3c', x + 5, -48 - a, 24, a), rect('#c03a5c', x + 5, -48 - a, 24, a ? 1 : 0)
+    for (let n = 0; n < 6 && a > 3; n++) { const v = (tempo / 1100 + n * 0.17 + k * 0.4) % 1; rect(v > 0.8 ? '#f4c0cc' : '#e05a78', x + 7 + ((n * 7) % 20), -50 - Math.round(v * (a - 3)), v > 0.8 ? 3 : 2, v > 0.8 ? 2 : 1) }
+    for (let n = 0; n < 3 && cheio > 0.5; n++) { const v = (tempo / 2200 + n / 3) % 1; ctx.globalAlpha = 0.5 * (1 - v); rect('#f4d8e0', x + 9 + n * 7 + Math.sin(tempo / 400 + n) * 2, -66 - v * 12, 2, 2) } // vapor
+    ctx.globalAlpha = 1
+    rect(K, x + 14, -22, 6, 5), rect('#d8a83c', x + 15, -21, 4, 3), rect('#d8a83c', x + 16, -18, 2, 2) // torneira
+  }
+  // escada encostada entre as tinas
+  rect(E, 338, -62, 1, 56), rect(E, 343, -62, 1, 56)
+  for (let y = -58; y < -8; y += 7) rect(C, 338, y, 6, 1)
+  // barris deitados, em pilha, cada um com a torneira
+  const deitado = (x: number, y: number) => { rect(K, x + 2, y, 14, 18), rect(K, x, y + 2, 18, 14), rect(M, x + 3, y + 1, 12, 16), rect(M, x + 1, y + 3, 16, 12), rect(ferro, x + 3, y + 1, 12, 1), rect(ferro, x + 3, y + 16, 12, 1), rect(E, x + 6, y + 3, 1, 12), rect(E, x + 11, y + 3, 1, 12), rect(C, x + 4, y + 4, 4, 2), rect('#d8a83c', x + 8, y + 11, 3, 3) }
+  for (const [x, y] of [[393, -72], [384, -53], [403, -53]]) deitado(x, y)
+  rect(K, 382, -35, 42, 4), rect(E, 383, -34, 40, 2)
+  // mesa de engarrafar com garrafas, rolhas e taça; caixote de uvas no chão
+  rect(K, 383, -24, 34, 18), rect(C, 384, -23, 32, 8), rect(E, 384, -15, 32, 2), rect(M, 385, -13, 3, 6), rect(M, 412, -13, 3, 6)
+  for (let n = 0; n < 4; n++) rect(K, 386 + n * 6, -34, 5, 14), rect('#2a5a3a', 387 + n * 6, -28, 3, 7), rect('#2a5a3a', 388 + n * 6, -33, 1, 5), rect('#d0a06a', 388 + n * 6, -34, 1, 1), rect('#f4ecd8', 387 + n * 6, -26, 3, 2)
+  rect('#dce8f0', 411, -26, 4, 1), rect('#9a1c3c', 411, -25, 4, 2), rect('#dce8f0', 412, -23, 2, 2)
+  rect(K, 420, -16, 11, 13), cacho(421, -19), rect(M, 421, -12, 9, 8), rect(E, 421, -9, 9, 1)
+}
+/** O recheio do prédio, por cima do piso do fundo. Antes da compra o lote é só cenário, com o preço em cima (avisosAnexo). */
+function anexo(l: Lado) {
+  const uso = s.anexos[l]?.uso
+  if (!uso) return
+  if (l === 'cima') { // interior: x 208 a 432, y -80 a 0
+    const cheio = Math.min(1, s.anexos.cima!.t / produto()!.tempo)
+    if (uso === 'peixe') {
+      rect('#1b1410', 215, -67, 210, 46), rect('#7a7a84', 216, -66, 208, 44), rect('#2a6a9a', 220, -62, 200, 36), rect('#3a86ba', 220, -62, 200, 3)
+      for (let n = 0; n < 12; n++) rect('#5aa6d6', 224 + ((n * 53 + Math.floor(tempo / 120)) % 188), -56 + ((n * 17) % 26), 6, 1)
+      for (let n = 0; n < Math.ceil(cheio * 12); n++) { // os peixes aparecem conforme o lote cresce
+        const v = tempo / (1400 + n * 130) + n * 1.7, x = 320 + Math.sin(v) * 88, y = -52 + (n % 6) * 5
+        const d = Math.cos(v) < 0 ? -1 : 1
+        rect(n % 3 ? '#f0a040' : '#e8f0f4', x - 3, y, 6, 3), rect(n % 3 ? '#c06a20' : '#a8b8c4', d > 0 ? x - 5 : x + 3, y - 1, 2, 5), rect('#1b1410', d > 0 ? x + 1 : x - 2, y + 1, 1, 1)
+      }
+    } else vinicola(cheio)
+    return
+  }
+  const casais = uso === 'casais' // quartos: corredor em y 208, camas de y 226 a 304
+  for (let k = 0; k < QUARTOS; k++) {
+    const x = 208 + k * 56
+    rect(casais ? '#6a1c34' : '#3a5a4a', x + 6, 238, 44, 58), rect(casais ? '#8a2c48' : '#4c7460', x + 8, 240, 40, 54) // tapete
+    if (k) rect('#1b1410', x - 2, 224, 4, 80), rect('#6a5040', x - 1, 225, 2, 79)
+    rect('#1b1410', x, 222, 18, 5), rect('#6a5040', x, 223, 17, 3), rect('#1b1410', x + 38, 222, 18, 5), rect('#6a5040', x + 39, 223, 17, 3) // parede com o vão da porta
+    const cama = (cx: number, cy: number, w: number, manta: string, clara: string) => { rect('#1b1410', cx - w / 2 - 1, cy - 15, w + 2, 30), rect('#8c5a2c', cx - w / 2, cy - 14, w, 28), rect('#f4ecd8', cx - w / 2 + 1, cy - 12, w - 2, 7), rect(manta, cx - w / 2 + 1, cy - 4, w - 2, 16), rect(clara, cx - w / 2 + 1, cy - 4, w - 2, 2) }
+    if (casais) {
+      cama(x + 28, 258, 32, '#c02a4a', '#f06a88')
+      for (const vx of [x + 8, x + 45]) rect('#f4ecd8', vx, 286, 3, 6), rect(Math.floor(tempo / 160 + k) % 2 ? '#ffd23b' : '#ff9a3a', vx + 1, 283, 1, 3) // velas
+    } else for (const [cx, cy] of [[14, 252], [42, 252], [14, 286], [42, 286]]) cama(x + cx, cy, 16, k % 2 ? '#3a6aa0' : '#a0703a', k % 2 ? '#6a9ad0' : '#d0a06a')
+  }
+}
+function avisosAnexo() {
+  if (s.dia < ANEXO_DESDE) return
+  for (const l of LADOS) if (!s.anexos[l]) {
+    const [x0, y0, x1, y1] = caixaAnexo(l), preco = Math.min(...ANEXOS.filter((a) => a.lado === l).map((a) => a.preco))
+    texto(`From ${preco}g`, (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= preco ? '#ffd23b' : '#8a7a6a')
+  }
+  const r = produto()
+  if (!r) return
+  if (loteAnexo()) balao(icone(r.icone), 320, -66 + Math.round(Math.sin(tempo / 200) * 1.5))
+  else rect('#1b1410', 307, -74, 26, 5), rect('#6cdc4a', 308, -73, Math.round(24 * s.anexos.cima!.t / r.tempo), 3)
+}
 /** Área ainda não comprada: chão escurecido com hachura diagonal; do dia da expansão em diante mostra o preço. */
 function areaTrancada(k: number) {
   const [x0, y0, x1, y1] = caixaArea(k).map(Math.round)
@@ -2903,6 +3096,7 @@ function quadro(agora: number) {
   ctx.imageSmoothingEnabled = false
   ctx.drawImage(fundo, -ESQ, -FORA)
   for (const k of PLOTS) terreno(k)
+  for (const l of LADOS) anexo(l)
   for (const [x, y] of sujeira) rect('#6a4a1a', x - 5, y - 2, 10, 4), rect('#8a6a2a', x - 3, y - 3, 6, 2), rect('#a88a4a', x - 1, y - 2, 2, 1)
   for (const [x, y] of pegadas) pe(x - 4, y - 2), pe(x + 1, y - 6) // pé esquerdo e direito, um passo à frente
   const h = hora(relogio)
@@ -2914,9 +3108,9 @@ function quadro(agora: number) {
   tabuleta()
   // sombras: tudo que está no chão
   s.pecas.forEach((p, i) => { if (p.tipo === 'mesa' || p.tipo === 'cadeira' || p.tipo === 'balcao') return; const [x0, , x1] = caixaDe(i); sombra((x0 + x1) / 2, p.y, (x1 - x0) * 0.9) })
-  for (const c of clientes) if (!sentou(c) && c.estado !== 'brigando') sombra(c.x, c.y, 10) // sentado, a cadeira já cobre
+  for (const c of clientes) if (!sentou(c) && c.estado !== 'brigando' && c.estado !== 'quarto') sombra(c.x, c.y, 10) // sentado, a cadeira já cobre
   for (const a of [henridu, ...ajudantes, ...passantes]) sombra(a.x, a.y, 10)
-  for (const [x, y] of [...ARVORES, ...POSTES, ...postesFazenda(), QUADRO, ...(s.barraca ? [BANCA] : [])]) sombra(x, y, 14)
+  for (const [x, y] of [...ARVORES, ...POSTES, ...postesFazenda(), QUADRO, ...(s.barraca ? [BANCA] : [])]) if (!construido(x, y)) sombra(x, y, 14)
 
   const objs: [number, () => void][] = []
   // fornalha muda de cara: apagada, cozinhando (fogo) e pronta (brasa)
@@ -2970,8 +3164,8 @@ function quadro(agora: number) {
     desenha(uniforme(HENRIDU), henridu.x, henridu.y - passinho(henridu, 7), !!henridu.rota.length && henridu.rota[0][0] < henridu.x)
   }])
   CASAS.forEach((c, k) => { for (const [g, x, y] of MOVEIS_CASA[k % MOVEIS_CASA.length]) objs.push([c.y * 16 + y, () => desenha(g, x - 80, c.y * 16 + y)]) })
-  ARVORES.forEach(([x, y], k) => objs.push([y, () => ctx.drawImage(TRONCOS[k], x - 16, y - TRONCOS[k].height)]))
-  for (const [k, [x, y]] of CANTEIROS) objs.push([y, () => desenha(props[k], x, y)])
+  ARVORES.forEach(([x, y], k) => construido(x, y) || objs.push([y, () => ctx.drawImage(TRONCOS[k], x - 16, y - TRONCOS[k].height)]))
+  for (const [k, [x, y]] of CANTEIROS) if (!construido(x, y)) objs.push([y, () => desenha(props[k], x, y)])
   for (const [x, y] of [...POSTES, ...postesFazenda()]) objs.push([y, () => poste(x, y, h >= ACENDE)])
   const especial = especialHoje()
   if (especial) objs.push([BANCA[1], () => {
@@ -3009,6 +3203,7 @@ function quadro(agora: number) {
   chuvaNoAr()
   neveNoAr()
   luzes(h)
+  avisosAnexo()
   avisosFazenda()
 
   s.pecas.forEach((p, i) => {
@@ -3052,7 +3247,8 @@ function quadro(agora: number) {
   for (const c of clientes) {
     if (c.pedido) rect('#ffd23b', c.x - 2, c.y - 17, 5, 1), rect('#ffd23b', c.x - 2, c.y - 19, 1, 2), rect('#ffd23b', c.x, c.y - 19, 1, 2), rect('#ffd23b', c.x + 2, c.y - 19, 1, 2) // coroa na cabeça
     if (c.estado === 'brigando') continue
-    if (c.estado === 'dormindo') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - Math.floor(tempo / 250) % 3, '#9ad0ff')
+    if (c.estado === 'quarto' && s.anexos.baixo?.uso === 'casais') { if (c.grupo?.[0] === c) emote('amor', c.x + 7, c.y - 17); continue }
+    if (c.estado === 'dormindo' || c.estado === 'quarto') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - Math.floor(tempo / 250) % 3, '#9ad0ff')
     const limite = c.estado === 'fila' ? PACIENCIA_FILA : c.pedido ? PACIENCIA_VIP : PACIENCIA
     const espera = (c.estado === 'esperando' || c.estado === 'fila') && !c.rota.length
     const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera

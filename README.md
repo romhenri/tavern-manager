@@ -81,6 +81,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 24 | A color for your staff |
 | 26 | New materials to buy for the floor, the walls and the furniture |
 | 28 | A second subtitle |
+| 32 | Two big expansions: a winery or a fish farm above the tavern, guest rooms or a couples lounge below |
 
 New dishes and drinks keep arriving along the way. The in-game [guide](https://tavern-manager-alpha.vercel.app/guide) explains each day with pictures. Open it with the **?** button.
 
