@@ -40,8 +40,11 @@
 #cena #loja svg { width: 70%; height: 70%; }
 #cena .direita { align-self: flex-start; display: flex; flex-direction: column; align-items: flex-end; gap: .4em; } /* barra do tempo no topo e, embaixo, os botões da equipe e do guia */
 /* o topo e a coluna da direita ficam mais altos com os botões empilhados: o vão entre as caixas não rouba o clique do salão */
-#cena .cena-topo, #cena .direita { pointer-events: none; }
-#cena .cena-topo > :not(.direita), #cena .direita > * { pointer-events: auto; }
+#cena .cena-topo { pointer-events: none; }
+#cena .recursos > *, #cena .direita > * { pointer-events: auto; }
+/* o rodapé é uma faixa da largura da tela: só os botões recebem clique, o vão e o aviso deixam passar (gorjeta nas mesas de baixo) */
+#cena .cena-rodape { pointer-events: none; }
+#cena .cena-rodape .btn { pointer-events: auto; }
 #cena .cena-topo .painel::before, #cena .cena-topo .painel::after { display: none; } /* sem rebites nas caixas do topo */
 #cena .cena-recursos { padding: .25em .5em; } /* caixas do canto esquerdo mais justas */
 #cena #loja svg { filter: none; } #cena #loja svg rect { fill: #6a4410; } /* banca em silhueta marrom-dourada, mais suave que preto */
