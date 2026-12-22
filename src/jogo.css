@@ -2,6 +2,7 @@
 #cena .modal[hidden] { display: none; }
 .modal > .painel { width: min(60%, 34em); max-height: 88%; overflow: auto; display: grid; gap: .5em; padding: .8em 1em; }
 .modal .lista { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
+.modal .lista.uma-coluna { grid-template-columns: 1fr; }
 .modal .lista .btn { display: flex; align-items: center; gap: .5em; text-align: left; padding: .3em .5em; }
 .modal .lista .quantidade { white-space: nowrap; }
 .modal .lista .btn b { white-space: nowrap; }

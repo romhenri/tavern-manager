@@ -23,6 +23,18 @@ export const APOSTAS_G = compose([[
   'kLfrrfkwkffffFLk', 'kLfrrfwwwffffFLk', 'kLffffffffffffLk', 'kLLLLLLLLLLLLLLk',
   'kNnNNNNNNNNNNNNk', 'kddddddddddddddk', '.kkkkkkkkkkkkkk.', '.kdk........kdk.',
 ]], { ...MADEIRA, f: '#2a7a4a', F: '#236a40', w: '#f4ecd8', r: '#c03a30', y: '#ffd23b' })
+/** Gota d'água: a horta pede para ser regada. */
+export const GOTA_G = compose([['.......kk.......', '.......kk.......', '......kbbk......', '......kbbk......', '.....kbbbbk.....', '....kbbbbbbk....', '...kbwbbbbbbk...', '...kbwbbbbbbk...', '..kbwwbbbbbbbk..', '..kbwbbbbbbbbk..', '..kbbbbbbbbbbk..', '..kbbbbbbbbbbk..', '...kbbbbbbbbk...', '....kbbbbbbk....', '.....kkkkkk.....', '................']], { b: '#4a9ad8', w: '#d0ecff' })
+/** Sprite velho e largado: cores apagadas. `deitado` tomba o objeto. */
+export function velho(g: (string | null)[][], deitado = false) {
+  const apaga = (c: string | null) => {
+    if (!c || c.length !== 7) return c
+    const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), m = (v[0] + v[1] + v[2]) / 3
+    return '#' + v.map((x) => Math.round((x * 0.45 + m * 0.55) * 0.7).toString(16).padStart(2, '0')).join('')
+  }
+  const r = g.map((l) => l.map(apaga))
+  return deitado ? r[0].map((_, x) => r.map((l) => l[x]).reverse()) : r
+}
 /** Balcão de bar: tampo fino e frente fechada até o chão, só a metade de baixo do tile; recebe cadeira só pela frente. Pontas retas para emendar um no outro. */
 const BAR_LINHAS = [
   '................', '................', '................', '................',

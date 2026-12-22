@@ -4,7 +4,7 @@ import './guia.css'
 import { ANOES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
 import { APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -198,7 +198,14 @@ const DIAS: Record<string, string> = {
       <div>${svg(icone('B'), 40)}<span>One too many</span><p>After an ale, mead or stout, some guests fall asleep in their chair.</p></div><i>→</i>
       <div>${svg(CURSOR_G, 40)}<span>Wake them</span><p>Click to free the seat right away. They leave no tip.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Or let them nap</span><p>They keep the seat for 20 seconds, then leave a double tip.</p></div>
-    </div>`,
+    </div>
+    <h2 class="painel-titulo">The abandoned farm</h2>
+    <div class="ciclo">
+      <div>${svg(PEPITA, 40)}<span>Buy a plot</span><p>Six plots to the right of the tavern. A back door opens with the first one. Unlock the middle right hall area to get there.</p></div><i>→</i>
+      <div><em class="grupo">${svg(icone('g'), 32)}${svg(MESA_G, 32)}${svg(PALCO_G.musica, 32)}</em><span>Choose its use</span><p>A crop field, a patio for tables, chairs and decor, or a big stage for two performers of any kind.</p></div><i>→</i>
+      <div>${svg(CURSOR_G, 40)}<span>Work the field</span><p>Click to plant, click to water, wait ${CRESCE} seconds, then click to harvest ${COLHEITA} servings onto a counter.</p></div>
+    </div>
+    <p class="nota">The choice for each plot is final, and every plot you own makes the next one cost 100g more. The camera now goes 5 tiles further in every direction, zoomed out too.</p>`,
   [APOSTAS_DESDE]: `<h2 class="painel-titulo">The gambling table</h2>
     <div class="ciclo">
       <div>${svg(APOSTAS_G, 40)}<span>Buy the table</span><p>It is in the Shop's Furniture tab. Put chairs around it, up to 4.</p></div><i>→</i>

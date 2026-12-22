@@ -203,14 +203,36 @@ export const AREAS_INICIAIS = [0, 1, 3, 4]
 export const EXPANSAO_DESDE = 10
 /** Preço da próxima área, dado quantas já foram compradas: 50, 100, 200, 400, 800. */
 export const precoArea = (compradas: number) => 50 * 2 ** compradas
-/** Área da grade onde cai o ponto (x, y); -1 fora do salão. */
+/** Fazenda abandonada à direita da taverna: 6 terrenos (áreas 9 a 14) em 3 linhas e 2 colunas, com corredores entre eles.
+ * De alto a baixo: a altura da taverna (0 a 208) mais um quarto do espaço acima e um quarto do de baixo (24 de cada). */
+export const FAZENDA_DESDE = 18
+export const PLOT_0 = 9
+export const PLOTS = [9, 10, 11, 12, 13, 14]
+export type Uso = 'horta' | 'patio' | 'palco'
+export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; artistas?: string[] }
+/** O que há no terreno antes de comprar: plantação podre e cacareco, alternados. */
+export const abandonado = (k: number): 'podre' | 'cacareco' => [9, 12, 13].includes(k) ? 'podre' : 'cacareco'
+export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 200, patio: 200, palco: 450 })[uso] + 100 * comprados
+/** O que se planta: vira COLHEITA porções do prato, por muito menos do que comprar pronto. */
+export const CULTURAS = [
+  { id: 'maca-crua', nome: 'Apples', custo: 5 },
+  { id: 'cogumelo', nome: 'Mushrooms', custo: 9 },
+  { id: 'torta', nome: 'Berries', custo: 16 },
+  { id: 'pao-cevada', nome: 'Barley', custo: 40 },
+]
+export const COLHEITA = 12
+export const CRESCE = 45 // segundos depois de regar
+export const proximaAcao = (p: Plot) => !p.cultura ? 'escolher' as const : p.fase === 'plantar' ? 'plantar' as const : p.fase === 'seca' ? 'regar' as const : (p.t ?? 0) < CRESCE ? 'esperar' as const : 'colher' as const
+/** Área onde cai o ponto (x, y): 0 a 8 no salão, 9 a 14 na fazenda; -1 fora delas. */
 export function areaEm(x: number, y: number) {
+  if (x >= 480) return PLOTS.find((k) => { const [a, b, c, d] = caixaArea(k); return x >= a && x < c && y >= b && y < d }) ?? -1
   const [x0, y0, x1, y1] = SALAO
   if (x < x0 || x >= x1 || y < y0 || y >= y1) return -1
   return Math.floor(((y - y0) / (y1 - y0)) * 3) * 3 + Math.floor(((x - x0) / (x1 - x0)) * 3)
 }
 /** Retângulo da área k em pixels: [x0, y0, x1, y1]. */
 export function caixaArea(k: number): [number, number, number, number] {
+  if (k >= PLOT_0) { const x = 496 + ((k - PLOT_0) % 2) * 72, y = -24 + Math.floor((k - PLOT_0) / 2) * 88; return [x, y, x + 64, y + 80] }
   const [x0, y0, x1, y1] = SALAO, w = (x1 - x0) / 3, h = (y1 - y0) / 3
   return [x0 + (k % 3) * w, y0 + Math.floor(k / 3) * h, x0 + ((k % 3) + 1) * w, y0 + (Math.floor(k / 3) + 1) * h]
 }
@@ -284,12 +306,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'cozinheiro', 'palcos', 'estoque', 'brigas', 'dorminhocos', 'apostas', 'forasteiros'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'cozinheiro', 'palcos', 'estoque', 'brigas', 'dorminhocos', 'fazenda', 'apostas', 'forasteiros'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, cozinheiro: FORNALHA_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, cozinheiro: FORNALHA_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }
@@ -308,8 +330,8 @@ export const fechamento = (relogio: number) => relogio < DIA ? 0 : relogio < DIA
 /** Rolagem pela borda: mouse a menos de `margem` (fração da largura do canvas) de um lado empurra a câmera para lá. */
 export const bordaCamera = (frac: number, margem = 0.05) => frac < margem ? -1 : frac > 1 - margem ? 1 : 0
 
-/** Do dia da expansão em diante a câmera também sobe e desce: 5 tiles para cada lado a partir de `meio`. Antes, fica travada. */
-export const limitesCameraY = (dia: number, meio: number): [number, number] => dia >= EXPANSAO_DESDE ? [meio - 80, meio + 80] : [meio, meio]
+/** Do dia da expansão em diante a câmera também sobe e desce: 5 tiles para cada lado a partir de `meio`, 10 do dia da fazenda. Antes, fica travada. */
+export const limitesCameraY = (dia: number, meio: number): [number, number] => dia >= FAZENDA_DESDE ? [meio - 160, meio + 160] : dia >= EXPANSAO_DESDE ? [meio - 80, meio + 80] : [meio, meio]
 
 /** Conta do dia: o que entrou (vendas e gorjetas) menos o que saiu para servir (comida, ingredientes, reposição) e os salários. Móveis e áreas são investimento e ficam de fora. */
 export const contaDoDia = (o: { vendas: number; gorjetas: number; custos: number; salarios: number }) => {

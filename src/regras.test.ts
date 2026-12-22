@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -82,6 +82,33 @@ test('nos primeiros dias o intervalo evita chegadas rápidas', () => {
 })
 test('do dia 5 ao 8 o movimento cresce aos poucos, e do 9 em diante fica livre', () => {
   expect([4, 5, 6, 7, 8, 9].map((dia) => intervalo(1e6, dia))).toEqual([8, 6, 5, 4, 3, 1.2])
+})
+test('fazenda: 6 terrenos em 3 linhas e 2 colunas, 3 de plantação podre e 3 de cacareco, com corredores entre eles', () => {
+  expect(PLOTS).toHaveLength(6)
+  for (const k of PLOTS) {
+    const [x0, y0, x1, y1] = caixaArea(k)
+    expect(areaEm((x0 + x1) / 2, (y0 + y1) / 2)).toBe(k)
+    expect(areaEm(x0 - 4, (y0 + y1) / 2)).toBe(-1) // corredor à esquerda de cada um
+    expect(x0).toBeGreaterThanOrEqual(480)
+    expect(x1).toBeLessThanOrEqual(640)
+  }
+  expect(new Set(PLOTS.map((k) => caixaArea(k)[0])).size).toBe(2)
+  expect(new Set(PLOTS.map((k) => caixaArea(k)[1])).size).toBe(3)
+  expect([caixaArea(PLOTS[0])[1], caixaArea(PLOTS[5])[3]]).toEqual([-24, 232]) // a taverna (0 a 208) + um quarto do espaço acima e abaixo
+  expect(PLOTS.filter((k) => abandonado(k) === 'podre')).toHaveLength(3)
+  expect(PLOTS.filter((k) => abandonado(k) === 'cacareco')).toHaveLength(3)
+})
+test('terreno: cada um comprado encarece o próximo em 100g', () => {
+  expect([0, 1, 5].map((n) => precoPlot('horta', n))).toEqual([200, 300, 700])
+  expect(precoPlot('palco', 0)).toBeGreaterThan(precoPlot('patio', 0))
+})
+test('horta: plantar, regar, esperar e colher, nessa ordem', () => {
+  expect(proximaAcao({ uso: 'horta' })).toBe('escolher')
+  expect(proximaAcao({ uso: 'horta', cultura: 'torta', fase: 'plantar' })).toBe('plantar')
+  expect(proximaAcao({ uso: 'horta', cultura: 'torta', fase: 'seca' })).toBe('regar')
+  expect(proximaAcao({ uso: 'horta', cultura: 'torta', fase: 'crescendo', t: CRESCE - 1 })).toBe('esperar')
+  expect(proximaAcao({ uso: 'horta', cultura: 'torta', fase: 'crescendo', t: CRESCE })).toBe('colher')
+  for (const c of CULTURAS) expect(RECEITAS.some((r) => r.id === c.id)).toBe(true)
 })
 test('briga: do dia 17, com 6 ou mais na casa e no máximo 2 por dia', () => {
   expect(podeBrigar(16, 20, 0)).toBe(false)
@@ -267,7 +294,7 @@ test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica 
   expect(novidades(14, 20)).toEqual(['grupos3', 'equipe', 'neve', 'lareira'])
   expect(novidades(15, 20)).toEqual(['decor', 'cozinheiro'])
   expect(novidades(16, 20)).toEqual(['grupos4', 'palcos', 'estoque'])
-  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas'], ['dorminhocos'], ['apostas']])
+  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas'], ['dorminhocos', 'fazenda'], ['apostas']])
   expect(novidades(20, 20)).toEqual(['forasteiros'])
   expect(novidades(11, 20)).toEqual([])
 })
@@ -327,7 +354,8 @@ test('grupos crescem: só duplas no dia 12, até 3 no 14, até 4 no 16', () => {
 
 test('câmera na vertical: travada até o dia 9, 5 tiles para cada lado do dia 10', () => {
   expect(limitesCameraY(9, 14)).toEqual([14, 14])
-  expect(limitesCameraY(10, 14)).toEqual([-66, 94])
+  expect(limitesCameraY(17, 14)).toEqual([-66, 94])
+  expect(limitesCameraY(18, 14)).toEqual([-146, 174])
 })
 
 test('destino em área trancada ou na parede vira o ponto liberado mais perto', () => {

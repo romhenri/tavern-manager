@@ -73,7 +73,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 15 | The furnace, fancy dishes and the cook |
 | 16 | Stages, performers and the supplier |
 | 17 | Tavern fights |
-| 18 | Guests who drink too much and fall asleep |
+| 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera |
 | 19 | The gambling table |
 | 20 | Goblins, trolls and other outsiders as guests |
 
