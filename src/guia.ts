@@ -4,7 +4,7 @@ import './guia.css'
 import { ANOES, ARTISTAS_AJUDANTES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
 import { APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { ESTILO_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -215,7 +215,7 @@ const DIAS: Record<string, string> = {
       <div><em class="grupo">${svg(icone('g'), 32)}${svg(MESA_G, 32)}${svg(PALCO_G.musica, 32)}</em><span>Choose its use</span><p>A crop field, a patio for tables, chairs and decor, or a big stage for two performers of any kind.</p></div><i>→</i>
       <div>${svg(CURSOR_G, 40)}<span>Work the field</span><p>Click to plant, click to water, wait ${CRESCE} seconds, then click to harvest ${COLHEITA} servings onto a counter.</p></div>
     </div>
-    <p class="nota">The choice for each plot is final, and every plot you own makes the next one cost 100g more. The camera now goes 5 tiles further in every direction, zoomed out too.</p>
+    <p class="nota">Every plot you own gets bright lamp posts for the night. The choice for each plot is final, and every plot you own makes the next one cost 100g more. The camera now goes 5 tiles further in every direction, zoomed out too.</p>
     <h2 class="painel-titulo">The farmer</h2>
     <div class="ciclo">
       <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>
@@ -250,11 +250,17 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${svg(PALCO_G.musica, 40)}<span>The show crowd</span><p>Some guests now come only for the show. They buy nothing, take up room and leave coins on the stage.</p></div><i>→</i>
       <div>${svg(CURSOR_G, 40)}<span>Set your rules</span><p>The Policies button at the top right bans or allows alcohol, the show crowd and each kind of outsider.</p></div><i>→</i>
-      <div>${svg(icone('B'), 40)}<span>Find your style</span><p>No alcohol means no fights and no sleepers, but some dwarves walk past your door.</p></div>
+      <div>${svg(icone('B'), 40)}<span>Find your style</span><p>Every ban gives something back. No alcohol: more families. No show crowd: better tips during a show. No goblins: dwarves tip 50% more. No elves: dwarves buy 2 servings.</p></div>
+    </div>`,
+  [FILA_PORTA_DESDE]: `<h2 class="painel-titulo">A line at the door</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${anao('elena')}${anao('bram')}${anao('torvik')}</em><span>Full house</span><p>When the tavern is full, up to ${FILA_MAX} guests now line up outside instead of leaving.</p></div><i>→</i>
+      <div>${svg(CADEIRA_G, 40)}<span>A seat opens</span><p>The next guest walks straight in. After ${PACIENCIA_FILA} seconds they give up, without rating you.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Time to grow</span><p>A line all day long means more tables would pay off.</p></div>
     </div>`,
   [ESTILO_DESDE]: `<h2 class="painel-titulo">Make it yours</h2>
     <div class="ciclo">
-      <div>${svg(CURSOR_G, 40)}<span>Customize</span><p>A new button at the top right. Name your tavern: it goes on a sign on the back wall. Everything here is free, and you can change it any time.</p></div><i>→</i>
+      <div>${svg(CURSOR_G, 40)}<span>Customize</span><p>A new button at the top right. Name your tavern: it goes on a sign on the back wall. You can change it any time.</p></div><i>→</i>
       <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('Q'), 32)}${svg(PALCO_G.musica, 32)}</em><span>Pick a subtitle</span><p>Bar, Restaurant, Entertainment, Gambling or Cultures. Half of your new guests come because of it.</p></div>
     </div>
     <p class="nota">Entertainment needs a performer on stage, and Gambling needs a gambling table: its players bet double. Cultures brings goblins, orcs, elves and kobolds, unless you banned them.</p>`,
@@ -264,7 +270,7 @@ const DIAS: Record<string, string> = {
     </div>`,
   [MATERIAL_DESDE]: `<h2 class="painel-titulo">New materials</h2>
     <div class="ciclo">
-      <div>${svg(MESA_G, 40)}<span>Redecorate</span><p>Floor: ${nomes(PISOS)}. Walls: ${nomes(PAREDES)}. Furniture: ${nomes(MADEIRAS)}.</p></div>
+      <div>${svg(MESA_G, 40)}<span>Redecorate</span><p>Every change costs gold. Floor: ${nomes(PISOS)}. Walls: ${nomes(PAREDES)}. Furniture: ${nomes(MADEIRAS)}.</p></div>
     </div>`,
   [DOIS_ESTILOS_DESDE]: `<h2 class="painel-titulo">Two subtitles</h2>
     <div class="ciclo">

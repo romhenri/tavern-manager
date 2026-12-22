@@ -157,22 +157,29 @@ export const TITULO_MAX = 18
 /** Clique num subtítulo: tira se já estava; senão põe, e o mais antigo sai quando passa do limite do dia. */
 export const escolheEstilo = (atuais: Estilo[], id: Estilo, dia: number): Estilo[] =>
   atuais.includes(id) ? atuais.filter((e) => e !== id) : [...atuais, id].slice(dia >= DOIS_ESTILOS_DESDE ? -2 : -1)
-/** Materiais: `cores` troca as cores originais do desenho; o primeiro de cada lista é o de sempre. `tile`: desenha outro piso. */
-export type Material = { nome: string; cores: Record<string, string>; tile?: string }
+/** Materiais: cada troca custa `preco`, até para voltar ao original. `cores` troca as cores originais do desenho; o primeiro de cada lista é o de sempre. `tile`: desenha outro piso. */
+export type Material = { nome: string; preco: number; cores: Record<string, string>; tile?: string }
 const tabuas = (a: string, b: string, c: string, veio: string, no: string, luz: string) => ({ '#6a4018': a, '#6c421a': b, '#684017': c, '#543214': veio, '#4a2a10': no, '#7a4c22': luz })
 const blocos = (base: string, mancha: string, face: string, luz: string) => ({ '#2a221d': base, '#3d322a': mancha, '#4a3c30': face, '#6a5a4a': luz })
 const madeira = (d: string, n: string, N: string, L: string) => ({ '#5a3616': d, '#7a4c22': n, '#8c5a2c': N, '#a06a36': L, '#5a3418': d, '#7a4a22': n, '#a8703a': L })
+const lajes = (a: string, b: string, c: string, luz: string, junta: string) => ({ '#5e5652': a, '#665e5a': b, '#56504c': c, '#7a706a': luz, '#3e3834': junta })
 export const PISOS: Material[] = [
-  { nome: 'Oak', cores: {} }, { nome: 'Walnut', cores: tabuas('#40281a', '#432a1c', '#3d2618', '#301c12', '#26150c', '#54382a') },
-  { nome: 'Birch', cores: tabuas('#a07c50', '#a48054', '#9c784c', '#86643c', '#74522e', '#b8946a') }, { nome: 'Stone', cores: {}, tile: 's' },
+  { nome: 'Oak', preco: 100, cores: {} }, { nome: 'Walnut', preco: 200, cores: tabuas('#40281a', '#432a1c', '#3d2618', '#301c12', '#26150c', '#54382a') },
+  { nome: 'Birch', preco: 200, cores: tabuas('#a07c50', '#a48054', '#9c784c', '#86643c', '#74522e', '#b8946a') }, { nome: 'Cherry', preco: 250, cores: tabuas('#6e2e20', '#723224', '#6a2c1e', '#542014', '#44180e', '#8a4632') },
+  { nome: 'Stone', preco: 300, cores: {}, tile: 's' }, { nome: 'Carved', preco: 450, cores: {}, tile: 'x' },
+  { nome: 'Marble', preco: 600, cores: lajes('#a8a4a0', '#b0aca8', '#a09c98', '#c4c0bc', '#7c7874'), tile: 's' }, { nome: 'Carpet', preco: 800, cores: { '#b0302a': '#a02030' }, tile: 'r' },
 ]
 export const PAREDES: Material[] = [
-  { nome: 'Stone', cores: {} }, { nome: 'Brick', cores: blocos('#341713', '#48211a', '#7a3a2c', '#9a5442') },
-  { nome: 'Timber', cores: blocos('#2c1a0e', '#402812', '#66421f', '#8a6034') }, { nome: 'Slate', cores: blocos('#1c222e', '#2a3240', '#434f60', '#64748a') },
+  { nome: 'Stone', preco: 100, cores: {} }, { nome: 'Brick', preco: 200, cores: blocos('#341713', '#48211a', '#7a3a2c', '#9a5442') },
+  { nome: 'Timber', preco: 200, cores: blocos('#2c1a0e', '#402812', '#66421f', '#8a6034') }, { nome: 'Slate', preco: 250, cores: blocos('#1c222e', '#2a3240', '#434f60', '#64748a') },
+  { nome: 'Sand', preco: 250, cores: blocos('#4a3a22', '#5c4a2e', '#9a7e50', '#bca070') }, { nome: 'Mossy', preco: 300, cores: blocos('#1a2618', '#263622', '#40583a', '#628052') },
+  { nome: 'Obsidian', preco: 500, cores: blocos('#120e1a', '#1e1830', '#30264a', '#54447c') }, { nome: 'Marble', preco: 600, cores: blocos('#5c5854', '#6c6864', '#a8a4a0', '#d0ccc8') },
 ]
 export const MADEIRAS: Material[] = [
-  { nome: 'Oak', cores: {} }, { nome: 'Walnut', cores: madeira('#2c1a10', '#432a1c', '#523626', '#6a4a36') },
-  { nome: 'Birch', cores: madeira('#8a6a42', '#b08c5e', '#c4a070', '#dcbc8c') }, { nome: 'Cherry', cores: madeira('#4a1a14', '#6e2a20', '#843629', '#a34c3a') },
+  { nome: 'Oak', preco: 100, cores: {} }, { nome: 'Walnut', preco: 200, cores: madeira('#2c1a10', '#432a1c', '#523626', '#6a4a36') },
+  { nome: 'Birch', preco: 200, cores: madeira('#8a6a42', '#b08c5e', '#c4a070', '#dcbc8c') }, { nome: 'Cherry', preco: 250, cores: madeira('#4a1a14', '#6e2a20', '#843629', '#a34c3a') },
+  { nome: 'Ash', preco: 300, cores: madeira('#4a4a48', '#6a6a66', '#7c7c78', '#9a9a94') }, { nome: 'Ebony', preco: 350, cores: madeira('#14100e', '#221c1a', '#2e2624', '#463c38') },
+  { nome: 'Painted', preco: 400, cores: madeira('#1c4448', '#2a6468', '#34787c', '#4c9a9c') }, { nome: 'Gilded', preco: 900, cores: madeira('#7a5414', '#b0801e', '#cc9a2c', '#f0c850') },
 ]
 export type Estilo = 'bar' | 'restaurante' | 'entretenimento' | 'apostas' | 'culturas'
 /** Com subtítulo, esta parte das chegadas é escolhida só entre o público dele (com dois, metade para cada); o resto vem como sempre. */
@@ -187,8 +194,18 @@ export const CORES = [
   { nome: 'Blue', cor: '#3a6a8a' }, { nome: 'Red', cor: '#a83232' }, { nome: 'Green', cor: '#3a7a3a' }, { nome: 'Purple', cor: '#6a3f8f' },
   { nome: 'Gold', cor: '#c09028' }, { nome: 'Teal', cor: '#2a8f88' }, { nome: 'Pink', cor: '#c85a8a' }, { nome: 'Charcoal', cor: '#3c3c48' },
 ] as const
-/** Sem álcool, esta parte dos fregueses passa direto na rua. */
-export const PERDE_SECO = 0.3
+/** O que cada proibição traz no lugar. Sem álcool: famílias, ou seja, mais grupos. Sem plateia: quem come aproveita o show e dá mais gorjeta.
+ * Sem goblins (nem furtos), todo anão dá 50% a mais de gorjeta; sem elfos, todo anão compra 2 porções. Orc e kobold já compensam sozinhos (nada quebra, mesa livre antes). */
+export const CHANCE_FAMILIA = 0.55
+export const GORJETA_SEM_PLATEIA = 1.3
+export const bonusPolitica = (banidos: Politica[], anao: boolean, comShow: boolean) => ({
+  porcoes: anao && banidos.includes('elfo') ? 2 : 1,
+  gorjeta: (anao && banidos.includes('goblin') ? 1.5 : 1) * (comShow && banidos.includes('show') ? GORJETA_SEM_PLATEIA : 1),
+})
+/** Fila na porta: do dia FILA_PORTA_DESDE, quem encontra a taverna cheia espera do lado de fora, até FILA_MAX pessoas, por PACIENCIA_FILA segundos. */
+export const FILA_PORTA_DESDE = 21
+export const FILA_MAX = 6
+export const PACIENCIA_FILA = 30
 /** Parte das chegadas, com artista em cena, que vem só pelo show: não consome, ocupa espaço e deixa moedas no palco. */
 export const CHANCE_PLATEIA = 0.2
 export const TEMPO_SHOW = 25
@@ -382,12 +399,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'estilo', 'cor', 'materiais', 'doisEstilos'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'cor', 'materiais', 'doisEstilos'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, estilo: ESTILO_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }

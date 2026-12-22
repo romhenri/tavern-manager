@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 import { ANOES, deFora } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
@@ -105,7 +105,16 @@ test('subtítulos: um só até o dia 27, dois do 28, clicar de novo tira', () =>
   expect(escolheEstilo(['bar', 'apostas'], 'bar', 28)).toEqual(['apostas'])
 })
 test('materiais: o primeiro é o original e os nomes não se repetem', () => {
-  for (const l of [PISOS, PAREDES, MADEIRAS]) expect([l[0].cores, new Set(l.map((m) => m.nome)).size]).toEqual([{}, 4])
+  for (const l of [PISOS, PAREDES, MADEIRAS]) expect([l[0].cores, new Set(l.map((m) => m.nome)).size]).toEqual([{}, 8])
+  for (const l of [PISOS, PAREDES, MADEIRAS]) expect(l.every((m) => m.preco > 0)).toBe(true)
+})
+test('políticas: cada proibição traz algo no lugar, só para quem ela agrada', () => {
+  expect(bonusPolitica([], true, true)).toEqual({ porcoes: 1, gorjeta: 1 })
+  expect(bonusPolitica(['goblin', 'elfo'], true, false)).toEqual({ porcoes: 2, gorjeta: 1.5 })
+  expect(bonusPolitica(['goblin', 'elfo'], false, false)).toEqual({ porcoes: 1, gorjeta: 1 })
+  expect(bonusPolitica(['show'], false, true).gorjeta).toBeGreaterThan(1)
+  expect(bonusPolitica(['show'], false, false).gorjeta).toBe(1)
+  expect(novidades(FILA_PORTA_DESDE, 20)).toEqual(['fila'])
 })
 test('públicos: goblin libera a mesa antes, kobold enrola, o resto igual', () => {
   expect(tempoMesa('goblin', 10)).toBeLessThan(10)
