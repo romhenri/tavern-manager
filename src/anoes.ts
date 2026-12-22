@@ -44,19 +44,21 @@ export const ANOES: Anao[] = [
   // fregueses de fora (dia 20+): goblins às vezes levam uma gorjeta, o troll come 3 de uma vez
   { id: 'snag', nome: 'Snag the Goblin', oficio: 'Peasant', raca: 'goblin' },
   { id: 'rikket', nome: 'Rikket Shinygrab', oficio: 'Peasant', raca: 'goblin' },
-  { id: 'grob', nome: 'Grob the Troll', oficio: 'Peasant', raca: 'troll' },
+  { id: 'grob', nome: 'Grob the Orc', oficio: 'Peasant', raca: 'troll' },
   { id: 'ziz', nome: 'Ziz the Kobold', oficio: 'Peasant', raca: 'kobold' },
   { id: 'kreeb', nome: 'Kreeb Tunnelnose', oficio: 'Peasant', raca: 'kobold' },
   { id: 'lirael', nome: 'Lirael Moonleaf', oficio: 'Peasant', raca: 'elfo' },
   { id: 'thalion', nome: 'Thalion Silverbough', oficio: 'Peasant', raca: 'elfo' },
   { id: 'torvik', nome: 'Torvik Deepstone', oficio: 'Miner', visual: { cabelo: '#6a6a6a', barba: 'cheia', roupa: '#5a4a3a' }, empregado: { tipo: 'mestre' } }, // ex-capataz da mina
+  { id: 'murg', nome: 'Murg the Orc', oficio: 'Peasant', raca: 'troll' },
+  { id: 'thudda', nome: 'Thudda the Orc', oficio: 'Peasant', raca: 'troll' },
 ]
 
 /** Artistas que também trabalham de ajudante. Não vêm como fregueses. Os ids são os mesmos do palco. */
 export const ARTISTAS_AJUDANTES: Anao[] = [
   { id: 'tikki', nome: 'Tikki the Kobold', oficio: 'Peasant', raca: 'kobold', empregado: { tipo: 'kobold' } },
   { id: 'brina', nome: 'Brina Off-Key', oficio: 'Peasant', empregado: { tipo: 'cantora' }, visual: { cabelo: '#c8501a', barba: 'nenhuma', longo: true, roupa: '#8a6a3a' } },
-  { id: 'grumbo', nome: 'Grumbo the Troll', oficio: 'Peasant', raca: 'troll', empregado: { tipo: 'troll' } },
+  { id: 'grumbo', nome: 'Grumbo the Orc', oficio: 'Peasant', raca: 'troll', empregado: { tipo: 'troll' } },
   { id: 'fizz', nome: 'Fizzwick the Fumbler', oficio: 'Peasant', empregado: { tipo: 'mago' }, visual: { cabelo: '#8a6a3a', barba: 'curta', roupa: '#6a5a8a' } },
 ]
 
@@ -83,6 +85,11 @@ export const ehGoblin = (a: Anao) => a.empregado?.tipo === 'goblin' || a.raca ==
 export const deFora = (a: Anao) => ehGoblin(a) || !!a.raca
 /** Sprite de qualquer um: goblin usa o do Forager; o resto sai do gerador de anões. */
 export const spriteDe = (a: Anao, h: Expressao = 'feliz'): Grid => (ehGoblin(a) ? GOBLIN : a.raca === 'troll' ? ORC : a.raca === 'kobold' ? KOBOLD : a.raca === 'elfo' ? ELFO : dwarfSprite(a.nome, a.oficio, h, a.visual))
+
+/** Contratado veste a cor do Henridu: nos anões e humanos troca a roupa; em goblin, kobold e orc, as cores do pano no sprite pronto. */
+const AZUL = HENRIDU.visual!.roupa!
+const PANO: Record<string, string> = { '#5a3a1a': AZUL, '#4a4a52': AZUL, '#8a8f99': '#6a9aba' }
+export const deUniforme = (a: Anao): Grid => ehGoblin(a) || a.raca ? spriteDe(a).map((l) => l.map((c) => (c && PANO[c]) ?? c)) : spriteDe({ ...a, visual: { ...a.visual, roupa: AZUL } })
 
 // Sprites do Tavern Forager (os mesmos de lá), para os fregueses de fora.
 const grade = (rows: string[], pal: Record<string, string>): Grid => rows.map((r) => [...r].map((c) => (c === '.' ? null : (pal[c] ?? '#1b1410'))))

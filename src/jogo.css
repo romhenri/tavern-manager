@@ -2,6 +2,13 @@
 #cena .modal[hidden] { display: none; }
 .modal > .painel { width: min(60%, 34em); max-height: 88%; overflow: auto; display: grid; gap: .5em; padding: .8em 1em; }
 .modal .lista { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
+.modal .divisor-painel { width: 100%; margin: .2em 0; border: 0; border-top: 2px dotted #6a5a4a; }
+.modal .lista .politica .produto-preco { color: #6cdc4a; }
+.modal .lista .politica.banida { filter: saturate(.6); box-shadow: inset 0 0 0 2px #a8202a; }
+.modal .lista .politica.banida .produto-preco { color: #ff5a4a; }
+.modal .lista .btn.politica { grid-template-columns: 1fr 4em 2.4em; }
+.modal .politica .bom { color: #8ad06a; }
+.modal .politica .ruim { color: #e08a6a; }
 .modal .lista.uma-coluna { grid-template-columns: 1fr; }
 .modal .lista .btn { display: flex; align-items: center; gap: .5em; text-align: left; padding: .3em .5em; }
 .modal .lista .quantidade { white-space: nowrap; }
@@ -173,7 +180,10 @@
 /* painel de ajudantes */
 .modal .equipe-titulo { margin: .3em 0 0; font-size: .95em; color: var(--muted); }
 .modal .lista .btn.produto.contratado { box-shadow: inset 0 0 0 1px var(--green); }
-.modal .lista .btn.produto.contratado .produto-info .muted:last-child { color: var(--green); }
+.modal .lista .btn.produto.contratado .produto-info .muted { color: var(--green); }
+/* etiqueta acima do nome, solta na borda: não ocupa linha, o cartão não muda de tamanho */
+.modal .lista .btn.produto[data-selo] { position: relative; overflow: visible; }
+.modal .lista .btn.produto[data-selo]::before { content: attr(data-selo); position: absolute; top: -.6em; left: .5em; padding: 0 .4em; background: var(--green); color: #1b1410; font-size: .8em; line-height: 1.2; }
 #cena .guia-btn[hidden] { display: none; }
 #cena button.guia-btn { appearance: none; background: none; border: 0; padding: 0; /* sem o quadrado padrão do botão: só o círculo de pixel */ color: #f4ecd8; cursor: pointer; font: inherit; }
 #cena .guia-btn svg { width: 1.1em; height: 1.1em; }

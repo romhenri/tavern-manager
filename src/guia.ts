@@ -4,7 +4,7 @@ import './guia.css'
 import { ANOES, ARTISTAS_AJUDANTES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
 import { APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -84,7 +84,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(PEPITA, 40)}<span>Click to unlock</span><p>Its price is written on it. Each new area costs more than the last.</p></div><i>→</i>
       <div><em class="grupo">${svg(MESA_G, 40)}${svg(CADEIRA_G, 40)}</em><span>More room</span><p>Space for more tables and decor.</p></div>
     </div>
-    <p class="nota">The camera now also moves up, down and further right: use W/A/S/D, the arrow keys or drag to look around outside. The - button above the Shop zooms out to show it all, and + goes back.</p>
+    <p class="nota">The camera now also moves up, down and further right: use W/A/S/D, the arrow keys or drag to look around outside. The - and + buttons above the Shop change the zoom: from a close look to two wider views.</p>
     <h2 class="painel-titulo">No room!</h2>
     <div class="ciclo">
       <div><em class="grupo">${fas('cerveja').map(anao).join('')}</em><span>A packed hall</span><p>Far more guests inside than chairs to sit on.</p></div><i>→</i>
@@ -139,8 +139,8 @@ const DIAS: Record<string, string> = {
   [EMPREGADOS_DESDE]: `<h2 class="painel-titulo">Staff</h2>
     <div class="ciclo">
       <div><em class="grupo">${['grikk', 'elena', 'bram'].map((id) => anao(id)).join('')}</em><span>Hire helpers</span><p>A new button at the top right opens the staff panel. It starts with cleaning, and a new job opens every day until day 20.</p></div><i>→</i>
-      <div>${svg(MANCHA_G, 40)}<span>They work alone</span><p>The cleaner mops spills and footprints with no clicks. Each person does one job at a time.</p></div><i>→</i>
-      <div>${svg(PEPITA, 40)}<span>Daily wages</span><p>Each person is only good at some jobs. More stars work faster and cost more.</p></div>
+      <div>${svg(MANCHA_G, 40)}<span>They work alone</span><p>The cleaner mops spills and footprints with no clicks. Your staff wear blue, like Henridu. Each person does one job at a time.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Daily wages</span><p>Anyone can take any job, but each is better at some. More stars work faster and cost more.</p></div>
     </div>
     <h2 class="painel-titulo">Snow days</h2>
     <div class="ciclo">
@@ -199,7 +199,8 @@ const DIAS: Record<string, string> = {
     <p class="nota">Click a broken piece to fix it for half its price. Nobody can use it until then.</p>
     <h2 class="painel-titulo">The cook</h2>
     <div class="ciclo">
-      <div>${anao('bram')}<span>Hire a cook</span><p>The cook prepares everything at the Furnace and the Alchemy table, so Henridu stays free.</p></div>
+      <div>${anao('bram')}<span>Hire a cook</span><p>The cook prepares everything at the Furnace and the Alchemy table, so Henridu stays free.</p></div><i>→</i>
+      <div>${ajudante('brina')}<span>A new face</span><p>Brina can't sing, but she cooks well and has a way with plants. From now on, one new person can join the staff each day until day 20.</p></div>
     </div>`,
   [SONO_DESDE]: `<h2 class="painel-titulo">Sleepy drinkers</h2>
     <div class="ciclo">
@@ -216,7 +217,7 @@ const DIAS: Record<string, string> = {
     <p class="nota">The choice for each plot is final, and every plot you own makes the next one cost 100g more. The camera now goes 5 tiles further in every direction, zoomed out too.</p>
     <h2 class="painel-titulo">The farmer</h2>
     <div class="ciclo">
-      <div><em class="grupo">${ajudante('tikki')}${ajudante('brina')}</em><span>New faces</span><p>Tikki is fast and dumb: 1 in 4 jobs goes wrong. Brina can't sing, but she has a way with plants.</p></div><i>→</i>
+      <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>
       <div>${svg(icone('g'), 40)}<span>The field runs itself</span><p>Plant a field once. The farmer waters it, harvests it and plants the same crop again, paying for the seeds.</p></div>
     </div>
     <p class="nota">A harvest needs a free counter, or one with the same dish and room for it. Performers can't be on stage and on staff at once.</p>`,
@@ -237,6 +238,18 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${svg(CADEIRA_G, 40)}<span>Broken furniture</span><p>Someone on repairs fixes what fights break, at the usual price, with no clicks.</p></div><i>→</i>
       <div>${ajudante('fizz')}<span>Free magic</span><p>Fizzwick repairs for free, but 1 in 4 tries fails. Torvik is much faster and always gets it right.</p></div>
+    </div>
+    <h2 class="painel-titulo">Outsiders</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${anao('snag')}${anao('lirael')}</em><span>Goblins and elves</span><p>Goblins eat fast but may steal tips. Elves pay 4 times the price. One in three dwarves dislikes sharing the hall with them: a worse visit and no tip.</p></div><i>→</i>
+      <div>${anao('grob')}<span>Orcs</span><p>They buy 3 servings at once, and their weight may break a chair or a table.</p></div><i>→</i>
+      <div>${anao('ziz')}<span>Kobolds</span><p>They stay long after eating and never tip.</p></div>
+    </div>
+    <h2 class="painel-titulo">Policies</h2>
+    <div class="ciclo">
+      <div>${svg(PALCO_G.musica, 40)}<span>The show crowd</span><p>Some guests now come only for the show. They buy nothing, take up room and leave coins on the stage.</p></div><i>→</i>
+      <div>${svg(CURSOR_G, 40)}<span>Set your rules</span><p>The Policies button at the top right bans or allows alcohol, the show crowd and each kind of outsider.</p></div><i>→</i>
+      <div>${svg(icone('B'), 40)}<span>Find your style</span><p>No alcohol means no fights and no sleepers, but some dwarves walk past your door.</p></div>
     </div>`,
 }
 

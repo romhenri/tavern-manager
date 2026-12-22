@@ -4,7 +4,7 @@
 
 **[Play it now in your browser](https://tavern-manager-alpha.vercel.app)**. Free, no download, no account.
 
-![A busy tavern on day 17: guests at the tables, full counters, and a singer, a druid and a troll on stage](docs/screenshots/hero.png)
+![A busy tavern on day 17: guests at the tables, full counters, and a singer, a druid and an orc on stage](docs/screenshots/hero.png)
 
 You start with one table, two chairs and a counter of ale. Dwarves walk in off the street looking for their favorite dish. Serve them before they lose patience, and their gold buys the next table, the next counter, the next reason to come back.
 
@@ -65,7 +65,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 4 | Tips |
 | 6 | Rainy days and muddy footprints |
 | 7 | The street stall |
-| 8 | Famous guests (VIPs) |
+| 8 | Famous guests (VIPs) and the finances report |
 | 10 | New areas, a wider camera and zoom |
 | 12 | Groups and the drinking bench |
 | 13 | The alchemy table |
@@ -75,7 +75,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 17 | Tavern fights and the cook |
 | 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera and a farmer |
 | 19 | The gambling table and security |
-| 20 | Goblins, trolls and other outsiders as guests, and a repair helper |
+| 20 | Goblins, orcs and other outsiders as guests, a repair helper, and policies to choose who gets in |
 
 New dishes and drinks keep arriving along the way. The in-game [guide](https://tavern-manager-alpha.vercel.app/guide) explains each day with pictures. Open it with the **?** button.
 
@@ -92,7 +92,7 @@ Everything works with the mouse. On a phone, turn it sideways and drag to move t
 | `R` | Arrange furniture |
 | `K` | Sell |
 | `W` `A` `S` `D` or arrows | Move the camera (up and down from day 10) |
-| `-` / `+` | Zoom out / in (from day 10) |
+| `-` / `+` | Zoom out / in, in 4 steps (the 2 widest from day 10) |
 | `Space` | Pause |
 | `Esc` | Close, or open settings |
 
