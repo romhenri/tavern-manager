@@ -340,6 +340,13 @@ function lugarLivre(i: number): Ponto | undefined {
   }
   return melhor
 }
+// saves antigos: o palco era 1 tile mais estreito; se agora encosta em algo, chega para o lado (ou vai para um lugar livre)
+for (const i of indices('palco')) {
+  const p = s.pecas[i]
+  if (cabe(i, [p.x, p.y])) continue
+  const q = [-4, 4, -8, 8, -12, 12, -16, 16].map((dx): Ponto => [p.x + dx, p.y]).find((q) => cabe(i, q)) ?? lugarLivre(i)
+  if (q) [p.x, p.y] = q
+}
 /** Cadeira que outro cliente não pode escolher: reservada (alguém a caminho), com gente ou suja. */
 const ocupada = (c: number) => !!vivo[c].cliente || !!vivo[c].resto
 /** Cadeira em uso para o jogador: só com alguém sentado ou suja. Reservada ainda pode ser movida ou vendida. */
@@ -2209,7 +2216,7 @@ function quadro(agora: number) {
   for (const a of artistasNoPalco()) { // artista no tablado, pulando no ritmo; de vez em quando solta brilho, confete ou risada
     const p = s.pecas[palcoDe(a.palco)]
     objs.push([p.y + 0.05, () => desenha(a.g(), p.x, p.y - 6 - Math.abs(Math.round(Math.sin(tempo / 180) * 2)))])
-    if (gorjetaPalco[a.palco]) objs.push([p.y + 0.06, () => desenha(recorte(MOEDAS), p.x + 9, p.y - 2)]) // moedas na beira do tablado
+    if (gorjetaPalco[a.palco]) objs.push([p.y + 0.06, () => desenha(recorte(MOEDAS), p.x + 15, p.y - 2)]) // moedas na beira do tablado
     if (velocidade && !parado() && relogio < DIA && Math.random() < 0.004 * Math.max(1, gracaDe(a))) {
       if (a.palco === 'piadas') flutua('Ha!', p.x + (Math.random() * 20 - 10), p.y - 28, '#ffd23b')
       else explode(p.x, p.y - 20, 6, a.palco === 'magia' ? OURO : CONFETE, 30)

@@ -50,7 +50,7 @@ export const PEGADAS_G = compose([['................', '................', '....
 /** Ponteiro do mouse em pixel, para as dicas de "clique aqui". */
 export const CURSOR_G = compose([['k...............', 'kk..............', 'kwk.............', 'kwwk............', 'kwwwk...........', 'kwwwwk..........', 'kwwwwwk.........', 'kwwwwwwk........', 'kwwwwkkkk.......', 'kwkwwk..........', 'kk.kwwk.........', 'k..kwwk.........', '....kwwk........', '....kwwk........', '.....kk.........', '................']], { w: '#f4ecd8' })
 
-/** Palco 32x20: cortina com emblema (estrela, nota ou máscara) e tablado de madeira na frente. */
+/** Palco 48x18 (3 tiles): cortina com emblema (estrela, nota ou máscara) e tablado de madeira na frente. */
 const EMBLEMAS: Record<'magia' | 'musica' | 'piadas', string[]> = {
   magia: ['..e...', '..e...', 'eeeee.', '.eee..', '.e.e..', '......'],
   musica: ['...ee.', '...e.e', '...e..', '.eee..', 'eeee..', '.ee...'],
@@ -58,9 +58,10 @@ const EMBLEMAS: Record<'magia' | 'musica' | 'piadas', string[]> = {
 }
 const COR_PALCO = { magia: { c: '#5a2a8a', C: '#3a1a5a', e: '#ffd23b' }, musica: { c: '#a8202a', C: '#6a1018', e: '#f4ecd8' }, piadas: { c: '#2a7a3a', C: '#1a4a24', e: '#ffd23b' } }
 function palcoG(k: 'magia' | 'musica' | 'piadas') {
-  const cortina = (y: number) => 'k' + Array.from({ length: 30 }, (_, x) => { const em = EMBLEMAS[k][y - 4]?.[x - 12]; return em === 'e' ? 'e' : x % 4 === 1 ? 'C' : 'c' }).join('') + 'k'
-  const linhas = ['.' + 'k'.repeat(30) + '.', 'k' + 'Y'.repeat(30) + 'k', 'k' + 'yY'.repeat(15) + 'k', ...Array.from({ length: 9 }, (_, i) => cortina(i + 3)),
-    'k' + 'L'.repeat(30) + 'k', 'k' + 'N'.repeat(30) + 'k', ...Array(3).fill('k' + 'n'.repeat(15) + 'N' + 'n'.repeat(14) + 'k'), 'k' + 'd'.repeat(30) + 'k', 'k'.repeat(32)]
+  const L = 46 // largura de dentro, sem o contorno (par)
+  const cortina = (y: number) => 'k' + Array.from({ length: L }, (_, x) => { const em = EMBLEMAS[k][y - 4]?.[x - (L / 2 - 3)]; return em === 'e' ? 'e' : x % 4 === 1 ? 'C' : 'c' }).join('') + 'k'
+  const linhas = ['.' + 'k'.repeat(L) + '.', 'k' + 'Y'.repeat(L) + 'k', 'k' + 'yY'.repeat(L / 2) + 'k', ...Array.from({ length: 9 }, (_, i) => cortina(i + 3)),
+    'k' + 'L'.repeat(L) + 'k', 'k' + 'N'.repeat(L) + 'k', ...Array(3).fill('k' + 'n'.repeat(L / 2) + 'N' + 'n'.repeat(L / 2 - 1) + 'k'), 'k' + 'd'.repeat(L) + 'k', 'k'.repeat(L + 2)]
   const pal: Record<string, string> = { k: '#1b1410', ...MADEIRA, Y: '#d8a83c', y: '#8a6020', ...COR_PALCO[k] }
   return linhas.map((r) => [...r].map((c) => (c === '.' ? null : pal[c])))
 }
