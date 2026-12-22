@@ -76,6 +76,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera and a farmer |
 | 19 | The gambling table and security |
 | 20 | Goblins, orcs and other outsiders as guests, a repair helper, and policies to choose who gets in |
+| 22 | Your own style: a subtitle that brings in the guests you want, and a color for your staff |
 
 New dishes and drinks keep arriving along the way. The in-game [guide](https://tavern-manager-alpha.vercel.app/guide) explains each day with pictures. Open it with the **?** button.
 

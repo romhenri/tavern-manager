@@ -148,6 +148,21 @@ export const FINANCAS_DESDE = 8
 export const POLITICAS_DESDE = 20
 export type Raca = 'goblin' | 'troll' | 'kobold' | 'elfo'
 export type Politica = 'alcool' | 'show' | Raca
+/** Personalizar: do dia ESTILO_DESDE a taverna ganha um subtítulo, que puxa um público, e a cor do uniforme. */
+export const ESTILO_DESDE = 22
+export type Estilo = 'bar' | 'restaurante' | 'entretenimento' | 'apostas' | 'culturas'
+/** Com subtítulo, esta parte das chegadas é escolhida só entre o público dele; o resto vem como sempre. */
+export const FOCO = 0.5
+/** No subtítulo de entretenimento, parte das chegadas que vem só pelo show (sem ele, CHANCE_PLATEIA). */
+export const PLATEIA_FOCO = 0.5
+/** Este freguês, com este pedido, é do público do subtítulo? Entretenimento puxa plateia, não freguês. */
+export const atrai = (e: Estilo, estrangeiro: boolean, publico: Publico) =>
+  e === 'culturas' ? estrangeiro : e === 'restaurante' ? publico === 'food' : e === 'entretenimento' ? false : publico === 'alcool'
+/** Cores do uniforme do Henridu e da equipe. A primeira é a de sempre. */
+export const CORES = [
+  { nome: 'Blue', cor: '#3a6a8a' }, { nome: 'Red', cor: '#a83232' }, { nome: 'Green', cor: '#3a7a3a' }, { nome: 'Purple', cor: '#6a3f8f' },
+  { nome: 'Gold', cor: '#c09028' }, { nome: 'Teal', cor: '#2a8f88' }, { nome: 'Pink', cor: '#c85a8a' }, { nome: 'Charcoal', cor: '#3c3c48' },
+] as const
 /** Sem álcool, esta parte dos fregueses passa direto na rua. */
 export const PERDE_SECO = 0.3
 /** Parte das chegadas, com artista em cena, que vem só pelo show: não consome, ocupa espaço e deixa moedas no palco. */
@@ -343,12 +358,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'estilo'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, estilo: ESTILO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }

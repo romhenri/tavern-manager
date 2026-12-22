@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { ESTILO_DESDE, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 import { ANOES, deFora } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
@@ -87,6 +87,15 @@ test('do dia 5 ao 8 o movimento cresce aos poucos, e do 9 em diante fica livre',
 test('políticas: finanças no dia 8, políticas no 20', () => {
   expect(novidades(8, 20)).toEqual(['financas'])
   expect([FINANCAS_DESDE, POLITICAS_DESDE]).toEqual([8, 20])
+})
+test('personalizar: abre no dia 22, 8 cores diferentes, cada subtítulo puxa o seu público', () => {
+  expect(ESTILO_DESDE).toBe(22)
+  expect(novidades(22, 20)).toEqual(['estilo'])
+  expect(new Set(CORES.map((c) => c.cor)).size).toBe(8)
+  expect([atrai('bar', false, 'alcool'), atrai('bar', false, 'food')]).toEqual([true, false])
+  expect([atrai('restaurante', false, 'food'), atrai('restaurante', false, 'alcool')]).toEqual([true, false])
+  expect([atrai('culturas', true, 'food'), atrai('culturas', false, 'food')]).toEqual([true, false])
+  expect(atrai('apostas', false, 'alcool')).toBe(true)
 })
 test('públicos: goblin libera a mesa antes, kobold enrola, o resto igual', () => {
   expect(tempoMesa('goblin', 10)).toBeLessThan(10)

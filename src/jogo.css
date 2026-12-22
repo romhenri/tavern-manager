@@ -2,6 +2,14 @@
 #cena .modal[hidden] { display: none; }
 .modal > .painel { width: min(60%, 34em); max-height: 88%; overflow: auto; display: grid; gap: .5em; padding: .8em 1em; }
 .modal .lista { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
+.modal .lista.tres { grid-template-columns: 1fr 1fr 1fr; }
+.modal .lista .btn.produto.estilo { grid-template-columns: 1fr 1.7em; gap: .2em; }
+.modal .lista .btn.produto.estilo svg { width: 1.7em; height: 1.7em; }
+.modal .lista .btn.estilo .produto-nota { align-self: stretch; }
+.modal .cores { display: flex; align-items: center; gap: .4em; }
+.modal .cores .btn.cor { width: 2.4em; height: 2.4em; min-height: 0; padding: 0; }
+.modal .cores .btn.cor[aria-pressed="true"] { outline: 2px solid var(--gold); outline-offset: 1px; }
+.modal .cores svg { margin-left: auto; }
 .modal .divisor-painel { width: 100%; margin: .2em 0; border: 0; border-top: 2px dotted #6a5a4a; }
 .modal .lista .politica .produto-preco { color: #6cdc4a; }
 .modal .lista .politica.banida { filter: saturate(.6); box-shadow: inset 0 0 0 2px #a8202a; }

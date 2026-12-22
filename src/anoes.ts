@@ -86,10 +86,13 @@ export const deFora = (a: Anao) => ehGoblin(a) || !!a.raca
 /** Sprite de qualquer um: goblin usa o do Forager; o resto sai do gerador de anões. */
 export const spriteDe = (a: Anao, h: Expressao = 'feliz'): Grid => (ehGoblin(a) ? GOBLIN : a.raca === 'troll' ? ORC : a.raca === 'kobold' ? KOBOLD : a.raca === 'elfo' ? ELFO : dwarfSprite(a.nome, a.oficio, h, a.visual))
 
-/** Contratado veste a cor do Henridu: nos anões e humanos troca a roupa; em goblin, kobold e orc, as cores do pano no sprite pronto. */
-const AZUL = HENRIDU.visual!.roupa!
-const PANO: Record<string, string> = { '#5a3a1a': AZUL, '#4a4a52': AZUL, '#8a8f99': '#6a9aba' }
-export const deUniforme = (a: Anao): Grid => ehGoblin(a) || a.raca ? spriteDe(a).map((l) => l.map((c) => (c && PANO[c]) ?? c)) : spriteDe({ ...a, visual: { ...a.visual, roupa: AZUL } })
+/** Contratado veste a cor da taverna, a mesma do Henridu: nos anões e humanos troca a roupa; em goblin, kobold e orc, as cores do pano no sprite pronto. */
+export const deUniforme = (a: Anao, cor: string): Grid => {
+  if (!ehGoblin(a) && !a.raca) return spriteDe({ ...a, visual: { ...a.visual, roupa: cor } })
+  const clara = '#' + [1, 3, 5].map((i) => Math.min(255, parseInt(cor.slice(i, i + 2), 16) + 48).toString(16).padStart(2, '0')).join('') // brilho no ombro do orc
+  const pano: Record<string, string> = { '#5a3a1a': cor, '#4a4a52': cor, '#8a8f99': clara }
+  return spriteDe(a).map((l) => l.map((c) => (c && pano[c]) ?? c))
+}
 
 // Sprites do Tavern Forager (os mesmos de lá), para os fregueses de fora.
 const grade = (rows: string[], pal: Record<string, string>): Grid => rows.map((r) => [...r].map((c) => (c === '.' ? null : (pal[c] ?? '#1b1410'))))
