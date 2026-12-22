@@ -1477,8 +1477,10 @@ function limpador(dt: number) {
   if (!limpezas.length) henridu.rota = rota([henridu.x, henridu.y], aoLado([henridu.x, henridu.y])) // não fica colado na mesa
 }
 
+/** Salão parado: fim do dia, painel aberto ou modo arrumar/vender/colocar (vender pausa como arrumar). */
+const parado = () => fimDoDia || arrumando || vendendo || !!colocando || !modal.hidden
 function passo(dt: number) {
-  if (fimDoDia || arrumando || vendendo || colocando || !modal.hidden) return // vender pausa como arrumar
+  if (parado()) return
   relogio += dt
   if (relogio < DIA && (chegada += dt) >= intervalo(famaAgora(), s.dia) / (s.chuva && s.dia > 4 ? 1.3 : 1) * (s.neve && !temLareira() ? NEVE_SEM_LAREIRA : 1)) chegada = 0, entra() // neve sem lareira: bem menos gente
   for (const [i, v] of vivo.entries()) if (v.receita) {
@@ -2208,7 +2210,7 @@ function quadro(agora: number) {
     const p = s.pecas[palcoDe(a.palco)]
     objs.push([p.y + 0.05, () => desenha(a.g(), p.x, p.y - 6 - Math.abs(Math.round(Math.sin(tempo / 180) * 2)))])
     if (gorjetaPalco[a.palco]) objs.push([p.y + 0.06, () => desenha(recorte(MOEDAS), p.x + 9, p.y - 2)]) // moedas na beira do tablado
-    if (relogio < DIA && !fimDoDia && Math.random() < 0.004 * Math.max(1, gracaDe(a))) {
+    if (velocidade && !parado() && relogio < DIA && Math.random() < 0.004 * Math.max(1, gracaDe(a))) {
       if (a.palco === 'piadas') flutua('Ha!', p.x + (Math.random() * 20 - 10), p.y - 28, '#ffd23b')
       else explode(p.x, p.y - 20, 6, a.palco === 'magia' ? OURO : CONFETE, 30)
     }
