@@ -189,10 +189,10 @@ export const PLATEIA_FOCO = 0.5
 /** Este freguês, com este pedido, é do público do subtítulo? Entretenimento puxa plateia, não freguês. */
 export const atrai = (e: Estilo, estrangeiro: boolean, publico: Publico) =>
   e === 'culturas' ? estrangeiro : e === 'restaurante' ? publico === 'food' : e === 'entretenimento' ? false : publico === 'alcool'
-/** Cores do uniforme do Henridu e da equipe. A primeira é a de sempre. */
+/** Cores do uniforme do Henridu e da equipe (a primeira é a de sempre) e dos palcos. `luz`: a versão viva, para as lanternas (a do carvão é luz branca). */
 export const CORES = [
-  { nome: 'Blue', cor: '#3a6a8a' }, { nome: 'Red', cor: '#a83232' }, { nome: 'Green', cor: '#3a7a3a' }, { nome: 'Purple', cor: '#6a3f8f' },
-  { nome: 'Gold', cor: '#c09028' }, { nome: 'Teal', cor: '#2a8f88' }, { nome: 'Pink', cor: '#c85a8a' }, { nome: 'Charcoal', cor: '#3c3c48' },
+  { nome: 'Blue', cor: '#3a6a8a', luz: '#4aa8ff' }, { nome: 'Red', cor: '#a83232', luz: '#ff4a3a' }, { nome: 'Green', cor: '#3a7a3a', luz: '#5aff6a' }, { nome: 'Purple', cor: '#6a3f8f', luz: '#b060ff' },
+  { nome: 'Gold', cor: '#c09028', luz: '#ffc83a' }, { nome: 'Teal', cor: '#2a8f88', luz: '#3affe8' }, { nome: 'Pink', cor: '#c85a8a', luz: '#ff70c0' }, { nome: 'Charcoal', cor: '#3c3c48', luz: '#ffffff' },
 ] as const
 /** O que cada proibição traz no lugar. Sem álcool: famílias, ou seja, mais grupos. Sem plateia: quem come aproveita o show e dá mais gorjeta.
  * Sem goblins (nem furtos), todo anão dá 50% a mais de gorjeta; sem elfos, todo anão compra 2 porções. Orc e kobold já compensam sozinhos (nada quebra, mesa livre antes). */

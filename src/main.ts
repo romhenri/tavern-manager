@@ -5,7 +5,7 @@ import './jogo.css'
 import { ANOES, ARTISTAS_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deUniforme, ehGoblin, spriteDe, type Anao } from './anoes.ts'
 import { arteTaverna } from './livre.ts'
 import { audio, musica, som, tocarMusica, atualizarMusica } from './audio.ts'
-import { GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G } from './arte.ts'
+import { GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G } from './arte.ts'
 import { ESTRELA, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, TILES_ANEXO, caixaAnexo, chanceQuarto, quartoLivre, type Anexo, type Lado,
@@ -43,7 +43,7 @@ const INICIO: Peca[] = [
   { tipo: 'mesa', k: 'bar', x: 352, y: 84, pago: 14 },
 ]
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
-const s = { manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Anexo>>, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string>>, casas: {} as Partial<Record<Funcao, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde cada ajudante espera sem serviço (arrastado no modo arrumar) // equipe: id do ajudante contratado em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { corPalco: -1, corLuz: -1, manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Anexo>>, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string>>, casas: {} as Partial<Record<Funcao, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde cada ajudante espera sem serviço (arrastado no modo arrumar) // equipe: id do ajudante contratado em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
 let salvo: Partial<typeof s> = {}
 try { salvo = JSON.parse(localStorage.getItem(CHAVE) ?? '{}') } catch { /* sem save, começa do zero */ }
@@ -152,7 +152,13 @@ function naMadeira(g: Grid, k = s.madeira) {
   return (v[k] ??= g.map((l) => l.map((c) => (c && MADEIRAS[k].cores[c]) ?? c)))
 }
 const gradeDe = (p: Peca) => (['mesa', 'cadeira', 'balcao', 'palco'].includes(p.tipo) ? naMadeira(gradeBase(p)) : gradeBase(p))
-const gradeBase = (p: Peca): Grid => (p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? PALCO_G[p.k as Palco] ?? PALCO_G.magia : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
+/** Uma cor mais escura (f < 1) ou mais clara (f > 1): dobra da cortina, borda da manta. */
+const tom = (cor: string, f: number) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(cor.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join('')
+/** Cortina dos palcos na cor escolhida em Customize; undefined: cada palco fica com a sua. */
+const cortina = () => { const c = CORES[s.corPalco]?.cor; return c ? { c, C: tom(c, 0.6), e: '#fff6e0' } : undefined }
+const pintados = new Map<string, Grid>()
+const palcoPintado = (k: Palco): Grid => { const id = `${k}${s.corPalco}`; return pintados.get(id) ?? pintados.set(id, palcoG(k, cortina())).get(id)! }
+const gradeBase = (p: Peca): Grid => (p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? palcoPintado(p.k as Palco) : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
 /** Outro bar colado deste lado (mesma altura, 16 px ao lado). */
 const temBar = (p: Peca, dx: number) => s.pecas.some((o) => o.k === 'bar' && o.y === p.y && o.x === p.x + dx)
 /** Balcão de bar: uma mesa fina que só recebe cadeira pela frente (embaixo). */
@@ -503,7 +509,7 @@ cena.innerHTML = `
   </header>
   <aside class="painel cena-rapida" id="rapida" aria-label="Quick shop"></aside>
   <footer class="cena-rodape">
-    <div class="painel cena-ficha">${svg(deUniforme(HENRIDU, CORES[s.cor].cor), 25)}
+    <div class="painel cena-ficha">${svg(vestir(HENRIDU), 25)}
       <div><span id="aviso"></span></div>
     </div>
     <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">Sell</button><button class="btn" id="arrumar" aria-pressed="false">Arrange</button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
@@ -632,7 +638,7 @@ function loja() {
     const feito = s.pecas.some((p) => p.tipo === 'palco' && p.k === pl.k) // um palco de cada
     const trava = s.dia < ENTRETENIMENTO_DESDE ? travaDia(ENTRETENIMENTO_DESDE) : feito ? 'Already built' : undefined
     if (!trava) acoes[`palco-${pl.k}`] = () => segura({ tipo: 'palco', k: pl.k, x: 0, y: 0 }, pl.preco)
-    return botao(`palco-${pl.k}`, pl.nome, PALCO_G[pl.k], pl.preco, trava)
+    return botao(`palco-${pl.k}`, pl.nome, palcoPintado(pl.k), pl.preco, trava)
   }).join('')}</div><p class="muted small">Click a built stage to hire a performer. The more fun the show, the more guests order again and tip.</p>`
   if (abaLoja === 'decor') {
     for (const d of DECOR) acoes[d.k] = () => segura({ tipo: 'decor', k: d.k, x: 0, y: 0 }, d.preco)
@@ -1316,12 +1322,17 @@ function personalizar() {
     <div class="lista tres">${(Object.keys(ESTILOS) as Estilo[]).map((id) => `<button class="btn produto estilo${s.estilos.includes(id) ? ' contratado' : ''}" data-a="${id}" aria-pressed="${s.estilos.includes(id)}"><span class="produto-info"><b>${ESTILOS[id].nome}</b></span>${svg(ESTILOS[id].g(), 24)}<span class="produto-nota">${ESTILOS[id].texto}</span></button>`).join('')}</div>`
   }
   const cor = () => {
-    CORES.forEach((_, i) => troca(`cor-${i}`, () => {
-      s.cor = i
-      cena.querySelector('.cena-ficha > svg')!.outerHTML = svg(uniforme(HENRIDU), 25)
-    }))
-    return `<p class="muted small">Worn by Henridu and all your staff, and painted on the sign.</p>
-    <div class="cores">${CORES.map((c, i) => `<button class="btn cor" data-a="cor-${i}" aria-pressed="${s.cor === i}" aria-label="${c.nome}" title="${c.nome}" style="background:${c.cor}"></button>`).join('')}${svg(uniforme(HENRIDU), 40)}</div>`
+    // a primeira opção (-1) é Default: sem uniforme, cada palco com a sua cor, lanternas só à noite
+    const paleta = (campo: 'cor' | 'corPalco' | 'corLuz') => `<div class="cores">${[{ nome: 'Default', cor: '' }, ...CORES.map((c) => (campo !== 'corLuz' ? c : { nome: c.luz === '#ffffff' ? 'White' : c.nome, cor: c.luz }))].map((c, n) => {
+      troca(`${campo}-${n - 1}`, () => {
+        s[campo] = n - 1
+        if (campo === 'cor') cena.querySelector('.cena-ficha > svg')!.outerHTML = svg(uniforme(HENRIDU), 25)
+      })
+      return `<button class="btn cor" data-a="${campo}-${n - 1}" aria-pressed="${s[campo] === n - 1}" ${n ? `aria-label="${c.nome}" title="${c.nome}" style="background:${c.cor}"` : ''}>${n ? '' : c.nome}</button>`
+    }).join('')}</div>`
+    return `<p class="muted small">Uniforms and title. Default: no uniform, everyone wears their own clothes.</p>${paleta('cor')}
+    <p class="muted small">Stages. Default: each stage keeps its own color.</p>${paleta('corPalco')}
+    <p class="muted small">Lights. Default: lamps only at night. With a color, they stay on all day.</p>${paleta('corLuz')}`
   }
   const materiais = () => ([['piso', 'Floor', PISOS, (m: Material) => amostra(m, 'w')], ['parede', 'Walls', PAREDES, (m: Material) => amostra(m, '#')], ['madeira', 'Furniture', MADEIRAS, (_: Material, i: number) => naMadeira(MESA_G, i)]] as const).map(([campo, titulo, lista, g]) => {
     lista.forEach((_, i) => (acoes[`${campo}-${i}`] = () => (gasta(lista[i].preco), (s[campo] = i), pintaFundo(), som.moeda(), personalizar())))
@@ -1447,7 +1458,7 @@ function resumo() {
       if (s.dia === FINANCAS_DESDE) dica('financas', 'New: the Finances button at the top right shows a report of every day you closed.', FINANCAS_DESDE)
       if (s.dia === POLITICAS_DESDE) dica('politicas', 'New: the Policies button at the top right. Ban or allow drinks, the show crowd and each kind of outsider to shape your tavern!', POLITICAS_DESDE)
       if (s.dia === ESTILO_DESDE) dica('estilo', 'New: the Customize button at the top right. Name your tavern and pick a subtitle to bring in the guests you want!', ESTILO_DESDE)
-      if (s.dia === COR_DESDE) dica('cor', 'New in Customize: pick the color your staff wear.', COR_DESDE)
+      if (s.dia === COR_DESDE) dica('cor', 'New in Customize: pick colors for your staff, your stages and your lights.', COR_DESDE)
       if (s.dia === MATERIAL_DESDE) dica('materiais', 'New in Customize: buy a new floor, new walls and new wood for your furniture.', MATERIAL_DESDE)
       if (s.dia === DOIS_ESTILOS_DESDE) dica('doisEstilos', 'New in Customize: your tavern can now have two subtitles!', DOIS_ESTILOS_DESDE)
       if (s.dia === ANEXO_DESDE) dica('anexos', 'New: build above and below the tavern! Click the empty land: wine or fish above, guest rooms or a couples lounge below.', ANEXO_DESDE)
@@ -2533,7 +2544,11 @@ function explode(x: number, y: number, n: number, cores: string[], forca = 45) {
 const ctx = canvas.getContext('2d')!
 const rostos = new Map<string, Grid>()
 const rosto = (a: Anao, h: Expressao) => rostos.get(a.id + h) ?? rostos.set(a.id + h, spriteDe(a, h)).get(a.id + h)!
-const uniforme = (a: Anao) => { const id = `${a.id}-cor${s.cor}`; return rostos.get(id) ?? rostos.set(id, deUniforme(a, CORES[s.cor].cor)).get(id)! }
+const uniforme = (a: Anao) => { const id = `${a.id}-cor${s.cor}`; return rostos.get(id) ?? rostos.set(id, vestir(a)).get(id)! }
+/** Henridu e equipe na cor da taverna; -1 (Default): sem uniforme, cada um com a própria roupa. */
+function vestir(a: Anao): Grid { return s.cor < 0 ? spriteDe(a) : deUniforme(a, CORES[s.cor].cor) }
+/** Cor da placa e da roupa de cama; sem uniforme, a primeira da lista. */
+const corDaCasa = () => (CORES[s.cor] ?? CORES[0]).cor
 /** Tabuleta na parede do fundo com o nome da taverna, na cor dela. O subtítulo só aparece no painel. */
 function tabuleta() {
   if (!s.titulo) return
@@ -2541,7 +2556,7 @@ function tabuleta() {
   const w = 6 + Math.ceil(ctx.measureText(s.titulo).width), x = 221, y = 21 // no vão livre entre os painéis do topo
   ctx.fillStyle = '#1b1410'
   ctx.fillRect(x - 1, y - 1, w + 2, 13)
-  ctx.fillStyle = CORES[s.cor].cor
+  ctx.fillStyle = corDaCasa()
   ctx.fillRect(x, y, w, 11)
   ctx.textAlign = 'center'
   ctx.fillStyle = '#fff6e0'
@@ -2623,20 +2638,49 @@ const POSTES: Ponto[] = [[92, 70], [92, 170], [92, -30], [92, 270], [92, -130], 
 /** Postes fortes: dois por terreno comprado, nos cantos de cima; terrenos vizinhos dividem o do meio. */
 const postesFazenda = (): Ponto[] => [...new Map(PLOTS.filter((k) => s.fazenda[k]).flatMap((k) => { const [x0, y0, x1] = caixaArea(k); return [[x0 - 4, y0 + 6], [x1 + 4, y0 + 6]] as Ponto[] }).map((p) => [p.join(), p])).values()]
 const ACENDE = 18
+const corLuz = () => CORES[s.corLuz]?.luz // cor escolhida: tudo aceso o dia inteiro
+const acende = (h: number) => h >= ACENDE || !!corLuz()
 const noite = Object.assign(document.createElement('canvas'), { width: TOTAL, height: ALTO })
 const nctx = noite.getContext('2d')!
 nctx.translate(ESQ, FORA)
 const chama = (k: number) => Math.sin(tempo / 90 + k * 1.7) * 2
 function lanternas(h: number) {
   LANTERNAS.forEach((x, k) => {
-    const acesa = h >= ACENDE && aberta(x, 40) // lanterna sobre área trancada fica apagada
+    const acesa = acende(h) && aberta(x, 40) // lanterna sobre área trancada fica apagada
     rect('#1b1410', x - 1, 16, 2, 3) // gancho
     rect('#1b1410', x - 4, 19, 8, 9)
-    rect(acesa ? (Math.floor(tempo / 140 + k) % 3 ? '#ffd23b' : '#fff0a0') : '#5a4e44', x - 3, 20, 6, 7)
+    rect(acesa ? (Math.floor(tempo / 140 + k) % 3 ? corLuz() ?? '#ffd23b' : '#fff0a0') : '#5a4e44', x - 3, 20, 6, 7)
     rect('#3d322a', x - 4, 28, 8, 1)
   })
 }
 function luzes(h: number) {
+  escuridao(h)
+  const cor = corLuz()
+  if (!cor) return
+  // luz colorida, dia e noite: banha o salão e brilha em volta de cada lanterna e poste
+  ctx.save()
+  ctx.globalCompositeOperation = 'overlay'
+  ctx.globalAlpha = 0.25
+  ctx.fillStyle = cor
+  for (const [x0, y0, x1, y1] of iluminadas()) ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
+  ctx.globalCompositeOperation = 'screen' // só clareia
+  const brilho = (x: number, y: number, r: number, forca: number) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+    g.addColorStop(0, cor)
+    g.addColorStop(1, `${cor}00`)
+    ctx.globalAlpha = forca
+    ctx.fillStyle = g
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  LANTERNAS.forEach((x, k) => { if (aberta(x, 40)) brilho(x, 26, 44 + chama(k), 0.4) })
+  POSTES.forEach(([x, y], k) => brilho(x, y - 22, 40 + chama(k + 4), 0.4))
+  for (const [x, y] of postesFazenda()) brilho(x, y - 10, 70, 0.4)
+  ctx.restore()
+}
+/** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. */
+const iluminadas = () => s.areas.map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(LADOS.filter((l) => s.anexos[l]).map((l) => caixaAnexo(l)))
+/** Entardecer e noite, com os furos de luz. */
+function escuridao(h: number) {
   const quente = h < 10 ? ((10 - h) / 2) * 0.12 : h > 16 ? Math.min(1, (h - 16) / 3) * 0.14 : 0
   if (quente) (ctx.fillStyle = `rgba(255,140,40,${quente})`), ctx.fillRect(-ESQ, -FORA, TOTAL, ALTO)
   const escuro = Math.min(1, Math.max(0, (h - ACENDE) / 3.5)) * 0.6
@@ -2654,7 +2698,7 @@ function luzes(h: number) {
     nctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
   // a luz enche só as áreas liberadas do salão (e a parede acima delas); trancadas e rua continuam escuras
-  const acesas = s.areas.map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(LADOS.filter((l) => s.anexos[l]).map((l) => caixaAnexo(l)))
+  const acesas = iluminadas()
   nctx.fillStyle = 'rgba(0,0,0,0.85)'
   for (const [x0, y0, x1, y1] of acesas) nctx.fillRect(x0, y0, x1 - x0, y1 - y0)
   LANTERNAS.forEach((x, k) => { if (aberta(x, 40)) furo(x, 30, 34 + chama(k)) }) // foco menor
@@ -2665,6 +2709,7 @@ function luzes(h: number) {
   s.pecas.forEach((p, i) => { if (p.tipo === 'forno' && vivo[i].receita) furo(p.x, p.y - 10, 34 + chama(i)) })
   s.pecas.forEach((p, i) => { if (p.tipo === 'lareira') furo(p.x, p.y - 8, 56 + chama(i)) }) // lareira sempre acesa
   ctx.drawImage(noite, -ESQ, -FORA)
+  if (corLuz()) return // a luz colorida entra no lugar do tom de lanterna
   ctx.fillStyle = `rgba(255,150,60,${escuro * 0.12})` // áreas acesas: luz quente de lanterna
   for (const [x0, y0, x1, y1] of acesas) ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
   // brilho quente em volta das lanternas
@@ -2863,7 +2908,7 @@ function chuvaNoAr() {
 function poste(x: number, y: number, acesa: boolean) {
   rect('#1b1410', x - 1, y - 20, 3, 20)
   rect('#1b1410', x - 4, y - 26, 9, 7)
-  rect(acesa ? '#ffd23b' : '#5a4e44', x - 3, y - 25, 7, 5)
+  rect(acesa ? corLuz() ?? '#ffd23b' : '#5a4e44', x - 3, y - 25, 7, 5)
 }
 
 /** Balão de humor: coração servido, raiva saindo com fome, sono esperando demais. */
@@ -2924,7 +2969,7 @@ function terreno(k: number) {
     for (let y = y0; y < y1; y += 8) for (let x = x0 + ((y / 8) & 1 ? 0 : 6); x < x1; x += 12) rect('#7a6e62', x, y, Math.min(10, x1 - x), 6)
     const y = y1 - 24 // pé do tablado (posPalco)
     rect('#1b1410', x0 + 1, y - 46, w - 2, 50)
-    for (let x = x0 + 2; x < x1 - 2; x += 4) rect('#8a1a3a', x, y - 41, 3, 30), rect('#5a1026', x + 3, y - 41, 1, 30)
+    for (let x = x0 + 2; x < x1 - 2; x += 4) rect(cortina()?.c ?? '#8a1a3a', x, y - 41, 3, 30), rect(cortina()?.C ?? '#5a1026', x + 3, y - 41, 1, 30)
     rect('#d8a83c', x0 + 2, y - 45, w - 4, 2)
     for (let x = x0 + 4; x < x1 - 4; x += 6) rect('#d8a83c', x, y - 43, 4, 2), rect(Math.floor(tempo / 300 + x) % 2 ? '#fff0a0' : '#a87418', x + 1, y - 44, 2, 2) // luzinhas na borda
     rect('#a06a36', x0 + 2, y - 11, w - 4, 6), rect('#7a4c22', x0 + 2, y - 5, w - 4, 7), rect('#5a3616', x0 + 2, y + 2, w - 4, 1)
@@ -3027,17 +3072,18 @@ function anexo(l: Lado) {
     } else vinicola(cheio)
     return
   }
+  const manta = corDaCasa(), clara = tom(manta, 1.4) // a roupa de cama acompanha o uniforme
   const casais = uso === 'casais' // quartos: corredor em y 208, camas de y 226 a 304
   for (let k = 0; k < QUARTOS; k++) {
     const x = 208 + k * 56
     rect(casais ? '#6a1c34' : '#3a5a4a', x + 6, 238, 44, 58), rect(casais ? '#8a2c48' : '#4c7460', x + 8, 240, 40, 54) // tapete
     if (k) rect('#1b1410', x - 2, 224, 4, 80), rect('#6a5040', x - 1, 225, 2, 79)
     rect('#1b1410', x, 222, 18, 5), rect('#6a5040', x, 223, 17, 3), rect('#1b1410', x + 38, 222, 18, 5), rect('#6a5040', x + 39, 223, 17, 3) // parede com o vão da porta
-    const cama = (cx: number, cy: number, w: number, manta: string, clara: string) => { rect('#1b1410', cx - w / 2 - 1, cy - 15, w + 2, 30), rect('#8c5a2c', cx - w / 2, cy - 14, w, 28), rect('#f4ecd8', cx - w / 2 + 1, cy - 12, w - 2, 7), rect(manta, cx - w / 2 + 1, cy - 4, w - 2, 16), rect(clara, cx - w / 2 + 1, cy - 4, w - 2, 2) }
+    const cama = (cx: number, cy: number, w: number) => { rect('#1b1410', cx - w / 2 - 1, cy - 15, w + 2, 30), rect('#8c5a2c', cx - w / 2, cy - 14, w, 28), rect('#f4ecd8', cx - w / 2 + 1, cy - 12, w - 2, 7), rect(manta, cx - w / 2 + 1, cy - 4, w - 2, 16), rect(clara, cx - w / 2 + 1, cy - 4, w - 2, 2) }
     if (casais) {
-      cama(x + 28, 258, 32, '#c02a4a', '#f06a88')
+      cama(x + 28, 258, 32)
       for (const vx of [x + 8, x + 45]) rect('#f4ecd8', vx, 286, 3, 6), rect(Math.floor(tempo / 160 + k) % 2 ? '#ffd23b' : '#ff9a3a', vx + 1, 283, 1, 3) // velas
-    } else for (const [cx, cy] of [[14, 252], [42, 252], [14, 286], [42, 286]]) cama(x + cx, cy, 16, k % 2 ? '#3a6aa0' : '#a0703a', k % 2 ? '#6a9ad0' : '#d0a06a')
+    } else for (const [cx, cy] of [[14, 252], [42, 252], [14, 286], [42, 286]]) cama(x + cx, cy, 16)
   }
 }
 function avisosAnexo() {
@@ -3166,7 +3212,7 @@ function quadro(agora: number) {
   CASAS.forEach((c, k) => { for (const [g, x, y] of MOVEIS_CASA[k % MOVEIS_CASA.length]) objs.push([c.y * 16 + y, () => desenha(g, x - 80, c.y * 16 + y)]) })
   ARVORES.forEach(([x, y], k) => construido(x, y) || objs.push([y, () => ctx.drawImage(TRONCOS[k], x - 16, y - TRONCOS[k].height)]))
   for (const [k, [x, y]] of CANTEIROS) if (!construido(x, y)) objs.push([y, () => desenha(props[k], x, y)])
-  for (const [x, y] of [...POSTES, ...postesFazenda()]) objs.push([y, () => poste(x, y, h >= ACENDE)])
+  for (const [x, y] of [...POSTES, ...postesFazenda()]) objs.push([y, () => poste(x, y, acende(h))])
   const especial = especialHoje()
   if (especial) objs.push([BANCA[1], () => {
     desenha(arteTaverna.barraca, ...BANCA)

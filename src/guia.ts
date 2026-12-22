@@ -266,7 +266,9 @@ const DIAS: Record<string, string> = {
     <p class="nota">Entertainment needs a performer on stage, and Gambling needs a gambling table: its players bet double. Cultures brings goblins, orcs, elves and kobolds, unless you banned them.</p>`,
   [COR_DESDE]: `<h2 class="painel-titulo">Your color</h2>
     <div class="ciclo">
-      <div>${svg(henridu, 40)}<span>Pick a color</span><p>Eight colors for the clothes of Henridu and all your staff, and for the sign.</p></div>
+      <div>${svg(henridu, 40)}<span>Pick a color</span><p>Eight colors for the clothes of Henridu and all your staff, for the sign and for the beds in your rooms. Default means no uniform.</p></div>
+      <div>${svg(PALCO_G.musica, 40)}<span>Stages</span><p>One color for all the curtains, or Default to keep the color of each stage.</p></div>
+      <div>${svg(LAREIRA_G, 40)}<span>Lights</span><p>By default, lamps only light up at night. Pick a color and every lamp stays on day and night.</p></div>
     </div>`,
   [MATERIAL_DESDE]: `<h2 class="painel-titulo">New materials</h2>
     <div class="ciclo">

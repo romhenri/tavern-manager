@@ -76,12 +76,13 @@ const EMBLEMAS: Record<'magia' | 'musica' | 'piadas', string[]> = {
   piadas: ['.eeee.', 'e.ee.e', 'eeeeee', 'e....e', '.eeee.', '......'],
 }
 const COR_PALCO = { magia: { c: '#5a2a8a', C: '#3a1a5a', e: '#ffd23b' }, musica: { c: '#a8202a', C: '#6a1018', e: '#f4ecd8' }, piadas: { c: '#2a7a3a', C: '#1a4a24', e: '#ffd23b' } }
-function palcoG(k: 'magia' | 'musica' | 'piadas') {
+/** `cor`: cortina na cor escolhida pelo jogador, no lugar da cor própria do palco. */
+export function palcoG(k: 'magia' | 'musica' | 'piadas', cor?: { c: string; C: string; e: string }) {
   const L = 46 // largura de dentro, sem o contorno (par)
   const cortina = (y: number) => 'k' + Array.from({ length: L }, (_, x) => { const em = EMBLEMAS[k][y - 4]?.[x - (L / 2 - 3)]; return em === 'e' ? 'e' : x % 4 === 1 ? 'C' : 'c' }).join('') + 'k'
   const linhas = ['.' + 'k'.repeat(L) + '.', 'k' + 'Y'.repeat(L) + 'k', 'k' + 'yY'.repeat(L / 2) + 'k', ...Array.from({ length: 9 }, (_, i) => cortina(i + 3)),
     'k' + 'L'.repeat(L) + 'k', 'k' + 'N'.repeat(L) + 'k', ...Array(3).fill('k' + 'n'.repeat(L / 2) + 'N' + 'n'.repeat(L / 2 - 1) + 'k'), 'k' + 'd'.repeat(L) + 'k', 'k'.repeat(L + 2)]
-  const pal: Record<string, string> = { k: '#1b1410', ...MADEIRA, Y: '#d8a83c', y: '#8a6020', ...COR_PALCO[k] }
+  const pal: Record<string, string> = { k: '#1b1410', ...MADEIRA, Y: '#d8a83c', y: '#8a6020', ...(cor ?? COR_PALCO[k]) }
   return linhas.map((r) => [...r].map((c) => (c === '.' ? null : pal[c])))
 }
 export const PALCO_G = { magia: palcoG('magia'), musica: palcoG('musica'), piadas: palcoG('piadas') }

@@ -78,7 +78,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 20 | Goblins, orcs and other outsiders as guests, a repair helper, and policies to choose who gets in |
 | 21 | A line at the door when the tavern is full |
 | 22 | A name for your tavern, and a subtitle that brings in the guests you want |
-| 24 | A color for your staff |
+| 24 | Colors for your staff, your stages and your lights |
 | 26 | New materials to buy for the floor, the walls and the furniture |
 | 28 | A second subtitle |
 | 32 | Two big expansions: a winery or a fish farm above the tavern, guest rooms or a couples lounge below |
