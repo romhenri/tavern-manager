@@ -9,7 +9,7 @@ import { GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G,
 import { ESTRELA, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   FAZENDA_DESDE, PLOT_0, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
-  ESTILO_DESDE, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, PERDE_SECO, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
+  ESTILO_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, PERDE_SECO, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   perdaFama, BRIGA_TEMPO, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
@@ -42,7 +42,7 @@ const INICIO: Peca[] = [
   { tipo: 'mesa', k: 'bar', x: 352, y: 84, pago: 14 },
 ]
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
-const s = { manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, banidos: [] as Politica[], estilo: '' as Estilo | '', cor: 0, fazenda: {} as Record<number, Plot>, exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string>>, casas: {} as Partial<Record<Funcao, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde cada ajudante espera sem serviço (arrastado no modo arrumar) // equipe: id do ajudante contratado em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string>>, casas: {} as Partial<Record<Funcao, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde cada ajudante espera sem serviço (arrastado no modo arrumar) // equipe: id do ajudante contratado em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
 let salvo: Partial<typeof s> = {}
 try { salvo = JSON.parse(localStorage.getItem(CHAVE) ?? '{}') } catch { /* sem save, começa do zero */ }
@@ -96,7 +96,23 @@ const tile = (x: number, y: number) => {
 const fundo = Object.assign(document.createElement('canvas'), { width: TOTAL, height: ALTO }) // começa em x = -ESQ, y = -FORA
 function pintaFundo() {
   const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => tile(x - ESQ / 16, y - FORA / 16)))
-  mapa.forEach((linha, y) => linha.forEach((t, x) => piso(fundo.getContext('2d')!, t, x, y, mapa)))
+  const c = fundo.getContext('2d')!, pinta = (cor: string, x: number, y: number, w: number, h: number) => ((c.fillStyle = cor), c.fillRect(x, y, w, h))
+  mapa.forEach((linha, y) => linha.forEach((t, x) => {
+    const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12 // só a taverna troca de material, as casas não
+    const mat = dentro && t === 'w' ? PISOS[s.piso] : dentro && t === '#' ? PAREDES[s.parede] : undefined
+    piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, mapa)
+  }))
+}
+/** Um "canvas" que troca as cores do desenho original pelas do material. */
+function pincel(m: Material, pinta: (cor: string, x: number, y: number, w: number, h: number) => void) {
+  let cor = ''
+  return { set fillStyle(c: string) { cor = m.cores[c] ?? c }, fillRect: (x: number, y: number, w: number, h: number) => pinta(cor, x, y, w, h) } as unknown as CanvasRenderingContext2D
+}
+/** Um tile do material, para o botão do painel. */
+function amostra(m: Material, t: string): Grid {
+  const g: Grid = Array.from({ length: 16 }, () => Array(16).fill(null))
+  piso(pincel(m, (cor, x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j]?.[i] !== undefined) g[j][i] = cor }), m.tile ?? t, 0, 0, [[t], ['w']])
+  return g
 }
 pintaFundo()
 
@@ -104,7 +120,15 @@ const cache = new Map<Grid, HTMLCanvasElement>()
 const img = (g: Grid) => cache.get(g) ?? cache.set(g, sprite(g)).get(g)!
 
 const GRADES: Record<Exclude<Tipo, 'decor'>, Grid> = { mesa: MESA_G, cadeira: CADEIRA_G, balcao: BALCAO_G, forno: props.N, barril: props.B, alquimia: props['>'], fornalha: FORNALHA_G, lareira: LAREIRA_G, palco: PALCO_G.magia }
-const gradeDe = (p: Peca) => (p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? PALCO_G[p.k as Palco] ?? PALCO_G.magia : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
+/** Móveis de madeira na madeira escolhida (mesas, cadeiras, balcões, bares e palcos). */
+const vestidos = new Map<Grid, Grid[]>()
+function naMadeira(g: Grid, k = s.madeira) {
+  if (!k) return g
+  const v = vestidos.get(g) ?? vestidos.set(g, []).get(g)!
+  return (v[k] ??= g.map((l) => l.map((c) => (c && MADEIRAS[k].cores[c]) ?? c)))
+}
+const gradeDe = (p: Peca) => (['mesa', 'cadeira', 'balcao', 'palco'].includes(p.tipo) ? naMadeira(gradeBase(p)) : gradeBase(p))
+const gradeBase = (p: Peca): Grid => (p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? PALCO_G[p.k as Palco] ?? PALCO_G.magia : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
 /** Outro bar colado deste lado (mesma altura, 16 px ao lado). */
 const temBar = (p: Peca, dx: number) => s.pecas.some((o) => o.k === 'bar' && o.y === p.y && o.x === p.x + dx)
 /** Balcão de bar: uma mesa fina que só recebe cadeira pela frente (embaixo). */
@@ -442,9 +466,9 @@ cena.innerHTML = `
       <button class="btn" id="config" aria-label="Settings">${svg(ICONE_CONFIG, 16)}</button>
     </div>
     <button class="guia-btn" id="equipe" aria-label="Staff" title="Staff">${svg(ICONE_EQUIPE, 16)}</button>
-    <button class="guia-btn" id="financas" aria-label="Finances" title="Finances">${svg(ICONE_FINANCAS, 16)}</button>
     <button class="guia-btn" id="politicas" aria-label="Policies" title="Policies">${svg(ICONE_POLITICAS, 16)}</button>
     <button class="guia-btn" id="estilo" aria-label="Customize" title="Customize">${svg(ICONE_ESTILO, 16)}</button>
+    <button class="guia-btn" id="financas" aria-label="Finances" title="Finances">${svg(ICONE_FINANCAS, 16)}</button>
     <a class="guia-btn" href="/guide" target="_blank" rel="noopener" aria-label="Open the guide">?</a>
     </div>
   </header>
@@ -547,7 +571,7 @@ type ItemMovel = { id: string; nome: string; peca: Peca }
 /** Selo de cada novidade no "Unlocks tomorrow": nome curto e o desenho da peça (a estrela quando é regra nova, não peça). */
 const NOVIDADE: Record<Novidade, [string, Grid]> = {
   areas: ['New areas', ESTRELA], grupos: ['Groups (2)', ESTRELA], grupos3: ['Groups (2-3)', ESTRELA], grupos4: ['Groups (2-4)', ESTRELA], banco: ['Drinking bench', BANCO_G], equipe: ['Staff: Cleaner', ESTRELA],
-  neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Staff: Cook', ESTRELA], coleta: ['Staff: Collector', ESTRELA], fazendeiro: ['Staff: Farmer', ESTRELA], seguranca: ['Staff: Security', ESTRELA], conserto: ['Staff: Repairs', ESTRELA], financas: ['Finances', ESTRELA], politicas: ['Policies', ESTRELA], estilo: ['Customize your tavern', ESTRELA],
+  neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Staff: Cook', ESTRELA], coleta: ['Staff: Collector', ESTRELA], fazendeiro: ['Staff: Farmer', ESTRELA], seguranca: ['Staff: Security', ESTRELA], conserto: ['Staff: Repairs', ESTRELA], financas: ['Finances', ESTRELA], politicas: ['Policies', ESTRELA], estilo: ['Name and subtitle', ESTRELA], cor: ['Tavern color', ESTRELA], materiais: ['Floor, walls and furniture', ESTRELA], doisEstilos: ['A second subtitle', ESTRELA],
   palcos: ['Stages', PALCO_G.musica], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA],
 }
 const ITENS_ABA: Record<'moveis' | 'oficina', ItemMovel[]> = {
@@ -1204,27 +1228,47 @@ $('politicas').addEventListener('click', () => (s.dia < POLITICAS_DESDE ? (som.e
 // ---------------------------------------------------------------- personalizar (dia 22): subtítulo que puxa um público e cor do uniforme
 const ESTILOS: Record<Estilo, { nome: string; g: () => Grid; texto: string }> = {
   bar: { nome: 'Bar', g: () => icone('B'), texto: 'More guests who drink alcohol' },
-  restaurante: { nome: 'Restaurant', g: () => icone('g'), texto: 'More guests who come to eat' },
+  restaurante: { nome: 'Restaurant', g: () => icone('Q'), texto: 'More guests who come to eat' },
   entretenimento: { nome: 'Entertainment', g: () => PALCO_G.musica, texto: 'More show crowd, if someone performs' },
   apostas: { nome: 'Gambling', g: () => APOSTAS_G, texto: 'Players who bet double at your tables' },
   culturas: { nome: 'Cultures', g: () => uniformeDeFora(), texto: 'More outsiders of every kind' },
 }
 const uniformeDeFora = () => rosto(ANOES.find((a) => a.raca === 'elfo')!, 'feliz')
+type AbaEstilo = 'nome' | 'cor' | 'materiais'
+let abaEstilo: AbaEstilo = 'nome'
+const ABAS_ESTILO: [AbaEstilo, string, number][] = [['nome', 'Name', ESTILO_DESDE], ['cor', 'Color', COR_DESDE], ['materiais', 'Materials', MATERIAL_DESDE]]
 function personalizar() {
   const acoes: Record<string, () => void> = {}
   const troca = (id: string, faz: () => void) => (acoes[id] = () => (faz(), som.poe(), personalizar()))
-  for (const id of Object.keys(ESTILOS) as Estilo[]) troca(id, () => (s.estilo = s.estilo === id ? '' : id))
-  CORES.forEach((_, i) => troca(`cor-${i}`, () => {
-    s.cor = i
-    cena.querySelector('.cena-ficha > svg')!.outerHTML = svg(uniforme(HENRIDU), 25)
-  }))
-  abrir(`<h2 class="painel-titulo">Customize</h2><p class="muted small">Subtitle: half of your new guests come for it.</p>
-    <div class="lista tres">${(Object.keys(ESTILOS) as Estilo[]).map((id) => `<button class="btn produto estilo${s.estilo === id ? ' contratado' : ''}" data-a="${id}" aria-pressed="${s.estilo === id}"><span class="produto-info"><b>${ESTILOS[id].nome}</b></span>${svg(ESTILOS[id].g(), 24)}<span class="produto-nota">${ESTILOS[id].texto}</span></button>`).join('')}</div>
-    <hr class="divisor-painel">
-    <p class="muted small">Color: worn by Henridu and all your staff.</p>
-    <div class="cores">${CORES.map((c, i) => `<button class="btn cor" data-a="cor-${i}" aria-pressed="${s.cor === i}" aria-label="${c.nome}" title="${c.nome}" style="background:${c.cor}"></button>`).join('')}${svg(uniforme(HENRIDU), 40)}</div>`, acoes)
+  for (const [id, , dia] of ABAS_ESTILO) if (s.dia >= dia) acoes[`aba-${id}`] = () => ((abaEstilo = id), personalizar())
+  const nome = () => {
+    for (const id of Object.keys(ESTILOS) as Estilo[]) troca(id, () => (s.estilos = escolheEstilo(s.estilos, id, s.dia)))
+    return `<label class="titulo-campo"><span class="muted small">Title</span><input id="titulo" type="text" maxlength="${TITULO_MAX}" placeholder="Henridu's Tavern" autocomplete="off" spellcheck="false"></label>
+    <p class="muted small">${s.dia >= DOIS_ESTILOS_DESDE ? 'Subtitles: pick up to two. Half of your new guests come for them.' : `Subtitle: half of your new guests come for it. A second one from day ${DOIS_ESTILOS_DESDE}.`}</p>
+    <div class="lista tres">${(Object.keys(ESTILOS) as Estilo[]).map((id) => `<button class="btn produto estilo${s.estilos.includes(id) ? ' contratado' : ''}" data-a="${id}" aria-pressed="${s.estilos.includes(id)}"><span class="produto-info"><b>${ESTILOS[id].nome}</b></span>${svg(ESTILOS[id].g(), 24)}<span class="produto-nota">${ESTILOS[id].texto}</span></button>`).join('')}</div>`
+  }
+  const cor = () => {
+    CORES.forEach((_, i) => troca(`cor-${i}`, () => {
+      s.cor = i
+      cena.querySelector('.cena-ficha > svg')!.outerHTML = svg(uniforme(HENRIDU), 25)
+    }))
+    return `<p class="muted small">Worn by Henridu and all your staff, and painted on the sign.</p>
+    <div class="cores">${CORES.map((c, i) => `<button class="btn cor" data-a="cor-${i}" aria-pressed="${s.cor === i}" aria-label="${c.nome}" title="${c.nome}" style="background:${c.cor}"></button>`).join('')}${svg(uniforme(HENRIDU), 40)}</div>`
+  }
+  const materiais = () => ([['piso', 'Floor', PISOS, (m: Material) => amostra(m, 'w')], ['parede', 'Walls', PAREDES, (m: Material) => amostra(m, '#')], ['madeira', 'Furniture', MADEIRAS, (_: Material, i: number) => naMadeira(MESA_G, i)]] as const).map(([campo, titulo, lista, g]) => {
+    lista.forEach((_, i) => troca(`${campo}-${i}`, () => ((s[campo] = i), pintaFundo())))
+    return `<p class="muted small">${titulo}</p><div class="lista quatro">${lista.map((m, i) => `<button class="btn material" data-a="${campo}-${i}" aria-pressed="${s[campo] === i}">${svg(g(m, i), 32)}<span>${m.nome}</span></button>`).join('')}</div>`
+  }).join('')
+  const corpo = { nome, cor, materiais }[abaEstilo]() // antes do abrir: também registra os cliques da aba
+  abrir(`<h2 class="painel-titulo">Customize</h2>
+    <div class="abas" role="tablist">${ABAS_ESTILO.map(([id, titulo, dia]) => s.dia >= dia
+      ? `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaEstilo}">${titulo}</button>`
+      : `<button class="btn trancado" role="tab" disabled title="${travaDia(dia)}">${titulo}</button>`).join('')}</div>
+    ${corpo}`, acoes)
+  const campo = caixa.querySelector<HTMLInputElement>('#titulo')
+  if (campo) campo.value = s.titulo, campo.addEventListener('input', () => (s.titulo = campo.value.trim()))
 }
-$('estilo').addEventListener('click', () => (s.dia < ESTILO_DESDE ? (som.erro(), avisar(`Customize unlocks on day ${ESTILO_DESDE}: give your tavern a subtitle and a color.`)) : personalizar()))
+$('estilo').addEventListener('click', () => (s.dia < ESTILO_DESDE ? (som.erro(), avisar(`Customize unlocks on day ${ESTILO_DESDE}: give your tavern a name and a subtitle.`)) : personalizar()))
 
 // ---------------------------------------------------------------- políticas (dia 20): proibir públicos especializa a taverna
 const banido = (p: Politica) => s.dia >= POLITICAS_DESDE && s.banidos.includes(p)
@@ -1334,7 +1378,10 @@ function resumo() {
       for (const [f, txt] of Object.entries(DICA_FUNCAO) as [Funcao, string][]) if (s.dia === FUNCAO_DESDE[f]) dica(`equipe-${f}`, txt, s.dia)
       if (s.dia === FINANCAS_DESDE) dica('financas', 'New: the Finances button at the top right shows a report of every day you closed.', FINANCAS_DESDE)
       if (s.dia === POLITICAS_DESDE) dica('politicas', 'New: the Policies button at the top right. Ban or allow drinks, the show crowd and each kind of outsider to shape your tavern!', POLITICAS_DESDE)
-      if (s.dia === ESTILO_DESDE) dica('estilo', 'New: the Customize button at the top right. Pick a subtitle to bring in the guests you want, and a color for your staff!', ESTILO_DESDE)
+      if (s.dia === ESTILO_DESDE) dica('estilo', 'New: the Customize button at the top right. Name your tavern and pick a subtitle to bring in the guests you want!', ESTILO_DESDE)
+      if (s.dia === COR_DESDE) dica('cor', 'New in Customize: pick the color your staff wear.', COR_DESDE)
+      if (s.dia === MATERIAL_DESDE) dica('materiais', 'New in Customize: change the floor, the walls and the wood of your furniture.', MATERIAL_DESDE)
+      if (s.dia === DOIS_ESTILOS_DESDE) dica('doisEstilos', 'New in Customize: your tavern can now have two subtitles!', DOIS_ESTILOS_DESDE)
       if (s.dia === BRIGA_DESDE) dica('briga', 'Drinkers may now start fights! Click the dust cloud fast: Henridu drops everything to break it up.', BRIGA_DESDE)
       if (s.dia === SONO_DESDE) dica('sono', 'Some drinkers now fall asleep at the table. Click to wake them (no tip), or let them nap for a double tip.', SONO_DESDE)
       if (s.dia === FAZENDA_DESDE) dica('fazenda', 'The abandoned farm to the right is for sale! Click a plot to turn it into a crop field, a patio or a big stage. The camera also goes further in every direction.', FAZENDA_DESDE)
@@ -1470,7 +1517,7 @@ function entraPlateia() {
   const { l } = sorteia(cenas), [px, py] = posPalco(l)!, k = l[0] === 'g' ? Number(l.slice(1)) : -1
   // no palco grande, assiste dos corredores em volta do terreno; no salão, em duas filas na frente (quatro com o subtítulo de entretenimento)
   const [x0, y0, x1, y1] = k >= 0 ? caixaArea(k) : [0, 0, 0, 0]
-  const pontos = k >= 0 ? [...[20, 34, 48, 62].map((d): Ponto => [x0 - 4, y0 + d]), ...[6, 20, 34, 48].map((d): Ponto => [x0 + d, y1 + 4])] : (s.estilo === 'entretenimento' ? [14, 28, 42, 56] : [14, 28]).flatMap((dy) => [0, -14, 14, -28, 28].map((dx): Ponto => [px + dx, py + dy]))
+  const pontos = k >= 0 ? [...[20, 34, 48, 62].map((d): Ponto => [x0 - 4, y0 + d]), ...[6, 20, 34, 48].map((d): Ponto => [x0 + d, y1 + 4])] : (s.estilos.includes('entretenimento') ? [14, 28, 42, 56] : [14, 28]).flatMap((dy) => [0, -14, 14, -28, 28].map((dx): Ponto => [px + dx, py + dy]))
   const vaga = pontos.find((p) => (k >= 0 ? p[0] < x1 : aberta(...p) && !colado(p)) && !clientes.some((c) => c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
   const gente = COMUNS.filter((a) => !Object.values(s.equipe).includes(a.id) && !(a.raca && banido(a.raca)))
   if (!vaga || !gente.length) return false
@@ -1486,17 +1533,18 @@ function entra(de?: Passante) {
   // Cada cliente entra apenas se seu prato estiver no balcão.
   const noBalcao = new Set(vivo.flatMap((v) => (v.prato ? [v.prato.receita] : [])))
   const todos = (a: Anao) => gostosDe(a).filter((r) => noBalcao.has(r))
-  const doEstilo = (a: Anao) => todos(a).filter((r) => atrai(s.estilo as Estilo, deFora(a), publicoDaReceita(r)))
+  const estilo = s.estilos.length ? sorteia(s.estilos) : undefined // com dois subtítulos, cada chegada sorteia um
+  const doEstilo = (a: Anao) => todos(a).filter((r) => atrai(estilo!, deFora(a), publicoDaReceita(r)))
   // com subtítulo, parte das chegadas sai só do público dele (se houver alguém); no de apostas, só se há mesa de jogo
-  const puxa = !!s.estilo && Math.random() < FOCO && (s.estilo !== 'apostas' || assentos().some(ehAposta)) && (de ? [de.quem] : COMUNS).some((a) => doEstilo(a).length)
-  const temGosto = puxa ? doEstilo : todos, joga = puxa && s.estilo === 'apostas' // jogador vem sem grupo e direto para a mesa de jogo
+  const puxa = !!estilo && Math.random() < FOCO && (estilo !== 'apostas' || assentos().some(ehAposta)) && (de ? [de.quem] : COMUNS).some((a) => doEstilo(a).length)
+  const temGosto = puxa ? doEstilo : todos, joga = puxa && estilo === 'apostas' // jogador vem sem grupo e direto para a mesa de jogo
   if (!noBalcao.size || (de && !temGosto(de.quem).length)) return false
   // VIP só vem se a especial dele estiver no balcão
   const especialDe = (a: Anao) => ESPECIAIS.find((e) => e.vip === a.id)
   const vipsFora = ANOES.filter((x) => VIPS.includes(x.id) && !artistasNoPalco().some((a) => a.vip === x.id) && noBalcao.has(especialDe(x)!) && !clientes.some((c) => c.quem === x))
   const vip = !de && vipsFora.length > 0 && Math.random() < chanceVip(famaAgora(), s.dia)
   if (!vip && banido('alcool') && Math.random() < PERDE_SECO) return false // queria beber: passa direto
-  if (!de && !vip && s.dia >= POLITICAS_DESDE && !banido('show') && Math.random() < (s.estilo === 'entretenimento' ? PLATEIA_FOCO : CHANCE_PLATEIA) && entraPlateia()) return true
+  if (!de && !vip && s.dia >= POLITICAS_DESDE && !banido('show') && Math.random() < (estilo === 'entretenimento' ? PLATEIA_FOCO : CHANCE_PLATEIA) && entraPlateia()) return true
   const fregueses = COMUNS.filter((a) => temGosto(a).length)
   if (!de && !vip && !fregueses.length) return false
   if (!de && !vip && !joga && s.dia >= GRUPOS_DESDE && Math.random() < CHANCE_GRUPO && entraGrupo(temGosto)) return true
@@ -1683,7 +1731,7 @@ function confusao(dt: number) {
     if (jogam.length < 2) { vivo[mi].t = 0; continue }
     if ((vivo[mi].t += dt) < PARTIDA) continue
     vivo[mi].t = 0
-    const ganho = lucroAposta(jogam.map(() => (5 + Math.floor(Math.random() * 11)) * (s.estilo === 'apostas' ? 2 : 1))), p = s.pecas[mi]
+    const ganho = lucroAposta(jogam.map(() => (5 + Math.floor(Math.random() * 11)) * (s.estilos.includes('apostas') ? 2 : 1))), p = s.pecas[mi]
     s.ouro += ganho
     hoje.vendas += ganho
     som.moeda()
@@ -2357,18 +2405,18 @@ const ctx = canvas.getContext('2d')!
 const rostos = new Map<string, Grid>()
 const rosto = (a: Anao, h: Expressao) => rostos.get(a.id + h) ?? rostos.set(a.id + h, spriteDe(a, h)).get(a.id + h)!
 const uniforme = (a: Anao) => { const id = `${a.id}-cor${s.cor}`; return rostos.get(id) ?? rostos.set(id, deUniforme(a, CORES[s.cor].cor)).get(id)! }
-/** Tabuleta com o subtítulo na parede do fundo, na cor da taverna. */
+/** Tabuleta na parede do fundo com o nome da taverna, na cor dela. O subtítulo só aparece no painel. */
 function tabuleta() {
-  if (!s.estilo) return
-  const nome = ESTILOS[s.estilo].nome, w = 4 + nome.length * 4, x = 221 + w / 2, y = 21 // no vão livre entre os painéis do topo
-  ctx.fillStyle = '#1b1410'
-  ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 13)
-  ctx.fillStyle = CORES[s.cor].cor
-  ctx.fillRect(x - w / 2, y, w, 11)
+  if (!s.titulo) return
   ctx.font = '10px VT323, monospace'
+  const w = 6 + Math.ceil(ctx.measureText(s.titulo).width), x = 221, y = 21 // no vão livre entre os painéis do topo
+  ctx.fillStyle = '#1b1410'
+  ctx.fillRect(x - 1, y - 1, w + 2, 13)
+  ctx.fillStyle = CORES[s.cor].cor
+  ctx.fillRect(x, y, w, 11)
   ctx.textAlign = 'center'
   ctx.fillStyle = '#fff6e0'
-  ctx.fillText(nome, x, y + 8)
+  ctx.fillText(s.titulo, x + w / 2, y + 8)
 }
 
 function desenha(g: Grid, x: number, y: number, espelho = false, k = 1) {
@@ -2577,7 +2625,7 @@ function rua(dt: number) {
     // quem passa é alguém com um favorito no balcão (se houver): assim a chance de entrar é a fama, sem barrar ninguém por cardápio
     const noBalcao = vivo.flatMap((v) => (v.prato ? [v.prato.receita] : []))
     const comFavorito = COMUNS.filter((a) => gostosDe(a).some((r) => noBalcao.includes(r))), outros = comFavorito.filter(deFora)
-    const fas = s.estilo === 'culturas' && outros.length && Math.random() < FOCO ? outros : comFavorito
+    const fas = s.estilos.includes('culturas') && outros.length && Math.random() < FOCO / s.estilos.length ? outros : comFavorito
     passantes.push({ quem: sorteia(fas.length ? fas : (s.dia >= VIP_DESDE ? ANOES : COMUNS).filter((a) => !deFora(a) || s.dia >= GOBLIN_CLIENTE_DESDE)), x, y: de[1], rota: [[x, ate[1]]] })
   }
   for (const p of [...passantes]) {
@@ -3037,6 +3085,7 @@ const seguradas = new Set<string>()
 addEventListener('keyup', (e) => seguradas.delete(e.key.toLowerCase()))
 addEventListener('blur', () => seguradas.clear())
 addEventListener('keydown', (e) => {
+  if ((e.target as HTMLElement).closest?.('input')) return // escrevendo o nome da taverna
   const k = e.key.toLowerCase()
   seguradas.add(k)
   if (!seguradas.has('o') || !seguradas.has('p') || e.repeat) return

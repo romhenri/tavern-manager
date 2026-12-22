@@ -4,7 +4,7 @@ import './guia.css'
 import { ANOES, ARTISTAS_AJUDANTES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
 import { APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { ESTILO_DESDE, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { ESTILO_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -21,6 +21,7 @@ const ajudante = (id: string) => svg(spriteDe(ARTISTAS_AJUDANTES.find((x) => x.i
 const anao = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(spriteDe(a), 40) }
 
 /** As chaves numéricas ordenam o guia por dia de desbloqueio. */
+const nomes = (l: { nome: string }[]) => l.map((m) => m.nome).join(', ')
 const DIAS: Record<string, string> = {
   1: `<h2 class="painel-titulo">Growth cycle</h2>
     <div class="ciclo">
@@ -253,11 +254,22 @@ const DIAS: Record<string, string> = {
     </div>`,
   [ESTILO_DESDE]: `<h2 class="painel-titulo">Make it yours</h2>
     <div class="ciclo">
-      <div>${svg(CURSOR_G, 40)}<span>Customize</span><p>A new button at the top right gives your tavern a subtitle and a color. Change them any time, for free.</p></div><i>→</i>
-      <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('g'), 32)}${svg(PALCO_G.musica, 32)}</em><span>Pick a subtitle</span><p>Bar, Restaurant, Entertainment, Gambling or Cultures. Half of your new guests come because of it.</p></div><i>→</i>
-      <div>${svg(henridu, 40)}<span>Pick a color</span><p>Eight colors for the clothes of Henridu and all your staff, and for the sign on the back wall.</p></div>
+      <div>${svg(CURSOR_G, 40)}<span>Customize</span><p>A new button at the top right. Name your tavern: it goes on a sign on the back wall. Everything here is free, and you can change it any time.</p></div><i>→</i>
+      <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('Q'), 32)}${svg(PALCO_G.musica, 32)}</em><span>Pick a subtitle</span><p>Bar, Restaurant, Entertainment, Gambling or Cultures. Half of your new guests come because of it.</p></div>
     </div>
     <p class="nota">Entertainment needs a performer on stage, and Gambling needs a gambling table: its players bet double. Cultures brings goblins, orcs, elves and kobolds, unless you banned them.</p>`,
+  [COR_DESDE]: `<h2 class="painel-titulo">Your color</h2>
+    <div class="ciclo">
+      <div>${svg(henridu, 40)}<span>Pick a color</span><p>Eight colors for the clothes of Henridu and all your staff, and for the sign.</p></div>
+    </div>`,
+  [MATERIAL_DESDE]: `<h2 class="painel-titulo">New materials</h2>
+    <div class="ciclo">
+      <div>${svg(MESA_G, 40)}<span>Redecorate</span><p>Floor: ${nomes(PISOS)}. Walls: ${nomes(PAREDES)}. Furniture: ${nomes(MADEIRAS)}.</p></div>
+    </div>`,
+  [DOIS_ESTILOS_DESDE]: `<h2 class="painel-titulo">Two subtitles</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('Q'), 32)}</em><span>Bar & Restaurant</span><p>Pick a second subtitle. The guests who come for them are split between the two.</p></div>
+    </div>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `

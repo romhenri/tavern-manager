@@ -148,10 +148,34 @@ export const FINANCAS_DESDE = 8
 export const POLITICAS_DESDE = 20
 export type Raca = 'goblin' | 'troll' | 'kobold' | 'elfo'
 export type Politica = 'alcool' | 'show' | Raca
-/** Personalizar: do dia ESTILO_DESDE a taverna ganha um subtítulo, que puxa um público, e a cor do uniforme. */
+/** Personalizar, uma aba por vez: nome e subtítulo (que puxa um público), cor do uniforme, materiais; por fim, um segundo subtítulo. */
 export const ESTILO_DESDE = 22
+export const COR_DESDE = 24
+export const MATERIAL_DESDE = 26
+export const DOIS_ESTILOS_DESDE = 28
+export const TITULO_MAX = 18
+/** Clique num subtítulo: tira se já estava; senão põe, e o mais antigo sai quando passa do limite do dia. */
+export const escolheEstilo = (atuais: Estilo[], id: Estilo, dia: number): Estilo[] =>
+  atuais.includes(id) ? atuais.filter((e) => e !== id) : [...atuais, id].slice(dia >= DOIS_ESTILOS_DESDE ? -2 : -1)
+/** Materiais: `cores` troca as cores originais do desenho; o primeiro de cada lista é o de sempre. `tile`: desenha outro piso. */
+export type Material = { nome: string; cores: Record<string, string>; tile?: string }
+const tabuas = (a: string, b: string, c: string, veio: string, no: string, luz: string) => ({ '#6a4018': a, '#6c421a': b, '#684017': c, '#543214': veio, '#4a2a10': no, '#7a4c22': luz })
+const blocos = (base: string, mancha: string, face: string, luz: string) => ({ '#2a221d': base, '#3d322a': mancha, '#4a3c30': face, '#6a5a4a': luz })
+const madeira = (d: string, n: string, N: string, L: string) => ({ '#5a3616': d, '#7a4c22': n, '#8c5a2c': N, '#a06a36': L, '#5a3418': d, '#7a4a22': n, '#a8703a': L })
+export const PISOS: Material[] = [
+  { nome: 'Oak', cores: {} }, { nome: 'Walnut', cores: tabuas('#40281a', '#432a1c', '#3d2618', '#301c12', '#26150c', '#54382a') },
+  { nome: 'Birch', cores: tabuas('#a07c50', '#a48054', '#9c784c', '#86643c', '#74522e', '#b8946a') }, { nome: 'Stone', cores: {}, tile: 's' },
+]
+export const PAREDES: Material[] = [
+  { nome: 'Stone', cores: {} }, { nome: 'Brick', cores: blocos('#341713', '#48211a', '#7a3a2c', '#9a5442') },
+  { nome: 'Timber', cores: blocos('#2c1a0e', '#402812', '#66421f', '#8a6034') }, { nome: 'Slate', cores: blocos('#1c222e', '#2a3240', '#434f60', '#64748a') },
+]
+export const MADEIRAS: Material[] = [
+  { nome: 'Oak', cores: {} }, { nome: 'Walnut', cores: madeira('#2c1a10', '#432a1c', '#523626', '#6a4a36') },
+  { nome: 'Birch', cores: madeira('#8a6a42', '#b08c5e', '#c4a070', '#dcbc8c') }, { nome: 'Cherry', cores: madeira('#4a1a14', '#6e2a20', '#843629', '#a34c3a') },
+]
 export type Estilo = 'bar' | 'restaurante' | 'entretenimento' | 'apostas' | 'culturas'
-/** Com subtítulo, esta parte das chegadas é escolhida só entre o público dele; o resto vem como sempre. */
+/** Com subtítulo, esta parte das chegadas é escolhida só entre o público dele (com dois, metade para cada); o resto vem como sempre. */
 export const FOCO = 0.5
 /** No subtítulo de entretenimento, parte das chegadas que vem só pelo show (sem ele, CHANCE_PLATEIA). */
 export const PLATEIA_FOCO = 0.5
@@ -358,12 +382,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'estilo'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'estilo', 'cor', 'materiais', 'doisEstilos'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, estilo: ESTILO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, estilo: ESTILO_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }
