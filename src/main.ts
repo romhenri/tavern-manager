@@ -120,7 +120,7 @@ const dentro = ([x, y]: Ponto, c: Caixa) => x >= c[0] && x <= c[2] && y >= c[1] 
 // ---------------------------------------------------------------- estado vivo de cada peça (mesmo índice de s.pecas)
 type Cliente = {
   quem: Anao; x: number; y: number; rota: Ponto[]; estado: 'indo' | 'buscando' | 'levando' | 'esperando' | 'comendo' | 'saindo'
-  t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; esperou?: boolean; sujeiraMax?: number; opcoes?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
+  t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; pacienciaGasta?: number; sujeiraMax?: number; opcoes?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
   rodada?: number; guardada?: number; porcoes?: number; lama?: number; marcas?: number; emote?: Emote; emoteT?: number; vaga?: Ponto // posição reservada enquanto espera
 }
 type Prato = { receita: Receita; porcoes: number }
@@ -1013,7 +1013,7 @@ function resumo() {
     ...novidades(s.dia + 1, GOBLIN_CLIENTE_DESDE).map((n) => `<span class="dia-novo">${svg(NOVIDADE[n][1], 24)}${NOVIDADE[n][0]}</span>`),
   ]
   abrir(`<h2 class="painel-titulo">Day ${s.dia} closed</h2>
-    <p class="estrelas" aria-label="Day rating ${media.toFixed(1)} of 5">${[0, 1, 2, 3, 4].map((k) => `<span class="${k < n ? 'ganhou' : ''}" style="animation-delay:${0.3 + k * 0.35}s">${svg(ESTRELA, 32)}</span>`).join('')}</p>
+    <p class="estrelas" aria-label="Day rating ${hoje.avaliados ? media.toFixed(1) : '-'} of 5">${[0, 1, 2, 3, 4].map((k) => `<span class="${k < n ? 'ganhou' : ''}" style="animation-delay:${0.3 + k * 0.35}s">${svg(ESTRELA, 32)}</span>`).join('')}</p>
     <p class="nota-dia">Day rating: <b>${hoje.avaliados ? media.toFixed(1) : '-'}</b> / 5</p>
     <div class="dia-grade">
       ${cartao(PEPITA, 'Profit', `<small>${conta(dia.ganho, '')} - ${conta(dia.custo, 'vermelho')} =</small> ${conta(dia.lucro, dia.lucro < 0 ? 'vermelho' : '')}g`)}
@@ -1241,8 +1241,8 @@ function refazLugares() {
     if (c.estado === 'levando') c.rota = rota([c.x, c.y], sentado(c.cadeira), c.reto)
   }
 }
-/** Sai com fome: cara feia, conta em "left hungry" e vai embora com nota 0. `sat`: quanto derruba a satisfação. */
-function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo') {
+/** Sai com fome: cara feia, conta em "left hungry" e vai embora com nota 0 (ou sem nota, com `avalia` falso). `sat`: quanto derruba a satisfação. */
+function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo', avalia = true) {
   c.humor = 'bravo'
   c.emote = balao
   c.emoteT = 2.5
@@ -1250,10 +1250,10 @@ function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo'
   hoje.bravos++
   flutua(txt, c.x, c.y - 18, '#ff5a4a')
   som.bravo()
-  sair(c)
+  sair(c, false, avalia)
 }
-/** Ao ir embora, a experiência do anão entra na média geral (que nunca zera). */
-function sair(c: Cliente, servido = false) {
+/** Ao ir embora, a experiência do anão entra na média geral (que nunca zera), menos com `avalia` falso. */
+function sair(c: Cliente, servido = false, avalia = true) {
   if (c.quem.raca === 'goblin' && Math.random() < 1 / 20) { // goblin freguês: 1 em 20 leva uma gorjeta de outra mesa na saída
     const ci = indices('cadeira').find((i) => i !== c.cadeira && vivo[i].resto?.gorjeta && !vivo[i].resto!.limpar)
     if (ci !== undefined) {
@@ -1264,11 +1264,13 @@ function sair(c: Cliente, servido = false) {
       else vivo[ci].resto = undefined
     }
   }
-  const nota = exp({ servido, esperou: !!c.esperou, sujeira: c.sujeiraMax ?? 0, opcoes: c.opcoes ?? 0, dia: s.dia, decor: decorFama() })
-  s.exp.soma += nota
-  s.exp.n++
-  hoje.exp += nota
-  hoje.avaliados++
+  const nota = exp({ servido, paciencia: c.pacienciaGasta ?? 0, sujeira: c.sujeiraMax ?? 0, opcoes: c.opcoes ?? 0, dia: s.dia, decor: decorFama() })
+  if (avalia) { // quem deu meia-volta na lotação ou saiu porque a taverna fechou não entra na média
+    s.exp.soma += nota
+    s.exp.n++
+    hoje.exp += nota
+    hoje.avaliados++
+  }
   if (servido) c.emote = emoteDaNota(nota), c.emoteT = 2.5 // sai mostrando o que achou: coração, joinha, mais ou menos ou não gostou
   c.vaga = c.banco = undefined
   c.estado = 'saindo'
@@ -1310,7 +1312,7 @@ function cliente(c: Cliente, dt: number) {
       const pessoas = clientes.filter((o) => o !== c && o.estado !== 'saindo').length
       if (!c.grupo && c.cadeira < 0 && lotado(pessoas, assentos().length, s.dia)) {
         dica('lotado', 'Too many guests for your seats: newcomers turn back at the door. Unlock areas and add tables and chairs!', LOTACAO_DESDE)
-        return vaiEmboraBravo(c, 'No room!', 0, 'lotado')
+        return vaiEmboraBravo(c, 'No room!', 0, 'lotado', false)
       }
     }
     if (!chegou) return
@@ -1362,16 +1364,16 @@ function cliente(c: Cliente, dt: number) {
       c.t = 0
       const emPe = clientes.filter((o) => o !== c && o.estado === 'esperando' && !o.rota.length).length
       const capataz = clientes.some((o) => o !== c && o.quem.id === 'torvik' && o.estado !== 'saindo') // ninguém quer parecer impaciente na frente do velho capataz
-      if (Math.random() < chanceDesistir(emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!', 0, 'lotado') // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
+      if (Math.random() < chanceDesistir(emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!', 0, 'lotado', false) // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
     }
     if (c.estado === 'saindo') clientes.splice(clientes.indexOf(c), 1)
     return
   }
-  c.t += c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : dt // no banco a paciência dura mais
-  if (c.estado === 'esperando') c.espera += dt
-  // a experiência muda durante a visita: guarda o pior da sujeira e da espera, e se viu os dois favoritos juntos
+  const gasto = c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : dt // no banco a paciência dura mais
+  c.t += gasto
+  if (c.estado === 'esperando') c.espera += dt, c.pacienciaGasta = (c.pacienciaGasta ?? 0) + gasto / (c.pedido ? PACIENCIA_VIP : PACIENCIA) // fração da paciência gasta: pesa na nota, e no banco pesa menos
+  // a experiência muda durante a visita: guarda o pior da sujeira, e se viu os dois favoritos juntos
   c.sujeiraMax = Math.max(c.sujeiraMax ?? 0, s.dia < SUJEIRA_DESDE ? 0 : sujeira.length + pegadas.length)
-  if (c.espera > 0.25 * (c.pedido ? PACIENCIA_VIP : PACIENCIA)) c.esperou = true
   if (!c.pedido && s.dia >= ESCOLHA_DESDE) c.opcoes = Math.max(c.opcoes ?? 0, gostosDe(c.quem).filter((r) => vivo.some((v) => v.prato?.receita === r)).length)
   if (c.estado === 'esperando' && c.vaga && c.banco === undefined && colado(c.vaga)) { // um móvel foi posto em cima de quem espera: ele chega para o lado
     const vaga = esperaEm(c)
@@ -1526,7 +1528,7 @@ function forcaFechar() {
   const fase = fechamento(relogio)
   if (fase === 2) for (const c of clientes) { // quem ainda come termina agora (conta como servido); o resto vai embora
     if (c.estado === 'comendo') c.t = Math.max(c.t, COMER)
-    else if (c.estado !== 'saindo') vaiEmboraBravo(c, 'Closing time!')
+    else if (c.estado !== 'saindo') vaiEmboraBravo(c, 'Closing time!', 0, 'bravo', false)
   }
   if (fase < 3) return
   for (const c of clientes) if (c.cadeira >= 0 && vivo[c.cadeira]?.cliente === c) vivo[c.cadeira].cliente = undefined

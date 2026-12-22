@@ -195,8 +195,8 @@ export function caixaArea(k: number): [number, number, number, number] {
 }
 
 /** Experiência (0 a 5) de um anão, dada quando ele vai embora. Não servido: 0. Servido com tudo limpo: 3.
- * Do dia ESCOLHA_DESDE, ter escolha soma: 2 favoritos no balcão ao mesmo tempo +1, 3 ou mais +1,5. Poças e manchas tiram 1 (1-2) ou 2 (3+).
- * Se a paciência caiu abaixo de 75%, no máximo 2. Sujeira e espera contam pelo pior momento da visita. */
+ * Do dia ESCOLHA_DESDE, ter escolha soma: 2 favoritos no balcão ao mesmo tempo +1, 3 ou mais +1,5. Cada poça ou mancha tira 0,5, até 1,5.
+ * A espera desconta aos poucos (ver descontoEspera). A sujeira conta pelo pior momento da visita; a espera, pela visita inteira. */
 export const ESCOLHA_DESDE = 9
 export const bonusEscolha = (opcoes: number) => (opcoes >= 3 ? 1.5 : opcoes >= 2 ? 1 : 0)
 /** Do dia DECOR_DESDE a decoração faz mais que dar fama: melhora a visita e faz o anão comprar de novo. */
@@ -205,10 +205,12 @@ export const DECOR_DESDE = 15
 export const bonusDecor = (decor: number) => (decor >= 40 ? 1 : decor >= 15 ? 0.5 : 0)
 /** Decoração também anima: vale como graça extra no show (até 3, como um artista dos bons). */
 export const gracaDecor = (decor: number) => Math.min(3, decor / 15)
-export function exp(o: { servido: boolean; esperou: boolean; sujeira: number; opcoes: number; dia: number; decor?: number }) {
+/** Quanto a espera tira da nota. `paciencia`: fração da paciência gasta na visita. Até metade não tira nada. */
+export const descontoEspera = (paciencia: number) => (paciencia > 0.9 ? 1.5 : paciencia > 0.7 ? 1 : paciencia > 0.5 ? 0.5 : 0)
+export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; dia: number; decor?: number }) {
   if (!o.servido) return 0
-  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) - (o.sujeira >= 3 ? 2 : o.sujeira > 0 ? 1 : 0)
-  return Math.max(0, Math.min(o.esperou ? 2 : 5, n))
+  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) - Math.min(1.5, o.sujeira * 0.5) - descontoEspera(o.paciencia)
+  return Math.max(0, Math.min(5, n))
 }
 
 /** Gorjeta só existe a partir deste dia. */

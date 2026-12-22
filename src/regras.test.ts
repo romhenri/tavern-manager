@@ -119,16 +119,20 @@ test('compartilhar mesa com outro público reduz gorjeta a partir do dia 5', () 
   expect(gorjeta({ ...cliente, dia: 4, publicoMisturado: true })).toBe(gorjeta(cliente))
   expect(gorjeta({ ...cliente, dia: 5, publicoMisturado: true })).toBeLessThan(gorjeta({ ...cliente, dia: 5 }))
 })
-test('experiência: 0 sem servir, 3 limpo, +1 com 2 favoritos e +1,5 com 3 no dia 9, sujeira tira 1-2, espera limita a 2', () => {
-  const ok = { servido: true, esperou: false, sujeira: 0, opcoes: 1, dia: 5 }
+test('experiência: 0 sem servir, 3 limpo, +1 com 2 favoritos e +1,5 com 3 no dia 9, sujeira tira 0,5 por mancha (até 1,5)', () => {
+  const ok = { servido: true, paciencia: 0, sujeira: 0, opcoes: 1, dia: 5 }
   expect(exp({ ...ok, servido: false })).toBe(0)
   expect(exp(ok)).toBe(3)
   expect(exp({ ...ok, opcoes: 2 })).toBe(3)
   expect(exp({ ...ok, opcoes: 2, dia: 9 })).toBe(4)
   expect(exp({ ...ok, opcoes: 3, dia: 9 })).toBe(4.5)
-  expect(exp({ ...ok, sujeira: 2 })).toBe(2)
-  expect(exp({ ...ok, sujeira: 5 })).toBe(1)
-  expect(exp({ ...ok, opcoes: 3, dia: 9, esperou: true })).toBe(2)
+  expect([1, 2, 3, 5].map((sujeira) => exp({ ...ok, sujeira }))).toEqual([2.5, 2, 1.5, 1.5])
+})
+test('espera desconta aos poucos: nada até metade da paciência, depois 0,5, 1 e 1,5', () => {
+  const ok = { servido: true, paciencia: 0, sujeira: 0, opcoes: 1, dia: 5 }
+  expect([0.25, 0.5, 0.6, 0.8, 0.95, 2].map((paciencia) => exp({ ...ok, paciencia }))).toEqual([3, 3, 2.5, 2, 1.5, 1.5])
+  expect(exp({ ...ok, paciencia: 0.6, opcoes: 3, dia: 9 })).toBe(4) // esperar não apaga mais os bônus
+  expect(exp({ ...ok, paciencia: 2, sujeira: 9 })).toBe(0) // nunca abaixo de 0
 })
 test('áreas trancadas: 50g a primeira, dobrando a cada compra', () => {
   expect([0, 1, 2, 3, 4].map(precoArea)).toEqual([50, 100, 200, 400, 800])
@@ -180,12 +184,12 @@ test('diversão: mais graça, mais chance de comprar de novo; nunca passa de 3 c
 })
 
 test('decoração: melhora a visita (com teto) e conta como graça para comprar de novo', () => {
-  const ok = { servido: true, esperou: false, sujeira: 0, opcoes: 0, dia: 15 }
+  const ok = { servido: true, paciencia: 0, sujeira: 0, opcoes: 0, dia: 15 }
   expect(exp({ ...ok, dia: 14, decor: 40 })).toBe(3) // antes do dia 15 a decoração só dá fama
   expect(exp({ ...ok, decor: 0 })).toBe(3)
   expect(exp({ ...ok, decor: 15 })).toBe(3.5)
   expect(exp({ ...ok, decor: 40 })).toBe(4)
-  expect(exp({ ...ok, esperou: true, decor: 40 })).toBe(2) // quem esperou continua com teto 2
+  expect(exp({ ...ok, paciencia: 0.95, decor: 40 })).toBe(2.5) // a decoração compensa parte da espera
   expect(gracaDecor(0)).toBe(0)
   expect(gracaDecor(1000)).toBe(3)
   expect(chanceRepetir(gracaDecor(30), 0)).toBeGreaterThan(0)
@@ -243,10 +247,10 @@ test('balões pela nota: coração só para a melhor visita, joinha para boa, ma
   expect(emoteDaNota(2)).toBe('meh')
   expect(emoteDaNota(1)).toBe('ruim')
   expect(emoteDaNota(0)).toBe('ruim')
-  const ok = { servido: true, esperou: false, sujeira: 0, opcoes: 0, dia: 15, decor: 0 }
+  const ok = { servido: true, paciencia: 0, sujeira: 0, opcoes: 0, dia: 15, decor: 0 }
   expect(emoteDaNota(exp(ok))).toBe('joinha') // visita limpa e sem espera: gostou
   expect(emoteDaNota(exp({ ...ok, decor: 40 }))).toBe('amor') // com decoração: amou
-  expect(emoteDaNota(exp({ ...ok, esperou: true }))).toBe('meh') // esperou: mais ou menos
+  expect(emoteDaNota(exp({ ...ok, paciencia: 0.6 }))).toBe('meh') // esperou: mais ou menos
 })
 
 test('balão de espera: nada no começo, tédio depois da metade, ampulheta no fim da paciência', () => {

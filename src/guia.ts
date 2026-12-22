@@ -93,7 +93,7 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div><em class="grupo">${fas('cerveja').map(anao).join('')}${fas('maca-crua').slice(0, 1).map(anao).join('')}</em><span>Guests standing around</span><p>Waiting for food or a seat.</p></div><i>→</i>
       <div>${bravo('licor')}<span>Newcomers give up</span><p>The longer the line, the more likely they turn back without waiting.</p></div><i>→</i>
-      <div>${svg(ESTRELA, 40)}<span>Lower rating</span><p>A guest who leaves hungry rates the visit badly.</p></div>
+      <div>${svg(ESTRELA, 40)}<span>Lower rating</span><p>A guest who waits too long and leaves hungry rates the visit badly. Those who turn back at once don't rate it.</p></div>
     </div>
     <p class="nota">Keep dishes on the counters and seats free so the line stays short.</p>
     <h2 class="painel-titulo">Tip thieves</h2>
@@ -106,7 +106,7 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${svg(CADEIRA_G, 40)}<span>A chair with no table</span><p>Nobody eats there, but it is a fine place to wait.</p></div><i>→</i>
       <div>${anao(comuns[0].id)}<span>Sits while waiting</span><p>A guest waiting for a seat or food sits down on it.</p></div><i>→</i>
-      <div>${svg(ESTRELA, 40)}<span>More patience</span><p>Sitting, they wait much longer before giving up.</p></div>
+      <div>${svg(ESTRELA, 40)}<span>More patience</span><p>Sitting, they wait much longer before giving up, and the wait hurts their rating less.</p></div>
     </div>
     <h2 class="painel-titulo">Drinking bench</h2>
     <div class="ciclo">
