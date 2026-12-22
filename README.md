@@ -20,7 +20,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 
 ![Arrange mode, with every piece of furniture outlined and ready to drag](docs/screenshots/arrange.png)
 
-**Decorate for fame.** From bushes to a golden statue: the better it looks, the more people on the street walk in.
+**Decorate for popularity.** From bushes to a golden statue: the better it looks, the more people on the street walk in.
 
 ![The shop's Decor tab, with rustic and fine pieces](docs/screenshots/shop.png)
 

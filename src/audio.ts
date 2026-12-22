@@ -116,3 +116,45 @@ export function tocarMusica() {
   contexto(true)
   timer ??= window.setInterval(agenda, 25)
 }
+
+// ---------------------------------------------------------------- som de fundo: conversa do salão, chuva e fogo, em laços sintetizados; segue o volume dos efeitos
+export type Camada = 'gente' | 'chuva' | 'fogo'
+const VOLUME: Record<Camada, number> = { gente: 0.06, chuva: 0.009, fogo: 0.05 } // medidos para, no máximo, empatar com a música
+let camadas: Record<Camada, GainNode> | undefined
+/** 6 s de conversa abafada: várias vozes (dente de serra) falando sílabas soltas, sem palavra nenhuma. */
+function conversa(d: Float32Array, taxa: number) {
+  for (let voz = 0; voz < 14; voz++) {
+    const base = 90 + Math.random() * 130
+    for (let i = Math.floor(Math.random() * taxa); i < d.length - taxa * 0.35;) {
+      const n = Math.floor(taxa * (0.09 + Math.random() * 0.2)), f = base * (0.85 + Math.random() * 0.4), forca = 0.3 + Math.random() * 0.7
+      for (let k = 0; k < n; k++) d[i + k] += (((k * f) / taxa) % 1 - 0.5) * Math.sin((Math.PI * k) / n) * forca * 0.25
+      i += n + Math.floor(taxa * (Math.random() < 0.25 ? 0.3 + Math.random() * 0.9 : 0.02)) // pausa de frase ou de sílaba
+    }
+  }
+}
+function montaCamadas(c: AudioContext): Record<Camada, GainNode> {
+  const laco = (enche: (d: Float32Array) => void, tipo: BiquadFilterType, freq: number) => {
+    const b = c.createBuffer(1, c.sampleRate * 6, c.sampleRate), src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain()
+    enche(b.getChannelData(0))
+    src.buffer = b
+    src.loop = true
+    f.type = tipo
+    f.frequency.value = freq
+    g.gain.value = 0
+    src.connect(f).connect(g).connect(c.destination)
+    src.start()
+    return g
+  }
+  const chiado = (d: Float32Array) => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 }
+  return { gente: laco((d) => conversa(d, c.sampleRate), 'lowpass', 750), chuva: laco(chiado, 'highpass', 1800), fogo: laco(chiado, 'lowpass', 160) }
+}
+/** Volume de cada camada, de 0 a 1; chamado algumas vezes por segundo. Só começa depois do primeiro clique, como a música. */
+export function ambiente(v: Record<Camada, number>) {
+  if (!ac || (audio.mudo && !camadas)) return
+  camadas ??= montaCamadas(ac)
+  const geral = audio.mudo || musica.pausada ? 0 : audio.volEfeitos
+  for (const k of Object.keys(camadas) as Camada[]) camadas[k].gain.setTargetAtTime(v[k] * VOLUME[k] * geral, ac.currentTime, 0.4)
+  if (geral && Math.random() < v.fogo * 0.6) ruido(0.03, 3000, 1200, 0.05 * v.fogo) // estalo da lenha
+}
+// aba escondida: o jogo para, e o som também
+document.addEventListener('visibilitychange', () => void (document.hidden ? ac?.suspend() : ac?.resume()))

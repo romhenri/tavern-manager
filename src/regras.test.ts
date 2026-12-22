@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest'
-import { ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, caixaAnexo, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
-import { ANOES, deFora } from './anoes.ts'
+import { REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, renovaEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { ANOES, CHAPEUS, deFora } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
   expect(fama({ decor: 0, variedade: 0, sat: 10, sujeira: 5 })).toBe(0)
 })
 test('mais fama e mais dias, mais clientes', () => {
-  expect(intervalo(50, 1)).toBeLessThan(intervalo(0, 1))
-  expect(intervalo(0, 5)).toBeLessThan(intervalo(0, 1))
+  expect(intervalo(50, 1)).toBeLessThan(intervalo(1, 1))
+  expect(intervalo(1, 5)).toBeLessThan(intervalo(1, 1))
   expect(intervalo(1e6, 99)).toBe(1.2)
 })
 const refeicao = { dia: 4, preco: 3, fama: 0, sujeira: 0, cadeiraLivre: false, espera: 0, vip: false }
@@ -90,7 +90,7 @@ test('políticas: finanças no dia 8, políticas no 20', () => {
 })
 test('personalizar: abre aos poucos do dia 22 ao 28, 8 cores diferentes, cada subtítulo puxa o seu público', () => {
   expect(ESTILO_DESDE).toBe(22)
-  expect([22, 24, 26, 28].map((d) => novidades(d, 20))).toEqual([['estilo'], ['cor'], ['materiais'], ['doisEstilos']])
+  expect([22, 24, 25, 26, 27, 28].map((d) => novidades(d, 20))).toEqual([['estilo', 'maisPlots', 'inventario'], ['uniforme', 'festas', 'entrada'], ['chapeus'], ['cor', 'triplo'], ['materiais'], ['doisEstilos', 'encomendas']])
   expect(new Set(CORES.map((c) => c.cor)).size).toBe(8)
   expect([atrai('bar', false, 'alcool'), atrai('bar', false, 'food')]).toEqual([true, false])
   expect([atrai('restaurante', false, 'food'), atrai('restaurante', false, 'alcool')]).toEqual([true, false])
@@ -103,6 +103,37 @@ test('subtítulos: um só até o dia 27, dois do 28, clicar de novo tira', () =>
   expect(escolheEstilo(['bar'], 'apostas', 28)).toEqual(['bar', 'apostas'])
   expect(escolheEstilo(['bar', 'apostas'], 'culturas', 28)).toEqual(['apostas', 'culturas'])
   expect(escolheEstilo(['bar', 'apostas'], 'bar', 28)).toEqual(['apostas'])
+})
+test('margens: em 0% nada muda; quanto maior, menos gente compra, e o que mais rende é o pico escondido', () => {
+  expect([TAXAS_DESDE, VARIOS_DESDE, REGRAS_DESDE].map((d) => novidades(d, 20))).toEqual([['taxas'], ['varios'], ['regras']])
+  const passos = Array.from({ length: (MARGEM.max - MARGEM.min) / MARGEM.passo + 1 }, (_, k) => MARGEM.min + k * MARGEM.passo)
+  for (const pico of [PICO[0], 1.3, PICO[1]]) {
+    const vem = passos.map((m) => procura(m, pico)), rende = passos.map((m, k) => (1 + m / 100) * vem[k])
+    expect(procura(0, pico)).toBe(1)
+    expect(vem.every((v, k) => v >= 0 && (!k || v < vem[k - 1] || v === 0))).toBe(true)
+    expect(Math.abs(1 + passos[rende.indexOf(Math.max(...rende))] / 100 - pico)).toBeLessThanOrEqual(MARGEM.passo / 200 + 1e-9)
+  }
+  expect([novoPico(undefined, () => 0), novoPico(undefined, () => 1), novoPico(1.7, () => 1), novoPico(0.8, () => 0)]).toEqual([1.1, 1.7, 1.7, 1.1]) // save antigo, com pico abaixo do normal, sobe no dia seguinte
+})
+test('encomendas: 4 pratos diferentes, os finos pagam mais, as vencidas saem e as outras ficam', () => {
+  const preco = (id: string) => [...RECEITAS, ...DOS_ANEXOS].find((r) => r.id === id)!, ids = new Set<string>()
+  let finas = 0
+  for (let k = 0; k < 300; k++) for (const e of renovaEncomendas([], 28)) {
+    const r = preco(e.id)
+    expect(e.n > 0 && e.n <= MAX_BALCAO && e.ate === 30).toBe(true)
+    expect(e.paga / (e.n * r.preco)).toBeGreaterThan(ehFino(r) ? 2.4 : 1.4)
+    ids.add(e.id)
+    if (ehFino(r)) finas++
+  }
+  expect(finas / 1200).toBeGreaterThan(0.6)
+  expect(ids.has('vinho') || ids.has('peixe') || ids.has('maca') || ids.has('maca-crua')).toBe(false) // sem o prédio, ninguém pede
+  expect(Array.from({ length: 100 }, () => renovaEncomendas([], 32, ['peixe', 'vinho'])).flat().some((e) => e.id === 'vinho')).toBe(true)
+  const velha = { id: 'bolo', n: 12, paga: 780, ate: 28 }, boa = { id: 'assado', n: 14, paga: 1050, ate: 30 }, nova = renovaEncomendas([velha, boa], 29)
+  expect([nova.length, new Set(nova.map((e) => e.id)).size, nova.includes(velha), nova.includes(boa)]).toEqual([4, 4, false, true])
+})
+test('chapéus: todos têm preço, e o gorro cabe no bolso de quem chega ao Natal', () => {
+  expect(CHAPEUS.every((c) => c.preco > 0)).toBe(true)
+  expect(CHAPEUS.find((c) => c.id === 'natal')!.preco).toBeLessThanOrEqual(100)
 })
 test('materiais: o primeiro é o original e os nomes não se repetem', () => {
   for (const l of [PISOS, PAREDES, MADEIRAS]) expect([l[0].cores, new Set(l.map((m) => m.nome)).size]).toEqual([{}, 8])
@@ -130,6 +161,7 @@ test('implicantes: perto de 1 em 3, sempre os mesmos, e a visita perde 1 ponto',
   expect(parte).toBeLessThan(0.45)
   const visita = { servido: true, paciencia: 0, sujeira: 0, opcoes: 2, dia: 20 }
   expect(exp(visita) - exp({ ...visita, incomodo: true })).toBe(1)
+  expect(exp(visita) - exp({ ...visita, acompanhado: true })).toBe(0.5) // queria ficar sozinho e sentou em mesa
 })
 test('plateia: show melhor deixa mais moedas', () => {
   expect(moedasDoShow(3, 0)).toBeGreaterThan(moedasDoShow(1, 0.99))
@@ -161,19 +193,68 @@ test('salário: sobe com o nível, desconta defeito e cobra efeito bom', () => {
   expect([1, 2, 3].map((n) => chanceFlagra(n as 1 | 2 | 3))).toEqual([0.5, 0.8, 1])
 })
 test('fazenda: 6 terrenos em 3 linhas e 2 colunas, 3 de plantação podre e 3 de cacareco, com corredores entre eles', () => {
-  expect(PLOTS).toHaveLength(6)
-  for (const k of PLOTS) {
+  const ANTIGOS = PLOTS.filter((k) => plotDesde(k) === 18)
+  expect(ANTIGOS).toHaveLength(6)
+  for (const k of ANTIGOS) {
     const [x0, y0, x1, y1] = caixaArea(k)
     expect(areaEm((x0 + x1) / 2, (y0 + y1) / 2)).toBe(k)
     expect(areaEm(x0 - 4, (y0 + y1) / 2)).toBe(-1) // corredor à esquerda de cada um
     expect(x0).toBeGreaterThanOrEqual(480)
     expect(x1).toBeLessThanOrEqual(640)
   }
-  expect(new Set(PLOTS.map((k) => caixaArea(k)[0])).size).toBe(2)
-  expect(new Set(PLOTS.map((k) => caixaArea(k)[1])).size).toBe(3)
-  expect([caixaArea(PLOTS[0])[1], caixaArea(PLOTS[5])[3]]).toEqual([-24, 232]) // a taverna (0 a 208) + um quarto do espaço acima e abaixo
-  expect(PLOTS.filter((k) => abandonado(k) === 'podre')).toHaveLength(3)
-  expect(PLOTS.filter((k) => abandonado(k) === 'cacareco')).toHaveLength(3)
+  expect(new Set(ANTIGOS.map((k) => caixaArea(k)[0])).size).toBe(2)
+  expect(new Set(ANTIGOS.map((k) => caixaArea(k)[1])).size).toBe(3)
+  expect([caixaArea(ANTIGOS[0])[1], caixaArea(ANTIGOS[5])[3]]).toEqual([-24, 232]) // a taverna (0 a 208) + um quarto do espaço acima e abaixo
+  expect(ANTIGOS.filter((k) => abandonado(k) === 'podre')).toHaveLength(3)
+  expect(ANTIGOS.filter((k) => abandonado(k) === 'cacareco')).toHaveLength(3)
+})
+test('dia 22: mais uma linha em cima, uma embaixo e duas colunas à direita, sem encostar nos outros', () => {
+  const novos = PLOTS.filter((k) => plotDesde(k) === 22)
+  expect(novos).toHaveLength(14)
+  expect(new Set(PLOTS.map((k) => caixaArea(k).join())).size).toBe(35) // grade de 5 por 7, nenhum repetido
+  expect(caixaArea(28)).toEqual([712, 240, 776, 320])
+  expect(novos.slice(0, 4).map(caixaArea)).toEqual([[496, -112, 560, -32], [568, -112, 632, -32], [496, 240, 560, 320], [568, 240, 632, 320]])
+  for (const k of novos) { const [x0, y0, x1, y1] = caixaArea(k); expect(areaEm((x0 + x1) / 2, (y0 + y1) / 2)).toBe(k) }
+  const linhas = PLOTS.filter((k) => plotDesde(k) === LINHAS_DESDE)
+  expect(linhas.map((k) => caixaArea(k)[1])).toEqual([-200, -200, -200, -200, 328, 328, 328, 328, -200, -112, -24, 64, 152, 240, 328]) // uma em cima de tudo, uma embaixo e uma coluna à direita
+  expect(new Set(linhas.slice(8).map((k) => caixaArea(k)[0]))).toEqual(new Set([784]))
+  for (const k of linhas) { const [x0, y0, x1, y1] = caixaArea(k); expect(areaEm((x0 + x1) / 2, (y0 + y1) / 2)).toBe(k) }
+  expect(novidades(LINHAS_DESDE, 20)).toEqual(['linhas'])
+  expect(novidades(22, 20)).toContain('maisPlots')
+  expect(novidades(23, 20)).toEqual(['estrada'])
+})
+test('braseiro: na neve só vale pelos assentos em volta; a lareira vale por todos', () => {
+  const perto = { tipo: 'cadeira', x: 20, y: 0 }, longe = { tipo: 'cadeira', x: 300, y: 0 }, fogo = { tipo: 'decor', k: 'braseiro', x: 0, y: 0 }
+  expect(demoraNaNeve([])).toBeCloseTo(3)
+  expect(demoraNaNeve([perto, longe])).toBeCloseTo(3)
+  expect(demoraNaNeve([perto, longe, fogo])).toBeCloseTo(1.5) // metade aquecida
+  expect(demoraNaNeve([perto, longe, fogo, fogo])).toBeCloseTo(1.5) // dois no mesmo canto não somam
+  expect(demoraNaNeve([perto, fogo])).toBeCloseTo(1)
+  expect(demoraNaNeve([perto, longe, { tipo: 'lareira', x: 0, y: 0 }])).toBe(1)
+})
+test('festas: Natal no 25 e a cada 75 dias, Dia do Fogo nos múltiplos de 10, cada uma só com decoração e comida', () => {
+  expect([20, 24, 25, 26, 30, 35, 40].map((d) => feriado(d)?.id)).toEqual([undefined, undefined, 'natal', undefined, 'fogo', undefined, 'fogo'])
+  expect([24, 25, 26, 30, 31].map((d) => proximosFeriados(d).map((f) => f.dia))).toEqual([[25, 30], [25, 30], [30, 100], [30, 100], [40, 100]])
+  expect([99, 100, 101, 175].map((d) => feriado(d)?.id)).toEqual([undefined, 'natal', undefined, 'natal']) // a cada 75 dias; no dia 100 o Natal vence o Dia do Fogo
+  expect(proximosFeriados(95).map((f) => f.dia)).toEqual([100, 110])
+  const p = (k: string, n: number) => Array.from({ length: n }, () => ({ tipo: 'decor', k })), natal = feriado(25)!
+  const tudo = [...p('arvore-natal', 2), ...p('presente', 1), ...p('boneco-neve', 2)]
+  expect(cumpre(natal, tudo, ['nozes'], 'natal')).toBe(true)
+  expect(cumpre(natal, tudo, ['nozes'], 'viking')).toBe(false) // sem o gorro não vale
+  expect(cumpre(natal, tudo, ['cerveja'], 'natal')).toBe(false)
+  expect(cumpre(natal, tudo.slice(1), ['nozes'], 'natal')).toBe(false)
+  expect(cumpre(natal, tudo.slice(0, -1), ['nozes'], 'natal')).toBe(false)
+  for (const f of [natal, feriado(30)!, ...FESTAS]) expect(!f.chapeu || CHAPEUS.some((c) => c.id === f.chapeu)).toBe(true)
+  for (const f of [natal, feriado(30)!, ...FESTAS]) { // tudo o que se pede existe e se compra
+    expect(f.decor.flatMap((d) => d.ks).every((k) => DECOR.some((d) => d.k === k))).toBe(true)
+    expect(f.comidas.length).toBeGreaterThanOrEqual(f.n)
+    expect(f.comidas.every((c) => RECEITAS.some((r) => r.id === c && r.dia <= FESTAS_DESDE))).toBe(true)
+  }
+  expect([podeFestejar(26, 0), podeFestejar(28, 26), podeFestejar(29, 26), podeFestejar(30, 0)]).toEqual([true, false, true, false])
+  expect(historicoFestas(25, [])).toEqual([])
+  expect(historicoFestas(32, [[25, 'natal'], [27, 'aniversario']]).map((f) => [f.dia, f.festa.id, f.feita])).toEqual([[30, 'fogo', false], [27, 'aniversario', true], [25, 'natal', true]])
+  expect(historicoFestas(200, []).map((f) => f.dia)).toEqual([190, 180, 175, 170, 160, 150, 140, 130, 100, 25]) // o Natal não sai da lista
+  expect([ritmoFesta(true, 25), ritmoFesta(false, 25), ritmoFesta(false, 26)]).toEqual([0.5, 2, 1])
 })
 test('terreno: cada um comprado encarece o próximo em 100g', () => {
   expect([0, 1, 5].map((n) => precoPlot('horta', n))).toEqual([200, 300, 700])
@@ -212,8 +293,9 @@ test('a casa fica com 20% das apostas', () => {
   expect(lucroAposta([5, 5])).toBe(2)
   expect(lucroAposta([15, 15])).toBe(6)
 })
-test('dia com nota abaixo de 2 tira de 1 a 3% de fama', () => {
-  expect([5, 2, 1.9, 1.5, 1.4, 1, 0.9, 0].map(perdaFama)).toEqual([0, 0, 1, 1, 2, 2, 3, 3])
+test('só dia com nota abaixo de 1 tira fama, só 1%, e nunca abaixo do mínimo', () => {
+  expect([5, 2, 1.9, 1.5, 1.4, 1, 0.9, 0].map((n) => perdaFama(n, 90))).toEqual([0, 0, 0, 0, 0, 0, 1, 1])
+  expect([FAMA_MINIMA + 1, FAMA_MINIMA].map((f) => perdaFama(0, f))).toEqual([1, 0])
 })
 test('salão em grade 3x3: começa com o 2x2 de cima à esquerda, o resto custa', () => {
   expect(areaEm(180, 40)).toBe(0)
@@ -454,6 +536,9 @@ test('finanças: soma os dias fechados, acha o dia de maior lucro e faz a média
   expect(t.melhor?.dia).toBe(3)
   expect(t.nota).toBe(3.5)
   expect(totaisHistorico([]).melhor).toBeUndefined()
+  const pago = (lucro: number, salarios: number) => ({ ...d(1, lucro, 3), salarios })
+  expect(pesoDaEquipe([pago(999, 0), ...Array(6).fill(pago(60, 40)), pago(90, 10)], 25)).toEqual({ antes: 100, lucro: 75, parte: 0.25 }) // só os últimos 7 dias, e com a equipe de hoje, não a que foi paga
+  expect([pesoDaEquipe([], 25), pesoDaEquipe([pago(-50, 10)], 25)].map((p) => p.parte)).toEqual([undefined, undefined])
 })
 
 test('engarrafamento: parado e equipe não seguram ninguém; equipe nunca espera; cliente andando que chegou antes segura', () => {
@@ -469,6 +554,11 @@ test('porta de mão dupla: entrando pela faixa do meio, saindo pela de baixo', (
   expect(faixaDaPorta(56, 300)).toBe(116) // da rua para dentro
   expect(faixaDaPorta(300, 56)).toBe(124) // de dentro para a rua
   expect(faixaDaPorta(300, 200)).toBe(116) // dentro da taverna: a porta nem entra no caminho
+  for (const [e, { portas, faixas }] of Object.entries(ENTRADAS) as [Entrada, (typeof ENTRADAS)[Entrada]][]) {
+    for (const y of faixas.flat()) expect(portas.flat().includes(Math.floor(y / 16)) && y % 8 === 4, `${e} ${y}`).toBe(true) // toda faixa passa por uma porta, no meio da célula
+    for (const y of [40, 190]) expect(faixaDaPorta(300, 56, 168, e, y)).toBeGreaterThan(faixaDaPorta(56, 300, 168, e, y)) // sai sempre por baixo de quem entra
+  }
+  expect([40, 190].map((y) => faixaDaPorta(56, 300, 168, 'duas', y))).toEqual([108, 116]) // cada um pela faixa mais perto
 })
 
 test('quem espera em pé sai do caminho: frente de balcão e meio do salão perdem para um canto um pouco mais longe', () => {
@@ -487,12 +577,65 @@ test('caminho contorna gente parada quando dá', () => {
   expect(desvio.at(-1)).toEqual([44, 12])
 })
 
-test('anexos: dia 32, dois usos por lado, todos caros e fora da taverna', () => {
+test('anexos: dia 32, três lotes por lado, da rua à ponta direita da taverna', () => {
   expect(novidades(ANEXO_DESDE, 20)).toEqual(['anexos'])
-  for (const l of ['cima', 'baixo'] as const) expect(ANEXOS.filter((a) => a.lado === l)).toHaveLength(2)
-  expect(Math.min(...ANEXOS.map((a) => a.preco))).toBeGreaterThanOrEqual(4000)
-  expect(caixaAnexo('cima')[3]).toBe(0)
-  expect(caixaAnexo('baixo')[1]).toBe(208)
+  for (const l of ['cima', 'baixo'] as const) expect(ANEXOS.filter((a) => a.lado === l).map((a) => a.uso).slice(-2)).toEqual(['salao', 'principal'])
+  expect([caixaSlot('cima', 0)[0], caixaSlot('cima', 2)[2]]).toEqual([7 * 16, 480]) // a rua vai até o tile 4: sobram 2
+  expect([caixaSlot('cima', 0)[3], caixaSlot('baixo', 0)[1]]).toEqual([0, 208]) // encostados na taverna
+  PORTA_SLOT.forEach((p, k) => expect(p > SLOTS[k] && p + 1 < SLOTS[k + 1] && p > 10).toBe(true)) // a porta cai dentro do lote e do salão
+})
+test('lotes: novo tem porta própria; expandir junta com a vizinha; o do meio junta as duas', () => {
+  const ver = (salas: Sala[]) => salas.map((a) => `${a.uso} ${a.slots.join('')} portas ${a.portas.join('')}`)
+  let v = compraSlot(compraSlot([], 0, 'vinho', false), 2, 'vinho', false)
+  expect(ver(v)).toEqual(['vinho 0 portas 0', 'vinho 2 portas 2'])
+  expect(vizinhas(v, 1, 'vinho')).toHaveLength(2)
+  expect(vizinhas(v, 1, 'peixe')).toHaveLength(0)
+  expect(ver(compraSlot(structuredClone(v), 1, 'vinho', false))).toEqual(['vinho 0 portas 0', 'vinho 2 portas 2', 'vinho 1 portas 1'])
+  v = compraSlot(v, 1, 'vinho', true)
+  expect(ver(v)).toEqual(['vinho 012 portas 02'])
+  expect(comodos('cima', v)[0].chao).toEqual([128, -80, 464, 0])
+  const p = compraSlot(compraSlot([], 1, 'principal', false), 0, 'principal', false) // o salão principal se junta sozinho
+  expect(ver(p)).toEqual(['principal 01 portas '])
+  expect(comodos('baixo', p)[0].vao).toEqual([176, 192, 336, 208])
+  expect(comodos('baixo', compraSlot(compraSlot([], 2, 'casais', false), 1, 'casais', true))[0].quartos).toEqual([2, 3, 4, 5])
+})
+test('dia 42: segunda fileira colada na primeira, com quartos só dela e caminho conforme o que há na frente', () => {
+  expect(novidades(FILEIRA_DESDE, 20)).toEqual(['fileira'])
+  for (const l of ['cima', 'baixo'] as const) expect(ANEXOS.filter((a) => a.lado === `${l}2`).map((a) => a.uso)).toEqual(ANEXOS.filter((a) => a.lado === l).map((a) => a.uso))
+  expect([caixaSlot('cima2', 0)[3], caixaSlot('baixo2', 0)[1]]).toEqual([caixaSlot('cima', 0)[1], caixaSlot('baixo', 0)[3]])
+  const sala = (uso: Sala['uso']): Sala[] => [{ uso, t: 0, slots: [0], portas: uso === 'principal' ? [] : [0] }]
+  expect([comodos('cima2', sala('principal'))[0].vao, comodos('baixo2', sala('principal'))[0].vao]).toEqual([[128, -112, 224, -80], [128, 304, 224, 320]]) // a parede entre as duas
+  expect(comodos('baixo2', sala('casais'))[0].quartos).toEqual([12, 13])
+  expect((['vinho', 'salao', 'principal'] as const).map((uso) => (['peixe', 'salao', 'principal', undefined] as const).map((f) => passaPor(f, uso)))).toEqual([[true, true, true, false], [false, true, true, false], [false, false, true, false]])
+})
+test('prédio do dia 45: cinco lotes empilhados no lugar das casas, com os cinco usos e quartos só deles', () => {
+  expect(novidades(PREDIO_DESDE, 20)).toEqual(['predio'])
+  expect(ANEXOS.filter((a) => a.lado === 'oeste').map((a) => a.uso)).toEqual(['vinho', 'peixe', 'hospedagem', 'casais', 'salao'])
+  const [a, b, c] = comodos('oeste', [0, 1, 2].map((k): Sala => ({ uso: k ? 'hospedagem' : 'vinho', t: 0, slots: [k], portas: [k] })))
+  expect(a.caixa[3] - 16).toBe(b.caixa[1]) // a parede do meio é uma só
+  expect([a.chao, b.chao]).toEqual([[-128, -16, -16, 64], [-128, 80, -16, 176]]) // o mesmo tamanho do maior lote da taverna
+  expect(c.caixa[2]).toBe(0) // não encosta na rua
+  expect([...b.quartos, ...c.quartos]).toEqual([8, 9, 10, 11])
+  expect(comodos('baixo', [{ uso: 'casais', t: 0, slots: [0, 1, 2], portas: [0] }])[0].quartos).toEqual([0, 1, 2, 3, 4, 5])
+  const lotes = lotesDe('oeste'), quartos = [...(['baixo', 'baixo2', 'oeste'] as const).flatMap((l) => lotesDe(l).flatMap((k) => quartosDoLote(l, k)))]
+  for (const k of lotes.slice(1)) expect(caixaSlot('oeste', k)[1]).toBe(caixaSlot('oeste', k - 1)[3] - 16) // um embaixo do outro, sem buraco
+  expect([caixaSlot('oeste', lotes[0])[1], caixaSlot('oeste', lotes.at(-1)!)[3]]).toEqual([-160, 416]) // cabe no zoom do mapa inteiro (-238 a 446)
+  expect(new Set(quartos).size).toBe(quartos.length) // nenhum quarto com o número de outro
+})
+test('zona: tirar o lote do meio separa a sala, com porta nova onde der; comprar barato e trocar nunca sai mais em conta', () => {
+  const tres: Sala[] = [{ uso: 'peixe', t: 7, slots: [0, 1, 2], portas: [1] }]
+  expect(tiraSlot(tres, 1, () => true)).toEqual([{ uso: 'peixe', t: 7, slots: [0], portas: [0] }, { uso: 'peixe', t: 7, slots: [2], portas: [2] }])
+  expect(tiraSlot(tres, 0, () => false)).toEqual([{ uso: 'peixe', t: 7, slots: [1, 2], portas: [1] }]) // a porta do meio continua valendo
+  expect(tiraSlot(tres, 1, (k) => k === 0)).toBeUndefined() // o lote 2 ficaria sem porta
+  expect(tiraSlot([{ uso: 'principal', t: 0, slots: [0, 1], portas: [] }], 1, () => false)).toEqual([{ uso: 'principal', t: 0, slots: [0], portas: [] }])
+  expect(tres[0].slots).toEqual([0, 1, 2]) // não mexe no original
+  for (const l of ['cima', 'baixo', 'oeste'] as const) { const ps = ANEXOS.filter((a) => a.lado === l).map((a) => a.preco); for (const p of ps) expect(Math.min(...ps) + precoTroca(p)).toBeGreaterThanOrEqual(p) }
+  for (let n = 0; n < 20; n++) expect(precoPlot('horta', n) + precoTroca(precoPlot('palco', n + 1))).toBeGreaterThan(precoPlot('palco', n))
+})
+test('lotes: o save com prédio e ala vira salas iguais', () => {
+  expect(salasDeAntes({ uso: 'peixe', t: 9 })).toEqual([{ uso: 'peixe', t: 9, slots: [1, 2], portas: [1] }])
+  expect(salasDeAntes({ uso: 'casais', t: 0, ala: true })[0].slots).toEqual([0, 1, 2])
+  expect(salasDeAntes({ uso: 'peixe', t: 0, ala: { uso: 'salao', t: 0 } }).map((a) => a.slots)).toEqual([[1, 2], [0]])
 })
 test('anexos: vinho é bebida cara, peixe é comida, e todos aceitam os dois', () => {
   const [vinho, peixe] = DOS_ANEXOS
@@ -504,6 +647,6 @@ test('quartos: família fica mais, casal paga mais e vem mais com show', () => {
   expect(ESTADIA.hospedagem.tempo).toBeGreaterThan(ESTADIA.casais.tempo)
   expect(ESTADIA.casais.preco).toBeGreaterThan(ESTADIA.hospedagem.preco)
   expect(chanceQuarto('casais', true)).toBeGreaterThan(chanceQuarto('casais', false))
-  expect(quartoLivre([undefined, 0, 2])).toBe(1)
-  expect(quartoLivre(Array.from({ length: QUARTOS }, (_, k) => k))).toBeUndefined()
+  expect(quartoLivre([undefined, 0, 2], [0, 1, 2, 3])).toBe(1)
+  expect(quartoLivre([0, 1, 2, 3], [0, 1, 2, 3])).toBeUndefined()
 })

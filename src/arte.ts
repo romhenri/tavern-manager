@@ -1,5 +1,5 @@
 // Móveis da taverna desenhados aqui (vistos de cima), usados pelo jogo e pelo guia.
-import { compose } from './sprites.ts'
+import { compose, type Grid } from './sprites.ts'
 
 /** Uma madeira só para mesa, cadeira, balcão e porta, num tom perto do piso (#6a4018). */
 export const MADEIRA = { n: '#7a4c22', N: '#8c5a2c', d: '#5a3616', L: '#a06a36' }
@@ -9,6 +9,16 @@ const COR_BALCAO = { ...MADEIRA, Y: '#b8903c', y: '#7a5a24' } // latão fosco: s
 export const BALCAO_G = compose([BALCAO_LINHAS], COR_BALCAO)
 /** Balcão com outro colado à direita: sem a linha da direita, para os dois dividirem uma linha só (a do vizinho). */
 export const BALCAO_EMENDADO_G = compose([BALCAO_LINHAS.map((r) => (/^k+$/.test(r) || r[0] === '.' ? r : r.slice(0, 15) + r[14]))], COR_BALCAO)
+/** Balcão triplo (dia 26): 2 tiles de largura, com dois riscos no tampo separando os 3 pratos. */
+export const BALCAO_TRIPLO_G: Grid = BALCAO_G.map((r, y) => [...r.slice(0, 15), r[14], r[1], ...r.slice(1)].map((c, x) => ((x === 10 || x === 21) && y > 3 && y < 10 ? MADEIRA.d : c)))
+/** Tapete de porta, 16 x 28 (em pé): pano de trama grossa, com borda, uma faixa bordada e franja em cada ponta. `m` é o fio escuro da trama e `l` o claro. */
+export const tapeteG = (r = '#a83232', R = '#6e1c20', m = '#942a2c', l = '#c8605a'): Grid => Array.from({ length: 28 }, (_, y) => Array.from({ length: 16 }, (_, x) => {
+  const ponta = Math.min(y, 27 - y), lado = x === 0 || x === 15
+  if (ponta === 0) return x % 2 !== +(y > 0) ? l : null // franja
+  if (lado || ponta === 1 || ponta === 3 || ponta === 5) return R
+  if (ponta === 4) return x % 2 ? l : R
+  return (x >> 1) % 2 === y % 2 ? m : r
+}))
 /** Mesa vista de cima: tampo de tábuas quase do tamanho do tile, emendas escuras e as pernas aparecendo embaixo. */
 export const MESA_G = compose([[
   '................', '.kkkkkkkkkkkkkk.', 'kLLLLLLLLLLLLLLk', 'kNNNNNNNNNNNNNNk',
@@ -124,3 +134,19 @@ export const LAREIRA_G = LAREIRA_LINHAS.map((r) => [...r].map((c) => (c === '.' 
 const BANCO_LINHAS = ['................', '................', '.kkkkkkkkkkkkkk.', 'kWWWWWWWWWWWWWWk', 'kwwwwwwwwwwwwwwk', '.kkkkkkkkkkkkkk.', '..kd........dk..', '..kd........dk..', '..kd........dk..', '..kk........kk..']
 const COR_BANCO: Record<string, string> = { k: '#1b1410', W: '#a8703a', w: '#7a4a22', d: '#5a3418' }
 export const BANCO_G = BANCO_LINHAS.map((r) => [...r].map((c) => (c === '.' ? null : COR_BANCO[c])))
+
+// ---------------------------------------------------------------- decoração de festa (dia 24). Linhas de 8 caracteres são espelhadas.
+const COR_FESTA: Record<string, string> = { k: '#1b1410', g: '#2f7a2e', G: '#4fa83e', y: '#ffd23b', r: '#d8303a', R: '#9a1a28', b: '#4a8ae0', w: '#f4f8ff', W: '#b8c8e0', t: '#7a4a22', o: '#ff8a2a', m: '#6a625c', M: '#98908a', d: '#2a2420', s: '#c8b89a' }
+const deFesta = (linhas: string[]): Grid => linhas.map((l) => [...(l.length === 8 ? l + [...l].reverse().join('') : l)].map((c) => COR_FESTA[c] ?? null))
+export const FESTA_G: Record<string, Grid> = {
+  'arvore-natal': deFesta(['.......k', '......ky', '.....kyy', '......ky', '......kg', '.....kgG', '....kgGg', '...kgrgg', '....kggG', '...kgGgg', '..kggggy', '.kgbgGgg', '...kgggg', '..kgGggr', '.kgggGgg', 'kgyggggb', '.kkggGgg', '...kkkkk', '.....ktt', '.....ktt', '....krrr', '....kRRR', '....kkkk']),
+  presente: deFesta(['....kk..', '...kyykk', '....kkyy', '.kkkkkkk', '.krrrryy', '.krrrryy', '.kkkkkkk', '..krrryy', '..kRrryy', '..krrryy', '..kRRRyy', '..kkkkkk']),
+  'boneco-neve': deFesta(['....kkkk', '....kddd', '....krrr', '..kkkkkk', '...kwwww', '...kwwkw', '...kwwwo', '...kwwww', '..krrrrr', '.kwwwwwr', 'kwwwwwww', 'kwwwwwwk', 'kwwwwwww', 'kwwwwwwk', 'kWwwwwww', '.kWWwwww', '..kkkkkk']),
+  braseiro: deFesta(['.......r', '......rr', '......ro', '.....roo', '....rooy', '....royy', '...rooyy', '.kkkkkkk', '.kMMMMMM', '..kmmmmm', '...kkkkk', '......km', '......km', '.....kmm', '....kmkk', '....kk..']),
+  estandarte: deFesta(['......ky', 'kkkkkkkk', 'kttttttt', '.krrrrrr', '.krrrrro', '.krrrroo', '.krrrooy', '.krrrroy', '.krrrrro', '.krrrrrr', '.kkRrrrr', '...kkRrr', '.....kkR', '......kt', '......kt', '....kkkt', '....kttt', '....kkkk']),
+  baloes: deFesta(['...kkk..........', '..krrrk..kkk....', '.krwrrrkkbbbk...', '.krrrrrkbwbbbk..', '.krrrrrkbbbbbk..', '..krrrkkkbbbbk..', '...krkkyykbbk...', '....kkyyyykk....', '....kywyyyk.....', '....kyyyyyk.....', '.....kyyyk......', '......kyk.......', '.......s........', '.......s........', '......s.........', '.......s........', '......kkk.......', '.....ktttk......', '.....kkkkk......']),
+}
+/** Muda com duas folhas: terreno arado esperando o plantio. */
+export const BROTO_G: Grid = compose([['................', '................', '................', '..kkk.....kkk...', '.kGGGk...kGGGk..', '.kGgGGk.kGGgGk..', '.kGGgGGkGGgGGk..', '..kGGgGkGgGGk...', '...kkGGgGGkk....', '.....kkgkk......', '......kgk.......', '......kgk.......', '...kkkkgkkkk....', '..kttttttttk....', '...kkkkkkkk.....', '................']], { g: '#2f7a2e', G: '#6cdc4a', t: '#7a4a22' })
+/** Baú do inventário: tampa curva, faixa e fecho de latão. */
+export const BAU_G: Grid = compose([['........', '........', '...kkkkk', '..kLLLLL', '.kLNNNNN', '.kNNNNNN', '.kNNNNNN', '.kyyyyyy', '.kkkkkkY', '.kNNNNkY', '.knnnnkk', '.kNNNNNN', '.knnnnnn', '.kyyyyyy', '..kkkkkk', '........']], { L: '#c88a4a', N: '#9a6230', n: '#7a4a22', y: '#e0a82a', Y: '#fff0a0' })

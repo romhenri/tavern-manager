@@ -12,19 +12,17 @@
 .modal .lista .btn.material { display: flex; align-items: center; justify-content: flex-start; gap: .4em; }
 .modal .lista .btn.material[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--green); color: var(--gold); }
 .modal .cores { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(8, minmax(0, 1fr)); gap: .4em; }
-.modal .cores .btn.cor { width: auto; min-width: 0; height: 2.4em; min-height: 0; padding: 0; }
+.modal .cores .btn.cor { width: auto; min-width: 0; height: 1.5em; min-height: 0; padding: 0; }
 .modal .cores .btn.cor[aria-pressed="true"] { outline: 2px solid var(--gold); outline-offset: 1px; }
 .modal .divisor-painel { width: 100%; margin: .2em 0; border: 0; border-top: 2px dotted #6a5a4a; }
 .modal .lista .politica .produto-preco { color: #6cdc4a; }
-.modal .lista .politica.banida { filter: saturate(.6); box-shadow: inset 0 0 0 2px #a8202a; }
+.modal .lista .politica.banida { filter: grayscale(1); box-shadow: inset 0 0 0 2px #a8202a; }
 .modal .lista .politica.banida .produto-preco { color: #ff5a4a; }
+.modal .lista .politica.banida svg { filter: none; } /* um filtro só: empilhados, às vezes o navegador não pinta o desenho */
 .modal .lista .btn.politica { grid-template-columns: 1fr 4em 2.4em; }
-.modal .politica .bom { color: #8ad06a; }
-.modal .politica .troca { color: var(--gold); }
 .modal .lista .btn.material .preco { color: var(--gold); }
 .modal .lista .btn.material { text-align: left; line-height: 1.1; padding: .25em .4em; font-size: .9em; }
 .modal .lista .btn.material:disabled:not([aria-pressed="true"]) { opacity: .45; }
-.modal .politica .ruim { color: #e08a6a; }
 .modal .lista.uma-coluna { grid-template-columns: 1fr; }
 .modal .lista .btn { display: flex; align-items: center; gap: .5em; text-align: left; padding: .3em .5em; }
 .modal .lista .quantidade { white-space: nowrap; }
@@ -51,9 +49,8 @@
 #ouro.sobe { color: #fff0a0; text-shadow: 0 0 4px var(--gold); }
 /* resumo do dia */
 .modal .estrelas { display: flex; justify-content: center; gap: .3em; }
-.modal .estrelas span { filter: grayscale(1) brightness(.35); } /* estrela não ganha: apagada */
-.modal .estrelas svg { width: 2.4em; height: 2.4em; }
-.modal .estrelas .ganhou { filter: drop-shadow(2px 2px 0 #000); animation: estrela .4s steps(4) backwards; }
+.modal .estrelas svg { width: 2.4em; height: 2.4em; filter: none; } /* sem filtro: com a animação ao lado, o navegador deixava de pintar algumas */
+.modal .estrelas .ganhou { animation: estrela .4s steps(4) backwards; }
 @keyframes estrela { from { scale: 2.2; opacity: 0; } }
 .modal .recorde { text-align: center; color: var(--gold); animation: dica 1s steps(4) infinite; }
 #cena a.btn { text-decoration: none; }
@@ -76,6 +73,8 @@
 /* o rodapé é uma faixa da largura da tela: só os botões recebem clique, o vão e o aviso deixam passar (gorjeta nas mesas de baixo) */
 #cena .cena-rodape { pointer-events: none; }
 #cena .cena-rodape .btn { pointer-events: auto; }
+#cena .cena-rodape > .linha { flex: none; } /* quem quebra linha é a dica, nunca os botões */
+#cena .cena-rodape .btn { white-space: nowrap; }
 #cena .cena-topo .painel::before, #cena .cena-topo .painel::after { display: none; } /* sem rebites nas caixas do topo */
 #cena .cena-recursos { padding: .25em .5em; } /* caixas do canto esquerdo mais justas */
 #cena #loja svg { filter: none; } #cena #loja svg rect { fill: #6a4410; } /* banca em silhueta marrom-dourada, mais suave que preto */
@@ -97,8 +96,12 @@
 #cena .cena-ficha { transition: opacity .4s; } #cena .cena-ficha.oculto { opacity: 0; pointer-events: none; } /* aviso some depois de 6 s */
 /* celular em pé: o jogo é 16:9, pede para deitar a tela */
 .girar-celular { display: none; }
+/* tela cheia: só no toque e só dentro do navegador (já em tela cheia ou instalado, some) */
+#cena #tela { display: none; }
+@media (pointer: coarse) and (display-mode: browser) { #cena #tela { display: inline-block; } }
+@media not (display-mode: browser) { #deitar { display: none; } }
 @media (pointer: coarse) and (orientation: portrait) {
-  .girar-celular { display: grid; place-items: center; position: fixed; inset: 0; z-index: 10; padding: 2em; text-align: center; font-size: 22px; color: var(--gold); background: #120d0b; }
+  .girar-celular { display: grid; place-content: center; justify-items: center; gap: 1em; position: fixed; inset: 0; z-index: 10; padding: 2em; text-align: center; font-size: 22px; color: var(--gold); background: #120d0b; }
 }
 #cena .cena-tempo .ponto-divisor { margin: 0 .15em 0 .2em; color: var(--muted); } /* separa a configuração dos botões de velocidade */
 #cena .cena-tempo #config { margin-right: 0; }
@@ -162,6 +165,7 @@
 .modal .lista .btn.produto { display: grid; grid-template-columns: 1fr 3.2em 2.4em; align-items: center; gap: .4em; min-height: 3.2em; }
 .modal .lista .produto-info { display: grid; gap: .1em; min-width: 0; }
 .modal .lista .produto-info b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nomes longos vêm resumidos (nomeCurto) */
+.modal .lista .encomenda .produto-info b { white-space: normal; } /* o prato pedido aparece inteiro */
 .modal .lista .produto-info .muted { font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .modal .lista .produto-preco { color: var(--gold); text-align: right; white-space: nowrap; }
 .modal .lista .btn.produto svg { width: 2.4em; height: 2.4em; justify-self: end; }
@@ -233,3 +237,60 @@
 .modal .fin-cartao .dia-valor { font-size: .9em; }
 .modal .fin-tabela td { color: #c8b89e; }
 #cena .guia-btn.trancado { opacity: .4; } /* painel ainda trancado: aparece, mas apagado */
+.btn-descarta { color: #ff9a8a; --edge: #c8483a; --edge-lo: #4a120c; } /* joga comida fora: borda e texto vermelhos */
+.btn-descarta:hover { background: #7a241c; color: #fff; }
+/* comidas aceitas numa festa: caixa funda (não é botão); as que já estão no balcão ficam acesas */
+.festa-comida { margin: .6em 0; padding: .7em .8em .8em; background: rgba(0, 0, 0, .28); border-left: 3px solid var(--muted); }
+.festa-comida.ok { border-left-color: var(--green); }
+.festa-comida-topo { display: flex; justify-content: space-between; gap: .6em; }
+.festa-comida.ok .festa-comida-topo span { color: var(--green); }
+.festa-comida p { margin: .2em 0 .6em; }
+.festa-comida ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: .4em; margin: 0; padding: 0; list-style: none; font-size: .9em; }
+.festa-comida li { display: flex; align-items: center; gap: .5em; padding: .3em .5em; background: rgba(255, 255, 255, .04); color: var(--muted); }
+.festa-comida li svg { flex: none; width: 1.8em; height: 1.8em; opacity: .55; }
+.festa-comida li.tem { color: var(--green); }
+.festa-comida li.tem svg { opacity: 1; }
+.festa-comida li i { margin-left: auto; font-style: normal; }
+.festa-titulo { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.festa-titulo .btn { flex: none; white-space: nowrap; }
+.festa-historico { display: grid; grid-template-columns: 1.8em 1fr auto auto; align-items: center; gap: .3em .9em; font-size: .9em; }
+.festa-historico svg { width: 1.6em; height: 1.6em; }
+.festa-historico .feita { color: var(--green); }
+/* inventário: botão quadrado embaixo do ouro e grade de compartimentos */
+#cena .inv-btn { position: relative; display: grid; place-items: center; width: 1.8em; height: 1.8em; min-height: 0; padding: 0; }
+#cena .inv-btn svg { width: 1.3em; height: 1.3em; }
+#cena .inv-btn.trancado { opacity: .4; }
+#cena .inv-btn b { position: absolute; top: -.4em; right: -.4em; min-width: 1.3em; padding: 0 .2em; font-weight: normal; font-size: .65em; line-height: 1.3; text-align: center; color: #1b1410; background: var(--green); }
+#cena .inv-btn b[hidden] { display: none; }
+.modal .inv-grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4em; grid-auto-rows: 1fr; }
+.modal .inv-slot { position: relative; display: grid; justify-items: center; align-content: start; gap: .15em; min-width: 0; padding: .5em .2em; text-align: center; line-height: 1.1; white-space: normal; }
+.modal div.inv-slot { background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
+.modal .inv-slot.vazio { min-height: 5em; opacity: .7; }
+.modal .inv-slot svg { width: 2.4em; height: 2.4em; }
+.modal .inv-slot b { position: absolute; top: .3em; right: .4em; color: var(--gold); }
+.modal .inv-slot span { font-size: .75em; }
+
+/* linhas do painel de um lote: um botão largo ou dois lado a lado */
+.modal .lista .dupla { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3em; }
+.modal .lista .dupla .btn.produto:not(:only-child) { grid-template-columns: 1fr auto; gap: 0 .4em; }
+.modal .lista .dupla .btn.produto:not(:only-child) .produto-info { grid-row: 1 / 3; }
+.modal .lista .dupla .btn.produto:not(:only-child) .produto-preco { grid-area: 2 / 2; }
+.modal .lista .dupla .btn.produto:not(:only-child) svg { grid-area: 1 / 2; width: 1.7em; height: 1.7em; }
+.modal .lista .dupla .produto-info .muted { white-space: normal; }
+/* placa Open/Closed ao lado do ouro: o mesmo painel dos outros, com texto apagado */
+#cena .linha-ouro { display: flex; align-items: stretch; gap: .4em; }
+#cena .tabua { font: inherit; line-height: 1; border: 0; cursor: pointer; color: var(--muted); }
+#cena .tabua.fechado { color: #c8705f; }
+#cena .tabua:hover:not(:disabled) { color: var(--ink); }
+#cena .tabua:disabled { cursor: default; }
+/* loja rápida e, embaixo dela, o guia escrito: a coluna fica centrada pela loja, o guia só pendura */
+#cena .cena-lateral { position: absolute; left: 1%; top: 50%; translate: 0 -50%; font-size: clamp(7px, 1.6cqw, 24px); }
+#cena .cena-lateral .cena-rapida { position: relative; left: auto; top: auto; translate: none; }
+#cena .cena-lateral .tabua { position: absolute; left: 0; right: 0; top: calc(100% + .35em); padding: .35em 0; text-align: center; text-decoration: none; }
+/* aba Taxes: os mesmos sliders do som, mais compridos, e a tabela dos dias embaixo */
+.modal .taxas label { grid-template-columns: 1.6em 8em 1fr 3.2em; justify-content: stretch; }
+.modal .taxas { gap: .5em; margin: .4em 0; }
+/* aba Employees: nome e função à esquerda, valores à direita */
+.modal .fin-equipe :is(th, td):nth-child(-n+2) { text-align: left; }
+.modal .fin-equipe td:first-child svg { display: inline-block; vertical-align: middle; margin-right: .3em; }
+.modal .fin-cartao .verde { color: var(--green); }

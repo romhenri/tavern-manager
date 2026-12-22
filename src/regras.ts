@@ -35,7 +35,7 @@ export const ESPECIAIS: (Receita & { vip: string })[] = [
 ]
 
 /** `k` é a chave do prop na arte da taverna. `nivel` é a fama mínima: rústico, fino e real. */
-export const DECOR = [
+export const DECOR: { k: string; nome: string; preco: number; fama: number; nivel: number; festa?: boolean }[] = [
   { k: 'u', nome: 'Bush', preco: 30, fama: 2, nivel: 0 },
   { k: 'l', nome: 'Flowers', preco: 50, fama: 3, nivel: 0 },
   { k: 'H', nome: 'Shield', preco: 70, fama: 4, nivel: 0 },
@@ -47,7 +47,47 @@ export const DECOR = [
   { k: '`', nome: 'Stone statue', preco: 300, fama: 14, nivel: 50 },
   { k: '!', nome: 'Bard stage', preco: 400, fama: 18, nivel: 50 },
   { k: '^', nome: 'Golden statue', preco: 600, fama: 25, nivel: 50 },
+  { k: 'braseiro', nome: 'Brazier', preco: 40, fama: 3, nivel: 0 }, // lareira regional: ver demoraNaNeve
+  // só de festa: não está na loja, compra-se no painel Parties e some no fim do dia
+  { k: 'arvore-natal', nome: 'Christmas tree', preco: 120, fama: 4, nivel: 0, festa: true },
+  { k: 'presente', nome: 'Gift box', preco: 40, fama: 1, nivel: 0, festa: true },
+  { k: 'boneco-neve', nome: 'Snowman', preco: 60, fama: 2, nivel: 0, festa: true },
+  { k: 'estandarte', nome: 'Fire banner', preco: 60, fama: 2, nivel: 0, festa: true },
+  { k: 'baloes', nome: 'Balloons', preco: 40, fama: 1, nivel: 0, festa: true },
 ]
+/** Festas: abrem na véspera do Natal, para dar tempo de preparar. */
+export const FESTAS_DESDE = 24
+export const NATAL = 25, NATAL_CADA = 75 // dias 25, 100, 175...; sempre com neve
+/** `decor`: quantas peças de cada grupo o salão precisa ter. `comidas`: `n` pratos diferentes da lista nos balcões. */
+export type Festa = { id: string; nome: string; texto: string; decor: { ks: string[]; n: number }[]; comidas: string[]; n: number; chapeu?: string } // chapeu: a equipe toda precisa estar com ele
+const FESTA_NATAL: Festa = { id: 'natal', nome: 'Christmas', chapeu: 'natal', texto: 'Trees, gifts, Santa hats and something warm to eat.', decor: [{ ks: ['arvore-natal'], n: 2 }, { ks: ['presente', 'boneco-neve'], n: 3 }], comidas: ['bolo', 'assado', 'nozes', 'hidromel'], n: 1 }
+const FESTA_FOGO: Festa = { id: 'fogo', nome: 'Fire Day', texto: 'Every 10 days the dwarves honor the forge.', decor: [{ ks: ['braseiro'], n: 2 }, { ks: ['estandarte'], n: 2 }], comidas: ['assado', 'nozes', 'ensopado-amanita', 'cerveja-preta'], n: 2 }
+/** Festas que o jogador provoca quando quiser. */
+export const FESTAS: Festa[] = [
+  { id: 'aniversario', nome: 'Birthday', texto: 'Somebody is one year older.', decor: [{ ks: ['baloes'], n: 3 }, { ks: ['presente'], n: 2 }], comidas: ['bolo', 'torta'], n: 1 },
+  { id: 'colheita', nome: 'Harvest feast', texto: 'A full table after the harvest.', decor: [{ ks: ['l'], n: 4 }, { ks: ['u'], n: 2 }], comidas: ['maca-crua', 'cogumelo', 'torta', 'pao-cevada'], n: 3 },
+  { id: 'cervejada', nome: 'Ale festival', texto: 'Mugs up until closing time.', decor: [{ ks: ['H'], n: 2 }, { ks: ['baloes'], n: 2 }], comidas: ['cerveja', 'cerveja-preta', 'hidromel'], n: 2 },
+]
+/** Feriado do dia, se houver: Natal no dia 25 e a cada 75 dias, e Dia do Fogo em todo múltiplo de 10 daí em diante (se cair no Natal, vale o Natal). */
+export const feriado = (dia: number): Festa | undefined => dia >= NATAL && (dia - NATAL) % NATAL_CADA === 0 ? FESTA_NATAL : dia > NATAL && dia % 10 === 0 ? FESTA_FOGO : undefined
+/** Próximos feriados, um de cada, do dia de hoje em diante. */
+export const proximosFeriados = (dia: number) => [FESTA_NATAL, FESTA_FOGO].map((festa) => { let d = dia; while (feriado(d) !== festa) d++; return { dia: d, festa } }).sort((a, b) => a.dia - b.dia)
+/** Festas que já passaram, da mais nova para a mais antiga: os feriados, comemorados ou não, e as provocadas. Só as 8 últimas, mas o Natal fica sempre. */
+export function historicoFestas(dia: number, feitas: [number, string][]) {
+  const todas = Array.from({ length: Math.max(0, dia - NATAL) }, (_, k) => dia - 1 - k).flatMap((d) => {
+    const festa = feriado(d) ?? FESTAS.find((f) => feitas.some(([x, id]) => x === d && id === f.id))
+    return festa ? [{ dia: d, festa, feita: feitas.some(([x]) => x === d) }] : []
+  })
+  return todas.filter((f, k) => k < 8 || f.festa === FESTA_NATAL)
+}
+export const contaDecor = (ks: string[], pecas: { tipo: string; k?: string }[]) => pecas.filter((p) => p.tipo === 'decor' && ks.includes(p.k!)).length
+export const contaComida = (f: Festa, pratos: string[]) => f.comidas.filter((c) => pratos.includes(c)).length
+export const cumpre = (f: Festa, pecas: { tipo: string; k?: string }[], pratos: string[], chapeu = '') => (!f.chapeu || f.chapeu === chapeu) && f.decor.every((d) => contaDecor(d.ks, pecas) >= d.n) && contaComida(f, pratos) >= f.n
+/** Entre uma festa provocada e a próxima; em feriado não se provoca outra. */
+export const DESCANSO_FESTA = 3
+export const podeFestejar = (dia: number, ultima: number) => !feriado(dia) && (!ultima || dia - ultima >= DESCANSO_FESTA)
+/** Quanto a festa muda o tempo entre chegadas: em festa vem o dobro; feriado sem festa, bem menos gente. */
+export const ritmoFesta = (emFesta: boolean, dia: number) => emFesta ? 0.5 : feriado(dia) ? 2 : 1
 export const NIVEIS: [number, string][] = [[0, 'Rustic'], [25, 'Fine'], [50, 'Royal']]
 
 /** Anões famosos: pedem um prato certo, pagam o dobro e dão gorjeta tripla. */
@@ -83,8 +123,10 @@ export function fama(o: { decor: number; variedade: number; sat: number; sujeira
   return Math.max(0, Math.round(o.decor + 4 * o.variedade + o.sat - 4 * o.sujeira))
 }
 
-/** Quanto de fama (em %) o dia tira pela nota dele: nada com 2 ou mais, senão de 1 a 3. */
-export const perdaFama = (nota: number) => Math.max(0, Math.min(3, Math.ceil((2 - nota) * 2)))
+/** A fama (na tela, Popularity) nunca fica abaixo disto. */
+export const FAMA_MINIMA = 20
+/** Quanto de fama (em %) o dia tira pela nota dele: só 1, e só abaixo de 1 estrela. */
+export const perdaFama = (nota: number, fama: number) => nota < 1 && fama > FAMA_MINIMA ? 1 : 0
 
 /** Segundos entre clientes: cai com a fama e com os dias. O mínimo desce aos poucos do dia 5 ao 8. */
 export const intervalo = (fama: number, dia: number) => Math.max(dia <= 4 ? 8 : dia <= 8 ? 11 - dia : 1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
@@ -94,6 +136,7 @@ export const MOVEIS = [
   { tipo: 'mesa', nome: 'Table', base: 20, sobe: 0 },
   { tipo: 'cadeira', nome: 'Chair', base: 10, sobe: 0 },
   { tipo: 'balcao', nome: 'Counter (1 dish)', base: 25, sobe: 0 },
+  { tipo: 'tapete', nome: 'Rug', base: 15, sobe: 0 }, // na porta, limpa o pé de quem entra na chuva
   { tipo: 'barril', nome: 'Barrel', base: 40, sobe: 40 },
   { tipo: 'forno', nome: 'Stove', base: 60, sobe: 60 },
   { tipo: 'alquimia', nome: 'Alchemy table', base: 80, sobe: 40 }, // faz as bebidas, menos a cerveja
@@ -109,20 +152,33 @@ export const ALQUIMIA_DESDE = 13
 export const NEVE_DESDE = 14
 export const CHANCE_NEVE = 0.25
 export const NEVE_SEM_LAREIRA = 3
+/** Braseiro: esquenta só os assentos até esta distância. */
+export const CALOR_BRASEIRO = 60
+type NoSalao = { tipo: string; k?: string; x: number; y: number }
+export const aquecido = (c: { x: number; y: number }, pecas: NoSalao[]) => pecas.some((p) => p.k === 'braseiro' && Math.hypot(p.x - c.x, p.y - c.y) <= CALOR_BRASEIRO)
+/** Quanto a neve demora as chegadas: a lareira anula em toda a taverna; o braseiro, só na parte dos assentos que ele esquenta. */
+export function demoraNaNeve(pecas: NoSalao[]) {
+  if (pecas.some((p) => p.tipo === 'lareira')) return 1
+  const assentos = pecas.filter((p) => p.tipo === 'cadeira')
+  const quentes = assentos.length ? assentos.filter((c) => aquecido(c, pecas)).length / assentos.length : 0
+  return 1 / (quentes + (1 - quentes) / NEVE_SEM_LAREIRA)
+}
 /** Fornecedor (aba Supply da equipe): do dia ESTOQUE_DESDE. */
 export const ESTOQUE_DESDE = 16
 /** Fornalha: do dia FORNALHA_DESDE. */
 export const FORNALHA_DESDE = 15
 /** Do dia EMPREGADOS_DESDE dá para contratar ajudantes, um para cada função (ver FUNCAO_DESDE). */
 export const EMPREGADOS_DESDE = 14
+/** Vários ajudantes na mesma função, e quatro candidatos novos. */
+export const VARIOS_DESDE = 30
 export type Funcao = 'limpeza' | 'coleta' | 'estoque' | 'cozinha' | 'fazenda' | 'seguranca' | 'conserto'
 /** Cada função abre num dia, na ordem das abas do painel. */
 export const FUNCAO_DESDE: Record<Funcao, number> = { limpeza: EMPREGADOS_DESDE, coleta: 15, estoque: ESTOQUE_DESDE, cozinha: 17, fazenda: 18, seguranca: 19, conserto: 20 }
-export type TipoEmpregado = 'goblin' | 'humano' | 'bom' | 'mestre' | 'kobold' | 'troll' | 'mago' | 'cantora'
+export type TipoEmpregado = 'goblin' | 'humano' | 'bom' | 'mestre' | 'kobold' | 'troll' | 'mago' | 'cantora' | 'cervejeiro' | 'engenheira' | 'guarda' | 'elfa'
 export type Nivel = 1 | 2 | 3
 /** Rapidez (1 = normal) e salário por dia de cada nível de habilidade. */
 export const NIVEL: Record<Nivel, { rapidez: number; salario: number }> = { 1: { rapidez: 0.7, salario: 10 }, 2: { rapidez: 1, salario: 25 }, 3: { rapidez: 1.6, salario: 45 } }
-/** Todos os 8 fazem todas as funções, uns melhor que outros; 4 chegam no dia 14 e, do 17 ao 20, um por dia, bom na função que abre nesse dia (`desde`).
+/** Todos os 12 fazem todas as funções, uns melhor que outros; 4 chegam no dia 14, do 17 ao 20 vem um por dia, bom na função que abre nesse dia, e os 4 últimos no VARIOS_DESDE (`desde`).
  * `efeito`: o que muda além da rapidez, nas funções listadas, e quanto isso soma no salário.
  * rouba: parte da gorjeta que fica com ele. falha: chance de errar o serviço e ter de refazer. */
 export type Empregado = { nome: string; desde: number; habilidades: Record<Funcao, Nivel>; rouba?: number; falha?: number; efeito?: { em: Funcao[]; salario: number; texto: string } }
@@ -135,6 +191,10 @@ export const EMPREGADOS: Record<TipoEmpregado, Empregado> = {
   cantora: { nome: 'Failed dwarf', desde: 17, habilidades: { limpeza: 1, coleta: 1, estoque: 1, cozinha: 2, fazenda: 3, seguranca: 1, conserto: 1 } },
   troll: { nome: 'Orc', desde: 19, habilidades: { limpeza: 1, coleta: 1, estoque: 2, cozinha: 1, fazenda: 2, seguranca: 3, conserto: 1 }, efeito: { em: ['seguranca'], salario: 25, texto: 'So scary that no fight starts' } },
   mago: { nome: 'Failed dwarf', desde: 20, habilidades: { limpeza: 1, coleta: 1, estoque: 1, cozinha: 1, fazenda: 1, seguranca: 1, conserto: 2 }, falha: 0.25, efeito: { em: ['conserto'], salario: 10, texto: 'Free magic repairs, 1 in 4 fails' } },
+  cervejeiro: { nome: 'Brewer', desde: VARIOS_DESDE, habilidades: { limpeza: 1, coleta: 1, estoque: 2, cozinha: 3, fazenda: 2, seguranca: 1, conserto: 1 } },
+  engenheira: { nome: 'Engineer', desde: VARIOS_DESDE, habilidades: { limpeza: 2, coleta: 1, estoque: 2, cozinha: 1, fazenda: 2, seguranca: 1, conserto: 3 } },
+  guarda: { nome: 'Guard', desde: VARIOS_DESDE, habilidades: { limpeza: 1, coleta: 2, estoque: 1, cozinha: 1, fazenda: 1, seguranca: 3, conserto: 2 } },
+  elfa: { nome: 'Elf', desde: VARIOS_DESDE, habilidades: { limpeza: 2, coleta: 3, estoque: 2, cozinha: 2, fazenda: 3, seguranca: 1, conserto: 1 } },
 }
 export const temEfeito = (t: TipoEmpregado, f: Funcao) => !!EMPREGADOS[t].efeito?.em.includes(f)
 export const salarioDe = (t: TipoEmpregado, f: Funcao) => NIVEL[EMPREGADOS[t].habilidades[f]].salario + (temEfeito(t, f) ? EMPREGADOS[t].efeito!.salario : 0)
@@ -146,12 +206,19 @@ export const chanceFlagra = (n: Nivel) => ({ 1: 0.5, 2: 0.8, 3: 1 })[n]
 export const FINANCAS_DESDE = 8
 /** Políticas: do dia POLITICAS_DESDE dá para proibir públicos e especializar a taverna. Vale para quem ainda vai chegar. */
 export const POLITICAS_DESDE = 20
+/** Regras da casa (aba House rules de Policies), do dia REGRAS_DESDE. Gorjeta: livre, uma taxa fixa em cada conta (ninguém rouba) ou nenhuma, e aí vem mais gente. Nas duas últimas fica louça no lugar da gorjeta: recolher dá o mesmo trabalho nas três. */
+export const REGRAS_DESDE = 31
+export type RegraGorjeta = 'livre' | 'taxa' | 'sem'
+export const TAXA_SERVICO = 0.1
+export const SEM_GORJETA = 1.15
 export type Raca = 'goblin' | 'troll' | 'kobold' | 'elfo'
 export type Politica = 'alcool' | 'show' | Raca
-/** Personalizar, uma aba por vez: nome e subtítulo (que puxa um público), cor do uniforme, materiais; por fim, um segundo subtítulo. */
+/** Personalizar, uma aba por vez: nome e subtítulo (que puxa um público), equipe (uniforme e, no dia seguinte, chapéus), cores, materiais; por fim, um segundo subtítulo. */
 export const ESTILO_DESDE = 22
-export const COR_DESDE = 24
-export const MATERIAL_DESDE = 26
+export const UNIFORME_DESDE = 24
+export const CHAPEU_DESDE = 25 // o Natal pede o gorro
+export const COR_DESDE = 26
+export const MATERIAL_DESDE = 27
 export const DOIS_ESTILOS_DESDE = 28
 export const TITULO_MAX = 18
 /** Clique num subtítulo: tira se já estava; senão põe, e o mais antigo sai quando passa do limite do dia. */
@@ -229,7 +296,8 @@ export const PALCOS: { k: Palco; nome: string; preco: number }[] = [
 export const chanceRepetir = (diversao: number, rodada: number) => (rodada >= 2 ? 0 : Math.min(0.6, diversao * 0.07) / (rodada + 1))
 /** Cada rodada a mais deixa gorjeta maior: +50% por rodada. */
 export const gorjetaRodada = (valor: number, rodada: number) => Math.round(valor * (1 + 0.5 * rodada))
-/** Do dia SOZINHO_DESDE, alguns fregueses vêm para ficar sozinhos: só sentam no bar, nunca em mesa. */
+/** Do dia SOZINHO_DESDE, alguns fregueses vêm para ficar sozinhos: preferem o bar ou o banco; sem lugar lá, aceitam mesa, com a nota um pouco menor. */
+export const PENA_MESA = 0.5
 export const SOZINHO_DESDE = 13
 export const CHANCE_SOZINHO = 0.25
 /** Henridu leva este tempo misturando na mesa de alquimia antes de a bebida começar a fermentar. */
@@ -296,39 +364,137 @@ export const AREAS_INICIAIS = [0, 1, 3, 4]
 export const EXPANSAO_DESDE = 10
 /** Preço da próxima área, dado quantas já foram compradas: 50, 100, 200, 400, 800. */
 export const precoArea = (compradas: number) => 50 * 2 ** compradas
-/** Anexos (dia 32): um prédio em cima da taverna (produz) e um embaixo (quartos). Cada lado aceita um uso só, para sempre. */
+/** Anexos (dia 32): três lotes em cima da taverna (produção) e três embaixo (quartos), comprados um a um. Qualquer um também pode ser só mais chão. O uso é para sempre. */
 export const ANEXO_DESDE = 32
-export type Lado = 'cima' | 'baixo'
-export type UsoAnexo = 'vinho' | 'peixe' | 'hospedagem' | 'casais'
-export type Anexo = { uso: UsoAnexo; t: number } // t: segundos de produção do lote atual (só em cima)
-/** O terreno de cada um, em tiles: colunas 12 a 27, encostado na parede da taverna. */
-export const TILES_ANEXO: Record<Lado, [number, number, number, number]> = { cima: [12, -7, 27, -1], baixo: [12, 13, 27, 19] }
-export const caixaAnexo = (l: Lado): [number, number, number, number] => { const [a, b, c, d] = TILES_ANEXO[l]; return [a * 16, b * 16, (c + 1) * 16, (d + 1) * 16] }
-export const ANEXOS: { uso: UsoAnexo; lado: Lado; nome: string; desc: string; preco: number }[] = [
-  { uso: 'vinho', lado: 'cima', nome: 'Winery', desc: 'Ferments grapes into expensive wine. Brings in drinkers', preco: 8000 },
-  { uso: 'peixe', lado: 'cima', nome: 'Fish farm', desc: 'Raises fish for your counters. Brings in food lovers', preco: 7000 },
-  { uso: 'hospedagem', lado: 'baixo', nome: 'Guest rooms', desc: 'Families eat, then pay for a long stay', preco: 4000 },
-  { uso: 'casais', lado: 'baixo', nome: 'Couples lounge', desc: 'Couples drink, then pay more for a short stay', preco: 5000 },
+/** Do dia 45, as cinco casas do outro lado da rua viram um prédio de cinco lotes empilhados ('oeste'), cada um com porta para a rua. */
+export const PREDIO_DESDE = 45
+/** Do dia FILEIRA_DESDE, uma segunda fileira de três lotes atrás de cada uma. Cada lote só se compra atrás de um que já é seu: é por ele que se entra. */
+export const FILEIRA_DESDE = 42
+export type Lado = 'cima' | 'baixo' | 'oeste' | 'cima2' | 'baixo2'
+/** A fileira que fica na frente de cada uma das de trás. */
+export const FRENTE: Partial<Record<Lado, Lado>> = { cima2: 'cima', baixo2: 'baixo' }
+export const emCima = (l: Lado) => l === 'cima' || l === 'cima2'
+/** Dá para fazer `uso` atrás de um lote com o uso `frente`? Produção e quartos só precisam que ele exista; sala vazia, de chão para andar até a porta; o salão principal só cresce a partir dele mesmo. */
+export const passaPor = (frente: UsoAnexo | undefined, uso: UsoAnexo) => !!frente && (uso === 'principal' ? frente === 'principal' : uso !== 'salao' || frente === 'salao' || frente === 'principal')
+export type UsoAnexo = 'vinho' | 'peixe' | 'hospedagem' | 'casais' | 'salao' | 'principal' // salao: sala vazia, com porta; principal: sem parede, é o salão que cresce
+/** Uma sala: um ou mais lotes vizinhos sem parede entre eles. `t`: segundos de produção do lote atual (vinho e peixe); `portas`: os lotes por onde ela tem porta para a taverna. */
+export type Sala = { uso: UsoAnexo; t: number; slots: number[]; portas: number[] }
+/** Colunas das paredes: o lote k vai de SLOTS[k] a SLOTS[k + 1], e vizinhos dividem a do meio. A primeira fica a 2 tiles da rua; a última, rente à ponta direita da taverna. */
+export const SLOTS = [7, 14, 21, 29]
+export const PORTA_SLOT = [11, 17, 24] // a primeira das 2 colunas da porta de cada lote
+const LINHAS_ANEXO = { cima: [-7, -1], baixo: [13, 19], cima2: [-14, -8], baixo2: [20, 26] }
+/** Os lotes de cada lado. No prédio do oeste contam de cima para baixo a partir de -1: os do meio, 0 a 2, vieram antes. */
+export const lotesDe = (lado: Lado) => lado === 'oeste' ? [-1, 0, 1, 2, 3] : [0, 1, 2]
+/** Preço por lote. */
+type Anexo = { uso: UsoAnexo; lado: Lado; nome: string; desc: string; preco: number }
+const DA_TAVERNA: Anexo[] = [
+  { uso: 'vinho', lado: 'cima', nome: 'Winery', desc: 'Expensive wine that brings in drinkers', preco: 4000 },
+  { uso: 'peixe', lado: 'cima', nome: 'Fish farm', desc: 'Fish that brings in food lovers', preco: 3500 },
+  { uso: 'hospedagem', lado: 'baixo', nome: 'Guest rooms', desc: 'Families eat, then pay for a long stay', preco: 2000 },
+  { uso: 'casais', lado: 'baixo', nome: 'Couples lounge', desc: 'Couples drink, then pay more for a short stay', preco: 2500 },
+  ...(['cima', 'baixo'] as const).flatMap((lado) => [
+    { uso: 'salao' as const, lado, nome: 'Empty room', desc: 'Walls and its own door', preco: 2000 },
+    { uso: 'principal' as const, lado, nome: 'Main room', desc: 'No wall: a bigger tavern', preco: 2000 },
+  ]),
 ]
-/** O que os prédios de cima produzem: `tempo` por lote, sem custo. Não se vende na loja nem é favorito de ninguém em especial: todos aceitam. */
+/** O prédio do outro lado da rua aceita todos os usos, pelo mesmo preço; só não dá para crescer o salão até lá. */
+// as fileiras de trás são como as da frente
+export const ANEXOS: Anexo[] = [...DA_TAVERNA, ...(['vinho', 'peixe', 'hospedagem', 'casais', 'salao'] as const).map((uso) => ({ ...DA_TAVERNA.find((a) => a.uso === uso)!, lado: 'oeste' as const })), ...DA_TAVERNA.map((a) => ({ ...a, lado: a.lado === 'cima' ? 'cima2' as const : 'baixo2' as const }))]
+/** As salas do mesmo uso coladas no lote k: é com elas que ele se junta quando expande. */
+export const vizinhas = (salas: Sala[], k: number, uso: UsoAnexo) => salas.filter((a) => a.uso === uso && a.slots.some((n) => Math.abs(n - k) === 1))
+/** Compra o lote k. Expandir tira a parede para as vizinhas do mesmo uso (as duas viram uma, se for o do meio) e usa a porta delas; novo é sala à parte, com porta. O salão principal sempre se junta e não tem porta. */
+export function compraSlot(salas: Sala[], k: number, uso: UsoAnexo, expande: boolean): Sala[] {
+  const [dona, outra] = expande || uso === 'principal' ? vizinhas(salas, k, uso) : []
+  if (!dona) return [...salas, { uso, t: 0, slots: [k], portas: uso === 'principal' ? [] : [k] }]
+  dona.slots = [...dona.slots, k, ...(outra?.slots ?? [])].sort()
+  dona.portas = [...dona.portas, ...(outra?.portas ?? [])]
+  return salas.filter((a) => a !== outra)
+}
+/** Tira o lote k da sala dele, para virar outra coisa. O que sobra de cada lado vira sala à parte, e a que ficou sem porta ganha uma no primeiro lote que `abre` deixar; se nenhum deixar, undefined: não dá para mexer. */
+export function tiraSlot(salas: Sala[], k: number, abre: (slot: number) => boolean): Sala[] | undefined {
+  const dona = salas.find((a) => a.slots.includes(k))!
+  const partes = [dona.slots.filter((n) => n < k), dona.slots.filter((n) => n > k)].filter((p) => p.length).map((slots): Sala => {
+    const portas = dona.portas.filter((n) => slots.includes(n))
+    return { ...dona, slots, portas: portas.length || dona.uso === 'principal' ? portas : slots.filter(abre).slice(0, 1) }
+  })
+  return partes.every((p) => p.portas.length || p.uso === 'principal') ? [...salas.filter((a) => a !== dona), ...partes] : undefined
+}
+/** Trocar o uso de uma sala ou de um terreno (botão Zone) custa metade do preço de um novo; o que havia ali se perde. */
+export const precoTroca = (preco: number) => Math.ceil(preco / 2)
+/** Save de antes dos lotes: o prédio ocupava os dois da direita, e a ala (true: com o mesmo uso), o da esquerda. */
+export function salasDeAntes(a: { uso: UsoAnexo; t: number; ala?: true | { uso: UsoAnexo; t: number } }): Sala[] {
+  const ala = a.ala === true ? { uso: a.uso, t: 0 } : a.ala, junta = ala?.uso === a.uso
+  return [{ uso: a.uso, t: a.t, slots: junta ? [0, 1, 2] : [1, 2], portas: [1] }, ...(ala && !junta ? [{ ...ala, slots: [0], portas: [0] }] : [])]
+}
+type Retangulo = [number, number, number, number]
+/** Uma sala no mapa: `tiles` com as paredes, `caixa` o mesmo em pixels, `chao` o piso, `vao` onde a parede da taverna foi aberta (salão principal), `porta` a linha da porta da rua (prédio do oeste). */
+export type Comodo = { lado: Lado; uso: UsoAnexo; sala: Sala; tiles: Retangulo; caixa: Retangulo; chao: Retangulo; vao?: Retangulo; porta?: number; quartos: number[] }
+/** Números dos quartos do lote k: os de baixo, os do meio do prédio do oeste, os da segunda fileira de baixo e os das pontas do prédio, nessa ordem. */
+export const quartosDoLote = (lado: Lado, k: number) => Array.from({ length: QUARTOS }, (_, n) => (lado === 'oeste' ? (k < 0 ? 9 : k > 2 ? 10 : k + 3) : lado === 'baixo2' ? k + 6 : k) * QUARTOS + n)
+export const caixaSlot = (lado: Lado, de: number, ate = de): Retangulo => { if (lado === 'oeste') return [-144, (7 * de - 3) * 16, 0, (7 * ate + 5) * 16]; const [y0, y1] = LINHAS_ANEXO[lado]; return [SLOTS[de] * 16, y0 * 16, (SLOTS[ate + 1] + 1) * 16, (y1 + 1) * 16] }
+export const comodos = (lado: Lado, salas: Sala[] = []): Comodo[] => salas.map((sala) => {
+  const { uso, slots } = sala, caixa = caixaSlot(lado, slots[0], slots.at(-1)), [x0, topo, x1] = caixa, cima = emCima(lado), quartos = uso in ESTADIA ? slots.flatMap((k) => quartosDoLote(lado, k)) : []
+  if (lado === 'oeste') { // 7 linhas por lote, e a parede de baixo é a de cima do próximo; quartos têm uma linha a mais de chão, com o corredor no alto. A porta fica sempre no meio
+    const y = topo / 16, alto = quartos.length ? 1 : 2
+    return { lado, uso, sala, caixa, tiles: [x0 / 16, y, x1 / 16 - 1, y + 7], chao: [x0 + 16, (y + alto) * 16, x1 - 16, (y + 7) * 16], porta: y + 4, quartos }
+  }
+  const [y0, y1] = LINHAS_ANEXO[lado]
+  return {
+    lado, uso, sala, caixa, tiles: [x0 / 16, y0, x1 / 16 - 1, y1],
+    chao: [x0 + 16, (cima ? y0 + 2 : y0) * 16, x1 - 16, (cima ? y1 + 1 : y1) * 16], // em cima a parede do fundo tem 2 tiles; embaixo só há a da frente
+    vao: uso === 'principal' ? [lado in FRENTE ? x0 + 16 : Math.max(SALAO[0], x0 + 16), cima ? (y1 + 1) * 16 : y0 * 16 - 16, x1 - 16, cima ? (y1 + 3) * 16 : y0 * 16] : undefined,
+    quartos,
+  }
+})
+/** O que as salas de cima produzem: `porcoes` por lote de terreno a cada `tempo`, sem custo. Não se vende na loja nem é favorito de ninguém em especial: todos aceitam. */
 export const DOS_ANEXOS: Receita[] = [
-  { id: 'vinho', nome: 'Wine', icone: 'V', onde: 'barril', custo: 0, tempo: 40, porcoes: 8, preco: 50, dia: ANEXO_DESDE, alcool: true },
-  { id: 'peixe', nome: 'Grilled fish', icone: 'X', onde: 'forno', custo: 0, tempo: 30, porcoes: 12, preco: 24, dia: ANEXO_DESDE },
+  { id: 'vinho', nome: 'Wine', icone: 'V', onde: 'barril', custo: 0, tempo: 40, porcoes: 4, preco: 50, dia: ANEXO_DESDE, alcool: true },
+  { id: 'peixe', nome: 'Grilled fish', icone: 'X', onde: 'forno', custo: 0, tempo: 30, porcoes: 6, preco: 24, dia: ANEXO_DESDE },
 ]
+/** Inventário (dia 22): a comida que há e a que dá para recolher. Do dia 28, também as encomendas. */
+export const INVENTARIO_DESDE = 22
+export const ENCOMENDAS_DESDE = 28
+/** Comida para viagem: `n` porções do prato por `paga`; vale até o fim do dia `ate`. */
+export type Encomenda = { id: string; n: number; paga: number; ate: number }
+export const MAX_ENCOMENDAS = 4
+/** Dias que uma encomenda fica à espera, contando o da chegada. */
+export const PRAZO_ENCOMENDA = 3
+/** Prato caro de fazer: fornalha, alquimia, vinho e peixe. A encomenda dele paga bem mais. */
+export const ehFino = (r: Receita) => !!r.fornalha || daAlquimia(r) || DOS_ANEXOS.includes(r)
+export const bonusEncomenda = (r: Receita) => ehFino(r) ? 2.5 : 1.5
+/** Encomendas da manhã: saem as vencidas e entram novas até MAX_ENCOMENDAS, 3 em 4 de pratos finos. Vinho ou peixe só para quem produz; o que é barato demais ninguém encomenda. */
+export function renovaEncomendas(atuais: Encomenda[], dia: number, usos: (UsoAnexo | undefined)[] = [], sorte: () => number = Math.random): Encomenda[] {
+  const lista = atuais.filter((e) => e.ate >= dia), um = <T,>(l: T[]) => l[Math.floor(sorte() * l.length)]
+  const pratos = [...RECEITAS.filter((r) => r.dia <= dia && r.id !== 'maca' && r.preco >= 7), ...DOS_ANEXOS.filter((r) => usos.includes(r.id as UsoAnexo))]
+  while (lista.length < MAX_ENCOMENDAS) {
+    const livres = pratos.filter((r) => !lista.some((e) => e.id === r.id)), fino = sorte() < 0.75
+    const r = um(livres.filter((r) => ehFino(r) === fino)) ?? um(livres), n = Math.min(MAX_BALCAO, Math.round(r.porcoes * um([1, 1.5, 2]) * (DOS_ANEXOS.includes(r) ? 2 : 1)))
+    lista.push({ id: r.id, n, paga: Math.round(n * r.preco * bonusEncomenda(r) / 5) * 5, ate: dia + PRAZO_ENCOMENDA - 1 })
+  }
+  return lista
+}
 /** Parte das chegadas que vem só pelo que o prédio de cima produz, enquanto houver no balcão. */
 export const FOCO_ANEXO = 0.25
-export const QUARTOS = 4
+/** Quartos por lote: o lote k tem os de número 2k e 2k + 1. */
+export const QUARTOS = 2
 /** Segundos no quarto e preço por pessoa: a família fica muito, o casal pouco e paga mais. */
 export const ESTADIA = { hospedagem: { tempo: 40, preco: 30 }, casais: { tempo: 12, preco: 45 } }
-/** Chance de a próxima chegada vir pelo quarto livre; o casal vem mais quando há show. */
-export const chanceQuarto = (uso: 'hospedagem' | 'casais', comShow: boolean) => uso === 'casais' && comShow ? 0.4 : 0.2
-/** Primeiro quarto sem ninguém com reserva. */
-export const quartoLivre = (ocupados: (number | undefined)[]) => Array.from({ length: QUARTOS }, (_, k) => k).find((k) => !ocupados.includes(k))
+/** Chance de a próxima chegada vir pelo quarto livre, por lote que a sala ocupa; o casal vem mais quando há show. */
+export const chanceQuarto = (uso: 'hospedagem' | 'casais', comShow: boolean, lotes = 1) => (uso === 'casais' && comShow ? 0.2 : 0.1) * lotes
+/** Primeiro destes quartos sem ninguém com reserva. */
+export const quartoLivre = (ocupados: (number | undefined)[], quartos: number[]) => quartos.find((k) => !ocupados.includes(k))
 /** Fazenda abandonada à direita da taverna: 6 terrenos (áreas 9 a 14) em 3 linhas e 2 colunas, com corredores entre eles.
  * De alto a baixo: a altura da taverna (0 a 208) mais um quarto do espaço acima e um quarto do de baixo (24 de cada). */
 export const FAZENDA_DESDE = 18
 export const PLOT_0 = 9
-export const PLOTS = [9, 10, 11, 12, 13, 14]
+/** Do dia MAIS_PLOTS_DESDE, mais uma linha em cima (15 e 16), uma embaixo (17 e 18) e duas colunas à direita, nas 5 linhas (19 a 28). Do dia LINHAS_DESDE, outra linha de 4 em cima de tudo (29 a 32), outra embaixo (33 a 36) e uma coluna de 7 junto da estrada (37 a 43). Não são abandonados: até a compra é o mato de sempre, só com o preço escrito. */
+export const MAIS_PLOTS_DESDE = 22
+export const LINHAS_DESDE = 44
+export const PLOTS = Array.from({ length: 35 }, (_, n) => PLOT_0 + n)
+/** Estrada na ponta direita, depois da fazenda: a plateia dos shows passa a chegar e ir embora por ela. Não traz mais gente. */
+export const ESTRADA_DESDE = 23
+export const PRECO_ESTRADA = 1500
+export const plotDesde = (k: number) => (k < 15 ? FAZENDA_DESDE : k < 29 ? MAIS_PLOTS_DESDE : LINHAS_DESDE)
 export type Uso = 'horta' | 'patio' | 'palco'
 export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; ultima?: string; artistas?: string[] } // ultima: o que o fazendeiro replanta
 /** O que há no terreno antes de comprar: plantação podre e cacareco, alternados. */
@@ -344,7 +510,7 @@ export const CULTURAS = [
 export const COLHEITA = 12
 export const CRESCE = 45 // segundos depois de regar
 export const proximaAcao = (p: Plot) => !p.cultura ? 'escolher' as const : p.fase === 'plantar' ? 'plantar' as const : p.fase === 'seca' ? 'regar' as const : (p.t ?? 0) < CRESCE ? 'esperar' as const : 'colher' as const
-/** Área onde cai o ponto (x, y): 0 a 8 no salão, 9 a 14 na fazenda; -1 fora delas. */
+/** Área onde cai o ponto (x, y): 0 a 8 no salão, 9 a 43 na fazenda; -1 fora delas. */
 export function areaEm(x: number, y: number) {
   if (x >= 480) return PLOTS.find((k) => { const [a, b, c, d] = caixaArea(k); return x >= a && x < c && y >= b && y < d }) ?? -1
   const [x0, y0, x1, y1] = SALAO
@@ -353,7 +519,11 @@ export function areaEm(x: number, y: number) {
 }
 /** Retângulo da área k em pixels: [x0, y0, x1, y1]. */
 export function caixaArea(k: number): [number, number, number, number] {
-  if (k >= PLOT_0) { const x = 496 + ((k - PLOT_0) % 2) * 72, y = -24 + Math.floor((k - PLOT_0) / 2) * 88; return [x, y, x + 64, y + 80] }
+  if (k >= PLOT_0) {
+    const n = k - PLOT_0, [coluna, linha] = k >= 37 ? [4, k - 39] : k >= 29 ? [(k - 29) % 4, k < 33 ? -2 : 4] : [(n % 2) + (k >= 19 ? 2 : 0), [0, 1, 2, -1, 3, -1, 0, 1, 2, 3][Math.floor(n / 2)]]
+    const x = 496 + coluna * 72, y = -24 + linha * 88
+    return [x, y, x + 64, y + 80]
+  }
   const [x0, y0, x1, y1] = SALAO, w = (x1 - x0) / 3, h = (y1 - y0) / 3
   return [x0 + (k % 3) * w, y0 + Math.floor(k / 3) * h, x0 + ((k % 3) + 1) * w, y0 + (Math.floor(k / 3) + 1) * h]
 }
@@ -371,9 +541,9 @@ export const bonusDecor = (decor: number) => (decor >= 40 ? 1 : decor >= 15 ? 0.
 export const gracaDecor = (decor: number) => Math.min(3, decor / 15)
 /** Quanto a espera tira da nota. `paciencia`: fração da paciência gasta na visita. Até metade não tira nada. */
 export const descontoEspera = (paciencia: number) => (paciencia > 0.9 ? 1.5 : paciencia > 0.7 ? 1 : paciencia > 0.5 ? 0.5 : 0)
-export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; dia: number; decor?: number; brigas?: number; incomodo?: boolean }) {
+export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; dia: number; decor?: number; brigas?: number; incomodo?: boolean; acompanhado?: boolean }) { // acompanhado: queria ficar sozinho e acabou numa mesa
   if (!o.servido) return 0
-  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) - Math.min(1.5, o.sujeira * 0.5) - descontoEspera(o.paciencia) - (o.brigas ?? 0) - (o.incomodo ? 1 : 0)
+  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) - Math.min(1.5, o.sujeira * 0.5) - descontoEspera(o.paciencia) - (o.brigas ?? 0) - (o.incomodo ? 1 : 0) - (o.acompanhado ? PENA_MESA : 0)
   return Math.max(0, Math.min(5, n))
 }
 
@@ -403,6 +573,9 @@ export function gorjeta(o: { dia: number; preco: number; fama: number; sujeira: 
 export const precoPronto = (r: Receita) => Math.round(r.custo * 1.5) + 5
 /** Bar (mesa de balcão, sem cadeira do outro lado): mais barato que a mesa comum. */
 export const PRECO_BAR = 14
+/** Balcão triplo: 3 pratos no espaço de 2 balcões. Custa mais que 3 balcões: o que ele poupa é chão. */
+export const TRIPLO_DESDE = 26
+export const PRECO_TRIPLO = 90
 export const precoMovel = (m: (typeof MOVEIS)[number], tem: number) => m.base + m.sobe * tem
 
 type P = [number, number]
@@ -427,12 +600,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'cor', 'materiais', 'doisEstilos', 'anexos'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: CHUVA_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }
@@ -474,7 +647,23 @@ export function pisavel([x, y]: [number, number], areas: number[]): [number, num
 }
 
 /** Um dia fechado, guardado no save para o painel de finanças. */
-export type DiaFechado = { dia: number; vendas: number; gorjetas: number; custos: number; salarios: number; lucro: number; servidos: number; bravos: number; vips: number; nota: number | null; fama: number }
+export type DiaFechado = { dia: number; vendas: number; gorjetas: number; custos: number; salarios: number; lucro: number; servidos: number; bravos: number; vips: number; nota: number | null; fama: number; taxas?: Record<Margem, { margem: number; n: number; g: number }> }
+/** Margens (dia 29, aba Taxes): o lucro (em %) que se soma ao preço normal de comida, bebida e entretenimento (quartos, apostas e moedas do palco). Nunca abaixo do normal. */
+export const TAXAS_DESDE = 29
+export const MARGEM = { min: 0, max: 100, passo: 10 }
+export type Margem = Publico | 'show'
+/** O segredo da aba Taxes: o preço (1 = o normal) que mais rende em cada uma. O jogador nunca o vê, e ele anda um pouco por dia. */
+export const PICO = [1.1, 1.7] as const
+export const novoPico = (antes?: number, sorte: () => number = Math.random) => antes === undefined ? PICO[0] + (PICO[1] - PICO[0]) * sorte() : Math.max(PICO[0], Math.min(PICO[1], antes + (sorte() - 0.5) * 0.16))
+/** O bolso de quem vem de fora: elfo mal olha o preço, goblin e kobold contam as moedas. */
+export const BOLSO: Record<string, number> = { elfo: 1.25, goblin: 0.85, kobold: 0.85 }
+/** Curva de Laffer: quantos aceitam o preço, em relação ao normal (1). Cai em linha reta, então preço x procura tem um topo só, em `pico`. */
+export const procura = (margem: number, pico: number) => Math.max(0, (2 * pico - 1 - margem / 100) / (2 * pico - 1))
+/** Quanto a equipe de hoje pesa na média dos últimos 7 dias: o que sobra antes dos salários, o lucro com ela e a parte que ela leva (undefined se não sobra nada para comparar). */
+export function pesoDaEquipe(h: DiaFechado[], custo: number) {
+  const dias = h.slice(-7), antes = dias.length ? Math.round(dias.reduce((t, d) => t + d.lucro + d.salarios, 0) / dias.length) : 0
+  return { antes, lucro: antes - custo, parte: antes > 0 ? custo / antes : undefined }
+}
 /** Somas de todos os dias fechados, o melhor dia (maior lucro) e a nota média dos dias que tiveram avaliação. */
 export function totaisHistorico(h: DiaFechado[]) {
   const soma = (f: (d: DiaFechado) => number) => h.reduce((t, d) => t + f(d), 0)
@@ -490,7 +679,19 @@ export function totaisHistorico(h: DiaFechado[]) {
 export const seguraPasso = (eu: { equipe: boolean }, outro: { equipe: boolean; andando: boolean; antes: boolean }) => !eu.equipe && !outro.equipe && outro.andando && outro.antes
 
 /** Faixa da porta (y do pé): quem entra passa pela do meio, quem sai pela de baixo, e não trombam. `meio` é o x do meio da porta. */
-export const faixaDaPorta = (deX: number, ateX: number, meio = 168) => deX >= meio && ateX < meio ? 124 : 116
+export const faixaDaPorta = (deX: number, ateX: number, meio = 168, entrada: Entrada = 'dupla', y = 0) => {
+  const [cima, baixo] = ENTRADAS[entrada].faixas[deX >= meio && ateX < meio ? 1 : 0]
+  return y < (cima + baixo) / 2 ? cima : baixo
+}
+/** Entrada da taverna, do dia 24: a porta dupla de sempre, duas portas duplas (uma só para entrar, outra só para sair) ou uma grande de quatro folhas.
+ * `portas`: as linhas de cada uma; `faixas`: por onde se passa entrando e saindo (y no meio de uma célula da grade). As maiores têm duas de cada, e cada um usa a mais perto de onde vai ou de onde vem. */
+export const ENTRADA_DESDE = 24
+export type Entrada = 'dupla' | 'duas' | 'grande'
+export const ENTRADAS: Record<Entrada, { nome: string; desc: string; preco: number; portas: number[][]; faixas: [[number, number], [number, number]] }> = {
+  dupla: { nome: 'Double door', desc: 'One door to come in and go out', preco: 0, portas: [[6, 7]], faixas: [[116, 116], [124, 124]] },
+  duas: { nome: 'Two double doors', desc: 'One to come in, one to go out', preco: 800, portas: [[6, 7], [9, 10]], faixas: [[108, 116], [156, 164]] },
+  grande: { nome: 'Big door', desc: 'Four leaves: wide, both ways at once', preco: 800, portas: [[6, 7, 8, 9]], faixas: [[108, 116], [140, 148]] },
+}
 
 /** Custo de um lugar para esperar em pé: perto é melhor, mas a frente de balcão (onde todos passam para pegar comida) e o meio do salão longe de parede e móvel custam caro. */
 export const custoVaga = (o: { distancia: number; frenteBalcao: boolean; encostado: boolean }) => o.distancia + (o.frenteBalcao ? 80 : 0) + (o.encostado ? 0 : 40)
