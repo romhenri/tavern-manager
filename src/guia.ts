@@ -82,6 +82,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(PEPITA, 40)}<span>Click to unlock</span><p>Its price is written on it. Each new area costs more than the last.</p></div><i>→</i>
       <div><em class="grupo">${svg(MESA_G, 40)}${svg(CADEIRA_G, 40)}</em><span>More room</span><p>Space for more tables and decor.</p></div>
     </div>
+    <p class="nota">The camera now also moves up, down and further right: use W/A/S/D, the arrow keys or drag to look around outside.</p>
     <h2 class="painel-titulo">No room!</h2>
     <div class="ciclo">
       <div><em class="grupo">${fas('cerveja').map(anao).join('')}</em><span>A packed hall</span><p>Far more guests inside than chairs to sit on.</p></div><i>→</i>

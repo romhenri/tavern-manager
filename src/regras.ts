@@ -285,6 +285,9 @@ export const fechamento = (relogio: number) => relogio < DIA ? 0 : relogio < DIA
 /** Rolagem pela borda: mouse a menos de `margem` (fração da largura do canvas) de um lado empurra a câmera para lá. */
 export const bordaCamera = (frac: number, margem = 0.05) => frac < margem ? -1 : frac > 1 - margem ? 1 : 0
 
+/** Do dia da expansão em diante a câmera também sobe e desce: 5 tiles para cada lado a partir de `meio`. Antes, fica travada. */
+export const limitesCameraY = (dia: number, meio: number): [number, number] => dia >= EXPANSAO_DESDE ? [meio - 80, meio + 80] : [meio, meio]
+
 /** Conta do dia: o que entrou (vendas e gorjetas) menos o que saiu para servir (comida, ingredientes, reposição) e os salários. Móveis e áreas são investimento e ficam de fora. */
 export const contaDoDia = (o: { vendas: number; gorjetas: number; custos: number; salarios: number }) => {
   const ganho = o.vendas + o.gorjetas, custo = o.custos + o.salarios

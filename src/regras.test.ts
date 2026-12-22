@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -287,6 +287,11 @@ test('ajudante só fica em chão liberado: corpo inteiro fora das áreas trancad
 
 test('grupos crescem: só duplas no dia 12, até 3 no 14, até 4 no 16', () => {
   expect([12, 13, 14, 15, 16, 30].map(maxGrupo)).toEqual([2, 2, 3, 3, 4, 4])
+})
+
+test('câmera na vertical: travada até o dia 9, 5 tiles para cada lado do dia 10', () => {
+  expect(limitesCameraY(9, 14)).toEqual([14, 14])
+  expect(limitesCameraY(10, 14)).toEqual([-66, 94])
 })
 
 test('destino em área trancada ou na parede vira o ponto liberado mais perto', () => {
