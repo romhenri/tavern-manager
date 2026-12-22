@@ -72,6 +72,9 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 14 | Staff, snow and the fireplace |
 | 15 | The furnace, fancy dishes and the cook |
 | 16 | Stages, performers and the supplier |
+| 17 | Tavern fights |
+| 18 | Guests who drink too much and fall asleep |
+| 19 | The gambling table |
 | 20 | Goblins, trolls and other outsiders as guests |
 
 New dishes and drinks keep arriving along the way. The in-game [guide](https://tavern-manager-alpha.vercel.app/guide) explains each day with pictures. Open it with the **?** button.

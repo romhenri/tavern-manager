@@ -142,6 +142,24 @@ export const CHANCE_SOZINHO = 0.25
 /** Henridu leva este tempo misturando na mesa de alquimia antes de a bebida começar a fermentar. */
 export const PREPARO = 4
 export const daAlquimia = (r: Receita) => r.onde === 'barril' && r.id !== 'cerveja' && r.id !== 'hidromel' && r.tempo > 0 // cerveja e hidromel seguem prontos; chás da barraca (tempo 0) ficam de fora
+/** Brigas: só entre quem bebe álcool. Clicou a tempo, Henridu separa; senão algo quebra e o salão inteiro fica com a visita pior. */
+export const BRIGA_DESDE = 17
+export const BRIGA_TEMPO = 8 // segundos para separar
+export const CHANCE_BRIGA = 0.012 // por segundo, com a casa cheia o bastante
+export const podeBrigar = (dia: number, pessoas: number, jaHoje: number) => dia >= BRIGA_DESDE && pessoas >= 6 && jaHoje < 2
+/** Consertar um móvel quebrado: metade do que ele custou. */
+export const precoConserto = (pago: number) => Math.max(1, Math.round(pago / 2))
+/** Dorminhocos: quem bebeu álcool pode dormir na mesa. Acordado a clique sai sem gorjeta; deixado em paz, dá o dobro. */
+export const SONO_DESDE = 18
+export const SONO_TEMPO = 20
+export const dormeAoBeber = (r: Receita, dia: number, sorte = Math.random()) => dia >= SONO_DESDE && !!r.alcool && sorte < 0.15
+/** Mesa de apostas: quem bebe álcool joga enquanto bebe (fica COMER_JOGO segundos). A cada PARTIDA com 2 ou mais, a casa ganha 20% e pode sair briga. */
+export const APOSTAS_DESDE = 19
+export const PRECO_APOSTAS = 120
+export const PARTIDA = 6
+export const COMER_JOGO = 12
+export const CHANCE_BRIGA_JOGO = 0.12
+export const lucroAposta = (apostas: number[]) => Math.round(apostas.reduce((n, a) => n + a, 0) * 0.2)
 export type Tipo = (typeof MOVEIS)[number]['tipo'] | 'decor'
 
 /** Placa na frente da taverna: quanto mais bonita, mais fama. */
@@ -199,7 +217,7 @@ export function caixaArea(k: number): [number, number, number, number] {
 
 /** Experiência (0 a 5) de um anão, dada quando ele vai embora. Não servido: 0. Servido com tudo limpo: 3.
  * Do dia ESCOLHA_DESDE, ter escolha soma: 2 favoritos no balcão ao mesmo tempo +1, 3 ou mais +1,5. Cada poça ou mancha tira 0,5, até 1,5.
- * A espera desconta aos poucos (ver descontoEspera). A sujeira conta pelo pior momento da visita; a espera, pela visita inteira. */
+ * A espera desconta aos poucos (ver descontoEspera). A sujeira conta pelo pior momento da visita; a espera, pela visita inteira. Cada briga que ninguém separou tira 1. */
 export const ESCOLHA_DESDE = 9
 export const bonusEscolha = (opcoes: number) => (opcoes >= 3 ? 1.5 : opcoes >= 2 ? 1 : 0)
 /** Do dia DECOR_DESDE a decoração faz mais que dar fama: melhora a visita e faz o anão comprar de novo. */
@@ -210,9 +228,9 @@ export const bonusDecor = (decor: number) => (decor >= 40 ? 1 : decor >= 15 ? 0.
 export const gracaDecor = (decor: number) => Math.min(3, decor / 15)
 /** Quanto a espera tira da nota. `paciencia`: fração da paciência gasta na visita. Até metade não tira nada. */
 export const descontoEspera = (paciencia: number) => (paciencia > 0.9 ? 1.5 : paciencia > 0.7 ? 1 : paciencia > 0.5 ? 0.5 : 0)
-export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; dia: number; decor?: number }) {
+export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; dia: number; decor?: number; brigas?: number }) {
   if (!o.servido) return 0
-  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) - Math.min(1.5, o.sujeira * 0.5) - descontoEspera(o.paciencia)
+  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) - Math.min(1.5, o.sujeira * 0.5) - descontoEspera(o.paciencia) - (o.brigas ?? 0)
   return Math.max(0, Math.min(5, n))
 }
 
@@ -266,12 +284,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'cozinheiro', 'palcos', 'estoque', 'forasteiros'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'cozinheiro', 'palcos', 'estoque', 'brigas', 'dorminhocos', 'apostas', 'forasteiros'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, cozinheiro: FORNALHA_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, cozinheiro: FORNALHA_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -82,6 +82,31 @@ test('nos primeiros dias o intervalo evita chegadas rápidas', () => {
 })
 test('do dia 5 ao 8 o movimento cresce aos poucos, e do 9 em diante fica livre', () => {
   expect([4, 5, 6, 7, 8, 9].map((dia) => intervalo(1e6, dia))).toEqual([8, 6, 5, 4, 3, 1.2])
+})
+test('briga: do dia 17, com 6 ou mais na casa e no máximo 2 por dia', () => {
+  expect(podeBrigar(16, 20, 0)).toBe(false)
+  expect(podeBrigar(17, 5, 0)).toBe(false)
+  expect(podeBrigar(17, 6, 1)).toBe(true)
+  expect(podeBrigar(17, 20, 2)).toBe(false)
+})
+test('briga não separada tira 1 ponto de quem estava no salão', () => {
+  const ok = { servido: true, paciencia: 0, sujeira: 0, opcoes: 1, dia: 17 }
+  expect([0, 1, 2, 9].map((brigas) => exp({ ...ok, brigas }))).toEqual([3, 2, 1, 0])
+})
+test('conserto custa metade do preço pago', () => {
+  expect([120, 20, 15, 1].map(precoConserto)).toEqual([60, 10, 8, 1])
+})
+test('só quem bebeu álcool dorme na mesa, do dia 18 em diante', () => {
+  const r = (id: string) => RECEITAS.find((x) => x.id === id)!
+  expect(dormeAoBeber(r('cerveja'), 18, 0.1)).toBe(true)
+  expect(dormeAoBeber(r('cerveja'), 18, 0.2)).toBe(false)
+  expect(dormeAoBeber(r('cerveja'), 17, 0)).toBe(false)
+  expect(dormeAoBeber(r('suco'), 18, 0)).toBe(false)
+  expect(dormeAoBeber(r('torta'), 18, 0)).toBe(false)
+})
+test('a casa fica com 20% das apostas', () => {
+  expect(lucroAposta([5, 5])).toBe(2)
+  expect(lucroAposta([15, 15])).toBe(6)
 })
 test('dia com nota abaixo de 2 tira de 1 a 3% de fama', () => {
   expect([5, 2, 1.9, 1.5, 1.4, 1, 0.9, 0].map(perdaFama)).toEqual([0, 0, 1, 1, 2, 2, 3, 3])
@@ -242,6 +267,7 @@ test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica 
   expect(novidades(14, 20)).toEqual(['grupos3', 'equipe', 'neve', 'lareira'])
   expect(novidades(15, 20)).toEqual(['decor', 'cozinheiro'])
   expect(novidades(16, 20)).toEqual(['grupos4', 'palcos', 'estoque'])
+  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas'], ['dorminhocos'], ['apostas']])
   expect(novidades(20, 20)).toEqual(['forasteiros'])
   expect(novidades(11, 20)).toEqual([])
 })

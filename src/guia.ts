@@ -2,9 +2,9 @@
 import './style.css'
 import './guia.css'
 import { ANOES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
-import { BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
+import { APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -186,6 +186,26 @@ const DIAS: Record<string, string> = {
       <div><em class="grupo">${comuns.slice(0, 4).map((a) => anao(a.id)).join('')}</em><span>Bigger groups</span><p>Groups can now be 2, 3 or 4 guests.</p></div><i>→</i>
       <div><em class="grupo">${svg(CADEIRA_G, 32)}${svg(MESA_G, 32)}${svg(MESA_G, 32)}${svg(CADEIRA_G, 32)}</em><span>Make room</span><p>A group of 4 needs 4 free chairs together. Join tables side by side to fit them all.</p></div>
     </div>`,
+  [BRIGA_DESDE]: `<h2 class="painel-titulo">Tavern fights</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${bravo(comuns[1].id)}${bravo(comuns[3].id)}</em><span>A fight!</span><p>Two guests who drink alcohol may start a fight when the house is busy.</p></div><i>→</i>
+      <div>${svg(CURSOR_G, 40)}<span>Click the cloud</span><p>Henridu drops everything and runs to break it up. You have 8 seconds.</p></div><i>→</i>
+      <div>${svg(CADEIRA_G, 40)}<span>Too late?</span><p>A piece of furniture breaks, both leave, and everyone inside rates their visit 1 point lower.</p></div>
+    </div>
+    <p class="nota">Click a broken piece to fix it for half its price. Nobody can use it until then.</p>`,
+  [SONO_DESDE]: `<h2 class="painel-titulo">Sleepy drinkers</h2>
+    <div class="ciclo">
+      <div>${svg(icone('B'), 40)}<span>One too many</span><p>After an ale, mead or stout, some guests fall asleep in their chair.</p></div><i>→</i>
+      <div>${svg(CURSOR_G, 40)}<span>Wake them</span><p>Click to free the seat right away. They leave no tip.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Or let them nap</span><p>They keep the seat for 20 seconds, then leave a double tip.</p></div>
+    </div>`,
+  [APOSTAS_DESDE]: `<h2 class="painel-titulo">The gambling table</h2>
+    <div class="ciclo">
+      <div>${svg(APOSTAS_G, 40)}<span>Buy the table</span><p>It is in the Shop's Furniture tab. Put chairs around it, up to 4.</p></div><i>→</i>
+      <div>${svg(icone('B'), 40)}<span>Drink and play</span><p>Only guests who drink alcohol sit there, and they stay twice as long.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>The house wins</span><p>With 2 or more players, you keep 20% of every bet.</p></div>
+    </div>
+    <p class="nota">Any game can end in a fight. If nobody stops it, the table itself may break.</p>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `

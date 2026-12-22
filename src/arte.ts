@@ -16,6 +16,13 @@ export const MESA_G = compose([[
   'kNNNNnNNNNNNNNNk', 'kddddddddddddddk', 'kNNNNNNNNNNNNnNk', 'kNNNNNNNNNNNNNNk',
   'kNnNNNNNNNNNNNNk', 'kddddddddddddddk', '.kkkkkkkkkkkkkk.', '.kdk........kdk.',
 ]], MADEIRA)
+/** Mesa de apostas: feltro verde com dois dados e fichas. */
+export const APOSTAS_G = compose([[
+  '................', '.kkkkkkkkkkkkkk.', 'kLLLLLLLLLLLLLLk', 'kLffffffffffffLk',
+  'kLfwwwfffffffFLk', 'kLfwkwffrrfffFLk', 'kLfwwwffrrfyyFLk', 'kLffffwwwffyyFLk',
+  'kLfrrfkwkffffFLk', 'kLfrrfwwwffffFLk', 'kLffffffffffffLk', 'kLLLLLLLLLLLLLLk',
+  'kNnNNNNNNNNNNNNk', 'kddddddddddddddk', '.kkkkkkkkkkkkkk.', '.kdk........kdk.',
+]], { ...MADEIRA, f: '#2a7a4a', F: '#236a40', w: '#f4ecd8', r: '#c03a30', y: '#ffd23b' })
 /** Balcão de bar: tampo fino e frente fechada até o chão, só a metade de baixo do tile; recebe cadeira só pela frente. Pontas retas para emendar um no outro. */
 const BAR_LINHAS = [
   '................', '................', '................', '................',
