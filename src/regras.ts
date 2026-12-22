@@ -290,6 +290,16 @@ export const contaDoDia = (o: { vendas: number; gorjetas: number; custos: number
 /** O corpo inteiro (o ponto e `folga` px para cada lado) está em chão liberado? Fora do salão (rua, porta) conta como livre. */
 export const corpoLivre = (x: number, y: number, areas: number[], folga = 6) => [x - folga, x, x + folga].every((px) => { const k = areaEm(px, y); return k < 0 || areas.includes(k) })
 
+/** O ponto, se está em chão liberado; senão o ponto liberado mais perto (4 px para dentro da borda, o meio de uma célula da grade). */
+export function pisavel([x, y]: [number, number], areas: number[]): [number, number] {
+  if (areas.includes(areaEm(x, y))) return [x, y]
+  const longe = ([px, py]: [number, number]) => Math.hypot(px - x, py - y)
+  return areas.map((k): [number, number] => {
+    const [x0, y0, x1, y1] = caixaArea(k)
+    return [Math.min(x1 - 4, Math.max(x0 + 4, x)), Math.min(y1 - 4, Math.max(y0 + 4, y))]
+  }).reduce((a, b) => (longe(b) < longe(a) ? b : a))
+}
+
 /** Um dia fechado, guardado no save para o painel de finanças. */
 export type DiaFechado = { dia: number; vendas: number; gorjetas: number; custos: number; salarios: number; lucro: number; servidos: number; bravos: number; vips: number; nota: number | null; fama: number }
 /** Somas de todos os dias fechados, o melhor dia (maior lucro) e a nota média dos dias que tiveram avaliação. */

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { AREAS_INICIAIS, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -283,6 +283,13 @@ test('ajudante só fica em chão liberado: corpo inteiro fora das áreas trancad
   expect(corpoLivre(364, 60, abertas)).toBe(false) // pé no aberto, mas o corpo entra na trancada
   expect(corpoLivre(100, 60, abertas)).toBe(true) // rua
   expect(corpoLivre(400, 60, [...abertas, 2])).toBe(true) // depois de comprar a área
+})
+
+test('destino em área trancada ou na parede vira o ponto liberado mais perto', () => {
+  const abertas = [...AREAS_INICIAIS]
+  expect(pisavel([300, 60], abertas)).toEqual([300, 60]) // já liberado: não mexe
+  for (const p of [[440, 60], [300, 170], [500, 300], [300, 196]] as [number, number][]) expect(abertas).toContain(areaEm(...pisavel(p, abertas)))
+  expect(pisavel([372, 60], abertas)).toEqual([364, 60]) // só até a borda
 })
 
 test('finanças: soma os dias fechados, acha o dia de maior lucro e faz a média só das notas que existem', () => {
