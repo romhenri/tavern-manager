@@ -971,6 +971,7 @@ function financas() {
 }
 
 function resumo() {
+  for (const v of vivo) if (v.resto) v.resto.limpar = false // nenhuma seleção passa de dia: a fila do Henridu já está vazia aqui, então a mesa volta a aceitar clique
   fimDoDia = true
   const neve = s.dia + 1 === NEVE_DESDE || (s.dia + 1 > NEVE_DESDE && Math.random() < CHANCE_NEVE) // o primeiro dia de neve é certo
   const amanha = { neve, chuva: !neve && s.dia + 1 >= CHUVA_DESDE && Math.random() < 0.3, barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '' } // eventos do próximo dia: chuva e barraca na rua
@@ -1515,6 +1516,7 @@ function forcaFechar() {
   }
   limpezas.length = 0
   henridu.tarefa = undefined
+  henridu.rota = []
   henridu.mistura = 0
 }
 
@@ -1600,7 +1602,7 @@ function alvo(x: number, y: number): (() => void) | undefined {
   const area = areaEm(x, y)
   if (area >= 0 && !s.areas.includes(area)) return () => comprarArea(area)
   if (naCaixa([x, y], QUADRO, 13, 20)) return () => avisar('Menu board: passers-by read it. The more famous the tavern, the more of them walk in.')
-  if (especialHoje() && naCaixa([x, y], BANCA, 16, 30)) return () => hoje.barraca ? (som.erro(), avisar('The stall is sold out for today. Come back next time!')) : colocar(especialHoje()!) // uma compra por dia
+  if (especialHoje() && naCaixa([x, y], BANCA, 16, 30)) return () => hoje.barraca ? (som.erro(), avisar('The stall is sold out for today. Come back next time!')) : ((balcaoAlvo = undefined), colocar(especialHoje()!)) // sem o balcão clicado antes (e desistido) na loja; uma compra por dia
   const palco = s.pecas.findIndex((p, i) => p.tipo === 'palco' && dentro([x, y], caixaDe(i)))
   if (palco >= 0) { const k = s.pecas[palco].k as Palco; return () => (gorjetaPalco[k] ? recolhePalco(k) : painelPalco(k)) } // moedas no palco: o clique recolhe primeiro
   const vazio = balcoesVazios().find((b) => dentro([x, y], caixaDe(b)))
