@@ -69,13 +69,13 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 10 | New areas, a wider camera and zoom |
 | 12 | Groups and the drinking bench |
 | 13 | The alchemy table |
-| 14 | Staff, snow and the fireplace |
-| 15 | The furnace, fancy dishes and the cook |
+| 14 | Your first helper (cleaning), snow and the fireplace |
+| 15 | The furnace, fancy dishes and the tip collector |
 | 16 | Stages, performers and the supplier |
-| 17 | Tavern fights |
-| 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera |
-| 19 | The gambling table |
-| 20 | Goblins, trolls and other outsiders as guests |
+| 17 | Tavern fights and the cook |
+| 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera and a farmer |
+| 19 | The gambling table and security |
+| 20 | Goblins, trolls and other outsiders as guests, and a repair helper |
 
 New dishes and drinks keep arriving along the way. The in-game [guide](https://tavern-manager-alpha.vercel.app/guide) explains each day with pictures. Open it with the **?** button.
 

@@ -1,10 +1,10 @@
 // Guia do jogo em linha do tempo: um divisor por dia e, embaixo, a seção daquele dia.
 import './style.css'
 import './guia.css'
-import { ANOES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
+import { ANOES, ARTISTAS_AJUDANTES, HENRIDU, spriteDe, type Anao } from './anoes.ts'
 import { APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -17,6 +17,7 @@ const fas = (receita: string) => comuns.filter((a) => gosto[a.id][0] === receita
 /** Anão de cara fechada, para "experiência ruim". */
 const bravo = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(spriteDe(a, 'bravo'), 24) }
 const feliz = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(spriteDe(a), 40) }
+const ajudante = (id: string) => svg(spriteDe(ARTISTAS_AJUDANTES.find((x) => x.id === id)!), 40)
 const anao = (id: string) => { const a = ANOES.find((x) => x.id === id) as Anao; return svg(spriteDe(a), 40) }
 
 /** As chaves numéricas ordenam o guia por dia de desbloqueio. */
@@ -137,11 +138,10 @@ const DIAS: Record<string, string> = {
     </div>`,
   [EMPREGADOS_DESDE]: `<h2 class="painel-titulo">Staff</h2>
     <div class="ciclo">
-      <div><em class="grupo">${['grikk', 'elena', 'bram'].map((id) => anao(id)).join('')}</em><span>Hire helpers</span><p>A new button at the top right opens the staff panel: pick one candidate for cleaning and another for collecting.</p></div><i>→</i>
-      <div>${svg(MANCHA_G, 40)}<span>They work alone</span><p>The cleaner mops spills and footprints, the collector picks up tips and empty dishes. No clicks needed.</p></div><i>→</i>
-      <div>${svg(PEPITA, 40)}<span>Daily wages</span><p>Goblins are cheap but some keep part of the tips. Goodbros cost more and are the best.</p></div>
+      <div><em class="grupo">${['grikk', 'elena', 'bram'].map((id) => anao(id)).join('')}</em><span>Hire helpers</span><p>A new button at the top right opens the staff panel. It starts with cleaning, and a new job opens every day until day 20.</p></div><i>→</i>
+      <div>${svg(MANCHA_G, 40)}<span>They work alone</span><p>The cleaner mops spills and footprints with no clicks. Each person does one job at a time.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Daily wages</span><p>Each person is only good at some jobs. More stars work faster and cost more.</p></div>
     </div>
-    <p class="nota">Not hired, they still come in as guests.</p>
     <h2 class="painel-titulo">Snow days</h2>
     <div class="ciclo">
       <div>${svg(PEGADAS_G, 40)}<span>It snows</span><p>Some days now bring snow, and few guests leave home in the cold.</p></div><i>→</i>
@@ -163,10 +163,14 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">The Furnace</h2>
     <div class="ciclo">
       <div>${svg(FORNALHA_G, 40)}<span>Build a Furnace</span><p>The Shop's Workshop tab has a Furnace for fancy dishes: Honey cake, Mushroom pasta and Roast boar.</p></div><i>→</i>
-      <div>${svg(henridu, 40)}<span>Prepare</span><p>Like the Alchemy table, someone must prepare it first. Henridu does it, or hire a cook in the Staff panel's Cooking tab.</p></div><i>→</i>
+      <div>${svg(henridu, 40)}<span>Prepare</span><p>Like the Alchemy table, someone must prepare it first. Henridu does it, or a cook from day ${FUNCAO_DESDE.cozinha}.</p></div><i>→</i>
       <div>${svg(icone('Q'), 40)}<span>Big profits</span><p>They cost more to cook, but each serving sells for much more than anything bought ready.</p></div>
     </div>
-    <p class="nota">The cook also prepares drinks at the Alchemy table, so Henridu stays free.</p>`,
+    <h2 class="painel-titulo">The collector</h2>
+    <div class="ciclo">
+      <div>${svg(PEPITA, 40)}<span>Tips by themselves</span><p>The collector picks up tips, empty dishes and the coins on your stages.</p></div><i>→</i>
+      <div>${anao('grikk')}<span>Fast, not honest</span><p>Grikk is quick and cheap, but pockets part of the tips. Click him and Henridu gets most of it back.</p></div>
+    </div>`,
   [ENTRETENIMENTO_DESDE]: `<h2 class="painel-titulo">Entertainment</h2>
     <div class="ciclo">
       <div><em class="grupo">${svg(PALCO_G.magia, 40)}${svg(PALCO_G.musica, 40)}${svg(PALCO_G.piadas, 40)}</em><span>Build stages</span><p>The Shop has a new Entertainment tab: a magic stage, a music stage and a comedy stage.</p></div><i>→</i>
@@ -177,7 +181,7 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">The supplier</h2>
     <div class="ciclo">
       <div>${svg(BALCAO_G, 40)}<span>Running low</span><p>The Staff panel's Supply tab opens today. The supplier watches the counters and restocks them before they run out.</p></div><i>→</i>
-      <div>${svg(FORNALHA_G, 40)}<span>Fancy orders</span><p>Drinks and furnace dishes can't be bought ready, so the supplier orders them from the cook, then carries them to a counter.</p></div><i>→</i>
+      <div>${svg(FORNALHA_G, 40)}<span>Fancy orders</span><p>Drinks and furnace dishes can't be bought ready, so the supplier orders them from Henridu or the cook, then carries them to a counter.</p></div><i>→</i>
       <div>${svg(icone('B'), 40)}<span>Never empty</span><p>A counter that empties while the supplier works gets the same dish again. One that was already empty stays empty.</p></div>
     </div>
     <p class="nota">Restocks are paid from your gold, so keep some coins in the till.</p>
@@ -192,7 +196,11 @@ const DIAS: Record<string, string> = {
       <div>${svg(CURSOR_G, 40)}<span>Click the cloud</span><p>Henridu drops everything and runs to break it up. You have 8 seconds.</p></div><i>→</i>
       <div>${svg(CADEIRA_G, 40)}<span>Too late?</span><p>A piece of furniture breaks, both leave, and everyone inside rates their visit 1 point lower.</p></div>
     </div>
-    <p class="nota">Click a broken piece to fix it for half its price. Nobody can use it until then.</p>`,
+    <p class="nota">Click a broken piece to fix it for half its price. Nobody can use it until then.</p>
+    <h2 class="painel-titulo">The cook</h2>
+    <div class="ciclo">
+      <div>${anao('bram')}<span>Hire a cook</span><p>The cook prepares everything at the Furnace and the Alchemy table, so Henridu stays free.</p></div>
+    </div>`,
   [SONO_DESDE]: `<h2 class="painel-titulo">Sleepy drinkers</h2>
     <div class="ciclo">
       <div>${svg(icone('B'), 40)}<span>One too many</span><p>After an ale, mead or stout, some guests fall asleep in their chair.</p></div><i>→</i>
@@ -205,14 +213,31 @@ const DIAS: Record<string, string> = {
       <div><em class="grupo">${svg(icone('g'), 32)}${svg(MESA_G, 32)}${svg(PALCO_G.musica, 32)}</em><span>Choose its use</span><p>A crop field, a patio for tables, chairs and decor, or a big stage for two performers of any kind.</p></div><i>→</i>
       <div>${svg(CURSOR_G, 40)}<span>Work the field</span><p>Click to plant, click to water, wait ${CRESCE} seconds, then click to harvest ${COLHEITA} servings onto a counter.</p></div>
     </div>
-    <p class="nota">The choice for each plot is final, and every plot you own makes the next one cost 100g more. The camera now goes 5 tiles further in every direction, zoomed out too.</p>`,
+    <p class="nota">The choice for each plot is final, and every plot you own makes the next one cost 100g more. The camera now goes 5 tiles further in every direction, zoomed out too.</p>
+    <h2 class="painel-titulo">The farmer</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${ajudante('tikki')}${ajudante('brina')}</em><span>New faces</span><p>Tikki is fast and dumb: 1 in 4 jobs goes wrong. Brina can't sing, but she has a way with plants.</p></div><i>→</i>
+      <div>${svg(icone('g'), 40)}<span>The field runs itself</span><p>Plant a field once. The farmer waters it, harvests it and plants the same crop again, paying for the seeds.</p></div>
+    </div>
+    <p class="nota">A harvest needs a free counter, or one with the same dish and room for it. Performers can't be on stage and on staff at once.</p>`,
   [APOSTAS_DESDE]: `<h2 class="painel-titulo">The gambling table</h2>
     <div class="ciclo">
       <div>${svg(APOSTAS_G, 40)}<span>Buy the table</span><p>It is in the Shop's Furniture tab. Put chairs around it, up to 4.</p></div><i>→</i>
       <div>${svg(icone('B'), 40)}<span>Drink and play</span><p>Only guests who drink alcohol sit there, and they stay twice as long.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>The house wins</span><p>With 2 or more players, you keep 20% of every bet.</p></div>
     </div>
-    <p class="nota">Any game can end in a fight. If nobody stops it, the table itself may break.</p>`,
+    <p class="nota">Any game can end in a fight. If nobody stops it, the table itself may break.</p>
+    <h2 class="painel-titulo">Security</h2>
+    <div class="ciclo">
+      <div>${svg(PEPITA, 40)}<span>Order in the house</span><p>Security runs to break up fights, and gets back most of what a goblin on your staff pockets.</p></div><i>→</i>
+      <div>${ajudante('grumbo')}<span>Grumbo</span><p>The most expensive, and the best: with him at work, no fight even starts.</p></div>
+    </div>
+    <p class="nota">From day 20, security also catches goblin guests trying to steal tips.</p>`,
+  [FUNCAO_DESDE.conserto]: `<h2 class="painel-titulo">Repairs</h2>
+    <div class="ciclo">
+      <div>${svg(CADEIRA_G, 40)}<span>Broken furniture</span><p>Someone on repairs fixes what fights break, at the usual price, with no clicks.</p></div><i>→</i>
+      <div>${ajudante('fizz')}<span>Free magic</span><p>Fizzwick repairs for free, but 1 in 4 tries fails. Torvik is much faster and always gets it right.</p></div>
+    </div>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `

@@ -111,19 +111,36 @@ export const CHANCE_NEVE = 0.25
 export const NEVE_SEM_LAREIRA = 3
 /** Fornecedor (aba Supply da equipe): do dia ESTOQUE_DESDE. */
 export const ESTOQUE_DESDE = 16
-/** Fornalha e cozinheiro: do dia FORNALHA_DESDE. */
+/** Fornalha: do dia FORNALHA_DESDE. */
 export const FORNALHA_DESDE = 15
-/** Do dia EMPREGADOS_DESDE dá para contratar um ajudante para limpar o chão e outro para recolher gorjeta e louça. */
+/** Do dia EMPREGADOS_DESDE dá para contratar ajudantes, um para cada função (ver FUNCAO_DESDE). */
 export const EMPREGADOS_DESDE = 14
-export type Funcao = 'limpeza' | 'coleta' | 'cozinha' | 'estoque'
-export type TipoEmpregado = 'goblin' | 'humano' | 'bom' | 'mestre'
-/** salario: por dia, cobrado no fim do dia. coleta/limpeza: rapidez (1 = normal). rouba: parte da gorjeta que fica com ele. */
-export const EMPREGADOS: Record<TipoEmpregado, { nome: string; salario: number; coleta: number; limpeza: number; cozinha: number; rouba: number }> = {
-  goblin: { nome: 'Goblin', salario: 5, coleta: 2.2, limpeza: 1, cozinha: 0.7, rouba: 0.3 },
-  humano: { nome: 'Human', salario: 10, coleta: 1, limpeza: 1, cozinha: 1, rouba: 0 },
-  bom: { nome: 'Goodbro', salario: 25, coleta: 1.6, limpeza: 1.6, cozinha: 1.6, rouba: 0 },
-  mestre: { nome: 'Foreman', salario: 14, coleta: 1, limpeza: 1, cozinha: 1, rouba: 0 }, // não é rápido: escolhe primeiro o serviço perto de quem está esperando
+export type Funcao = 'limpeza' | 'coleta' | 'estoque' | 'cozinha' | 'fazenda' | 'seguranca' | 'conserto'
+/** Cada função abre num dia, na ordem das abas do painel. */
+export const FUNCAO_DESDE: Record<Funcao, number> = { limpeza: EMPREGADOS_DESDE, coleta: 15, estoque: ESTOQUE_DESDE, cozinha: 17, fazenda: 18, seguranca: 19, conserto: 20 }
+export type TipoEmpregado = 'goblin' | 'humano' | 'bom' | 'mestre' | 'kobold' | 'troll' | 'mago' | 'cantora'
+export type Nivel = 1 | 2 | 3
+/** Rapidez (1 = normal) e salário por dia de cada nível de habilidade. */
+export const NIVEL: Record<Nivel, { rapidez: number; salario: number }> = { 1: { rapidez: 0.7, salario: 6 }, 2: { rapidez: 1, salario: 12 }, 3: { rapidez: 1.6, salario: 20 } }
+/** Cada um só faz as funções em que tem habilidade. `efeito`: o que muda além da rapidez, nas funções listadas, e quanto isso soma no salário.
+ * rouba: parte da gorjeta que fica com ele. falha: chance de errar o serviço e ter de refazer. */
+export type Empregado = { nome: string; desde: number; habilidades: Partial<Record<Funcao, Nivel>>; rouba?: number; falha?: number; efeito?: { em: Funcao[]; salario: number; texto: string } }
+export const EMPREGADOS: Record<TipoEmpregado, Empregado> = {
+  goblin: { nome: 'Goblin', desde: 14, habilidades: { limpeza: 1, coleta: 3, estoque: 3, cozinha: 1 }, rouba: 0.3, efeito: { em: ['coleta', 'estoque'], salario: -8, texto: 'Pockets part of the gold' } },
+  humano: { nome: 'Human', desde: 14, habilidades: { limpeza: 2, coleta: 2, estoque: 2, cozinha: 2, fazenda: 2 } },
+  bom: { nome: 'Goodbro', desde: 14, habilidades: { limpeza: 3, estoque: 3, cozinha: 3 } },
+  mestre: { nome: 'Foreman', desde: 14, habilidades: { limpeza: 2, coleta: 2, seguranca: 2, conserto: 3 }, efeito: { em: ['limpeza', 'coleta'], salario: 3, texto: 'Starts near waiting guests' } },
+  kobold: { nome: 'Kobold', desde: 18, habilidades: { limpeza: 3, coleta: 3, fazenda: 3 }, falha: 0.25, efeito: { em: ['limpeza', 'coleta', 'fazenda'], salario: -6, texto: 'Dumb: 1 in 4 jobs goes wrong' } },
+  cantora: { nome: 'Failed dwarf', desde: 18, habilidades: { limpeza: 1, fazenda: 3, seguranca: 1 } },
+  troll: { nome: 'Troll', desde: 19, habilidades: { seguranca: 3, conserto: 1 }, efeito: { em: ['seguranca'], salario: 12, texto: 'So scary that no fight starts' } },
+  mago: { nome: 'Failed dwarf', desde: 20, habilidades: { limpeza: 1, cozinha: 1, conserto: 2 }, falha: 0.25, efeito: { em: ['conserto'], salario: 4, texto: 'Free magic repairs, 1 in 4 fails' } },
 }
+export const temEfeito = (t: TipoEmpregado, f: Funcao) => !!EMPREGADOS[t].efeito?.em.includes(f)
+export const salarioDe = (t: TipoEmpregado, f: Funcao) => NIVEL[EMPREGADOS[t].habilidades[f] ?? 1].salario + (temEfeito(t, f) ? EMPREGADOS[t].efeito!.salario : 0)
+/** Pode ser contratado para a função neste dia? */
+export const podeContratar = (t: TipoEmpregado, f: Funcao, dia: number) => !!EMPREGADOS[t].habilidades[f] && dia >= EMPREGADOS[t].desde && dia >= FUNCAO_DESDE[f]
+/** Chance de o segurança pegar o goblin freguês que tenta levar uma gorjeta. */
+export const chanceFlagra = (n: Nivel) => ({ 1: 0.5, 2: 0.8, 3: 1 })[n]
 /** Do dia ENTRETENIMENTO_DESDE dá para construir palcos (um de cada) e contratar um artista para cada um. */
 export const ENTRETENIMENTO_DESDE = 16
 export type Palco = 'magia' | 'musica' | 'piadas'
@@ -209,7 +226,7 @@ export const FAZENDA_DESDE = 18
 export const PLOT_0 = 9
 export const PLOTS = [9, 10, 11, 12, 13, 14]
 export type Uso = 'horta' | 'patio' | 'palco'
-export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; artistas?: string[] }
+export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; ultima?: string; artistas?: string[] } // ultima: o que o fazendeiro replanta
 /** O que há no terreno antes de comprar: plantação podre e cacareco, alternados. */
 export const abandonado = (k: number): 'podre' | 'cacareco' => [9, 12, 13].includes(k) ? 'podre' : 'cacareco'
 export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 200, patio: 200, palco: 450 })[uso] + 100 * comprados
@@ -306,12 +323,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'cozinheiro', 'palcos', 'estoque', 'brigas', 'dorminhocos', 'fazenda', 'apostas', 'forasteiros'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'forasteiros'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, cozinheiro: FORNALHA_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }

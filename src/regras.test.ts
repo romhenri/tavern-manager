@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -82,6 +82,27 @@ test('nos primeiros dias o intervalo evita chegadas rápidas', () => {
 })
 test('do dia 5 ao 8 o movimento cresce aos poucos, e do 9 em diante fica livre', () => {
   expect([4, 5, 6, 7, 8, 9].map((dia) => intervalo(1e6, dia))).toEqual([8, 6, 5, 4, 3, 1.2])
+})
+test('equipe: uma função nova por dia, do 14 ao 20, e sempre com quem contratar', () => {
+  expect(Object.values(FUNCAO_DESDE)).toEqual([14, 15, 16, 17, 18, 19, 20])
+  const tipos = Object.keys(EMPREGADOS) as TipoEmpregado[]
+  for (const [f, dia] of Object.entries(FUNCAO_DESDE) as [Funcao, number][]) {
+    expect(tipos.filter((t) => podeContratar(t, f, dia)).length).toBeGreaterThanOrEqual(2)
+    expect(tipos.some((t) => podeContratar(t, f, dia - 1))).toBe(false)
+  }
+})
+test('equipe: as 7 funções cabem em 7 pessoas diferentes', () => {
+  const fs = Object.keys(FUNCAO_DESDE) as Funcao[], tipos = Object.keys(EMPREGADOS) as TipoEmpregado[]
+  const cabe = (i: number, usados: TipoEmpregado[]): boolean => i === fs.length || tipos.some((t) => !usados.includes(t) && podeContratar(t, fs[i], 20) && cabe(i + 1, [...usados, t]))
+  expect(cabe(0, [])).toBe(true)
+})
+test('salário: sobe com o nível, desconta defeito e cobra efeito bom', () => {
+  expect(NIVEL[1].salario < NIVEL[2].salario && NIVEL[2].salario < NIVEL[3].salario).toBe(true)
+  expect(salarioDe('goblin', 'coleta')).toBe(12)
+  expect(salarioDe('goblin', 'cozinha')).toBe(6) // cozinhando não tem o que roubar
+  expect(salarioDe('kobold', 'limpeza')).toBeLessThan(salarioDe('bom', 'limpeza'))
+  expect(salarioDe('troll', 'seguranca')).toBe(32)
+  expect([1, 2, 3].map((n) => chanceFlagra(n as 1 | 2 | 3))).toEqual([0.5, 0.8, 1])
 })
 test('fazenda: 6 terrenos em 3 linhas e 2 colunas, 3 de plantação podre e 3 de cacareco, com corredores entre eles', () => {
   expect(PLOTS).toHaveLength(6)
@@ -292,10 +313,10 @@ test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica 
   expect(novidades(10, 20)).toEqual(['areas'])
   expect(novidades(12, 20)).toEqual(['grupos', 'banco'])
   expect(novidades(14, 20)).toEqual(['grupos3', 'equipe', 'neve', 'lareira'])
-  expect(novidades(15, 20)).toEqual(['decor', 'cozinheiro'])
+  expect(novidades(15, 20)).toEqual(['decor', 'coleta'])
   expect(novidades(16, 20)).toEqual(['grupos4', 'palcos', 'estoque'])
-  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas'], ['dorminhocos', 'fazenda'], ['apostas']])
-  expect(novidades(20, 20)).toEqual(['forasteiros'])
+  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas', 'cozinheiro'], ['dorminhocos', 'fazenda', 'fazendeiro'], ['apostas', 'seguranca']])
+  expect(novidades(20, 20)).toEqual(['conserto', 'forasteiros'])
   expect(novidades(11, 20)).toEqual([])
 })
 

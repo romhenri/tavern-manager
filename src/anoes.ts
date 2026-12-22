@@ -1,4 +1,5 @@
 import { compose, dwarfSprite, type Expressao, type Grid, type Visual } from './sprites.ts'
+import type { TipoEmpregado } from './regras.ts'
 
 export type Anao = {
   id: string
@@ -8,7 +9,7 @@ export type Anao = {
   /** Aparência fixa; sem ela o sprite sai do hash do nome. */
   visual?: Visual
   /** Quem pode ser contratado no dia 14 (até lá, e se não for contratado, vem como freguês). */
-  empregado?: { tipo: 'goblin' | 'humano' | 'bom' | 'mestre' }
+  empregado?: { tipo: TipoEmpregado }
   /** Freguês que não é anão (só a partir do dia 20). */
   raca?: 'goblin' | 'troll' | 'kobold' | 'elfo' // a mesma pessoa limpa ou recolhe, mas só faz uma das duas
 }
@@ -49,6 +50,14 @@ export const ANOES: Anao[] = [
   { id: 'lirael', nome: 'Lirael Moonleaf', oficio: 'Peasant', raca: 'elfo' },
   { id: 'thalion', nome: 'Thalion Silverbough', oficio: 'Peasant', raca: 'elfo' },
   { id: 'torvik', nome: 'Torvik Deepstone', oficio: 'Miner', visual: { cabelo: '#6a6a6a', barba: 'cheia', roupa: '#5a4a3a' }, empregado: { tipo: 'mestre' } }, // ex-capataz da mina
+]
+
+/** Artistas que também trabalham de ajudante. Não vêm como fregueses. Os ids são os mesmos do palco. */
+export const ARTISTAS_AJUDANTES: Anao[] = [
+  { id: 'tikki', nome: 'Tikki the Kobold', oficio: 'Peasant', raca: 'kobold', empregado: { tipo: 'kobold' } },
+  { id: 'brina', nome: 'Brina Off-Key', oficio: 'Peasant', empregado: { tipo: 'cantora' }, visual: { cabelo: '#c8501a', barba: 'nenhuma', longo: true, roupa: '#8a6a3a' } },
+  { id: 'grumbo', nome: 'Grumbo the Troll', oficio: 'Peasant', raca: 'troll', empregado: { tipo: 'troll' } },
+  { id: 'fizz', nome: 'Fizzwick the Fumbler', oficio: 'Peasant', empregado: { tipo: 'mago' }, visual: { cabelo: '#8a6a3a', barba: 'curta', roupa: '#6a5a8a' } },
 ]
 
 // Aniversário: a Gabi vai de chapéu de festa listrado, com pompom.

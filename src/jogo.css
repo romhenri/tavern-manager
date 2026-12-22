@@ -14,6 +14,9 @@
 #cena [hidden] { display: none; }
 @keyframes dica { 50% { box-shadow: 0 0 0 3px var(--gold); } }
 .modal .abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3em; overflow: visible; flex: none; } /* sem overflow: com a loja de altura fixa, o .abas com scroll encolhia a altura 0 */
+/* 7 funções: duas linhas de 4 */
+.modal .abas.abas-equipe { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); }
+.modal .nivel { color: var(--gold); letter-spacing: .1em; }
 .modal .abas .btn[aria-selected="true"] { color: var(--gold); }
 /* céu do HUD: o sol anda de manhã à noite e vira lua depois das 18h */
 .cena-tempo .ceu { position: relative; width: 5em; height: .55em; margin: 0 .5em; border: 1px solid #000;
