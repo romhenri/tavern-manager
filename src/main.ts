@@ -15,10 +15,10 @@ import {
 const { props, piso, sprite, arvore } = arteTaverna
 type Ponto = [number, number]
 type Caixa = [number, number, number, number]
-const W = 320, H = 180 // tela lógica, desenhada em dobro no canvas 640x360
+let W = 320, H = 180 // pedaço do mundo na tela: normal 320x180 (em dobro no canvas 640x360) ou, com o zoom afastado, 640x360 (1 para 1)
 const MW = 480, MH = 208 // mundo: rua (10 tiles) à esquerda + taverna (20 tiles)
 const FORA = 96, ALTO = MH + 2 * FORA // cenário acima e abaixo do mundo (6 tiles de cada lado): a câmera chega a 5, o resto esconde quem aparece e some na rua
-const LARGO = MW + 80 // e 5 tiles de cenário à direita da taverna
+const LARGO = MW + 160 // e 10 tiles de cenário à direita: a câmera chega a 5, o resto só aparece com o zoom afastado
 
 // ---------------------------------------------------------------- estado salvo
 type Peca = { tipo: Tipo; k?: string; x: number; y: number; espelho?: boolean; pago?: number } // k: chave do prop, só decoração
@@ -414,7 +414,7 @@ cena.innerHTML = `
     <div class="painel cena-ficha">${svg(dwarfSprite(HENRIDU.nome, HENRIDU.oficio, 'feliz', HENRIDU.visual), 25)}
       <div><span id="aviso"></span></div>
     </div>
-    <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">Sell</button><button class="btn" id="arrumar" aria-pressed="false">Arrange</button><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></div>
+    <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">Sell</button><button class="btn" id="arrumar" aria-pressed="false">Arrange</button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
   </footer>
   <div class="modal" hidden><div class="painel"></div></div>`
 
@@ -455,6 +455,10 @@ function hud() {
   const equipeTrancada = s.dia < EMPREGADOS_DESDE && !s.gratis // sempre visível; antes do dia certo fica apagado e só avisa quando abre
   $('equipe').classList.toggle('trancado', equipeTrancada)
   $('equipe').title = equipeTrancada ? `Staff · ${travaDia(EMPREGADOS_DESDE)}` : 'Staff'
+  const longe = H === 360, zoomTrancado = s.dia < EXPANSAO_DESDE
+  ;($('zoom-mais') as HTMLButtonElement).disabled = !longe
+  ;($('zoom-menos') as HTMLButtonElement).disabled = longe || zoomTrancado
+  $('zoom-menos').title = zoomTrancado ? `Zoom out · ${travaDia(EXPANSAO_DESDE)}` : 'Zoom out (-)'
   rapida()
 }
 
@@ -647,7 +651,7 @@ function config(confirmar = false) {
     <h3>Tips</h3>
     <div class="linha config-dicas"><button class="btn" data-a="dicas" aria-pressed="${!s.semDicas}">Tips <b>${s.semDicas ? 'off' : 'on'}</b></button><button class="btn" data-a="rever">Show all tips again</button></div>
     <h3>Controls</h3>
-    <div class="config-teclas">${tecla('E', 'Shop')}${tecla('Q', 'Quick shop category')}${tecla('R', 'Arrange')}${tecla('K', 'Sell')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('W A S D', 'Move camera (further from day 10)')}${tecla('Drag', 'Move camera (touch)')}</div>
+    <div class="config-teclas">${tecla('E', 'Shop')}${tecla('Q', 'Quick shop category')}${tecla('R', 'Arrange')}${tecla('K', 'Sell')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('W A S D', 'Move camera (further from day 10)')}${tecla('- +', 'Zoom out / in (from day 10)')}${tecla('Drag', 'Move camera (touch)')}</div>
     <p class="muted small">Arrange mode: arrows/WASD move the selected piece, Space places it, Enter is Done, Esc cancels.</p>
     <h3>Your tavern</h3>
     <div class="config-placar">
@@ -1919,10 +1923,11 @@ function rect(c: string, x: number, y: number, w: number, h: number) {
   ctx.fillRect(Math.round(x), Math.round(y), w, h)
 }
 function texto(txt: string, x: number, y: number, cor: string) {
-  ctx.font = '10px VT323, monospace'
+  const e = W / 320 // com o zoom afastado a letra dobra no mundo e fica do mesmo tamanho na tela, legível
+  ctx.font = `${10 * e}px VT323, monospace`
   ctx.textAlign = 'center'
   ctx.fillStyle = '#1b1410'
-  ctx.fillText(txt, x + 1, y + 1)
+  ctx.fillText(txt, x + e, y + e)
   ctx.fillStyle = cor
   ctx.fillText(txt, x, y)
 }
@@ -2026,7 +2031,8 @@ function luzes(h: number) {
 // ---------------------------------------------------------------- câmera: WASD ou setas
 const CAM_Y = 14 // a taverna inteira na tela; W/S só saem daqui do dia da expansão em diante (limitesCameraY)
 const prendeX = (x: number) => Math.max(0, Math.min((s.dia >= EXPANSAO_DESDE ? MW + 80 : MW) - W, x)) // o cenário da direita também só abre no dia da expansão
-const prendeY = (y: number) => { const [min, max] = limitesCameraY(s.dia, CAM_Y); return Math.min(max, Math.max(min, y)) }
+const prendeY = (y: number) => { if (H === 360) return CAM_Y - 90 // afastado: a altura toda já está na tela
+  const [min, max] = limitesCameraY(s.dia, CAM_Y); return Math.min(max, Math.max(min, y)) }
 const fimLiberado = Math.max(...s.areas.map((k) => caixaArea(k)[2])) // borda direita da parte já liberada do salão
 const cam = { x: Math.min(MW - W, Math.max(0, fimLiberado - W)), y: CAM_Y } // começa com a borda direita no fim do que está liberado: nada trancado à direita. Y no meio da taverna
 const DIRECOES: Record<string, Ponto> = { a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0], w: [0, -1], arrowup: [0, -1], s: [0, 1], arrowdown: [0, 1] }
@@ -2043,6 +2049,16 @@ canvas.addEventListener('pointermove', (ev) => {
   bordaY = bordaCamera((ev.clientY - r.top) / r.height, 0.03) // mais fina: os botões ficam em cima e embaixo
 })
 canvas.addEventListener('pointerleave', () => (borda = bordaY = 0)) // em cima da loja rápida ou de um painel não rola
+/** Zoom de 2 estados: afastado mostra a altura toda (do dia da expansão em diante); de volta, a câmera retorna para onde estava. */
+let camAntes: Ponto = [cam.x, cam.y]
+function zoom(afasta: boolean) {
+  if (afasta === (H === 360) || (afasta && s.dia < EXPANSAO_DESDE)) return
+  if (afasta) camAntes = [cam.x, cam.y]
+  ;[W, H] = afasta ? [640, 360] : [320, 180]
+  ;[cam.x, cam.y] = afasta ? [prendeX(0), prendeY(0)] : camAntes
+}
+$('zoom-mais').addEventListener('click', () => zoom(false))
+$('zoom-menos').addEventListener('click', () => zoom(true))
 function moveCamera(seg: number) {
   let dx = modal.hidden ? borda * 0.7 : 0, dy = modal.hidden ? bordaY * 0.7 : 0 // pela borda anda um pouco mais devagar que pelo teclado
   for (const k of teclas) (dx += DIRECOES[k][0]), (dy += DIRECOES[k][1])
@@ -2220,7 +2236,8 @@ function quadro(agora: number) {
   mostraDica(agora)
 
   moveCamera(Math.min(50, agora - antes) / 1000)
-  ctx.setTransform(2, 0, 0, 2, -Math.round(cam.x) * 2, -Math.round(cam.y) * 2)
+  const k = canvas.width / W // pixels do canvas por pixel do mundo: 2 ou 1
+  ctx.setTransform(k, 0, 0, k, -Math.round(cam.x) * k, -Math.round(cam.y) * k)
   ctx.imageSmoothingEnabled = false
   ctx.drawImage(fundo, 0, -FORA)
   for (const [x, y] of sujeira) rect('#6a4a1a', x - 5, y - 2, 10, 4), rect('#8a6a2a', x - 3, y - 3, 6, 2), rect('#a88a4a', x - 1, y - 2, 2, 1)
@@ -2324,10 +2341,10 @@ function quadro(agora: number) {
   s.pecas.forEach((p, i) => {
     const v = vivo[i]
     if (p.tipo === 'balcao' && v.prato) {
-      const n = String(v.prato.porcoes), bw = n.length * 4 + 3 // selo com as porções
-      rect('#1b1410', p.x + 3, p.y - 22, bw, 8)
-      rect('#b0302a', p.x + 4, p.y - 21, bw - 2, 6)
-      texto(n, p.x + 3 + bw / 2, p.y - 15.5, '#fff0a0')
+      const n = String(v.prato.porcoes), e = W / 320, bw = (n.length * 4 + 3) * e, y = p.y - 14 - 8 * e // selo com as porções, no tamanho da letra
+      rect('#1b1410', p.x + 3, y, bw, 8 * e)
+      rect('#b0302a', p.x + 3 + e, y + e, bw - 2 * e, 6 * e)
+      texto(n, p.x + 3 + bw / 2, y + 6.5 * e, '#fff0a0')
     }
     const r = v.receita
     if (!r) return
@@ -2390,7 +2407,7 @@ function quadro(agora: number) {
     }
     // cadeira sem mesa do lado não recebe ninguém
     for (const ci of indices('cadeira')) if (mesaDa(ci) < 0 && !ehBanco(ci)) texto('?', s.pecas[ci].x, s.pecas[ci].y - 12, '#ff5a4a')
-    texto('Arrange: drag anything', cam.x + W / 2, cam.y + 24, '#ffd23b') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
+    texto('Arrange: drag anything', cam.x + W / 2, cam.y + H * 0.13, '#ffd23b') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
   }
   if (vendendo) { // modo vender: contorno em tudo que dá para vender, o preço em cima da peça sob o cursor
     ctx.lineWidth = 1
@@ -2401,14 +2418,14 @@ function quadro(agora: number) {
       ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1)
       if (i === sob) texto(emUso ? 'In use' : `+${reembolso(p)}g`, (x0 + x1) / 2, y0 - 3, emUso ? '#ff5a4a' : '#6cdc4a')
     })
-    texto('Sell: click a piece for half its price', cam.x + W / 2, cam.y + 24, '#6cdc4a')
+    texto('Sell: click a piece for half its price', cam.x + W / 2, cam.y + H * 0.13, '#6cdc4a')
   }
   const seg = Math.min(50, agora - antes) / 1000
   for (const f of faiscas) (f.t += seg), (f.vy += 160 * seg), (f.x += f.vx * seg), (f.y += f.vy * seg), rect(f.cor, f.x, f.y, f.t < 0.3 ? 2 : 1, 1)
   faiscas.splice(0, faiscas.length, ...faiscas.filter((f) => f.t < 0.9))
   for (const t of textos) texto(t.txt, t.x, t.y - t.t * 14, t.cor)
   if (cam.x > 40 && s.dia <= 2) texto('◄ A', cam.x + 12, cam.y + 58, '#f4ecd8') // acima da porta
-  if (relogio >= DIA && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + 176, '#ffd23b')
+  if (relogio >= DIA && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + H - 4, '#ffd23b')
   requestAnimationFrame(quadro)
 }
 
@@ -2458,6 +2475,8 @@ addEventListener('keydown', (e) => {
   }
   if (aberto) return
   if (k === 'e') $('loja').click()
+  if (k === '-') zoom(true)
+  if (k === '+' || k === '=') zoom(false)
   if (k === 'q') trocaRapida()
   if (k >= '1' && k <= '5') $('rapida').querySelector<HTMLButtonElement>(`[data-r="${Number(k) - 1}"]`)?.click() // 1 a 5: compra o slot da loja rápida (desabilitado não faz nada)
   if (k === 'r') $('arrumar').click()
