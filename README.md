@@ -1,0 +1,114 @@
+# Tavern Manager
+
+> Pixel-art tavern manager: cook, serve dwarves, collect tips, decorate. Café Mania-style.
+
+**[Play it now in your browser](https://tavern-manager-alpha.vercel.app)**. Free, no download, no account.
+
+![A busy tavern on day 17: guests at the tables, full counters, and a singer, a druid and a troll on stage](docs/screenshots/hero.png)
+
+You start with one table, two chairs and a counter of ale. Dwarves walk in off the street looking for their favorite dish. Serve them before they lose patience, and their gold buys the next table, the next counter, the next reason to come back.
+
+Each day lasts two minutes, and almost every one adds something new: spills to clean, famous guests, rain, groups who only sit together, a goblin who works cheap and pockets your tips. By the third week you are running a full house with a cook, a supplier and a troll telling jokes on stage.
+
+## Build your tavern
+
+**Start small.** A few counters, a couple of tables, and guests who only come in for what they like.
+
+![Day 5: a small tavern with three counters and two tables](docs/screenshots/first-days.png)
+
+**Make it yours.** Drag anything anywhere. Push tables together to seat a whole group, or save a corner for the stages.
+
+![Arrange mode, with every piece of furniture outlined and ready to drag](docs/screenshots/arrange.png)
+
+**Decorate for fame.** From bushes to a golden statue: the better it looks, the more people on the street walk in.
+
+![The shop's Decor tab, with rustic and fine pieces](docs/screenshots/shop.png)
+
+**Then see it all.** From day 10 you can buy more of the hall, look around outside, and zoom out to take in the whole place.
+
+![Zoomed out: the whole tavern, the street and the trees around it](docs/screenshots/zoom-out.png)
+
+## Every day is different
+
+**Rain** thins out the street and brings mud in on everyone's boots. Some days a **stall** sets up outside, selling the one special a famous guest will come for. They pay double and tip triple.
+
+![A rainy day, with a tea stall on the street and guests coming in](docs/screenshots/rain.png)
+
+**Snow** keeps guests at home, unless you have a fireplace burning.
+
+![A snowy day outside a full tavern](docs/screenshots/snow.png)
+
+**Night** falls, the lanterns come on, and the last guests of the day finish their plates.
+
+![The tavern at night, lit by lanterns](docs/screenshots/night.png)
+
+## Run the business
+
+**Hire help.** Cleaner, collector, cook and supplier. Goblins are cheap, Goodbros are fast and honest, and each one works on their own.
+
+![The staff panel, with four candidates and their daily wages](docs/screenshots/staff.png)
+
+**Close the day.** See what you earned, how guests rated you, and what unlocks tomorrow.
+
+![Day 14 closed: rating, profit, guests served, and the dishes and furniture that unlock next](docs/screenshots/day-closed.png)
+
+**Follow the money.** Profit, tips and guests, day by day.
+
+![The finance report, with charts of profit and guests by day](docs/screenshots/finances.png)
+
+## What unlocks when
+
+| Day | New |
+|---|---|
+| 1 | Ale, apples and your first guests |
+| 3 | Cleaning spills |
+| 4 | Tips |
+| 6 | Rainy days and muddy footprints |
+| 7 | The street stall |
+| 8 | Famous guests (VIPs) |
+| 10 | New areas, a wider camera and zoom |
+| 12 | Groups and the drinking bench |
+| 13 | The alchemy table |
+| 14 | Staff, snow and the fireplace |
+| 15 | The furnace, fancy dishes and the cook |
+| 16 | Stages, performers and the supplier |
+| 20 | Goblins, trolls and other outsiders as guests |
+
+New dishes and drinks keep arriving along the way. The in-game [guide](https://tavern-manager-alpha.vercel.app/guide) explains each day with pictures. Open it with the **?** button.
+
+![The in-game guide, starting with day 1](docs/screenshots/guide.png)
+
+## Controls
+
+Everything works with the mouse. On a phone, turn it sideways and drag to move the camera.
+
+| Key | Action |
+|---|---|
+| `E` | Shop |
+| `Q`, then `1` to `5` | Switch the quick shop's category, then buy from it |
+| `R` | Arrange furniture |
+| `K` | Sell |
+| `W` `A` `S` `D` or arrows | Move the camera (up and down from day 10) |
+| `-` / `+` | Zoom out / in (from day 10) |
+| `Space` | Pause |
+| `Esc` | Close, or open settings |
+
+The game saves in your browser at the end of each day. Leave mid-day and that day starts over.
+
+## Run it locally
+
+You need Node.js 22.12 or newer.
+
+```sh
+git clone https://github.com/romhenri/tavern-manager.git
+cd tavern-manager
+npm install
+npm run dev
+```
+
+Then open the address it prints. There is no game engine: it is TypeScript drawing on a canvas, with Vite as the build tool.
+
+```sh
+npm test        # game rules
+npm run build   # type check and production build
+```
