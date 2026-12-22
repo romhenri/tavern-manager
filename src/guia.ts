@@ -28,7 +28,8 @@ const DIAS: Record<string, string> = {
       <div>${feliz('licor')}<span>Good experience</span><p>Serve guests before they lose patience.</p></div><i>→</i>
       <div><em class="grupo">${anao('furia')}${anao('mari')}${anao('pontes')}</em><span>More clients</span><p>Happy guests raise fame, and fame fills the tavern.</p></div>
     </div>
-    <p class="nota">${svg(COPO_VAZIO, 28)} Beer and mead leave an empty cup. Click it. Henridu will clear it so another guest can sit.</p>`,
+    <p class="nota">${svg(COPO_VAZIO, 28)} Beer and mead leave an empty cup. Click it. Henridu will clear it so another guest can sit.</p>
+    <p class="nota">${svg(ESTRELA, 28)} A day rated below 2 stars costs up to 3% of your fame. Better days let it grow back.</p>`,
   2: `<h2 class="painel-titulo">More counters, more guests</h2>
     <div class="ciclo">
       <div>${svg(BALCAO_G, 40)}<span>Buy a counter</span><p>Each counter holds one kind of dish.</p></div><i>→</i>

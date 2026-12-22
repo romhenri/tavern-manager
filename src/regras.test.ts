@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -79,6 +79,12 @@ test('limite de clientes cresce gradualmente sem impedir as três estrelas', () 
 })
 test('nos primeiros dias o intervalo evita chegadas rápidas', () => {
   expect(intervalo(100, 3)).toBeGreaterThanOrEqual(8)
+})
+test('do dia 5 ao 8 o movimento cresce aos poucos, e do 9 em diante fica livre', () => {
+  expect([4, 5, 6, 7, 8, 9].map((dia) => intervalo(1e6, dia))).toEqual([8, 6, 5, 4, 3, 1.2])
+})
+test('dia com nota abaixo de 2 tira de 1 a 3% de fama', () => {
+  expect([5, 2, 1.9, 1.5, 1.4, 1, 0.9, 0].map(perdaFama)).toEqual([0, 0, 1, 1, 2, 2, 3, 3])
 })
 test('salão em grade 3x3: começa com o 2x2 de cima à esquerda, o resto custa', () => {
   expect(areaEm(180, 40)).toBe(0)

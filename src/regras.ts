@@ -83,8 +83,11 @@ export function fama(o: { decor: number; variedade: number; sat: number; sujeira
   return Math.max(0, Math.round(o.decor + 4 * o.variedade + o.sat - 4 * o.sujeira))
 }
 
-/** Segundos entre clientes: cai com a fama e com os dias. */
-export const intervalo = (fama: number, dia: number) => Math.max(dia <= 4 ? 8 : 1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
+/** Quanto de fama (em %) o dia tira pela nota dele: nada com 2 ou mais, senão de 1 a 3. */
+export const perdaFama = (nota: number) => Math.max(0, Math.min(3, Math.ceil((2 - nota) * 2)))
+
+/** Segundos entre clientes: cai com a fama e com os dias. O mínimo desce aos poucos do dia 5 ao 8. */
+export const intervalo = (fama: number, dia: number) => Math.max(dia <= 4 ? 8 : dia <= 8 ? 11 - dia : 1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
 
 /** Móveis vendidos separados. Fornos e barris encarecem a cada um. */
 export const MOVEIS = [
