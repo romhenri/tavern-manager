@@ -340,13 +340,16 @@ function lugarLivre(i: number): Ponto | undefined {
   }
   return melhor
 }
+/** Cadeira que outro cliente não pode escolher: reservada (alguém a caminho), com gente ou suja. */
 const ocupada = (c: number) => !!vivo[c].cliente || !!vivo[c].resto
+/** Cadeira em uso para o jogador: só com alguém sentado ou suja. Reservada ainda pode ser movida ou vendida. */
+const emUsoCadeira = (c: number) => vivo[c].cliente?.estado === 'comendo' || !!vivo[c].resto
 /** Mesa com cliente ou prato sujo em alguma cadeira, ou cadeira ocupada, não sai do lugar. */
 function presa(i: number) {
   if (comPreparo(i)) return !!vivo[i].espera || !!vivo[i].receita // mesa de alquimia ou fornalha trabalhando não sai do lugar
-  if (s.pecas[i].tipo === 'cadeira') return ocupada(i) || clientes.some((c) => c.banco === i)
+  if (s.pecas[i].tipo === 'cadeira') return emUsoCadeira(i) || clientes.some((c) => c.banco === i)
   if (s.pecas[i].tipo === 'balcao') return !!vivo[i].prato || clientes.some((c) => c.estado === 'buscando' && c.balcao === i) // balcão com comida não sai do lugar
-  return s.pecas[i].tipo === 'mesa' && indices('cadeira').some((c) => grupoMesa(i).includes(mesaDa(c)) && ocupada(c))
+  return s.pecas[i].tipo === 'mesa' && indices('cadeira').some((c) => grupoMesa(i).includes(mesaDa(c)) && emUsoCadeira(c))
 }
 
 // ---------------------------------------------------------------- HUD
@@ -811,7 +814,7 @@ function trabalha(a: Ajudante, dt: number) {
       const sujos = [...(s.dia >= SUJEIRA_DESDE ? sujeira.map((p) => ({ tipo: 'mancha' as const, ponto: p })) : []), ...pegadas.map((p) => ({ tipo: 'pegada' as const, ponto: p }))].filter((x) => !jaTem(x.ponto))
       a.alvo = perto(sujos, (x) => x.ponto)
     } else {
-      const mesas = indices('cadeira').filter((ci) => vivo[ci].resto && !vivo[ci].resto!.limpar && !vivo[ci].cliente && !jaTem(undefined, ci))
+      const mesas = indices('cadeira').filter((ci) => vivo[ci].resto && !vivo[ci].resto!.limpar && !jaTem(undefined, ci))
       const palcos = (Object.keys(gorjetaPalco) as Palco[]).filter((k) => palcoDe(k) >= 0 && !ajudantes.some((o) => o.alvo?.tipo === 'palco' && o.alvo.k === k)) // moedas no palco
       const ondeE = (x: { tipo: 'mesa'; cadeira: number } | { tipo: 'palco'; k: Palco }): Ponto => x.tipo === 'mesa' ? [s.pecas[x.cadeira].x, s.pecas[x.cadeira].y + 8] : [s.pecas[palcoDe(x.k)].x, s.pecas[palcoDe(x.k)].y + 6]
       a.alvo = perto([...mesas.map((ci) => ({ tipo: 'mesa' as const, cadeira: ci })), ...palcos.map((k) => ({ tipo: 'palco' as const, k }))], ondeE)
@@ -1195,6 +1198,27 @@ function busca(c: Cliente) {
   return true
 }
 
+/** Móveis mudaram: quem tinha reservado uma cadeira que sumiu ou ficou sem mesa procura outra; quem leva comida segue a cadeira até o lugar novo. */
+function refazLugares() {
+  for (const c of [...clientes]) {
+    if (c.estado === 'comendo' || c.estado === 'saindo') continue
+    const bebe = ehBebida(c.pedido ?? c.quer)
+    if (c.cadeira >= 0 && !assentos(bebe).includes(c.cadeira)) vivo[c.cadeira].cliente = undefined, c.cadeira = -1
+    if (c.cadeira < 0 && (c.estado === 'buscando' || c.estado === 'levando')) {
+      const ci = livres(c.publico, false, c.sozinho, bebe)[0]
+      if (ci !== undefined) c.cadeira = ci, vivo[ci].cliente = c
+      else if (c.estado === 'levando') { vaiEmboraBravo(c, 'No seat!'); continue }
+      else { // ainda não pegou a comida: solta a porção e volta a esperar
+        c.estado = 'esperando'
+        c.prato = c.balcao = undefined
+        const espera = esperaEm(c)
+        if (!espera) { vaiEmboraBravo(c, 'No seat!'); continue }
+        c.rota = rota([c.x, c.y], espera, c.reto)
+      }
+    }
+    if (c.estado === 'levando') c.rota = rota([c.x, c.y], sentado(c.cadeira), c.reto)
+  }
+}
 /** Sai com fome: cara feia, conta em "left hungry" e vai embora com nota 0. `sat`: quanto derruba a satisfação. */
 function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo') {
   c.humor = 'bravo'
@@ -1724,6 +1748,8 @@ function empurra([dx, dy]: Ponto) {
 function tiraNova(i: number) {
   s.pecas.splice(i, 1)
   vivo.splice(i, 1)
+  for (const c of clientes) if (c.cadeira === i) c.cadeira = -1 // já tinham escolhido a cadeira que não foi paga
+  refazLugares()
   escolhe(undefined)
 }
 /** Comprou (loja grande ou rápida): a peça fica presa no cursor até o clique que confirma o lugar, e só então é paga. */
@@ -1754,7 +1780,7 @@ function segura(nova: Peca, preco: number) {
 }
 function cancelaArrasto() {
   if (!arrasto) return false
-  if (arrasto.novo !== undefined) { const { i, sai } = arrasto; arrasto = undefined; if (sai) modoArrumar(false); tiraNova(i); avisar('Cancelled.'); return true }
+  if (arrasto.novo !== undefined) { const { i, sai } = arrasto; arrasto = undefined; tiraNova(i); if (sai) modoArrumar(false); avisar('Cancelled.'); return true }
   ;[s.pecas[arrasto.i].x, s.pecas[arrasto.i].y] = arrasto.de
   arrasto = undefined
   avisar('Cancelled.')
@@ -1769,6 +1795,7 @@ function modoArrumar(liga: boolean, peca?: number) {
   $('arrumar').setAttribute('aria-pressed', String(arrumando))
   avisar(peca !== undefined ? 'Drag it or use the arrows/WASD, then Space to place.' : arrumando ? 'Drag anything, or select it and use the arrows/WASD. Space places, Enter is Done, Esc cancels.' : 'Back to work!')
   escolhe(peca)
+  if (!arrumando) refazLugares()
   if (!arrumando) for (const a of [...clientes, henridu]) if (a.rota.length) a.rota = rota([a.x, a.y], a.rota.at(-1)!, (a as { reto?: boolean }).reto) // móveis mudaram: refaz o caminho
 }
 /** Done com a peça comprada ainda vermelha (não cabe ali): não joga a compra fora, avisa e continua segurando. */
@@ -1819,7 +1846,7 @@ $('vender').addEventListener('click', () => {
   s.pecas.splice(i, 1)
   vivo.splice(i, 1)
   // quem guardava índice depois do vendido anda uma casa
-  for (const c of clientes) if (c.cadeira > i) c.cadeira--
+  for (const c of clientes) if (c.cadeira === i) c.cadeira = -1; else if (c.cadeira > i) c.cadeira--
   for (const c of clientes) if (c.balcao !== undefined && c.balcao > i) c.balcao--
   for (const c of clientes) if (c.banco !== undefined && c.banco > i) c.banco--
   for (const tarefa of [henridu.tarefa, ...limpezas]) {
@@ -1829,6 +1856,7 @@ $('vender').addEventListener('click', () => {
   for (const a of ajudantes) if (a.alvo?.tipo === 'mesa') { if (a.alvo.cadeira === i) a.alvo = undefined; else if (a.alvo.cadeira > i) a.alvo.cadeira-- }
   for (const a of ajudantes) a.estoque = undefined, a.lembra = undefined // índices mudaram: o fornecedor escolhe de novo
   for (const a of ajudantes) if (a.preparo !== undefined) { if (a.preparo === i) a.preparo = undefined; else if (a.preparo > i) a.preparo-- }
+  refazLugares()
   escolhe(undefined)
 })
 document.addEventListener('pointerdown', tocarMusica, { once: true })
