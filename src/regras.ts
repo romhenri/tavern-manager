@@ -218,8 +218,12 @@ export const experiencia = (sujeira: number) => Math.max(0.25, 1 - 0.25 * sujeir
 
 /** Uma cadeira disponível ao fim da refeição dá um único bônus, antes do multiplicador VIP. */
 export const BONUS_CADEIRA = 1
-/** Grupos de 2 a 4 anões: do dia GRUPOS_DESDE, parte das chegadas. Só sentam juntos e, juntos, dão gorjeta maior. */
+/** Grupos de anões: do dia GRUPOS_DESDE (só duplas; até 3 e até 4 nos dias seguintes), parte das chegadas. Só sentam juntos e, juntos, dão gorjeta maior. */
 export const GRUPOS_DESDE = 12
+export const GRUPOS_3_DESDE = 14
+export const GRUPOS_4_DESDE = 16
+/** Maior grupo que pode chegar no dia; o menor é sempre 2. */
+export const maxGrupo = (dia: number) => dia >= GRUPOS_4_DESDE ? 4 : dia >= GRUPOS_3_DESDE ? 3 : 2
 export const CHANCE_GRUPO = 0.3
 export const BONUS_GRUPO = 1.5
 export function gorjeta(o: { dia: number; preco: number; fama: number; sujeira: number; cadeiraLivre: boolean; espera: number; publicoMisturado?: boolean; vip: boolean; grupo?: boolean }) {
@@ -256,12 +260,12 @@ export const nomeCurto = (nome: string, max = 14) => {
 /** Card trancado: curto para caber numa linha sem perder o número do dia. */
 export const travaDia = (dia: number) => `From day ${dia}`
 
-/** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, nunca números. */
-export const NOVIDADES = ['areas', 'grupos', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'cozinheiro', 'palcos', 'estoque', 'forasteiros'] as const
+/** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'cozinheiro', 'palcos', 'estoque', 'forasteiros'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
-    areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
+    areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
     decor: DECOR_DESDE, cozinheiro: FORNALHA_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)

@@ -115,7 +115,7 @@ const DIAS: Record<string, string> = {
     </div>
     <h2 class="painel-titulo">Groups</h2>
     <div class="ciclo">
-      <div><em class="grupo">${comuns.slice(0, 3).map((a) => anao(a.id)).join('')}</em><span>They arrive together</span><p>They come in side by side and wait next to each other.</p></div><i>→</i>
+      <div><em class="grupo">${comuns.slice(0, 2).map((a) => anao(a.id)).join('')}</em><span>They arrive in pairs</span><p>For now, groups are always 2 guests. They come in side by side and wait next to each other.</p></div><i>→</i>
       <div><em class="grupo">${svg(CADEIRA_G, 32)}${svg(MESA_G, 32)}${svg(MESA_G, 32)}${svg(CADEIRA_G, 32)}</em><span>One table for all</span><p>They only sit together. Tables placed side by side count as one. Until there is room, they wait.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Bigger tips</span><p>Seated together, every one of them tips more.</p></div>
     </div>
@@ -145,6 +145,11 @@ const DIAS: Record<string, string> = {
       <div>${svg(PEGADAS_G, 40)}<span>It snows</span><p>Some days now bring snow, and few guests leave home in the cold.</p></div><i>→</i>
       <div>${svg(LAREIRA_G, 40)}<span>Build a Fireplace</span><p>Find it in the Shop's Furniture tab. One is enough to keep the tavern warm.</p></div><i>→</i>
       <div>${feliz('hidromel')}<span>Warm and full</span><p>With a fireplace, guests keep coming on snowy days as usual.</p></div>
+    </div>
+    <h2 class="painel-titulo">Groups of up to 3</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${comuns.slice(0, 3).map((a) => anao(a.id)).join('')}</em><span>Bigger groups</span><p>Groups can now be 2 or 3 guests.</p></div><i>→</i>
+      <div><em class="grupo">${svg(CADEIRA_G, 32)}${svg(MESA_G, 32)}${svg(MESA_G, 32)}${svg(CADEIRA_G, 32)}</em><span>Make room</span><p>A group of 3 needs 3 free chairs at the same table, or at tables placed side by side.</p></div>
     </div>`,
   [DECOR_DESDE]: `<h2 class="painel-titulo">A prettier tavern</h2>
     <div class="ciclo">
@@ -173,7 +178,12 @@ const DIAS: Record<string, string> = {
       <div>${svg(FORNALHA_G, 40)}<span>Fancy orders</span><p>Drinks and furnace dishes can't be bought ready, so the supplier orders them from the cook, then carries them to a counter.</p></div><i>→</i>
       <div>${svg(icone('B'), 40)}<span>Never empty</span><p>A counter that empties while the supplier works gets the same dish again. One that was already empty stays empty.</p></div>
     </div>
-    <p class="nota">Restocks are paid from your gold, so keep some coins in the till.</p>`,
+    <p class="nota">Restocks are paid from your gold, so keep some coins in the till.</p>
+    <h2 class="painel-titulo">Groups of up to 4</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${comuns.slice(0, 4).map((a) => anao(a.id)).join('')}</em><span>Bigger groups</span><p>Groups can now be 2, 3 or 4 guests.</p></div><i>→</i>
+      <div><em class="grupo">${svg(CADEIRA_G, 32)}${svg(MESA_G, 32)}${svg(MESA_G, 32)}${svg(CADEIRA_G, 32)}</em><span>Make room</span><p>A group of 4 needs 4 free chairs together. Join tables side by side to fit them all.</p></div>
+    </div>`,
 }
 
 document.querySelector<HTMLElement>('#guia')!.innerHTML = `

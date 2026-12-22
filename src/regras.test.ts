@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, enfileira, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -229,9 +229,9 @@ test('nomes e travas cabem numa linha: nome longo vira primeiro nome e inicial, 
 test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica vazio', () => {
   expect(novidades(10, 20)).toEqual(['areas'])
   expect(novidades(12, 20)).toEqual(['grupos', 'banco'])
-  expect(novidades(14, 20)).toEqual(['equipe', 'neve', 'lareira'])
+  expect(novidades(14, 20)).toEqual(['grupos3', 'equipe', 'neve', 'lareira'])
   expect(novidades(15, 20)).toEqual(['decor', 'cozinheiro'])
-  expect(novidades(16, 20)).toEqual(['palcos', 'estoque'])
+  expect(novidades(16, 20)).toEqual(['grupos4', 'palcos', 'estoque'])
   expect(novidades(20, 20)).toEqual(['forasteiros'])
   expect(novidades(11, 20)).toEqual([])
 })
@@ -283,6 +283,10 @@ test('ajudante só fica em chão liberado: corpo inteiro fora das áreas trancad
   expect(corpoLivre(364, 60, abertas)).toBe(false) // pé no aberto, mas o corpo entra na trancada
   expect(corpoLivre(100, 60, abertas)).toBe(true) // rua
   expect(corpoLivre(400, 60, [...abertas, 2])).toBe(true) // depois de comprar a área
+})
+
+test('grupos crescem: só duplas no dia 12, até 3 no 14, até 4 no 16', () => {
+  expect([12, 13, 14, 15, 16, 30].map(maxGrupo)).toEqual([2, 2, 3, 3, 4, 4])
 })
 
 test('destino em área trancada ou na parede vira o ponto liberado mais perto', () => {
