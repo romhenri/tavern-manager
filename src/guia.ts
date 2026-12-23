@@ -183,7 +183,7 @@ const DIAS: Record<string, string> = {
       <div>${anao('scarlett')}<span>Hire a performer</span><p>Click a stage to pick who goes on it. Better performers cost more each day.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>One more round!</span><p>A fun show makes guests order again before leaving, and every round leaves a bigger tip.</p></div>
     </div>
-    <p class="nota">A famous singer on your stage won't come in as a guest that day.</p>
+    <p class="nota">A famous singer on your stage won't come in as a guest that day. Guests who eat during a good show in the hall also rate their visit higher.</p>
     <h2 class="painel-titulo">The supplier</h2>
     <div class="ciclo">
       <div>${svg(BALCAO_G, 40)}<span>Running low</span><p>The Staff panel's Supply tab opens today. The supplier watches the counters and restocks them before they run out.</p></div><i>→</i>
