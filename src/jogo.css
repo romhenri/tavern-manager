@@ -309,7 +309,14 @@
 .menu nav { display: grid; gap: .5em; width: 21em; }
 .menu nav > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; }
 .menu nav .btn { padding: .3em .6em; font-size: 1.1em; }
+.menu nav > .par { grid-template-columns: 1fr 1fr; }
 .menu nav > div .btn { display: flex; align-items: center; justify-content: center; gap: .4em; }
+/* lista de slots: número, taverna e, à direita, apagar */
+.menu nav > .save { grid-template-columns: 1fr auto; }
+.menu nav > .save .btn { justify-content: flex-start; text-align: left; }
+.menu nav > .save .vazio { grid-column: 1 / -1; color: var(--muted); }
+.menu .save span { min-width: 0; overflow-wrap: anywhere; }
+.menu .qual { color: var(--gold); overflow-wrap: anywhere; }
 .menu nav > div svg { width: 1.3em; height: 1.3em; }
 .menu nav .continua { display: grid; grid-template-columns: 1fr; gap: .2em; padding: .2em .15em .15em; } /* só um fio dourado em volta dos números */
 .menu .continua small { padding: .15em .6em; font-size: .85em; overflow-wrap: anywhere; color: var(--gold); text-shadow: none; background: #1b1410; border: 2px solid #8a5a2c; }

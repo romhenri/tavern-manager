@@ -105,6 +105,8 @@ Everything works with the mouse. On a phone, turn it sideways and drag to move t
 
 The game saves in your browser at the end of each day. Leave mid-day and that day starts over.
 
+There are 3 save slots.
+
 ## Run it locally
 
 You need Node.js 22.12 or newer.

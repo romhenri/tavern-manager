@@ -32,7 +32,21 @@ const LARGO = MW + 528, ESQ = 256, TOTAL = ESQ + LARGO // cenário dos lados: 33
 
 // ---------------------------------------------------------------- estado salvo
 type Peca = { tipo: Tipo; k?: string; x: number; y: number; espelho?: boolean; pago?: number; quebrado?: boolean } // quebrado: numa briga, sem uso até consertar // k: chave do prop, só decoração
-const CHAVE = 'tavern-manager-5' // -5: rua à esquerda, taverna deslocada 160 px
+const BASE = 'tavern-manager-5' // -5: rua à esquerda, taverna deslocada 160 px
+const SAVES = [1, 2, 3], chaveDo = (n: number) => (n === 1 ? BASE : `${BASE}-slot${n}`) // o slot 1 é o save de antes dos slots
+const SLOT = 'tavern-manager-slot', PULA_MENU = 'tavern-manager-pula-menu' // o último slot jogado; e a marca de quem recarregou a página para entrar direto num slot
+/** O save guardado numa chave, se houver: ele só existe a partir do fim do dia 1. */
+function lerSave(chave: string): Partial<typeof s> | undefined {
+  try { const v = JSON.parse(localStorage.getItem(chave) ?? 'null'); return v?.dia > 1 ? v : undefined } catch { return }
+}
+let slotAtual = 1, pula = false
+try {
+  pula = !!sessionStorage.getItem(PULA_MENU)
+  sessionStorage.removeItem(PULA_MENU)
+  slotAtual = SAVES.find((n) => n === Number(localStorage.getItem(SLOT))) ?? 1
+} catch { /* modo privado: começa do zero, com o menu */ }
+if (!pula && !lerSave(chaveDo(slotAtual))) slotAtual = SAVES.find((n) => lerSave(chaveDo(n))) ?? slotAtual // o último jogado não passou do dia 1 ou foi apagado: o menu oferece outro
+const CHAVE = chaveDo(slotAtual)
 /** Taverna nova: uma mesa com duas cadeiras e um balcão já com cerveja. */
 const INICIO: Peca[] = [
   { tipo: 'balcao', x: 272, y: 60, pago: 25 },
@@ -67,6 +81,11 @@ if (!novo) {
 }
 /** Salva só no fim do dia: recarregar no meio do dia recomeça o dia do zero, com o que se tinha ao abrir. */
 const salvar = (estado = s) => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)) } catch { /* modo privado */ } }
+/** O que há num slot: a taverna de agora (mesmo no dia 1, que ainda não tem save) ou a guardada. */
+const noSlot = (n: number) => (n === slotAtual && (!novo || jogando) ? s : lerSave(chaveDo(n)))
+function apagaTaverna(n: number) {
+  try { localStorage.removeItem(chaveDo(n)) } catch { /* modo privado: não havia nada salvo */ }
+}
 /** Dia, ouro e nome de um save, em uma linha. É texto do jogador: vai sempre por textContent. */
 const resumoDoSave = (v: Partial<typeof s>) => `Day ${v.dia} · ${v.ouro}g${v.titulo ? ` · ${v.titulo}` : ''}`
 /** Som e música são preferência, não progresso: salvam na hora, numa chave própria. */
@@ -942,7 +961,7 @@ function config(confirmar = false) {
     ${confirmar
       ? `<p class="vermelho">Delete this tavern forever? This cannot be undone.</p>
         <div class="linha"><button class="btn" data-a="nao">Keep it</button><button class="btn" data-a="apaga">Yes, delete</button></div>`
-      : '<div class="linha"><button class="btn perigo" data-a="pergunta">Clear save data</button></div>'}`, {
+      : `<div class="linha"><button class="btn perigo" data-a="pergunta">Delete this tavern</button></div>`}`, {
     menu: () => {
       modal.hidden = true
       mostraMenu(true)
@@ -962,7 +981,7 @@ function config(confirmar = false) {
     pergunta: () => config(true),
     nao: () => config(),
     apaga: () => {
-      try { localStorage.removeItem(CHAVE) } catch { /* modo privado: não havia nada salvo */ }
+      apagaTaverna(slotAtual)
       location.reload()
     },
   })
@@ -4592,32 +4611,52 @@ controles.forEach((b) => b.addEventListener('click', () => {
 marca()
 // ---------------------------------------------------------------- menu principal: aparece ao abrir a página, com a taverna parada atrás
 const menu = $('menu')
-const PULA_MENU = 'tavern-manager-pula-menu' // New game por cima de um save: recarrega e cai direto no jogo
 let jogando = false // já saiu do menu uma vez: dá para continuar mesmo no dia 1, que ainda não tem save
 const fotoDe = (v: Partial<typeof s>, noite = false) => { const f = v.foto?.[noite ? 1 : 0]; return f?.startsWith('data:image/') ? f : '' } // save de antes das fotos: vazio até fechar um dia
-function menuPrincipal(confirmar = false) {
-  const temJogo = !novo || jogando, fundoDoMenu = fotoDe(s, horaReal(new Date().getHours()) >= ACENDE)
+/** Entra no slot `n`. O de agora só fecha o menu; outro recarrega a página, porque o jogo inteiro é montado a partir do save. */
+function abreTaverna(n: number) {
+  if (n === slotAtual) return mostraMenu(false)
+  try { localStorage.setItem(SLOT, String(n)), sessionStorage.setItem(PULA_MENU, '1') } catch { /* modo privado: não há slots */ }
+  location.reload()
+}
+/** Telas do menu: a inicial, a lista de slots, o começo de uma taverna no slot `n` e a confirmação de apagar a do slot `n`. */
+function menuPrincipal(tela: 'inicio' | 'slots' | 'novo' | 'apagar' = 'inicio', n = slotAtual) {
+  const fundoDoMenu = fotoDe(s, horaReal(new Date().getHours()) >= ACENDE), livre = SAVES.find((k) => !noSlot(k)), temJogo = !!noSlot(slotAtual)
   menu.style.setProperty('--foto', fundoDoMenu ? `url("${fundoDoMenu}")` : 'none') // sem foto, aparece a taverna parada atrás
+  const aviso = !jogando ? '' : `<p>${novo && s.dia === 1 ? 'Day 1 is not saved yet: leaving now loses this tavern.' : `Day ${s.dia} is not over: if you leave now, it starts over when you come back.`}</p>`
+  const telas = {
+    inicio: () => `${temJogo ? '<button class="btn btn-gold continua" data-m="joga">Continue<small data-slot="' + slotAtual + '"></small></button><div class="par"><button class="btn" data-m="novo">New game</button><button class="btn" data-m="lista">Load game</button></div>' : '<button class="btn btn-gold" data-m="novo">New game</button>'}
+      <div><button class="btn" data-m="recordes">${svg(ICONE_TROFEU, 16)}Records</button><button class="btn" data-m="config">${svg(ICONE_CONFIG, 16)}Settings</button><a class="btn" href="/guide" target="_blank" rel="noopener">${svg(ICONE_LIVRO, 16)}Guide</a></div>`,
+    slots: () => `${aviso}${livre ? '' : '<p>All 3 slots are full. Delete a tavern to start a new one.</p>'}
+      ${SAVES.map((k) => `<div class="save">${noSlot(k)
+        ? `<button class="btn${k === slotAtual ? ' btn-gold' : ''}" data-m="slot-${k}"><b>${k}</b><span data-slot="${k}"></span></button><button class="btn perigo" data-m="apagar-${k}" aria-label="Delete the tavern in slot ${k}" title="Delete">✕</button>`
+        : `<button class="btn vazio" data-m="novo-${k}"><b>${k}</b><span>Empty · New game</span></button>`}</div>`).join('')}
+      <button class="btn" data-m="volta">Back</button>`,
+    novo: () => `${aviso}<button class="btn btn-gold" data-m="normal">New game</button>
+      <button class="btn" data-m="volta">Back</button>`,
+    apagar: () => `<p>Delete this tavern?</p><p class="qual" data-slot="${n}"></p><p>This cannot be undone.</p>
+      <button class="btn" data-m="volta">Keep it</button><button class="btn perigo" data-m="apaga">Yes, delete it</button>`,
+  }
   menu.innerHTML = `<h1><span class="caneca" aria-hidden="true">${svg(COPO_VAZIO, 64)}${svg(icone('B'), 64)}</span><span>Tavern<br><b>Manager</b></span></h1>
-    <nav aria-label="Main menu">${confirmar
-      ? `<p>Start over? Your tavern on day ${s.dia} will be deleted forever.</p>
-        <button class="btn" data-m="volta">Keep it</button><button class="btn perigo" data-m="apaga">Yes, start over</button>`
-      : `${temJogo ? '<button class="btn btn-gold continua" data-m="joga">Continue<small></small></button>' : ''}
-        <button class="btn ${temJogo ? '' : 'btn-gold'}" data-m="${temJogo ? 'pergunta' : 'joga'}">New game</button>
-        <div><button class="btn" data-m="recordes">${svg(ICONE_TROFEU, 16)}Records</button><button class="btn" data-m="config">${svg(ICONE_CONFIG, 16)}Settings</button><a class="btn" href="/guide" target="_blank" rel="noopener">${svg(ICONE_LIVRO, 16)}Guide</a></div>`}</nav>`
-  if (temJogo && !confirmar) menu.querySelector('small')!.textContent = resumoDoSave(s)
-  const acoes: Record<string, () => void> = {
+    <nav aria-label="Main menu">${telas[tela]()}</nav>`
+  menu.querySelectorAll<HTMLElement>('[data-slot]').forEach((e) => (e.textContent = resumoDoSave(noSlot(Number(e.dataset.slot))!)))
+  const acoes: Record<string, (k: number) => void> = {
     joga: () => mostraMenu(false),
-    pergunta: () => menuPrincipal(true),
-    volta: () => menuPrincipal(),
+    lista: () => menuPrincipal('slots'),
+    novo: (k) => { const alvo = k || livre; !alvo ? menuPrincipal('slots') : jogando ? menuPrincipal('novo', alvo) : abreTaverna(alvo) },
+    slot: (k) => abreTaverna(k),
+    normal: () => abreTaverna(n),
+    apagar: (k) => menuPrincipal('apagar', k),
+    volta: () => menuPrincipal(tela === 'apagar' ? 'slots' : 'inicio'),
     apaga: () => {
-      try { localStorage.removeItem(CHAVE), sessionStorage.setItem(PULA_MENU, '1') } catch { /* modo privado: não havia nada salvo */ }
-      location.reload()
+      apagaTaverna(n)
+      if (n === slotAtual) location.reload()
+      else menuPrincipal('slots')
     },
     recordes: painelRecordes,
     config: () => config(),
   }
-  menu.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.m!]()))
+  menu.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.addEventListener('click', () => { const [a, k] = b.dataset.m!.split('-'); acoes[a](Number(k)) }))
   menu.querySelector<HTMLElement>('nav .btn')!.focus()
 }
 function mostraMenu(liga: boolean) {
@@ -4629,6 +4668,7 @@ function mostraMenu(liga: boolean) {
   ultimaDica = performance.now() // a mensagem de boas-vindas fica um pouco
   avisar(!novo || jogando ? 'Welcome back!' : 'Day 1: sit back and watch. Your first guest is coming!')
   jogando = true
+  try { localStorage.setItem(SLOT, String(slotAtual)) } catch { /* modo privado */ }
 }
 addEventListener('keydown', (e) => { // os atalhos do jogo só valem depois do menu
   if (menu.hidden) return
@@ -4660,8 +4700,6 @@ function painelRecordes() {
     <ul class="conquistas">${CONQUISTAS.map((c) => `<li class="${tem(c.id) ? 'ganha' : ''}">${svg(tem(c.id) ? ESTRELA : ESTRELA_APAGADA, 24)}<span><b>${c.nome}</b><small class="muted">${c.desc}</small></span></li>`).join('')}</ul>`)
 }
 if (!novo) atualizaRecordes(s.dia) // taverna de antes dos recordes: conta o que ela já fez
-let pula = false
-try { pula = !!sessionStorage.getItem(PULA_MENU), sessionStorage.removeItem(PULA_MENU) } catch { /* modo privado */ }
 mostraMenu(!pula)
 tocarMusica() // onde o navegador deixa, já toca; senão espera o primeiro clique ou tecla
 // trapaças de teste: segurar O e P e apertar = (mais um dia), M (+10000 de ouro) ou E (equipe de graça, todas as abas)
