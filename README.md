@@ -67,6 +67,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 7 | The street stall |
 | 8 | Famous guests (VIPs) and the finances report |
 | 10 | New areas, a wider camera and zoom |
+| 11 | The rug, to keep mud out on rainy days |
 | 12 | Groups and the drinking bench |
 | 13 | The alchemy table |
 | 14 | Your first helper (cleaning), snow and the fireplace |

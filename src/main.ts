@@ -13,7 +13,7 @@ import {
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
-  BONUS_CADEIRA, CHUVA_DESDE, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
+  BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
   BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
 
@@ -786,7 +786,7 @@ const ITENS_ABA: Record<'moveis' | 'oficina', ItemMovel[]> = {
   oficina: [{ id: 'balcao', nome: 'Counter', peca: { tipo: 'balcao', x: 0, y: 0 } }, { id: 'triplo', nome: 'Triple counter', peca: { tipo: 'balcao', k: 'triplo', x: 0, y: 0 } }, { id: 'alquimia', nome: 'Alchemy table', peca: { tipo: 'alquimia', x: 0, y: 0 } }, { id: 'fornalha', nome: 'Furnace', peca: { tipo: 'fornalha', x: 0, y: 0 } }],
 }
 /** Dia em que cada item abre; quem não está aqui vende desde o começo. */
-const ABRE: Record<string, number | undefined> = { alquimia: ALQUIMIA_DESDE, fornalha: FORNALHA_DESDE, lareira: NEVE_DESDE, banco: BANCO_DESDE, apostas: APOSTAS_DESDE, tapete: CHUVA_DESDE, triplo: TRIPLO_DESDE }
+const ABRE: Record<string, number | undefined> = { alquimia: ALQUIMIA_DESDE, fornalha: FORNALHA_DESDE, lareira: NEVE_DESDE, banco: BANCO_DESDE, apostas: APOSTAS_DESDE, tapete: TAPETE_DESDE, triplo: TRIPLO_DESDE }
 /** Itens da aba com preço de agora (o bar tem preço fixo, mais barato que a mesa). */
 const itensDa = (aba: 'moveis' | 'oficina') => ITENS_ABA[aba].map((it) => {
   const abre = ABRE[it.id], trava = abre && s.dia < abre ? travaDia(abre) : undefined // trancado aparece, mas não compra
@@ -1986,7 +1986,8 @@ function resumo() {
       if (s.dia === MAIS_PLOTS_DESDE) dica('maisPlots', 'More farm plots for sale: a row above, a row below and two new columns to the right. Click a price to buy one. Zoom out once more to see the whole map.', MAIS_PLOTS_DESDE)
       if (s.dia === ESTRADA_DESDE) dica('estrada', 'New: build a road at the far right, past the farm. The show crowd will come and go by it.', ESTRADA_DESDE)
       if (s.dia === APOSTAS_DESDE) dica('apostas', 'New: the Gambling table (Shop, Furniture)! Drinkers play while they drink and the house takes a cut. Watch out for fights.', APOSTAS_DESDE)
-      if (s.dia === CHUVA_DESDE) dica('chuva', 'Rain can bring muddy footprints. Click each one and Henridu will clean it, or put a Rug (Shop, Furniture) at the door to keep the mud out.', CHUVA_DESDE)
+      if (s.dia === CHUVA_DESDE) dica('chuva', 'Rain can bring muddy footprints. Click each one and Henridu will clean it.', CHUVA_DESDE)
+      if (s.dia === TAPETE_DESDE) dica('tapete', 'New: the Rug (Shop, Furniture). Put it at the door to keep the mud out on rainy days.', TAPETE_DESDE)
       if (especialHoje()) avisar(`A stall is on the street selling ${especialHoje()!.nome}, a special famous guests love!`)
       if (s.dia === FESTAS_DESDE) dica('festas', 'New: the Parties button at the right. Christmas is tomorrow! Save gold and have the food ready: its decor is sold on the day and lasts only that day.', FESTAS_DESDE)
       const hojeE = feriado(s.dia)

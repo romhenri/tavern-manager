@@ -64,8 +64,7 @@ const DIAS: Record<string, string> = {
     <div class="ilustrada">
       <div class="quadro">${svg(PEGADAS_G, 64)}<span class="cursor">${svg(CURSOR_G, 24)}</span></div>
       <div><p><span class="icone-chuva" aria-hidden="true">☂</span> Rain can bring muddy footprints into the tavern.</p><p><b>Click each footprint</b> and Henridu will clean it.</p><p class="fama">${bravo('licor')} <span>Dirt lowers the experience</span></p></div>
-    </div>
-    <p class="nota">${svg(TAPETE_G, 28)} A <b>Rug</b> (Shop, Furniture) cleans the feet of everyone who steps on it. Put it right at the door and no mud gets in.</p>`,
+    </div>`,
   [BARRACA_DESDE]: `<h2 class="painel-titulo">Street stall specials</h2>
     <div class="ciclo">
       <div>${svg(barraca, 40)}<span>Street stall</span><p>Some days it shows up on the street.</p></div><i>→</i>
@@ -102,6 +101,8 @@ const DIAS: Record<string, string> = {
       <div>${svg(ESTRELA, 40)}<span>Lower rating</span><p>A guest who waits too long and leaves hungry rates the visit badly. Those who turn back at once don't rate it.</p></div>
     </div>
     <p class="nota">Keep dishes on the counters and seats free so the line stays short.</p>
+    <h2 class="painel-titulo">The rug</h2>
+    <p class="nota">${svg(TAPETE_G, 28)} A <b>Rug</b> (Shop, Furniture) cleans the feet of everyone who steps on it. Put it right at the door and no mud gets in on rainy days.</p>
     <h2 class="painel-titulo">Tip thieves</h2>
     <div class="ciclo">
       <div>${svg(PEPITA, 40)}<span>A tip left on the table</span><p>Waiting for Henridu to collect it.</p></div><i>→</i>
