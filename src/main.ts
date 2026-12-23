@@ -12,7 +12,7 @@ import {
   FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, renovaEncomendas, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
-  FAMA_MINIMA, perdaFama, BRIGA_TEMPO, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
+  FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
   BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
@@ -639,7 +639,7 @@ cena.innerHTML = `
       <div class="painel cena-recursos">
         <span data-rotulo="Popularity" aria-label="Popularity">${svg(arteTaverna.estatuaAzul, 16)} <b id="fama"></b></span>
         <span data-rotulo="Served all-time" aria-label="Served all-time">${svg(icone('B'), 16)} <b id="servidos"></b></span>
-        <span data-rotulo="Average Exp (0-5)" aria-label="Average Exp">${svg(ESTRELA, 16)} <b id="exp"></b></span>
+        <span data-rotulo="Rating (0-5), mostly the last 7 days" aria-label="Rating">${svg(ESTRELA, 16)} <b id="exp"></b></span>
       </div>
       <div class="linha-ouro"><div class="painel cena-recursos"><span data-rotulo="Gold" aria-label="Gold">${svg(PEPITA, 16)} <b id="ouro"></b></span></div><button class="painel cena-recursos tabua" id="aberto"></button></div>
       <button class="btn inv-btn" id="inventario" aria-label="Inventory" title="Inventory">${svg(BAU_G, 24)}<b id="inv-n" hidden></b></button>
@@ -703,7 +703,7 @@ function hud() {
   $('astro').style.left = `${Math.min(1, relogio / DIA) * 100}%` // ponto cinza andando pela barra
   escreve('fama', `${famaAgora()}%`)
   escreve('servidos', String(s.servidos))
-  escreve('exp', s.exp.n ? (s.exp.soma / s.exp.n).toFixed(1) : '-')
+  escreve('exp', rating())
   const h = hora(relogio)
   const horas = relogio >= DIA ? 'Closed' : `${String(Math.floor(h)).padStart(2, '0')}:${Math.floor((h % 1) * 6)}0`
   $('ceu').dataset.hora = horas // a hora aparece ao passar o mouse na barra
@@ -928,7 +928,7 @@ function config(confirmar = false) {
     <h3>Your tavern</h3>
     <div class="config-placar">
       <span><b>${s.dia}</b>day</span><span><b>${s.ouro}g</b>gold</span><span><b>${s.recorde}g</b>best day</span>
-      <span><b>${s.exp.n ? (s.exp.soma / s.exp.n).toFixed(1) : '-'}</b>avg rating</span><span><b>${s.fama}%</b>popularity</span><span><b>${s.pecas.filter((p) => p.k !== 'vaga').length}</b>pieces</span>
+      <span><b>${rating()}</b>rating</span><span><b>${s.fama}%</b>popularity</span><span><b>${s.pecas.filter((p) => p.k !== 'vaga').length}</b>pieces</span>
     </div>
     <h3>Save</h3>
     <p class="muted small">Progress is saved when each day closes.</p>
@@ -1922,7 +1922,7 @@ function resumo() {
   const pago = Math.min(s.ouro, salarios()) // salário do dia
   s.ouro -= pago
   const dia = contaDoDia({ vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago })
-  s.historico = [...s.historico.filter((d) => d.dia !== s.dia), { dia: s.dia, vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago, lucro: dia.lucro, servidos: hoje.servidos, bravos: hoje.bravos, vips: hoje.vips, nota: hoje.avaliados ? Math.round(media * 10) / 10 : null, fama: famaAgora(), ...(s.dia >= TAXAS_DESDE && { taxas: taxasDeHoje() }) }] // vai para o save junto com o dia fechado
+  s.historico = [...s.historico.filter((d) => d.dia !== s.dia), { dia: s.dia, vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago, lucro: dia.lucro, servidos: hoje.servidos, bravos: hoje.bravos, vips: hoje.vips, nota: hoje.avaliados ? Math.round(media * 10) / 10 : null, avaliados: hoje.avaliados, fama: famaAgora(), ...(s.dia >= TAXAS_DESDE && { taxas: taxasDeHoje() }) }] // vai para o save junto com o dia fechado
   const conta = (v: number, cls = 'ouro') => `<b class="${cls}" data-n="${v}">0</b>`
   const cartao = (g: Grid, rotulo: string, valor: string) => `<div class="dia-cartao">${svg(g, 24)}<span>${rotulo}</span><b class="dia-valor">${valor}</b></div>`
   // o que destrava amanhã, cada um com o seu sprite
@@ -2263,6 +2263,8 @@ function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo'
 }
 /** Queria ficar sozinho, mas só achou lugar em mesa. */
 const contrariado = (c: Cliente) => !!c.sozinho && c.cadeira >= 0 && mesaDa(c.cadeira) >= 0 && !ehBar(mesaDa(c.cadeira))
+/** A nota da taverna no HUD: ver notaDaTaverna. */
+const rating = () => notaDaTaverna(s.exp, s.historico, s.dia, { soma: hoje.exp, n: hoje.avaliados })?.toFixed(1) ?? '-'
 /** Ao ir embora, a experiência do anão entra na média geral (que nunca zera), menos com `avalia` falso. */
 function sair(c: Cliente, servido = false, avalia = true) {
   if (c.quem.raca === 'goblin' && Math.random() < CHANCE_ROUBO) { // goblin freguês: às vezes leva uma gorjeta de outra mesa na saída

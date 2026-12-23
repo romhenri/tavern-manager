@@ -647,7 +647,16 @@ export function pisavel([x, y]: [number, number], areas: number[]): [number, num
 }
 
 /** Um dia fechado, guardado no save para o painel de finanças. */
-export type DiaFechado = { dia: number; vendas: number; gorjetas: number; custos: number; salarios: number; lucro: number; servidos: number; bravos: number; vips: number; nota: number | null; fama: number; taxas?: Record<Margem, { margem: number; n: number; g: number }> }
+export type DiaFechado = { dia: number; vendas: number; gorjetas: number; custos: number; salarios: number; lucro: number; servidos: number; bravos: number; vips: number; nota: number | null; avaliados?: number; fama: number; taxas?: Record<Margem, { margem: number; n: number; g: number }> }
+/** A nota da taverna: PESO_RECENTE é a média das visitas dos últimos 7 dias (hoje incluso), o resto a de todas. Save antigo não tem `avaliados`: vale quem foi servido. */
+export const PESO_RECENTE = 0.6
+export function notaDaTaverna(todas: { soma: number; n: number }, h: DiaFechado[], dia: number, hoje: { soma: number; n: number }): number | undefined {
+  if (!todas.n) return
+  let { soma, n } = hoje
+  for (const d of h) if (d.dia > dia - 7 && d.dia < dia && d.nota !== null) { const k = d.avaliados ?? d.servidos; soma += d.nota * k; n += k }
+  const geral = todas.soma / todas.n
+  return n ? PESO_RECENTE * (soma / n) + (1 - PESO_RECENTE) * geral : geral
+}
 /** Margens (dia 29, aba Taxes): o lucro (em %) que se soma ao preço normal de comida, bebida e entretenimento (quartos, apostas e moedas do palco). Nunca abaixo do normal. */
 export const TAXAS_DESDE = 29
 export const MARGEM = { min: 0, max: 100, passo: 10 }
