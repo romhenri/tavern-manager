@@ -14,7 +14,7 @@ import {
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
-  BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
+  BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
@@ -4247,7 +4247,17 @@ function alcanceDoBraseiro() {
   ctx.stroke()
   for (const c of s.pecas) if (c.tipo === 'cadeira' && aquecido(c, [p])) rect('#ff8a2a', c.x - 2, c.y - 20, 4, 4)
 }
-/** Mesa sendo movida ou colocada: linha tracejada até as mesas na mesma coluna ou na mesma fileira. Só mostra, não puxa a peça. */
+/** Vão entre duas mesas (posições em px) num eixo, com o tamanho em tiles. `q`: onde a régua fica no outro eixo. */
+function regua(eixo: 'x' | 'y', a: number, b: number, q: number, cor: string) {
+  const vao = Math.abs(a - b) - 16, de = Math.min(a, b) + (eixo === 'x' ? 8 : 0) // a posição é o pé da mesa: meio na largura, embaixo na altura
+  if (vao < 4) return // encostadas
+  const r = (d: number, l: number, w: number, h: number) => (eixo === 'x' ? rect(cor, de + d, q + l, w, h) : rect(cor, q + l, de + d, h, w))
+  r(0, 0, vao, 1), r(0, -2, 1, 5), r(vao - 1, -2, 1, 5)
+  const n = `${+(vao / 16).toFixed(2)}`
+  if (eixo === 'x') texto(n, de + vao / 2, q - 3, cor)
+  else texto(n, q + 8, de + vao / 2 + 3, cor)
+}
+/** Mesa sendo movida ou colocada, tudo a 50%: linha tracejada até as mesas na mesma coluna ou fileira, o vão até as vizinhas e, em dourado, onde ela repetiria o vão que as outras já têm (verde quando está lá). Só mostra, não puxa a peça. */
 function guiasDeMesa() {
   const i = arrasto?.i
   if (i === undefined || s.pecas[i].tipo !== 'mesa') return
@@ -4255,12 +4265,25 @@ function guiasDeMesa() {
   const coluna = outras.filter((j) => s.pecas[j].x === p.x).map((j) => caixaDe(j)), fileira = outras.filter((j) => s.pecas[j].y === p.y).map((j) => caixaDe(j))
   const mx = Math.round((x0 + x1) / 2), my = Math.round((y0 + y1) / 2)
   ctx.save()
+  ctx.globalAlpha = 0.5
   ctx.strokeStyle = '#5ce6e6'
   ctx.setLineDash([4, 2])
   ctx.beginPath()
   if (coluna.length) ctx.moveTo(mx + 0.5, Math.min(y0, ...coluna.map((c) => c[1])) - 6), ctx.lineTo(mx + 0.5, Math.max(y1, ...coluna.map((c) => c[3])) + 6)
   if (fileira.length) ctx.moveTo(Math.min(x0, ...fileira.map((c) => c[0])) - 6, my + 0.5), ctx.lineTo(Math.max(x1, ...fileira.map((c) => c[2])) + 6, my + 0.5)
   ctx.stroke()
+  for (const [eixo, q, antes, depois] of [['x', 'y', -18, 5], ['y', 'x', -14, 12]] as const) { // antes e depois: de que lado da mesa vai cada régua
+    const linha = outras.map((j) => s.pecas[j]).filter((o) => Math.abs(o[q] - p[q]) <= 8)
+    for (const { vizinho, igual } of espacos(p[eixo], linha.map((o) => o[eixo]))) {
+      const base = linha.find((o) => o[eixo] === vizinho)![q], certo = igual?.alvo === p[eixo], cor = certo ? '#6cdc4a' : '#ffd23b'
+      regua(eixo, vizinho, p[eixo], base + depois, certo ? cor : '#5ce6e6')
+      if (!igual) continue
+      const la: Ponto = eixo === 'x' ? [igual.alvo, base] : [base, igual.alvo]
+      if (!certo && !cabe(i, la)) continue
+      regua(eixo, ...igual.par, base + antes, cor)
+      if (!certo) regua(eixo, vizinho, igual.alvo, base + antes, cor), desenha(gradeDe(p), ...la)
+    }
+  }
   ctx.restore()
 }
 /** A caixa (com folga) aparece na câmera agora? */

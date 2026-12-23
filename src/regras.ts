@@ -781,6 +781,18 @@ export const PUBLICO_DESDE = 5
 /** Quem bebe álcool e quem não bebe: bebida sem álcool conta como comida. */
 export type Publico = 'alcool' | 'food'
 export const publicoDaReceita = (r: Receita): Publico => r.alcool ? 'alcool' : 'food'
+/** Guia ao pôr uma mesa, num eixo (posições em px): o vizinho de cada lado até ALCANCE_GUIA tiles e, se dali para trás já há um vão entre duas mesas, onde a nova repete esse vão. Mesas encostadas contam como uma só. */
+export const ALCANCE_GUIA = 10
+export function espacos(eu: number, outras: number[]): { vizinho: number; igual?: { par: [number, number]; alvo: number } }[] {
+  const max = (ALCANCE_GUIA + 1) * 16 // a mesa ocupa 1 tile
+  return [-1, 1].flatMap((lado) => {
+    const fila = [...new Set(outras)].filter((o) => (o - eu) * lado > 0).sort((a, b) => (a - b) * lado)
+    if (!fila.length || Math.abs(fila[0] - eu) > max) return []
+    const par = fila.slice(1).map((o, k): [number, number] => [fila[k], o]).find(([a, b]) => Math.abs(b - a) > 20)
+    const vao = par ? Math.abs(par[1] - par[0]) : Infinity
+    return [{ vizinho: fila[0], igual: par && vao <= max ? { par, alvo: fila[0] - vao * lado } : undefined }]
+  })
+}
 export function mesasConectadas(mesas: { id: number; x: number; y: number }[], inicio: number): number[] {
   const grupo = new Set([inicio]), fila = [inicio]
   while (fila.length) {
