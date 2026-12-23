@@ -307,7 +307,7 @@
 @keyframes enche { 0%, 8% { clip-path: inset(82% 0 0 0); } 45%, 90% { clip-path: inset(0); } 100% { clip-path: inset(82% 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .menu .caneca svg + svg { animation: none; } }
 .menu nav { display: grid; gap: .5em; width: 21em; }
-.menu nav > div { display: grid; grid-template-columns: 1fr; }
+.menu nav > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3em; }
 .menu nav .btn { padding: .3em .6em; font-size: 1.1em; }
 .menu nav > div .btn { display: flex; align-items: center; justify-content: center; gap: .4em; }
 .menu nav > div svg { width: 1.3em; height: 1.3em; }

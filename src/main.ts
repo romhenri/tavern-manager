@@ -920,6 +920,7 @@ function colocaEm(x: number, y: number) {
 function config(confirmar = false) {
   const tecla = (k: string, o: string) => `<span><kbd>${k}</kbd> ${o}</span>`
   abrir(`<h2 class="painel-titulo">Settings</h2>
+    ${menu.hidden ? '<div class="linha"><button class="btn" data-a="menu">Main menu</button></div>' : ''}
     <h3>Sound</h3>
     <div class="config-sons">
       <label>♪ Effects <input type="range" id="vol-efeitos" min="0" max="100" step="10" value="${s.mudo ? 0 : Math.round(s.volEfeitos * 100)}" style="--v: ${s.mudo ? 0 : Math.round(s.volEfeitos * 100)}%"><b id="vol-efeitos-n">${s.mudo ? 'off' : `${Math.round(s.volEfeitos * 100)}%`}</b></label>
@@ -941,6 +942,10 @@ function config(confirmar = false) {
       ? `<p class="vermelho">Delete this tavern forever? This cannot be undone.</p>
         <div class="linha"><button class="btn" data-a="nao">Keep it</button><button class="btn" data-a="apaga">Yes, delete</button></div>`
       : '<div class="linha"><button class="btn perigo" data-a="pergunta">Clear save data</button></div>'}`, {
+    menu: () => {
+      modal.hidden = true
+      mostraMenu(true)
+    },
     dicas: () => {
       s.semDicas = !s.semDicas
       salvarPrefs()
@@ -4297,7 +4302,7 @@ const pisca = (ms: number) => !velocidade || Math.floor(tempo / ms) % 2 === 1
 /** A conversa cresce com a casa cheia; o fogo se ouve com a câmera perto de uma lareira ou braseiro. */
 function somDeFundo() {
   const perto = s.pecas.filter((p) => p.tipo === 'lareira' || p.k === 'braseiro').map((p) => 1 - Math.hypot(p.x - cam.x - W / 2, p.y - cam.y - H / 2) / 260)
-  ambiente({ gente: fimDoDia ? 0 : Math.min(1, clientes.filter((c) => c.x > 160 && c.estado !== 'quarto').length / 35), chuva: s.chuva ? 1 : 0, fogo: Math.max(0, ...perto) })
+  ambiente({ gente: fimDoDia || !menu.hidden ? 0 : Math.min(1, clientes.filter((c) => c.x > 160 && c.estado !== 'quarto').length / 35), chuva: s.chuva ? 1 : 0, fogo: Math.max(0, ...perto) })
 }
 function quadro(agora: number) {
   requestAnimationFrame(quadro) // primeiro: um erro num quadro não para o jogo
@@ -4573,15 +4578,16 @@ marca()
 // ---------------------------------------------------------------- menu principal: aparece ao abrir a página, com a taverna parada atrás
 const menu = $('menu')
 const PULA_MENU = 'tavern-manager-pula-menu' // New game por cima de um save: recarrega e cai direto no jogo
+let jogando = false // já saiu do menu uma vez: dá para continuar mesmo no dia 1, que ainda não tem save
 function menuPrincipal(confirmar = false) {
-  const temJogo = !novo
+  const temJogo = !novo || jogando
   menu.innerHTML = `<h1><span class="caneca" aria-hidden="true">${svg(COPO_VAZIO, 64)}${svg(icone('B'), 64)}</span><span>Tavern<br><b>Manager</b></span></h1>
     <nav aria-label="Main menu">${confirmar
       ? `<p>Start over? Your tavern on day ${s.dia} will be deleted forever.</p>
         <button class="btn" data-m="volta">Keep it</button><button class="btn perigo" data-m="apaga">Yes, start over</button>`
       : `${temJogo ? '<button class="btn btn-gold continua" data-m="joga">Continue<small></small></button>' : ''}
         <button class="btn ${temJogo ? '' : 'btn-gold'}" data-m="${temJogo ? 'pergunta' : 'joga'}">New game</button>
-        <div><a class="btn" href="/guide" target="_blank" rel="noopener">${svg(ICONE_LIVRO, 16)}Guide</a></div>`}</nav>`
+        <div><button class="btn" data-m="config">${svg(ICONE_CONFIG, 16)}Settings</button><a class="btn" href="/guide" target="_blank" rel="noopener">${svg(ICONE_LIVRO, 16)}Guide</a></div>`}</nav>`
   if (temJogo && !confirmar) menu.querySelector('small')!.textContent = resumoDoSave(s)
   const acoes: Record<string, () => void> = {
     joga: () => mostraMenu(false),
@@ -4591,21 +4597,23 @@ function menuPrincipal(confirmar = false) {
       try { localStorage.removeItem(CHAVE), sessionStorage.setItem(PULA_MENU, '1') } catch { /* modo privado: não havia nada salvo */ }
       location.reload()
     },
+    config: () => config(),
   }
   menu.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.m!]()))
   menu.querySelector<HTMLElement>('nav .btn')!.focus()
 }
 function mostraMenu(liga: boolean) {
   menu.hidden = !liga
-  for (const e of cena.children) (e as HTMLElement).inert = liga && e !== menu // nada do jogo recebe clique nem teclado
+  for (const e of cena.children) (e as HTMLElement).inert = liga && e !== menu && e !== modal // nada do jogo recebe clique nem teclado; o painel abre por cima do menu
   if (liga) return menuPrincipal()
   ultimaDica = performance.now() // a mensagem de boas-vindas fica um pouco
-  avisar(!novo ? 'Welcome back!' : 'Day 1: sit back and watch. Your first guest is coming!')
+  avisar(!novo || jogando ? 'Welcome back!' : 'Day 1: sit back and watch. Your first guest is coming!')
+  jogando = true
 }
 addEventListener('keydown', (e) => { // os atalhos do jogo só valem depois do menu
   if (menu.hidden) return
   e.stopImmediatePropagation()
-  if (e.key === 'Escape') menuPrincipal()
+  if (e.key === 'Escape') modal.hidden ? menuPrincipal() : (modal.hidden = true)
 }, true)
 let pula = false
 try { pula = !!sessionStorage.getItem(PULA_MENU), sessionStorage.removeItem(PULA_MENU) } catch { /* modo privado */ }
