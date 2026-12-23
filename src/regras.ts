@@ -694,6 +694,9 @@ export function totaisHistorico(h: DiaFechado[]) {
   }
 }
 
+/** Luz do menu principal: a hora de verdade no relógio do jogo, que vai das 8 às 22. De madrugada continua noite. */
+export const horaReal = (h: number) => (h < 6 ? 22 : Math.min(22, Math.max(8, h)))
+
 /** Quem segura quem no caminho: só cliente andando, que chegou antes, segura outro cliente. Parado é atravessado; equipe (Henridu e ajudantes) nunca segura nem é segurada. */
 export const seguraPasso = (eu: { equipe: boolean }, outro: { equipe: boolean; andando: boolean; antes: boolean }) => !eu.equipe && !outro.equipe && outro.andando && outro.antes
 
