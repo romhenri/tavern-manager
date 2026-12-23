@@ -556,14 +556,19 @@ function nomePeca(p: Peca) {
   const nome = p.tipo === 'decor' ? DECOR.find((d) => d.k === p.k)!.nome : p.k === 'bar' ? 'Bar' : p.k === 'triplo' ? 'Triple counter' : p.tipo === 'palco' ? PALCOS.find((pl) => pl.k === p.k)!.nome : p.k === 'banco' ? 'Drinking bench' : MOVEIS.find((m) => m.tipo === p.tipo)!.nome
   return nome.replace(/ \(.*\)$/, '')
 }
-/** Pontos em volta das mesas onde uma cadeira encosta, mesa por mesa (bar: só na frente). */
-const ladosDeMesa = () => indices('mesa').flatMap((m) => [14, 15, 16, 17].flatMap((dx): Ponto[] => ehBar(m) ? [[s.pecas[m].x, s.pecas[m].y + 4 + dx]] : [[s.pecas[m].x - dx, s.pecas[m].y + 4], [s.pecas[m].x + dx, s.pecas[m].y + 4], [s.pecas[m].x, s.pecas[m].y + 4 - dx], [s.pecas[m].x, s.pecas[m].y + 4 + dx]]))
-/** Todos os lugares onde ainda cabe uma cadeira de mesa, cada um já contando com os anteriores ocupados. */
+/** Pontos em volta das mesas onde uma cadeira encosta, um grupo por lado (bar: só na frente), do melhor para o pior: centrada, depois mais colada e por fim um pouco para o lado, que é o que cabe rente à parede. */
+const ladosDeMesa = () => indices('mesa').flatMap((m) => {
+  const { x, y } = s.pecas[m], perto = [0, -2, 2, -4, 4].flatMap((d) => [14, 15, 16, 17, 12, 13].map((n): Ponto => [n, d]))
+  const lados = [perto.map(([n, d]): Ponto => [x - n, y + 4 + d]), perto.map(([n, d]): Ponto => [x + n, y + 4 + d]), perto.map(([n, d]): Ponto => [x + d, y + 4 - n]), perto.map(([n, d]): Ponto => [x + d, y + 4 + n])]
+  return ehBar(m) ? lados.slice(3) : lados
+})
+/** Todos os lugares onde ainda cabe uma cadeira de mesa, um por lado, cada um já contando com os anteriores ocupados. */
 function lugaresDeCadeira(): Ponto[] {
   const n = s.pecas.length
-  for (const [x, y] of ladosDeMesa()) {
-    s.pecas.push({ tipo: 'cadeira', x, y })
-    if (!cabe(s.pecas.length - 1, [x, y])) s.pecas.pop()
+  for (const lado of ladosDeMesa()) {
+    s.pecas.push({ tipo: 'cadeira', x: 0, y: 0 })
+    const i = s.pecas.length - 1, p = s.pecas[i]
+    if (!lado.some(([x, y]) => ((p.x = x), (p.y = y), mesaDa(i) >= 0 && cabe(i, [x, y])))) s.pecas.pop()
   }
   return s.pecas.splice(n).map((p) => [p.x, p.y]) // só simula: tira todas de volta
 }
@@ -571,7 +576,7 @@ function lugaresDeCadeira(): Ponto[] {
 function lugarLivre(i: number): Ponto | undefined {
   const p = s.pecas[i]
   const perto: Ponto[] = p.tipo === 'cadeira' && p.k !== 'banco'
-    ? ladosDeMesa()
+    ? ladosDeMesa().flat()
     : p.tipo === 'balcao' ? indices('balcao').filter((j) => j !== i).flatMap((j): Ponto[] => [[s.pecas[j].x + 16, s.pecas[j].y], [s.pecas[j].x - 16, s.pecas[j].y]]) : p.tipo === 'tapete' ? [[184, 126]] : [] // tapete: bem na porta
   const achou = perto.find((q) => cabe(i, q))
   if (achou) return achou
