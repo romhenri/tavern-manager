@@ -4,7 +4,7 @@ import './cena.css'
 import './jogo.css'
 import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deUniforme, CHAPEUS, comChapeu, ehGoblin, spriteDe, type Anao } from './anoes.ts'
 import { arteTaverna } from './livre.ts'
-import { ambiente, audio, musica, som, tocarMusica, atualizarMusica } from './audio.ts'
+import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica } from './audio.ts'
 import { BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G } from './arte.ts'
 import { ESTRELA, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
@@ -4605,6 +4605,8 @@ function menuPrincipal(confirmar = false) {
 function mostraMenu(liga: boolean) {
   menu.hidden = !liga
   for (const e of cena.children) (e as HTMLElement).inert = liga && e !== menu && e !== modal // nada do jogo recebe clique nem teclado; o painel abre por cima do menu
+  musica.pausada = !liga && velocidade === 0 // jogo pausado também tem música no menu
+  trocaMusica(liga)
   if (liga) return menuPrincipal()
   ultimaDica = performance.now() // a mensagem de boas-vindas fica um pouco
   avisar(!novo || jogando ? 'Welcome back!' : 'Day 1: sit back and watch. Your first guest is coming!')
@@ -4613,11 +4615,13 @@ function mostraMenu(liga: boolean) {
 addEventListener('keydown', (e) => { // os atalhos do jogo só valem depois do menu
   if (menu.hidden) return
   e.stopImmediatePropagation()
+  tocarMusica() // uma tecla também serve de primeiro gesto
   if (e.key === 'Escape') modal.hidden ? menuPrincipal() : (modal.hidden = true)
 }, true)
 let pula = false
 try { pula = !!sessionStorage.getItem(PULA_MENU), sessionStorage.removeItem(PULA_MENU) } catch { /* modo privado */ }
 mostraMenu(!pula)
+tocarMusica() // onde o navegador deixa, já toca; senão espera o primeiro clique ou tecla
 // trapaças de teste: segurar O e P e apertar = (mais um dia), M (+10000 de ouro) ou E (equipe de graça, todas as abas)
 const seguradas = new Set<string>()
 addEventListener('keyup', (e) => seguradas.delete(e.key.toLowerCase()))

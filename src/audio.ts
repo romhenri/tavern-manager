@@ -88,10 +88,20 @@ const PARTES: Parte[] = [
     notas: frase('A4:3 A4 C5:3 E5 D5:2 C5:2 B4:4 G4:3 G4 B4:3 D5 C5:2 B4:2 A4:4'),
     passo: 0.14, baixo: 'A2 E2 A2 E2 G2 D2 A2 E2'.split(' '), cada: 4, onda: 'square', vol: 0.009 },
 ]
+/** Menu principal: valsa lenta em dó, em tom maior e sem nota curta, mais calma que as do jogo. */
+const MENU: Parte = {
+  notas: frase('C5:2 E5 G5:2 E5 A4:2 C5 E5:3 F4:2 A4 C5:2 A4 G4:3 B4:3 C5:2 G4 E5:2 D5 C5:2 A4 G4:3 F4:2 A4 D5:2 B4 C5:6'),
+  passo: 0.36, baixo: 'C3 C3 A2 A2 F2 F2 G2 G2 C3 C3 A2 A2 F2 G2 C3 C3'.split(' '), cada: 3, onda: 'triangle', vol: 0.02 }
 const VEZES = 2 // cada peça toca 2 vezes antes de passar para a próxima
 
 let parte = 0, nota = 0, pos = 0, vez = 0, proxima = 0, timer: number | undefined
 export const musica = { pausada: false }
+let noMenu = false
+/** Entra ou sai da música do menu principal, sempre do começo da peça. */
+export function trocaMusica(menu: boolean) {
+  if (noMenu !== menu) (noMenu = menu), (nota = pos = vez = 0)
+  atualizarMusica()
+}
 export function atualizarMusica() {
   if (canalMusica) canalMusica.gain.setValueAtTime(audio.musica && !musica.pausada ? audio.volMusica : 0, ac!.currentTime)
 }
@@ -101,13 +111,14 @@ function agenda() {
   if (!c || !audio.musica || musica.pausada) return
   if (proxima < c.currentTime) proxima = c.currentTime + 0.05
   while (proxima < c.currentTime + 0.12) {
-    const P = PARTES[parte], [n, dura] = P.notas[nota]
+    const P = noMenu ? MENU : PARTES[parte], [n, dura] = P.notas[nota]
     if (n !== '-') tom(hz(n), P.passo * dura * 0.9, P.onda, P.vol, 0, undefined, proxima)
     for (let k = pos; k < pos + dura; k++) if (k % P.cada === 0) tom(hz(P.baixo[(k / P.cada) % P.baixo.length]), P.passo * P.cada * 0.87, 'triangle', 0.03, 0, undefined, proxima + (k - pos) * P.passo)
     pos += dura
     proxima += dura * P.passo
     if (++nota < P.notas.length) continue
     nota = pos = 0
+    if (noMenu) continue // repete enquanto o menu estiver aberto
     if (++vez >= VEZES) (vez = 0), (parte = (parte + 1) % PARTES.length)
   }
 }
