@@ -3026,7 +3026,7 @@ function empurra([dx, dy]: Ponto) {
 function tiraNova(i: number) {
   s.pecas.splice(i, 1)
   vivo.splice(i, 1)
-  for (const c of clientes) if (c.cadeira === i) c.cadeira = -1 // já tinham escolhido a cadeira que não foi paga
+  for (const c of clientes) { if (c.cadeira === i) c.cadeira = -1; if (c.banco === i) c.banco = undefined } // já tinham escolhido a cadeira que não foi paga
   refazLugares()
   escolhe(undefined)
 }
@@ -3261,6 +3261,9 @@ function removePeca(i: number) {
   for (const c of clientes) if (c.cadeira === i) c.cadeira = -1; else if (c.cadeira > i) c.cadeira--
   for (const c of clientes) if (c.balcao !== undefined && c.balcao > i) c.balcao--
   for (const c of clientes) if (c.banco !== undefined && c.banco > i) c.banco--
+  const sumiu = (t?: Limpeza) => t?.tipo === 'mesa' && t.cadeira === i // outro já tinha levado a gorjeta e a cadeira foi vendida
+  limpezas.splice(0, limpezas.length, ...limpezas.filter((t) => !sumiu(t)))
+  if (sumiu(henridu.tarefa)) henridu.tarefa = undefined, henridu.rota = []
   for (const tarefa of [henridu.tarefa, ...limpezas]) {
     if (tarefa?.tipo === 'mesa' && tarefa.cadeira > i) tarefa.cadeira--
     if (tarefa?.tipo === 'alquimia' && tarefa.peca > i) tarefa.peca--
