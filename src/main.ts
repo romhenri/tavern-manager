@@ -44,7 +44,7 @@ const INICIO: Peca[] = [
   { tipo: 'mesa', k: 'bar', x: 352, y: 84, pago: 14 },
 ]
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
-const s = { regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
 let salvo: Partial<typeof s> = {}
 try { salvo = JSON.parse(localStorage.getItem(CHAVE) ?? '{}') } catch { /* sem save, começa do zero */ }
@@ -1941,6 +1941,7 @@ function resumo() {
   s.ouro -= pago
   const dia = contaDoDia({ vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago })
   s.historico = [...s.historico.filter((d) => d.dia !== s.dia), { dia: s.dia, vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago, lucro: dia.lucro, servidos: hoje.servidos, bravos: hoje.bravos, vips: hoje.vips, nota: hoje.avaliados ? Math.round(media * 10) / 10 : null, avaliados: hoje.avaliados, fama: famaAgora(), ...(s.dia >= TAXAS_DESDE && { taxas: taxasDeHoje() }) }] // vai para o save junto com o dia fechado
+  s.foto = fotografa()
   const conta = (v: number, cls = 'ouro') => `<b class="${cls}" data-n="${v}">0</b>`
   const cartao = (g: Grid, rotulo: string, valor: string) => `<div class="dia-cartao">${svg(g, 24)}<span>${rotulo}</span><b class="dia-valor">${valor}</b></div>`
   // o que destrava amanhã, cada um com o seu sprite
@@ -4318,6 +4319,19 @@ function quadro(agora: number) {
 
   moveCamera(Math.min(50, agora - antes) / 1000)
   if (agora - ultimoSom > 250) ultimoSom = agora, somDeFundo()
+  const real = new Date()
+  pinta(Math.min(50, agora - antes) / 1000, menu.hidden ? hora(relogio) : horaReal(real.getHours() + real.getMinutes() / 60)) // no menu, a luz é a da hora de verdade
+}
+/** A taverna vista de frente no fim do dia, sem HUD, com luz de dia e de noite: vai no save e é o fundo do menu. */
+function fotografa() {
+  const antes = [cam.x, cam.y, W, H, canvas.width, canvas.height] as const
+  ;[cam.x, cam.y, W, H, canvas.width, canvas.height] = [MW - 320, CAM_Y, 320, 180, 640, 360] // sempre o mesmo zoom, com os textos nítidos
+  const fotos = [13, 22].map((h) => (pinta(0, h), canvas.toDataURL()))
+  ;[cam.x, cam.y, W, H, canvas.width, canvas.height] = antes // o quadro de agora ainda vai ser pintado: a troca não aparece na tela
+  return fotos
+}
+/** Desenha o mundo como a câmera o vê, com a luz da hora `h`. `seg`: segundos desde o último desenho, para as faíscas. */
+function pinta(seg: number, h: number) {
   const k = canvas.width / W // pixels do canvas por pixel do mundo (ver ZOOMS)
   ctx.setTransform(k, 0, 0, k, -Math.round(cam.x) * k, -Math.round(cam.y) * k)
   ctx.imageSmoothingEnabled = false
@@ -4327,7 +4341,6 @@ function quadro(agora: number) {
   for (const p of s.pecas) if (p.tipo === 'tapete') desenha(gradeDe(p), p.x, p.y) // no chão, embaixo de tudo
   for (const [x, y] of sujeira) rect('#6a4a1a', x - 5, y - 2, 10, 4), rect('#8a6a2a', x - 3, y - 3, 6, 2), rect('#a88a4a', x - 1, y - 2, 2, 1)
   for (const [x, y] of pegadas) pe(x - 4, y - 2), pe(x + 1, y - 6) // pé esquerdo e direito, um passo à frente
-  const real = new Date(), h = menu.hidden ? hora(relogio) : horaReal(real.getHours() + real.getMinutes() / 60) // no menu, a luz é a da hora de verdade
   chuvaNoChao()
   neveNoChao()
   for (let k = 0; k < 9; k++) if (!s.areas.includes(k)) areaTrancada(k)
@@ -4558,11 +4571,10 @@ function quadro(agora: number) {
     }
     texto('Zone: click to change or to buy', cam.x + W / 2, cam.y + H * 0.13, '#5ce6e6')
   }
-  const seg = Math.min(50, agora - antes) / 1000
   for (const f of faiscas) (f.t += seg), (f.vy += 160 * seg), (f.x += f.vx * seg), (f.y += f.vy * seg), rect(f.cor, f.x, f.y, f.t < 0.3 ? 2 : 1, 1)
   faiscas.splice(0, faiscas.length, ...faiscas.filter((f) => f.t < 0.9))
   for (const t of textos) texto(t.txt, t.x, t.y - t.t * 14, t.cor)
-  if (cam.x > 40 && s.dia <= 2) texto('◄ A', cam.x + 12, cam.y + 58, '#f4ecd8') // acima da porta
+  if (cam.x > 40 && s.dia <= 2 && !fimDoDia) texto('◄ A', cam.x + 12, cam.y + 58, '#f4ecd8') // acima da porta
   if (!aberto() && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + H - 4, '#ffd23b')
 }
 
@@ -4579,8 +4591,10 @@ marca()
 const menu = $('menu')
 const PULA_MENU = 'tavern-manager-pula-menu' // New game por cima de um save: recarrega e cai direto no jogo
 let jogando = false // já saiu do menu uma vez: dá para continuar mesmo no dia 1, que ainda não tem save
+const fotoDe = (v: Partial<typeof s>, noite = false) => { const f = v.foto?.[noite ? 1 : 0]; return f?.startsWith('data:image/') ? f : '' } // save de antes das fotos: vazio até fechar um dia
 function menuPrincipal(confirmar = false) {
-  const temJogo = !novo || jogando
+  const temJogo = !novo || jogando, fundoDoMenu = fotoDe(s, horaReal(new Date().getHours()) >= ACENDE)
+  menu.style.setProperty('--foto', fundoDoMenu ? `url("${fundoDoMenu}")` : 'none') // sem foto, aparece a taverna parada atrás
   menu.innerHTML = `<h1><span class="caneca" aria-hidden="true">${svg(COPO_VAZIO, 64)}${svg(icone('B'), 64)}</span><span>Tavern<br><b>Manager</b></span></h1>
     <nav aria-label="Main menu">${confirmar
       ? `<p>Start over? Your tavern on day ${s.dia} will be deleted forever.</p>

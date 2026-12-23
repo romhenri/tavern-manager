@@ -295,8 +295,8 @@
 .modal .fin-equipe :is(th, td):nth-child(-n+2) { text-align: left; }
 .modal .fin-equipe td:first-child svg { display: inline-block; vertical-align: middle; margin-right: .3em; }
 .modal .fin-cartao .verde { color: var(--green); }
-/* menu principal: por cima da taverna parada, sem o HUD */
-#cena .menu:not([hidden]) { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2em; text-align: center; font-size: clamp(8px, 2.15cqw, 34px); background: radial-gradient(#120d0b59, #120d0bd9); }
+/* menu principal: por cima da foto do último save (ou da taverna parada, se ainda não há foto), sem o HUD */
+#cena .menu:not([hidden]) { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2em; text-align: center; font-size: clamp(8px, 2.15cqw, 34px); background: radial-gradient(#120d0b59, #120d0bd9), var(--foto) center / cover; image-rendering: pixelated; }
 #cena:has(> .menu:not([hidden])) > :is(header, footer, .cena-lateral) { visibility: hidden; }
 .menu h1 { display: flex; align-items: center; gap: .3em; margin: 0; font: 1.81em/1.4 var(--title); text-align: left; color: var(--ink); text-shadow: .12em .12em 0 #000; text-indent: -.125em; } /* o T da fonte tem 1 pixel vazio na frente: sem o recuo, Tavern não alinha com Manager */
 .menu h1 b { font-weight: normal; color: var(--gold); }
