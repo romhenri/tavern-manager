@@ -537,8 +537,8 @@ export const ESCOLHA_DESDE = 9
 export const bonusEscolha = (opcoes: number) => (opcoes >= 3 ? 1.5 : opcoes >= 2 ? 1 : 0)
 /** Do dia DECOR_DESDE a decoração faz mais que dar fama: melhora a visita e faz o anão comprar de novo. */
 export const DECOR_DESDE = 15
-/** Decoração (soma da fama dos enfeites): salão bonito deixa a visita melhor. */
-export const bonusDecor = (decor: number) => (decor >= 40 ? 1 : decor >= 15 ? 0.5 : 0)
+/** Decoração (soma da fama dos enfeites): salão bonito deixa a visita melhor, +0,25 a cada 10, até +1,5. */
+export const bonusDecor = (decor: number) => Math.min(1.5, Math.floor(decor / 10) * 0.25)
 /** Decoração também anima: vale como graça extra no show (até 3, como um artista dos bons). */
 export const gracaDecor = (decor: number) => Math.min(3, decor / 15)
 /** Quanto a espera tira da nota. `paciencia`: fração da paciência gasta na visita. Até metade não tira nada. */

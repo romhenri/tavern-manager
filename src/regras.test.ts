@@ -403,9 +403,7 @@ test('diversão: mais graça, mais chance de comprar de novo; nunca passa de 3 c
 test('decoração: melhora a visita (com teto) e conta como graça para comprar de novo', () => {
   const ok = { servido: true, paciencia: 0, sujeira: 0, opcoes: 0, dia: 15 }
   expect(exp({ ...ok, dia: 14, decor: 40 })).toBe(3) // antes do dia 15 a decoração só dá fama
-  expect(exp({ ...ok, decor: 0 })).toBe(3)
-  expect(exp({ ...ok, decor: 15 })).toBe(3.5)
-  expect(exp({ ...ok, decor: 40 })).toBe(4)
+  expect([0, 9, 10, 25, 40, 60, 200].map((decor) => exp({ ...ok, decor }))).toEqual([3, 3, 3.25, 3.5, 4, 4.5, 4.5])
   expect(exp({ ...ok, paciencia: 0.95, decor: 40 })).toBe(2.5) // a decoração compensa parte da espera
   expect(gracaDecor(0)).toBe(0)
   expect(gracaDecor(1000)).toBe(3)
