@@ -3912,7 +3912,7 @@ function terreno(k: number) {
     rect('#1b1410', x0 + 1, y - 46, w - 2, 50)
     for (let x = x0 + 2; x < x1 - 2; x += 4) rect(cortina()?.c ?? '#8a1a3a', x, y - 41, 3, 30), rect(cortina()?.C ?? '#5a1026', x + 3, y - 41, 1, 30)
     rect('#d8a83c', x0 + 2, y - 45, w - 4, 2)
-    for (let x = x0 + 4; x < x1 - 4; x += 6) rect('#d8a83c', x, y - 43, 4, 2), rect(Math.floor(tempo / 300 + x) % 2 ? '#fff0a0' : '#a87418', x + 1, y - 44, 2, 2) // luzinhas na borda
+    for (let x = x0 + 4; x < x1 - 4; x += 6) rect('#d8a83c', x, y - 43, 4, 2), rect('#fff0a0', x + 1, y - 44, 2, 2) // luzinhas na borda, sempre acesas
     rect('#a06a36', x0 + 2, y - 11, w - 4, 6), rect('#7a4c22', x0 + 2, y - 5, w - 4, 7), rect('#5a3616', x0 + 2, y + 2, w - 4, 1)
     return
   }
