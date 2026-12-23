@@ -531,8 +531,8 @@ export function caixaArea(k: number): [number, number, number, number] {
 }
 
 /** Experiência (0 a 5) de um anão, dada quando ele vai embora. Não servido: 0. Servido com tudo limpo: 3.
- * Do dia ESCOLHA_DESDE, ter escolha soma: 2 favoritos no balcão ao mesmo tempo +1, 3 ou mais +1,5. Bom show no salão: +0,5. Cada poça ou mancha tira 0,5, até 1,5.
- * A espera desconta aos poucos (ver descontoEspera). A sujeira conta pelo pior momento da visita; a espera, pela visita inteira. Cada briga que ninguém separou tira 1. */
+ * Do dia ESCOLHA_DESDE, ter escolha soma: 2 favoritos no balcão ao mesmo tempo +1, 3 ou mais +1,5. Bom show no salão: +0,5.
+ * A espera desconta aos poucos (ver descontoEspera). A sujeira que ficou no chão conta pelo pior momento da visita; a espera, pela visita inteira. Cada briga que ninguém separou tira 1. */
 export const ESCOLHA_DESDE = 9
 export const bonusEscolha = (opcoes: number) => (opcoes >= 3 ? 1.5 : opcoes >= 2 ? 1 : 0)
 /** Do dia DECOR_DESDE a decoração faz mais que dar fama: melhora a visita e faz o anão comprar de novo. */
@@ -543,12 +543,15 @@ export const bonusDecor = (decor: number) => Math.min(1.5, Math.floor(decor / 10
 export const gracaDecor = (decor: number) => Math.min(3, decor / 15)
 /** Quanto a espera tira da nota. `paciencia`: fração da paciência gasta na visita. Até metade não tira nada. */
 export const descontoEspera = (paciencia: number) => (paciencia > 0.9 ? 1.5 : paciencia > 0.7 ? 1 : paciencia > 0.5 ? 0.5 : 0)
+/** Segundos que uma mancha ou pegada fica no chão antes de incomodar: quem limpa logo não perde nada. */
+export const SUJEIRA_TOLERA = 10
+export const descontoSujeira = (n: number) => Math.min(1, n * 0.25)
 /** Graça mínima do artista no salão para o show contar na nota de quem come. */
 export const SHOW_BOM = 2
 export const BONUS_SHOW = 0.5
 export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; dia: number; decor?: number; brigas?: number; incomodo?: boolean; acompanhado?: boolean; show?: boolean }) { // acompanhado: queria ficar sozinho e acabou numa mesa
   if (!o.servido) return 0
-  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) + (o.show ? BONUS_SHOW : 0) - Math.min(1.5, o.sujeira * 0.5) - descontoEspera(o.paciencia) - (o.brigas ?? 0) - (o.incomodo ? 1 : 0) - (o.acompanhado ? PENA_MESA : 0)
+  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) + (o.show ? BONUS_SHOW : 0) - descontoSujeira(o.sujeira) - descontoEspera(o.paciencia) - (o.brigas ?? 0) - (o.incomodo ? 1 : 0) - (o.acompanhado ? PENA_MESA : 0)
   return Math.max(0, Math.min(5, n))
 }
 

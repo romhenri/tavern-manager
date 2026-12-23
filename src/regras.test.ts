@@ -336,14 +336,14 @@ test('compartilhar mesa com outro público reduz gorjeta a partir do dia 5', () 
   expect(gorjeta({ ...cliente, dia: 4, publicoMisturado: true })).toBe(gorjeta(cliente))
   expect(gorjeta({ ...cliente, dia: 5, publicoMisturado: true })).toBeLessThan(gorjeta({ ...cliente, dia: 5 }))
 })
-test('experiência: 0 sem servir, 3 limpo, +1 com 2 favoritos e +1,5 com 3 no dia 9, sujeira tira 0,5 por mancha (até 1,5)', () => {
+test('experiência: 0 sem servir, 3 limpo, +1 com 2 favoritos e +1,5 com 3 no dia 9, cada sujeira que ficou tira 0,25 (até 1)', () => {
   const ok = { servido: true, paciencia: 0, sujeira: 0, opcoes: 1, dia: 5 }
   expect(exp({ ...ok, servido: false })).toBe(0)
   expect(exp(ok)).toBe(3)
   expect(exp({ ...ok, opcoes: 2 })).toBe(3)
   expect(exp({ ...ok, opcoes: 2, dia: 9 })).toBe(4)
   expect(exp({ ...ok, opcoes: 3, dia: 9 })).toBe(4.5)
-  expect([1, 2, 3, 5].map((sujeira) => exp({ ...ok, sujeira }))).toEqual([2.5, 2, 1.5, 1.5])
+  expect([1, 2, 4, 9].map((sujeira) => exp({ ...ok, sujeira }))).toEqual([2.75, 2.5, 2, 2])
 })
 test('bom show no salão soma 0,5, mas só para quem comeu, e a nota nunca passa de 5', () => {
   const ok = { servido: true, paciencia: 0.4, sujeira: 0, opcoes: 1, dia: 16, show: true }
@@ -355,7 +355,7 @@ test('espera desconta aos poucos: nada até metade da paciência, depois 0,5, 1 
   const ok = { servido: true, paciencia: 0, sujeira: 0, opcoes: 1, dia: 5 }
   expect([0.25, 0.5, 0.6, 0.8, 0.95, 2].map((paciencia) => exp({ ...ok, paciencia }))).toEqual([3, 3, 2.5, 2, 1.5, 1.5])
   expect(exp({ ...ok, paciencia: 0.6, opcoes: 3, dia: 9 })).toBe(4) // esperar não apaga mais os bônus
-  expect(exp({ ...ok, paciencia: 2, sujeira: 9 })).toBe(0) // nunca abaixo de 0
+  expect(exp({ ...ok, paciencia: 2, sujeira: 9, brigas: 1 })).toBe(0) // nunca abaixo de 0
 })
 test('áreas trancadas: 50g a primeira, dobrando a cada compra', () => {
   expect([0, 1, 2, 3, 4].map(precoArea)).toEqual([50, 100, 200, 400, 800])

@@ -44,7 +44,7 @@ const DIAS: Record<string, string> = {
     <div class="ilustrada">
       <div class="quadro">${svg(MANCHA_G, 64)}<span class="cursor">${svg(CURSOR_G, 24)}</span></div>
       <div><p>The spills in your tavern can now be cleaned. Guests may leave more.</p><p><b>Click the spill</b> to send Henridu to clean it.</p>
-        <p class="fama">${bravo('licor')} <span>Dirt lowers the experience</span></p></div>
+        <p class="fama">${bravo('licor')} <span>Dirt left on the floor lowers the experience</span></p></div>
     </div>`,
   [GORJETA_DESDE]: `<h2 class="painel-titulo">Tips</h2>
     <div class="formula">
@@ -63,7 +63,7 @@ const DIAS: Record<string, string> = {
   [CHUVA_DESDE]: `<h2 class="painel-titulo">Rain and muddy footprints</h2>
     <div class="ilustrada">
       <div class="quadro">${svg(PEGADAS_G, 64)}<span class="cursor">${svg(CURSOR_G, 24)}</span></div>
-      <div><p><span class="icone-chuva" aria-hidden="true">☂</span> Rain can bring muddy footprints into the tavern.</p><p><b>Click each footprint</b> and Henridu will clean it.</p><p class="fama">${bravo('licor')} <span>Dirt lowers the experience</span></p></div>
+      <div><p><span class="icone-chuva" aria-hidden="true">☂</span> Rain can bring muddy footprints into the tavern.</p><p><b>Click each footprint</b> and Henridu will clean it.</p><p class="fama">${bravo('licor')} <span>Dirt left on the floor lowers the experience</span></p></div>
     </div>`,
   [BARRACA_DESDE]: `<h2 class="painel-titulo">Street stall specials</h2>
     <div class="ciclo">
