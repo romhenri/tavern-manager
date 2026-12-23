@@ -1912,7 +1912,7 @@ function resumo() {
   for (const e of cena.children) (e as HTMLElement).inert = e !== modal // nem o teclado aciona um botão que ficou focado
   feitos = []
   const neve = s.dia + 1 === NEVE_DESDE || feriado(s.dia + 1)?.id === 'natal' || (s.dia + 1 > NEVE_DESDE && Math.random() < CHANCE_NEVE) // o primeiro dia de neve e o Natal são certos
-  const amanha = { neve, chuva: !neve && s.dia + 1 >= CHUVA_DESDE && Math.random() < 0.3, barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: s.dia + 1 >= ENCOMENDAS_DESDE ? renovaEncomendas(s.encomendas, s.dia + 1, usosAnexos()) : [] } // eventos do próximo dia: chuva e barraca na rua
+  const amanha = { neve, chuva: !neve && (s.dia + 1 === CHUVA_DESDE || (s.dia + 1 > CHUVA_DESDE && Math.random() < 0.3)), barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: s.dia + 1 >= ENCOMENDAS_DESDE ? renovaEncomendas(s.encomendas, s.dia + 1, usosAnexos()) : [] } // eventos do próximo dia: chuva (certa no primeiro dia dela) e barraca na rua
   const novas = RECEITAS.filter((r) => r.dia === s.dia + 1)
   const media = hoje.avaliados ? hoje.exp / hoje.avaliados : 0, n = Math.round(media), total = hoje.vendas + hoje.gorjetas, recorde = total > s.recorde && s.dia > 1
   if (total > s.recorde) s.recorde = total
