@@ -728,6 +728,7 @@ function hud() {
 }
 
 function abrir(html: string, acoes: Record<string, () => void> = {}) {
+  if (fimDoDia && !acoes.abrir) return // por cima do resumo não abre nada: o botão do próximo dia sumiria e o jogo ficaria parado para sempre
   caixa.className = 'painel' // cada painel começa sem o tamanho fixo da loja
   caixa.innerHTML = (fimDoDia ? '' : '<button class="btn fechar" data-a="fechar" aria-label="Close" title="Close (Esc)">✕</button>') + html // fim do dia só fecha abrindo o próximo
   modal.hidden = false
@@ -1902,6 +1903,8 @@ const ESTRELA_APAGADA: Grid = ESTRELA.map((l) => l.map((c) => c && CINZA[c])) //
 function resumo() {
   for (const v of vivo) if (v.resto) v.resto.limpar = false // nenhuma seleção passa de dia: a fila do Henridu já está vazia aqui, então a mesa volta a aceitar clique
   fimDoDia = true
+  toque = undefined // clique que começou antes do fim não vale mais
+  for (const e of cena.children) (e as HTMLElement).inert = e !== modal // nem o teclado aciona um botão que ficou focado
   feitos = []
   const neve = s.dia + 1 === NEVE_DESDE || feriado(s.dia + 1)?.id === 'natal' || (s.dia + 1 > NEVE_DESDE && Math.random() < CHANCE_NEVE) // o primeiro dia de neve e o Natal são certos
   const amanha = { neve, chuva: !neve && s.dia + 1 >= CHUVA_DESDE && Math.random() < 0.3, barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: s.dia + 1 >= ENCOMENDAS_DESDE ? renovaEncomendas(s.encomendas, s.dia + 1, usosAnexos()) : [] } // eventos do próximo dia: chuva e barraca na rua
@@ -1989,6 +1992,7 @@ function resumo() {
       hoje = novoHoje()
       for (const m of Object.keys(s.picos) as Margem[]) s.picos[m] = novoPico(s.picos[m]) // o gosto do público anda: o preço bom de ontem não é para sempre
       fimDoDia = false
+      for (const e of cena.children) (e as HTMLElement).inert = false
       modal.hidden = true
     },
   })
