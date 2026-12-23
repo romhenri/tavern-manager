@@ -295,3 +295,23 @@
 .modal .fin-equipe :is(th, td):nth-child(-n+2) { text-align: left; }
 .modal .fin-equipe td:first-child svg { display: inline-block; vertical-align: middle; margin-right: .3em; }
 .modal .fin-cartao .verde { color: var(--green); }
+/* menu principal: por cima da taverna parada, sem o HUD */
+#cena .menu:not([hidden]) { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2em; text-align: center; font-size: clamp(8px, 2.15cqw, 34px); background: radial-gradient(#120d0b59, #120d0bd9); }
+#cena:has(> .menu:not([hidden])) > :is(header, footer, .cena-lateral) { visibility: hidden; }
+.menu h1 { display: flex; align-items: center; gap: .3em; margin: 0; font: 1.81em/1.4 var(--title); text-align: left; color: var(--ink); text-shadow: .12em .12em 0 #000; text-indent: -.125em; } /* o T da fonte tem 1 pixel vazio na frente: sem o recuo, Tavern não alinha com Manager */
+.menu h1 b { font-weight: normal; color: var(--gold); }
+/* caneca: a cheia aparece de baixo para cima por cima da vazia, que tem o mesmo contorno */
+.menu .caneca { display: grid; }
+.menu .caneca svg { grid-area: 1 / 1; width: 3.4em; height: 3.4em; filter: none; }
+.menu .caneca svg + svg { animation: enche 7s steps(12) infinite; }
+@keyframes enche { 0%, 8% { clip-path: inset(82% 0 0 0); } 45%, 90% { clip-path: inset(0); } 100% { clip-path: inset(82% 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .menu .caneca svg + svg { animation: none; } }
+.menu nav { display: grid; gap: .5em; width: 21em; }
+.menu nav > div { display: grid; grid-template-columns: 1fr; }
+.menu nav .btn { padding: .3em .6em; font-size: 1.1em; }
+.menu nav > div .btn { display: flex; align-items: center; justify-content: center; gap: .4em; }
+.menu nav > div svg { width: 1.3em; height: 1.3em; }
+.menu nav .continua { display: grid; grid-template-columns: 1fr; gap: .2em; padding: .2em .15em .15em; } /* só um fio dourado em volta dos números */
+.menu .continua small { padding: .15em .6em; font-size: .85em; overflow-wrap: anywhere; color: var(--gold); text-shadow: none; background: #1b1410; border: 2px solid #8a5a2c; }
+.menu p { margin: 0; text-shadow: 1px 1px 0 #000, 0 0 .4em #000; }
+.menu .perigo { color: var(--red); }

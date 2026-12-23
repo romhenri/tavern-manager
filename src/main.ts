@@ -67,6 +67,8 @@ if (!novo) {
 }
 /** Salva só no fim do dia: recarregar no meio do dia recomeça o dia do zero, com o que se tinha ao abrir. */
 const salvar = (estado = s) => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)) } catch { /* modo privado */ } }
+/** Dia, ouro e nome de um save, em uma linha. É texto do jogador: vai sempre por textContent. */
+const resumoDoSave = (v: Partial<typeof s>) => `Day ${v.dia} · ${v.ouro}g${v.titulo ? ` · ${v.titulo}` : ''}`
 /** Som e música são preferência, não progresso: salvam na hora, numa chave própria. */
 const PREFS = 'tavern-manager-prefs'
 try { Object.assign(s, JSON.parse(localStorage.getItem(PREFS) ?? '{}')) } catch { /* sem preferências */ }
@@ -414,7 +416,7 @@ function dica(id: string, txt: string, desde?: number) {
 const filaDicas: string[] = []
 let ultimaDica = performance.now() // a mensagem de boas-vindas fica um pouco
 function mostraDica(agora: number) {
-  if (!filaDicas.length || agora - ultimaDica < 3500) return
+  if (!menu.hidden || !filaDicas.length || agora - ultimaDica < 3500) return
   ultimaDica = agora
   avisar(filaDicas.shift()!)
 }
@@ -629,6 +631,7 @@ const ICONE_ESTILO = ic(['............ww..', '...........www..', '..........www.
 const ICONE_POLITICAS = ic(['..wwwwwwwwww....', '..w........ww...', '..w.wwwww..w.w..', '..w........wwww.', '..w.wwwwwww...w.', '..w...........w.', '..w.wwwwwwww..w.', '..w...........w.', '..w.wwwww.....w.', '..w........ww.w.', '..w.......wwwww.', '..w........ww.w.', '..wwwwwwwwwwwww.'])
 const ICONE_EQUIPE = ic(['......wwww......', '.....wwwwww.....', '.....wwwwww.....', '......wwww......', '................', '....wwwwwwww....', '...wwwwwwwwww...', '...wwwwwwwwww...', '...wwwwwwwwww...'])
 const ICONE_CONFIG = ic(['.......ww.......', '...w..wwww..w...', '...wwwwwwwwww...', '....ww....ww....', '..www......www..', '..www......www..', '....ww....ww....', '...wwwwwwwwww...', '...w..wwww..w...', '.......ww.......'])
+const ICONE_LIVRO = ic(['..wwwww..wwwww..', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.wwwwwwwwwwwwww.', '.......ww.......'])
 const ICONE_TELA = ic(['wwww....wwww', 'w..........w', 'w..........w', 'w..........w', '............', '............', 'w..........w', 'w..........w', 'w..........w', 'wwww....wwww'].map((r) => `..${r}..`))
 const ICONE_SOL = ic(['.......y........', '..y....y....y...', '...y.......y....', '.....yyyyy......', '....yyyyyyy.....', 'yy..yyyyyyy..yy.', '....yyyyyyy.....', '.....yyyyy......', '...y.......y....', '..y....y....y...', '.......y........'], { y: '#ffd23b' })
 const ICONE_NEVE = ic(['.......w........', '.....w.w.w......', '......www.......', '..w....w....w...', '...w...w...w....', 'w..www.w.www..w.', '.w...wwWww...w..', 'wwwwwwWWWwwwwww.', '.w...wwWww...w..', 'w..www.w.www..w.', '...w...w...w....', '..w....w....w...', '......www.......', '.....w.w.w......', '.......w........', '................'], { w: '#bfe0ff', W: '#ffffff' }) // floco de neve
@@ -675,6 +678,7 @@ cena.innerHTML = `
     </div>
     <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="encher" hidden></button><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="desfazer" title="Undo the last furniture change (Ctrl+Z)" hidden>Undo</button><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">Sell</button><button class="btn" id="arrumar" aria-pressed="false">Arrange</button><button class="btn" id="zonas" aria-pressed="false" title="Change or buy rooms, farm plots and the main entry (Z)" hidden>Zone</button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
   </footer>
+  <div class="menu" id="menu" hidden></div>
   <div class="modal" hidden><div class="painel"></div></div>`
 
 const $ = (id: string) => cena.querySelector<HTMLElement>('#' + id)!
@@ -689,7 +693,6 @@ function avisar(txt: string) {
   clearTimeout(someAviso)
   someAviso = window.setTimeout(() => ficha.classList.add('oculto'), 6000)
 }
-avisar(novo ? 'Day 1: sit back and watch. Your first guest is coming!' : 'Welcome back!')
 dica('camera', 'Move the camera with A/D or the arrow keys, by dragging, or by resting the mouse on the left or right edge of the screen.', 1) // desde o dia 1: quem já tem save também vê, uma vez
 const DICA_CAMERA_Y = 'You can now move the camera up, down and further right: W/S/D, the arrow keys, dragging, or the edges of the screen.'
 dica('camera-y', DICA_CAMERA_Y, EXPANSAO_DESDE) // save que já passou do dia 10 também vê, uma vez
@@ -2717,7 +2720,7 @@ $('aberto').addEventListener('click', () => {
   vazia = 0
   som.sino()
 })
-const parado = () => fimDoDia || arrumando || vendendo || zonando || !!colocando || !modal.hidden
+const parado = () => fimDoDia || arrumando || vendendo || zonando || !!colocando || !modal.hidden || !menu.hidden
 function passo(dt: number) {
   if (parado()) return
   relogio += dt
@@ -4567,6 +4570,46 @@ controles.forEach((b) => b.addEventListener('click', () => {
   marca()
 }))
 marca()
+// ---------------------------------------------------------------- menu principal: aparece ao abrir a página, com a taverna parada atrás
+const menu = $('menu')
+const PULA_MENU = 'tavern-manager-pula-menu' // New game por cima de um save: recarrega e cai direto no jogo
+function menuPrincipal(confirmar = false) {
+  const temJogo = !novo
+  menu.innerHTML = `<h1><span class="caneca" aria-hidden="true">${svg(COPO_VAZIO, 64)}${svg(icone('B'), 64)}</span><span>Tavern<br><b>Manager</b></span></h1>
+    <nav aria-label="Main menu">${confirmar
+      ? `<p>Start over? Your tavern on day ${s.dia} will be deleted forever.</p>
+        <button class="btn" data-m="volta">Keep it</button><button class="btn perigo" data-m="apaga">Yes, start over</button>`
+      : `${temJogo ? '<button class="btn btn-gold continua" data-m="joga">Continue<small></small></button>' : ''}
+        <button class="btn ${temJogo ? '' : 'btn-gold'}" data-m="${temJogo ? 'pergunta' : 'joga'}">New game</button>
+        <div><a class="btn" href="/guide" target="_blank" rel="noopener">${svg(ICONE_LIVRO, 16)}Guide</a></div>`}</nav>`
+  if (temJogo && !confirmar) menu.querySelector('small')!.textContent = resumoDoSave(s)
+  const acoes: Record<string, () => void> = {
+    joga: () => mostraMenu(false),
+    pergunta: () => menuPrincipal(true),
+    volta: () => menuPrincipal(),
+    apaga: () => {
+      try { localStorage.removeItem(CHAVE), sessionStorage.setItem(PULA_MENU, '1') } catch { /* modo privado: não havia nada salvo */ }
+      location.reload()
+    },
+  }
+  menu.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.m!]()))
+  menu.querySelector<HTMLElement>('nav .btn')!.focus()
+}
+function mostraMenu(liga: boolean) {
+  menu.hidden = !liga
+  for (const e of cena.children) (e as HTMLElement).inert = liga && e !== menu // nada do jogo recebe clique nem teclado
+  if (liga) return menuPrincipal()
+  ultimaDica = performance.now() // a mensagem de boas-vindas fica um pouco
+  avisar(!novo ? 'Welcome back!' : 'Day 1: sit back and watch. Your first guest is coming!')
+}
+addEventListener('keydown', (e) => { // os atalhos do jogo só valem depois do menu
+  if (menu.hidden) return
+  e.stopImmediatePropagation()
+  if (e.key === 'Escape') menuPrincipal()
+}, true)
+let pula = false
+try { pula = !!sessionStorage.getItem(PULA_MENU), sessionStorage.removeItem(PULA_MENU) } catch { /* modo privado */ }
+mostraMenu(!pula)
 // trapaças de teste: segurar O e P e apertar = (mais um dia), M (+10000 de ouro) ou E (equipe de graça, todas as abas)
 const seguradas = new Set<string>()
 addEventListener('keyup', (e) => seguradas.delete(e.key.toLowerCase()))
