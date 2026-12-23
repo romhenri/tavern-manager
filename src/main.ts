@@ -2357,7 +2357,7 @@ function comecaBriga(a: Cliente, b: Cliente, mesa?: Peca) {
   brigas.push({ a, b, antes: [a.estado, b.estado], t: 0, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, mesa })
   a.estado = b.estado = 'brigando'
   som.bravo()
-  flutua('Fight!', (a.x + b.x) / 2, (a.y + b.y) / 2 - 22, '#ff5a4a')
+  flutua('Fight!', (a.x + b.x) / 2, (a.y + b.y) / 2 - 46, '#ff5a4a')
   avisar('A fight broke out! Click it so Henridu can break it up.')
 }
 function separa(g: Briga) {
@@ -2842,8 +2842,8 @@ function falaHenridu() {
 function alvo(x: number, y: number): (() => void) | undefined {
   const perto = ([px, py]: Ponto, r: number) => Math.hypot(px - x, py - y) < r
   const naFila = (g: Briga) => [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'briga' && t.briga === g)
-  const longe = (g: Briga) => Math.hypot(g.x - x, g.y - 8 - y)
-  const briga = brigas.filter((g) => longe(g) < 18 && !naFila(g)).sort((a, b) => longe(a) - longe(b))[0] // duas nuvens juntas: a mais perto do clique
+  const longe = (g: Briga) => Math.hypot(g.x - x, g.y - 14 - y)
+  const briga = brigas.filter((g) => longe(g) < 27 && !naFila(g)).sort((a, b) => longe(a) - longe(b))[0] // duas nuvens juntas: a mais perto do clique
   if (briga) return () => { // Henridu larga o que está fazendo; a tarefa dele volta para a fila
     if (henridu.tarefa?.tipo === 'briga') return void limpezas.unshift({ tipo: 'briga', briga }) // já corre para outra: esta é a próxima
     if (henridu.tarefa) limpezas.unshift(henridu.tarefa)
@@ -4213,17 +4213,21 @@ function areaTrancada(k: number) {
 /** Nuvem de poeira da briga, com pés, estrelas e quanto tempo falta para dar errado. */
 function nuvem(g: Briga) {
   const n = Math.floor(tempo / 120)
-  for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * Math.PI * 2 + n * 0.4, r = 8 + ((n + k) % 3), x = g.x + Math.cos(a) * 8, y = g.y - 9 + Math.sin(a) * 5
+  for (let k = 0; k < 11; k++) {
+    const a = (k / 11) * Math.PI * 2 + n * 0.4, r = 14 + ((n + k) % 3) * 2, x = g.x + Math.cos(a) * 17, y = g.y - 14 + Math.sin(a) * 10
     ctx.fillStyle = k % 2 ? '#d8ccb4' : '#b8a888'
-    ctx.fillRect(Math.round(x - r / 2), Math.round(y - r / 2) + 2, r, r - 4) // cruz de dois retângulos: canto arredondado
-    ctx.fillRect(Math.round(x - r / 2) + 2, Math.round(y - r / 2), r - 4, r)
+    ctx.fillRect(Math.round(x - r / 2), Math.round(y - r / 2) + 3, r, r - 6) // cruz de dois retângulos: canto arredondado
+    ctx.fillRect(Math.round(x - r / 2) + 3, Math.round(y - r / 2), r - 6, r)
   }
-  rect('#f4ecd8', g.x - 8, g.y - 12, 16, 7), rect('#f4ecd8', g.x - 6, g.y - 14, 12, 11)
-  desenha(pequena(rosto((n % 2 ? g.a : g.b).quem, 'bravo')), g.x + (n % 2 ? -5 : 5), g.y - 5 - (n % 3))
-  rect('#ffd23b', g.x - 12 + (n % 4) * 7, g.y - 22 + (n % 2) * 2, 2, 2)
-  rect('#1b1410', g.x - 9, g.y - 28, 18, 4)
-  rect('#ff5a4a', g.x - 8, g.y - 27, Math.max(1, Math.round(16 * (1 - g.t / BRIGA_TEMPO))), 2)
+  rect('#f4ecd8', g.x - 17, g.y - 20, 34, 13), rect('#f4ecd8', g.x - 13, g.y - 24, 26, 21)
+  desenha(rosto(g.a.quem, 'bravo'), g.x - 8 + (n % 2) * 2, g.y - 5 - (n % 3) * 2)
+  desenha(rosto(g.b.quem, 'bravo'), g.x + 8 - (n % 2) * 2, g.y - 5 - ((n + 1) % 3) * 2, true)
+  for (let k = 0; k < 4; k++) { // estrelas voando em volta
+    const a = (k / 4) * Math.PI * 2 - n * 0.5, x = g.x + Math.cos(a) * 27, y = g.y - 16 + Math.sin(a) * 17
+    rect('#ffd23b', x - 2, y, 5, 1), rect('#ffd23b', x, y - 2, 1, 5), rect('#ffd23b', x - 1, y - 1, 3, 3)
+  }
+  rect('#1b1410', g.x - 17, g.y - 45, 34, 6)
+  rect('#ff5a4a', g.x - 16, g.y - 44, Math.max(1, Math.round(32 * (1 - g.t / BRIGA_TEMPO))), 4)
 }
 /** Braseiro na mão ou escolhido: mostra até onde o calor chega e quais assentos ele esquenta. */
 function alcanceDoBraseiro() {
