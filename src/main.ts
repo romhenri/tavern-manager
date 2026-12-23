@@ -83,8 +83,24 @@ if (!novo) {
 const salvar = (estado = s) => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)) } catch { /* modo privado */ } }
 /** O que há num slot: a taverna de agora (mesmo no dia 1, que ainda não tem save) ou a guardada. */
 const noSlot = (n: number) => (n === slotAtual && (!novo || jogando) ? s : lerSave(chaveDo(n)))
+/** A última taverna apagada fica aqui em vez de sumir, e as Settings trazem de volta. */
+const ANTERIOR = `${BASE}-anterior`
 function apagaTaverna(n: number) {
-  try { localStorage.removeItem(chaveDo(n)) } catch { /* modo privado: não havia nada salvo */ }
+  try {
+    const v = localStorage.getItem(chaveDo(n))
+    if (v) localStorage.setItem(ANTERIOR, v) // guarda primeiro: se não couber, nada se perde
+    localStorage.removeItem(chaveDo(n))
+  } catch { /* modo privado: não havia nada salvo */ }
+}
+/** A última apagada volta para um slot vazio ou, com os 3 cheios, troca de lugar com a de agora. Quem chama recarrega a página. */
+function recuperaTaverna() {
+  try {
+    const velha = localStorage.getItem(ANTERIOR)!, livre = SAVES.find((n) => !noSlot(n)), atual = livre ? null : localStorage.getItem(CHAVE)
+    localStorage.setItem(chaveDo(livre ?? slotAtual), velha)
+    localStorage.setItem(SLOT, String(livre ?? slotAtual))
+    if (atual) localStorage.setItem(ANTERIOR, atual)
+    else localStorage.removeItem(ANTERIOR)
+  } catch { /* modo privado: não há o que recuperar */ }
 }
 /** Dia, ouro e nome de um save, em uma linha. É texto do jogador: vai sempre por textContent. */
 const resumoDoSave = (v: Partial<typeof s>) => `Day ${v.dia} · ${v.ouro}g${v.titulo ? ` · ${v.titulo}` : ''}`
@@ -938,7 +954,7 @@ function colocaEm(x: number, y: number) {
 
 /** Configurações: gerenciar o save. Apagar pede confirmação no próprio painel e recarrega o jogo do zero. */
 function config(confirmar = false) {
-  const tecla = (k: string, o: string) => `<span><kbd>${k}</kbd> ${o}</span>`
+  const velha = lerSave(ANTERIOR), livre = SAVES.find((n) => !noSlot(n)), tecla = (k: string, o: string) => `<span><kbd>${k}</kbd> ${o}</span>`
   abrir(`<h2 class="painel-titulo">Settings</h2>
     ${menu.hidden ? '<div class="linha"><button class="btn" data-a="menu">Main menu</button></div>' : ''}
     <h3>Sound</h3>
@@ -958,13 +974,18 @@ function config(confirmar = false) {
     </div>
     <h3>Save</h3>
     <p class="muted small">Progress is saved when each day closes.</p>
+    ${velha ? `<div class="config-anterior">${fotoDe(velha) && '<img alt="">'}<span><small class="muted">Last deleted tavern</small><b></b><small class="muted">${livre ? `It goes to slot ${livre}, which is empty.` : 'All slots are full: it swaps places with the one you have now.'}</small></span><button class="btn" data-a="traz">Bring it back</button></div>` : ''}
     ${confirmar
-      ? `<p class="vermelho">Delete this tavern forever? This cannot be undone.</p>
+      ? `<p class="vermelho">Delete this tavern? You can bring it back from here, until you delete another one.</p>
         <div class="linha"><button class="btn" data-a="nao">Keep it</button><button class="btn" data-a="apaga">Yes, delete</button></div>`
       : `<div class="linha"><button class="btn perigo" data-a="pergunta">Delete this tavern</button></div>`}`, {
     menu: () => {
       modal.hidden = true
       mostraMenu(true)
+    },
+    traz: () => {
+      recuperaTaverna()
+      location.reload()
     },
     dicas: () => {
       s.semDicas = !s.semDicas
@@ -985,6 +1006,10 @@ function config(confirmar = false) {
       location.reload()
     },
   })
+  if (velha) {
+    caixa.querySelector('.config-anterior b')!.textContent = resumoDoSave(velha)
+    caixa.querySelector('.config-anterior img')?.setAttribute('src', fotoDe(velha))
+  }
   ligaVolumes()
 }
 /** Os sliders de volume mudam na hora, sem redesenhar o painel (senão o arrasto do slider se perde). */
@@ -4634,7 +4659,7 @@ function menuPrincipal(tela: 'inicio' | 'slots' | 'novo' | 'apagar' = 'inicio', 
       <button class="btn" data-m="volta">Back</button>`,
     novo: () => `${aviso}<button class="btn btn-gold" data-m="normal">New game</button>
       <button class="btn" data-m="volta">Back</button>`,
-    apagar: () => `<p>Delete this tavern?</p><p class="qual" data-slot="${n}"></p><p>This cannot be undone.</p>
+    apagar: () => `<p>Delete this tavern?</p><p class="qual" data-slot="${n}"></p><p>${lerSave(chaveDo(n)) ? 'You can bring it back in Settings, until you delete another one.' : 'Day 1 is not saved yet, so it will be lost.'}</p>
       <button class="btn" data-m="volta">Keep it</button><button class="btn perigo" data-m="apaga">Yes, delete it</button>`,
   }
   menu.innerHTML = `<h1><span class="caneca" aria-hidden="true">${svg(COPO_VAZIO, 64)}${svg(icone('B'), 64)}</span><span>Tavern<br><b>Manager</b></span></h1>
