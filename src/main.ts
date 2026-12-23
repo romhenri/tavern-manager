@@ -14,7 +14,7 @@ import {
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, perdaFama, BRIGA_TEMPO, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
-  BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, enfileira, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
+  BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
@@ -756,7 +756,7 @@ function cardapio(i: number) {
     if (comPreparo(i)) { // alguém vai até lá e prepara; só depois começa a contar
       v.espera = r
       const [cozinheiro, outro] = ajudantes.filter((a) => a.funcao === 'cozinha')
-      if (!cozinheiro) enfileira(limpezas, { tipo: 'alquimia', peca: i }) // sem cozinheiro, o Henridu faz
+      if (!cozinheiro) limpezas.push({ tipo: 'alquimia', peca: i }) // sem cozinheiro, o Henridu faz
       return avisar(`${outro ? 'A cook' : cozinheiro ? cozinheiro.quem.nome.split(' ')[0] : 'Henridu'} will prepare the ${r.nome}, then it ${e.tipo === 'fornalha' ? 'cooks' : 'brews'} for ${r.tempo}s`)
     }
     v.receita = r
@@ -1132,7 +1132,7 @@ function fornece(a: Ajudante, dt: number) {
   if (!v || v.receita || v.espera || s.ouro < e.r.custo) return
   gasta(e.r.custo)
   v.espera = e.r
-  if (!temCozinheiro()) enfileira(limpezas, { tipo: 'alquimia', peca: e.est }) // sem cozinheiro, o Henridu prepara
+  if (!temCozinheiro()) limpezas.push({ tipo: 'alquimia', peca: e.est }) // sem cozinheiro, o Henridu prepara
   flutua(`${temCozinheiro() ? 'Cook' : 'Henridu'}, make ${e.r.nome}!`, p.x, p.y - 30, '#ffd23b')
 }
 /** Fazendeiro, segurança e consertador: vai no serviço mais perto, faz e volta para o lugar de espera. */
@@ -1562,7 +1562,7 @@ function equipe() {
       tiraDeCena(c.id)
       if (!meu) s.equipe[funcao] = [...(s.equipe[funcao] ?? []), c.id], ajudantes.push(novoAjudante(c.id, funcao)), som.moeda(), avisar(`${c.nome} is hired!`)
       else avisar(`${c.nome} was dismissed.`)
-      if (funcao === 'cozinha' && !temCozinheiro()) s.pecas.forEach((_, i) => { if (comPreparo(i) && vivo[i].espera && !limpezas.some((t) => t.tipo === 'alquimia' && t.peca === i)) enfileira(limpezas, { tipo: 'alquimia', peca: i }) }) // o que ficou para preparar volta para o Henridu
+      if (funcao === 'cozinha' && !temCozinheiro()) s.pecas.forEach((_, i) => { if (comPreparo(i) && vivo[i].espera && !limpezas.some((t) => t.tipo === 'alquimia' && t.peca === i)) limpezas.push({ tipo: 'alquimia', peca: i }) }) // o que ficou para preparar volta para o Henridu
       equipe()
     }
     return `<button class="btn produto${meu ? ' contratado' : outra ? ' trancado' : ''}" ${meu || outra ? 'data-selo="Hired"' : ''} data-a="${c.id}" ${outra ? 'disabled' : ''}><span class="produto-info"><b title="${c.nome}">${nomeCurto(c.nome, 13)}</b><span class="muted">${meu || outra ? ABAS_EQUIPE.find(([f]) => f === (outra ?? funcao))![1] : artistasNoPalco().some((a) => a.id === c.id) ? 'On stage' : t.nome}</span></span><span class="produto-preco">${s.gratis ? 'Free' : `${salarioDe(c.empregado!.tipo, funcao)}g/day`}</span>${svg(meu || outra ? uniforme(c) : rosto(c, 'feliz'), 24)}<span class="produto-nota">${desc}</span></button>`
@@ -2602,7 +2602,17 @@ function aoLado([x, y]: Ponto): Ponto {
   }
   return canto()
 }
-/** Henridu limpa as mesas que o jogador clicou, na ordem dos cliques, e recolhe a gorjeta quando houver. */
+/** Onde Henridu fica em pé para fazer a tarefa. */
+const destinoDe = (t: Limpeza): Ponto =>
+  t.tipo === 'mesa' ? [s.pecas[t.cadeira].x, s.pecas[t.cadeira].y + 8]
+    : t.tipo === 'alquimia' ? [s.pecas[t.peca].x, s.pecas[t.peca].y + 8]
+    : t.tipo === 'goblin' ? [t.quem.x, t.quem.y]
+    : t.tipo === 'horta' ? pontoPlot(t.k)
+    : t.tipo === 'anexo' ? passagem(t.sala)
+    : t.tipo === 'briga' ? [t.briga.a.x, t.briga.a.y + 8]
+    : t.tipo === 'acorda' ? [t.quem.x, t.quem.y + 10]
+    : t.ponto
+/** Henridu faz o que o jogador clicou, sempre o mais perto primeiro, e recolhe a gorjeta quando houver. */
 function limpador(dt: number) {
   if (henridu.mistura > 0) { // parado na mesa de alquimia, misturando
     henridu.mistura -= dt
@@ -2611,18 +2621,10 @@ function limpador(dt: number) {
   }
   const chegou = anda(henridu, 70 * dt)
   if (!henridu.tarefa) {
-    const tarefa = limpezas.shift()
+    const tarefa = proximaTarefa(limpezas, (t) => { const [x, y] = destinoDe(t); return Math.hypot(x - henridu.x, y - henridu.y) })
     if (!tarefa) return
     henridu.tarefa = tarefa
-    const destino: Ponto = tarefa.tipo === 'mesa' ? [s.pecas[tarefa.cadeira].x, s.pecas[tarefa.cadeira].y + 8]
-      : tarefa.tipo === 'alquimia' ? [s.pecas[tarefa.peca].x, s.pecas[tarefa.peca].y + 8]
-      : tarefa.tipo === 'goblin' ? [tarefa.quem.x, tarefa.quem.y]
-      : tarefa.tipo === 'horta' ? pontoPlot(tarefa.k)
-      : tarefa.tipo === 'anexo' ? passagem(tarefa.sala)
-      : tarefa.tipo === 'briga' ? [tarefa.briga.a.x, tarefa.briga.a.y + 8]
-      : tarefa.tipo === 'acorda' ? [tarefa.quem.x, tarefa.quem.y + 10]
-      : tarefa.ponto
-    henridu.rota = rota([henridu.x, henridu.y], destino)
+    henridu.rota = rota([henridu.x, henridu.y], destinoDe(tarefa))
     return
   }
   if (!chegou) return

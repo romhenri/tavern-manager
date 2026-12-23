@@ -583,11 +583,11 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -
 /** Quem tem rota anda; rota impossível (vazia, com `ate`) também conta: `anda()` tenta de novo e, por fim, teletransporta. */
 export const andando = (rota: P[] & { ate?: P }) => rota.length > 0 || rota.ate !== undefined
 
-/** Fila do Henridu: preparo (alquimia/fornalha) passa na frente da limpeza, senão a poção espera o salão inteiro ficar limpo. */
-export function enfileira<T extends { tipo: string }>(fila: T[], tarefa: T) {
-  if (tarefa.tipo !== 'alquimia') return void fila.push(tarefa)
-  const k = fila.findIndex((t) => t.tipo !== 'alquimia')
-  fila.splice(k < 0 ? fila.length : k, 0, tarefa)
+/** Tira da fila a próxima tarefa do Henridu: a mais perto dele. Briga passa na frente de tudo e preparo (alquimia/fornalha) na frente da limpeza, senão a poção espera o salão inteiro ficar limpo. */
+export function proximaTarefa<T extends { tipo: string }>(fila: T[], longe: (t: T) => number): T | undefined {
+  const vez = ['briga', 'alquimia'].map((tipo) => fila.filter((t) => t.tipo === tipo)).find((g) => g.length) ?? fila
+  if (!vez.length) return
+  return fila.splice(fila.indexOf(vez.reduce((a, b) => (longe(b) < longe(a) ? b : a))), 1)[0]
 }
 
 /** Nome que cabe numa linha: curto fica inteiro; longo vira primeiro nome e inicial ("Grikk Quickfingers" vira "Grikk Q."; "Tikki the Kobold", "Tikki"). */
