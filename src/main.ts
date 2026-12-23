@@ -4239,6 +4239,7 @@ function somDeFundo() {
   ambiente({ gente: fimDoDia ? 0 : Math.min(1, clientes.filter((c) => c.x > 160 && c.estado !== 'quarto').length / 35), chuva: s.chuva ? 1 : 0, fogo: Math.max(0, ...perto) })
 }
 function quadro(agora: number) {
+  requestAnimationFrame(quadro) // primeiro: um erro num quadro não para o jogo
   const antes = anterior || agora
   const dt = Math.min(50, agora - antes) * velocidade
   anterior = agora
@@ -4497,7 +4498,6 @@ function quadro(agora: number) {
   for (const t of textos) texto(t.txt, t.x, t.y - t.t * 14, t.cor)
   if (cam.x > 40 && s.dia <= 2) texto('◄ A', cam.x + 12, cam.y + 58, '#f4ecd8') // acima da porta
   if (!aberto() && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + H - 4, '#ffd23b')
-  requestAnimationFrame(quadro)
 }
 
 const controles = cena.querySelectorAll<HTMLButtonElement>('[data-speed]')
