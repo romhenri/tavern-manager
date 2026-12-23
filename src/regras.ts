@@ -465,9 +465,9 @@ export const PRAZO_ENCOMENDA = 3
 export const ehFino = (r: Receita) => !!r.fornalha || daAlquimia(r) || DOS_ANEXOS.includes(r)
 export const bonusEncomenda = (r: Receita) => ehFino(r) ? 2.5 : 1.5
 /** Encomendas da manhã: saem as vencidas e entram novas até MAX_ENCOMENDAS, 3 em 4 de pratos finos. Vinho ou peixe só para quem produz; o que é barato demais ninguém encomenda. */
-export function renovaEncomendas(atuais: Encomenda[], dia: number, usos: (UsoAnexo | undefined)[] = [], sorte: () => number = Math.random): Encomenda[] {
+export function renovaEncomendas(atuais: Encomenda[], dia: number, usos: (UsoAnexo | undefined)[] = [], nivel = dia, sorte: () => number = Math.random): Encomenda[] { // nivel: até que dia os pratos estão liberados (no modo avançado, todos)
   const lista = atuais.filter((e) => e.ate >= dia), um = <T,>(l: T[]) => l[Math.floor(sorte() * l.length)]
-  const pratos = [...RECEITAS.filter((r) => r.dia <= dia && r.id !== 'maca' && r.preco >= 7), ...DOS_ANEXOS.filter((r) => usos.includes(r.id as UsoAnexo))]
+  const pratos = [...RECEITAS.filter((r) => r.dia <= nivel && r.id !== 'maca' && r.preco >= 7), ...DOS_ANEXOS.filter((r) => usos.includes(r.id as UsoAnexo))]
   while (lista.length < MAX_ENCOMENDAS) {
     const livres = pratos.filter((r) => !lista.some((e) => e.id === r.id)), fino = sorte() < 0.75
     const r = um(livres.filter((r) => ehFino(r) === fino)) ?? um(livres), n = Math.min(MAX_BALCAO, Math.round(r.porcoes * um([1, 1.5, 2]) * (DOS_ANEXOS.includes(r) ? 2 : 1)))
@@ -612,6 +612,8 @@ export const travaDia = (dia: number) => `From day ${dia}`
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
 export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras'] as const
 export type Novidade = (typeof NOVIDADES)[number]
+/** No modo avançado as ferramentas e os painéis já estão todos abertos no dia 1: só isto, o público e os problemas, ainda chega com os dias. */
+export const CHEGA_COM_O_DIA: readonly Novidade[] = ['grupos', 'grupos3', 'grupos4', 'neve', 'brigas', 'dorminhocos', 'forasteiros', 'fila']
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,

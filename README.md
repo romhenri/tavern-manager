@@ -105,7 +105,7 @@ Everything works with the mouse. On a phone, turn it sideways and drag to move t
 
 The game saves in your browser at the end of each day. Leave mid-day and that day starts over.
 
-There are 3 save slots.
+There are 3 save slots. After your first day, a new tavern can also start in **Advanced** mode: every tool and panel is open on day 1, while dirt, rain, fights and crowds still come with the days.
 
 ## Run it locally
 

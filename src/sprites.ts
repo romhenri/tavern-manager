@@ -640,6 +640,26 @@ export const ESTRELA = compose([[
   '........',
 ]], { k: '#4a2e05', y: '#e0a82a', Y: '#a87418', w: '#fff0a0' })
 
+/** Modo avançado: dois martelos cruzados (a metade direita é o espelho da esquerda). */
+export const MARTELOS = compose([[
+  '...kk...',
+  '..kwwk..',
+  '.kwggGk.',
+  'kwggGGrk',
+  'kggGGrrk',
+  '.kGGrkyk',
+  '..kkkyyk',
+  '.....kyy',
+  '......kY',
+  '.....kyy',
+  '....kyYk',
+  '...kyYk.',
+  '..kyYk..',
+  '.krrk...',
+  '.krk....',
+  '..k.....',
+]], { k: '#1b1410', w: '#ffffff', g: '#c0c8d0', G: '#7a8490', r: '#d8402a', y: '#ffd23b', Y: '#b0701a' })
+
 export const BARRIL = ICONES.F
 
 // ---------------------------------------------------------------- pepita de ouro (a moeda da taverna)

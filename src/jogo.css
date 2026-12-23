@@ -316,6 +316,10 @@
 .menu nav > .save .btn { justify-content: flex-start; text-align: left; }
 .menu nav > .save .vazio { grid-column: 1 / -1; color: var(--muted); }
 .menu .save span { min-width: 0; overflow-wrap: anywhere; }
+.menu nav .modo { display: grid; gap: .1em; }
+.menu .modo small { font-size: .8em; }
+/* martelos cruzados: a marca do modo avançado, na opção e em cada taverna dele */
+.menu nav :is([data-slot], .modo) svg { display: inline-block; width: .72em; height: .72em; margin-right: .3em; vertical-align: -.03em; }
 .menu .qual { color: var(--gold); overflow-wrap: anywhere; }
 .menu nav > div svg { width: 1.3em; height: 1.3em; }
 .menu nav .continua { display: grid; grid-template-columns: 1fr; gap: .2em; padding: .2em .15em .15em; } /* só um fio dourado em volta dos números */
