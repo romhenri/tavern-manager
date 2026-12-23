@@ -1217,6 +1217,8 @@ function cobra(g: Ajudante) {
   if (volta) s.ouro += volta, hoje.gorjetas += volta, som.moeda(), explode(g.x, g.y - 10, 8, OURO), flutua(`+${volta} recovered!`, g.x, g.y - 22, '#ffd23b')
   else flutua('Nothing on him', g.x, g.y - 22, '#9a8a78')
 }
+/** As cadeiras da mesma mesa (banco e cadeira sem mesa: só ela). */
+const daMesa = (ci: number) => { const mi = mesaDa(ci); return mi < 0 ? [ci] : indices('cadeira').filter((c) => mesaDa(c) === mi) }
 const semBriga = () => ajudantes.some((a) => a.funcao === 'seguranca' && a.quem.empregado!.tipo === 'troll')
 function trabalha(a: Ajudante, dt: number) {
   if (!corpoLivre(a.x, a.y, s.areas, 0)) [a.x, a.y] = INICIO_AJUDANTE, a.rota = [] // pé dentro de área trancada (só o pé: andando rente à borda é normal): volta para a entrada
@@ -1236,7 +1238,8 @@ function trabalha(a: Ajudante, dt: number) {
       const sujos = [...(s.dia >= SUJEIRA_DESDE ? sujeira.map((p) => ({ tipo: 'mancha' as const, ponto: p })) : []), ...pegadas.map((p) => ({ tipo: 'pegada' as const, ponto: p }))].filter((x) => !jaTem(x.ponto))
       a.alvo = perto(sujos, (x) => x.ponto)
     } else {
-      const mesas = indices('cadeira').filter((ci) => vivo[ci].resto && !vivo[ci].resto!.limpar && !jaTem(undefined, ci))
+      const deOutro = ajudantes.flatMap((o) => (o.alvo?.tipo === 'mesa' ? daMesa(o.alvo.cadeira) : [])) // outro coletor já vai levar a mesa inteira
+      const mesas = indices('cadeira').filter((ci) => vivo[ci].resto && !vivo[ci].resto!.limpar && !jaTem(undefined, ci) && !deOutro.includes(ci))
       const palcos = (Object.keys(gorjetaPalco) as LugarPalco[]).filter((k) => posPalco(k) && !ajudantes.some((o) => o.alvo?.tipo === 'palco' && o.alvo.k === k)) // moedas no palco
       const ondeE = (x: { tipo: 'mesa'; cadeira: number } | { tipo: 'palco'; k: LugarPalco }): Ponto => x.tipo === 'mesa' ? [s.pecas[x.cadeira].x, s.pecas[x.cadeira].y + 8] : pePalco(x.k)
       a.alvo = perto([...mesas.map((ci) => ({ tipo: 'mesa' as const, cadeira: ci })), ...palcos.map((k) => ({ tipo: 'palco' as const, k }))], ondeE)
@@ -1260,16 +1263,19 @@ function trabalha(a: Ajudante, dt: number) {
     recolhePalco(alvo.k)
     if (leva) (a.roubado = (a.roubado ?? 0) + leva), flutua(`-${leva} pocketed`, a.x, a.y - 24, '#ff5a4a')
   } else if (alvo.tipo === 'mesa') {
-    const ci = alvo.cadeira, resto = vivo[ci].resto!, [px, py] = pratoEm(ci)
-    vivo[ci].resto = undefined
     som.limpa()
-    if (resto.gorjeta) {
-      const leva = Math.round(resto.gorjeta * (tipoDe(a).rouba ?? 0)), fica = resto.gorjeta - leva
-      s.ouro += fica
-      hoje.gorjetas += fica
-      flutua(`+${fica} tip`, px, py, '#ffd23b')
-      if (leva) flutua(`-${leva} pocketed`, px, py - 8, '#ff5a4a'), (a.roubado = (a.roubado ?? 0) + leva), dica('goblin', 'The goblin pockets part of the tips! Click the goblin and Henridu will get most of it back.')
-    } else flutua('Clean!', px, py, '#5ce6e6')
+    for (const ci of daMesa(alvo.cadeira)) { // leva tudo da mesa de uma vez, menos o que o jogador deixou para o Henridu
+      const resto = vivo[ci].resto, [px, py] = pratoEm(ci)
+      if (!resto || resto.limpar) continue
+      vivo[ci].resto = undefined
+      if (resto.gorjeta) {
+        const leva = Math.round(resto.gorjeta * (tipoDe(a).rouba ?? 0)), fica = resto.gorjeta - leva
+        s.ouro += fica
+        hoje.gorjetas += fica
+        flutua(`+${fica} tip`, px, py, '#ffd23b')
+        if (leva) flutua(`-${leva} pocketed`, px, py - 8, '#ff5a4a'), (a.roubado = (a.roubado ?? 0) + leva), dica('goblin', 'The goblin pockets part of the tips! Click the goblin and Henridu will get most of it back.')
+      } else flutua('Clean!', px, py, '#5ce6e6')
+    }
   } else {
     const lista = alvo.tipo === 'mancha' ? sujeira : pegadas, i = lista.indexOf(alvo.ponto)
     if (i >= 0) lista.splice(i, 1), som.limpa(), explode(alvo.ponto[0], alvo.ponto[1], 8, AGUA, 25)

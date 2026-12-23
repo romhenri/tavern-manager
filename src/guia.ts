@@ -174,7 +174,7 @@ const DIAS: Record<string, string> = {
     </div>
     <h2 class="painel-titulo">The collector</h2>
     <div class="ciclo">
-      <div>${svg(PEPITA, 40)}<span>Tips by themselves</span><p>The collector picks up tips, empty dishes and the coins on your stages.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Tips by themselves</span><p>The collector clears a whole table at once, tips and empty dishes, and picks up the coins on your stages.</p></div><i>→</i>
       <div>${anao('grikk')}<span>Fast, not honest</span><p>Grikk is quick and cheap, but pockets part of the tips. Click him and Henridu gets most of it back.</p></div>
     </div>`,
   [ENTRETENIMENTO_DESDE]: `<h2 class="painel-titulo">Entertainment</h2>
