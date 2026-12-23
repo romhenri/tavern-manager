@@ -307,7 +307,7 @@
 @keyframes enche { 0%, 8% { clip-path: inset(82% 0 0 0); } 45%, 90% { clip-path: inset(0); } 100% { clip-path: inset(82% 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .menu .caneca svg + svg { animation: none; } }
 .menu nav { display: grid; gap: .5em; width: 21em; }
-.menu nav > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3em; }
+.menu nav > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; }
 .menu nav .btn { padding: .3em .6em; font-size: 1.1em; }
 .menu nav > div .btn { display: flex; align-items: center; justify-content: center; gap: .4em; }
 .menu nav > div svg { width: 1.3em; height: 1.3em; }
@@ -315,3 +315,9 @@
 .menu .continua small { padding: .15em .6em; font-size: .85em; overflow-wrap: anywhere; color: var(--gold); text-shadow: none; background: #1b1410; border: 2px solid #8a5a2c; }
 .menu p { margin: 0; text-shadow: 1px 1px 0 #000, 0 0 .4em #000; }
 .menu .perigo { color: var(--red); }
+.modal .conquistas { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; margin: 0; padding: 0; list-style: none; }
+.modal .conquistas li { display: flex; align-items: center; gap: .5em; padding: .3em .5em; background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
+.modal .conquistas li:not(.ganha) b { color: var(--muted); }
+.modal .conquistas .ganha b { color: var(--gold); }
+.modal .conquistas svg { width: 1.6em; height: 1.6em; flex: none; }
+.modal .conquistas span { display: grid; }

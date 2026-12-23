@@ -14,7 +14,7 @@ import {
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
-  BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, horaReal, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
+  BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
@@ -631,6 +631,7 @@ const ICONE_ESTILO = ic(['............ww..', '...........www..', '..........www.
 const ICONE_POLITICAS = ic(['..wwwwwwwwww....', '..w........ww...', '..w.wwwww..w.w..', '..w........wwww.', '..w.wwwwwww...w.', '..w...........w.', '..w.wwwwwwww..w.', '..w...........w.', '..w.wwwww.....w.', '..w........ww.w.', '..w.......wwwww.', '..w........ww.w.', '..wwwwwwwwwwwww.'])
 const ICONE_EQUIPE = ic(['......wwww......', '.....wwwwww.....', '.....wwwwww.....', '......wwww......', '................', '....wwwwwwww....', '...wwwwwwwwww...', '...wwwwwwwwww...', '...wwwwwwwwww...'])
 const ICONE_CONFIG = ic(['.......ww.......', '...w..wwww..w...', '...wwwwwwwwww...', '....ww....ww....', '..www......www..', '..www......www..', '....ww....ww....', '...wwwwwwwwww...', '...w..wwww..w...', '.......ww.......'])
+const ICONE_TROFEU = ic(['....wwwwwwww....', '..wwwwwwwwwwww..', '..w.wwwwwwww.w..', '..w.wwwwwwww.w..', '..ww.wwwwww.ww..', '.....wwwwww.....', '......wwww......', '.......ww.......', '.......ww.......', '.....wwwwww.....', '....wwwwwwww....'])
 const ICONE_LIVRO = ic(['..wwwww..wwwww..', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.wwwwwwwwwwwwww.', '.......ww.......'])
 const ICONE_TELA = ic(['wwww....wwww', 'w..........w', 'w..........w', 'w..........w', '............', '............', 'w..........w', 'w..........w', 'w..........w', 'wwww....wwww'].map((r) => `..${r}..`))
 const ICONE_SOL = ic(['.......y........', '..y....y....y...', '...y.......y....', '.....yyyyy......', '....yyyyyyy.....', 'yy..yyyyyyy..yy.', '....yyyyyyy.....', '.....yyyyy......', '...y.......y....', '..y....y....y...', '.......y........'], { y: '#ffd23b' })
@@ -1942,6 +1943,7 @@ function resumo() {
   const dia = contaDoDia({ vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago })
   s.historico = [...s.historico.filter((d) => d.dia !== s.dia), { dia: s.dia, vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago, lucro: dia.lucro, servidos: hoje.servidos, bravos: hoje.bravos, vips: hoje.vips, nota: hoje.avaliados ? Math.round(media * 10) / 10 : null, avaliados: hoje.avaliados, fama: famaAgora(), ...(s.dia >= TAXAS_DESDE && { taxas: taxasDeHoje() }) }] // vai para o save junto com o dia fechado
   s.foto = fotografa()
+  const ganhas = atualizaRecordes(s.dia + 1)
   const conta = (v: number, cls = 'ouro') => `<b class="${cls}" data-n="${v}">0</b>`
   const cartao = (g: Grid, rotulo: string, valor: string) => `<div class="dia-cartao">${svg(g, 24)}<span>${rotulo}</span><b class="dia-valor">${valor}</b></div>`
   // o que destrava amanhã, cada um com o seu sprite
@@ -1961,6 +1963,7 @@ function resumo() {
     </div>
     <p class="dia-linha">Left hungry ${conta(hoje.bravos, 'vermelho')}${s.dia >= GORJETA_DESDE ? ` · Sales ${conta(hoje.vendas, '')}g · Tips ${conta(hoje.gorjetas, '')}g` : ''}${hoje.custos ? ` · Food -${hoje.custos}g` : ''}${pago ? ` · Wages -${pago}g` : ''} · Popularity <b>${famaAgora()}%</b>${perda ? ` <b class="vermelho">(-${perda}%)</b>` : ''}</p>
     ${destrava.length ? `<div class="dia-amanha"><span class="muted">Unlocks tomorrow</span><div>${destrava.join('')}</div></div>` : ''}
+    ${ganhas.length ? `<div class="dia-amanha"><span class="muted">New achievement${ganhas.length > 1 ? 's' : ''}</span><div>${ganhas.map((c) => `<span class="dia-novo" title="${c.desc}">${svg(ESTRELA, 24)}${c.nome}</span>`).join('')}</div></div>` : ''}
     <div class="linha"><button class="btn btn-gold" data-a="abrir">Open day ${s.dia + 1}</button></div>`, {
     abrir: () => {
       s.dia++
@@ -4601,7 +4604,7 @@ function menuPrincipal(confirmar = false) {
         <button class="btn" data-m="volta">Keep it</button><button class="btn perigo" data-m="apaga">Yes, start over</button>`
       : `${temJogo ? '<button class="btn btn-gold continua" data-m="joga">Continue<small></small></button>' : ''}
         <button class="btn ${temJogo ? '' : 'btn-gold'}" data-m="${temJogo ? 'pergunta' : 'joga'}">New game</button>
-        <div><button class="btn" data-m="config">${svg(ICONE_CONFIG, 16)}Settings</button><a class="btn" href="/guide" target="_blank" rel="noopener">${svg(ICONE_LIVRO, 16)}Guide</a></div>`}</nav>`
+        <div><button class="btn" data-m="recordes">${svg(ICONE_TROFEU, 16)}Records</button><button class="btn" data-m="config">${svg(ICONE_CONFIG, 16)}Settings</button><a class="btn" href="/guide" target="_blank" rel="noopener">${svg(ICONE_LIVRO, 16)}Guide</a></div>`}</nav>`
   if (temJogo && !confirmar) menu.querySelector('small')!.textContent = resumoDoSave(s)
   const acoes: Record<string, () => void> = {
     joga: () => mostraMenu(false),
@@ -4611,6 +4614,7 @@ function menuPrincipal(confirmar = false) {
       try { localStorage.removeItem(CHAVE), sessionStorage.setItem(PULA_MENU, '1') } catch { /* modo privado: não havia nada salvo */ }
       location.reload()
     },
+    recordes: painelRecordes,
     config: () => config(),
   }
   menu.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.m!]()))
@@ -4632,6 +4636,30 @@ addEventListener('keydown', (e) => { // os atalhos do jogo só valem depois do m
   tocarMusica() // uma tecla também serve de primeiro gesto
   if (e.key === 'Escape') modal.hidden ? menuPrincipal() : (modal.hidden = true)
 }, true)
+
+// ---------------------------------------------------------------- recordes e conquistas: de todas as tavernas, fora do save
+const RECORDES = 'tavern-manager-recordes'
+let recordes: Recordes = SEM_RECORDES
+try { recordes = { ...SEM_RECORDES, ...JSON.parse(localStorage.getItem(RECORDES) ?? '{}') } } catch { /* sem recordes ainda */ }
+/** Confere a taverna de agora e devolve as conquistas novas. `dia`: o dia a que ela já chegou. */
+function atualizaRecordes(dia: number) {
+  const antes = recordes.conquistas
+  recordes = juntaRecordes(recordes, { dia, servidos: s.servidos, fama: s.fama, areas: s.areas.filter((k) => k < PLOT_0).length, equipe: s.equipe, historico: s.historico })
+  try { localStorage.setItem(RECORDES, JSON.stringify(recordes)) } catch { /* modo privado */ }
+  return CONQUISTAS.filter((c) => recordes.conquistas.includes(c.id) && !antes.includes(c.id))
+}
+function painelRecordes() {
+  const r = recordes, tem = (id: string) => r.conquistas.includes(id)
+  abrir(`<h2 class="painel-titulo">Records</h2>
+    <p class="muted small">The best of every tavern you ran on this device.</p>
+    <div class="dia-grade fin-grade">
+      ${cartaoFin('Furthest day', `Day ${r.dia}`)}${cartaoFin('Most earned in a day', `${r.ganho}g`)}${cartaoFin('Best day rating', r.nota ? r.nota.toFixed(1) : '-')}
+      ${cartaoFin('Most guests in a day', String(r.cheio))}${cartaoFin('Guests in one tavern', String(r.servidos))}${cartaoFin('Achievements', `${CONQUISTAS.filter((c) => tem(c.id)).length} / ${CONQUISTAS.length}`)}
+    </div>
+    <h3>Achievements</h3>
+    <ul class="conquistas">${CONQUISTAS.map((c) => `<li class="${tem(c.id) ? 'ganha' : ''}">${svg(tem(c.id) ? ESTRELA : ESTRELA_APAGADA, 24)}<span><b>${c.nome}</b><small class="muted">${c.desc}</small></span></li>`).join('')}</ul>`)
+}
+if (!novo) atualizaRecordes(s.dia) // taverna de antes dos recordes: conta o que ela já fez
 let pula = false
 try { pula = !!sessionStorage.getItem(PULA_MENU), sessionStorage.removeItem(PULA_MENU) } catch { /* modo privado */ }
 mostraMenu(!pula)

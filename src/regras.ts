@@ -694,6 +694,36 @@ export function totaisHistorico(h: DiaFechado[]) {
   }
 }
 
+/** Recordes e conquistas valem para todas as tavernas deste navegador: ficam fora do save e sobrevivem a um New game. */
+export type Recordes = { dia: number; ganho: number; nota: number; cheio: number; servidos: number; conquistas: string[] }
+export const SEM_RECORDES: Recordes = { dia: 1, ganho: 0, nota: 0, cheio: 0, servidos: 0, conquistas: [] }
+/** O que se sabe da taverna de agora. `dia`: o dia a que ela já chegou. */
+export type Fatos = { dia: number; servidos: number; fama: number; areas: number; equipe: Partial<Record<Funcao, string[]>>; historico: DiaFechado[] }
+/** Nota de dia só conta com gente bastante: um cliente contente sozinho não faz recorde. */
+export const MIN_AVALIACOES = 10
+const notaQueVale = (d: DiaFechado) => ((d.avaliados ?? d.servidos) >= MIN_AVALIACOES ? d.nota ?? 0 : 0)
+const maiorDia = (f: Fatos, valor: (d: DiaFechado) => number) => Math.max(0, ...f.historico.map(valor))
+export const CONQUISTAS: { id: string; nome: string; desc: string; vale: (f: Fatos) => boolean }[] = [
+  { id: 'primeiro', nome: 'Open for business', desc: 'Close your first day', vale: (f) => f.dia >= 2 },
+  { id: 'semana', nome: 'Still standing', desc: 'Reach day 8', vale: (f) => f.dia >= 8 },
+  { id: 'mes', nome: 'A month of ale', desc: 'Reach day 31', vale: (f) => f.dia >= 31 },
+  { id: 'cem', nome: 'Regulars', desc: 'Serve 100 guests', vale: (f) => f.servidos >= 100 },
+  { id: 'mil', nome: 'Word gets around', desc: 'Serve 1,000 guests', vale: (f) => f.servidos >= 1000 },
+  { id: 'cheio', nome: 'Full house', desc: 'Serve 100 guests in one day', vale: (f) => maiorDia(f, (d) => d.servidos) >= 100 },
+  { id: 'ouro', nome: 'Good business', desc: 'Earn 500g in one day', vale: (f) => maiorDia(f, (d) => d.vendas + d.gorjetas) >= 500 },
+  { id: 'fortuna', nome: 'Gold rush', desc: 'Earn 5,000g in one day', vale: (f) => maiorDia(f, (d) => d.vendas + d.gorjetas) >= 5000 },
+  { id: 'estrelas', nome: 'Four stars', desc: `Close a day rated 4.0, with ${MIN_AVALIACOES} ratings or more`, vale: (f) => maiorDia(f, notaQueVale) >= 4 },
+  { id: 'feliz', nome: 'Nobody left hungry', desc: 'Serve 20 guests in a day without losing one', vale: (f) => f.historico.some((d) => d.servidos >= 20 && !d.bravos) },
+  { id: 'vips', nome: 'Royal guests', desc: 'Serve 10 VIPs', vale: (f) => f.historico.reduce((n, d) => n + d.vips, 0) >= 10 },
+  { id: 'fama', nome: 'Talk of the town', desc: 'Reach 100% popularity', vale: (f) => f.fama >= 100 },
+  { id: 'salao', nome: 'Room for everyone', desc: 'Buy the whole hall', vale: (f) => f.areas >= PLOT_0 },
+  { id: 'equipe', nome: 'Full team', desc: 'Fill every job in the Staff panel', vale: (f) => (Object.keys(FUNCAO_DESDE) as Funcao[]).every((k) => f.equipe[k]?.length) },
+]
+/** Junta os recordes guardados com os da taverna de agora: nenhum diminui e conquista não se perde. */
+export const juntaRecordes = (r: Recordes, f: Fatos): Recordes => ({
+  dia: Math.max(r.dia, f.dia), ganho: Math.max(r.ganho, maiorDia(f, (d) => d.vendas + d.gorjetas)), nota: Math.max(r.nota, maiorDia(f, notaQueVale)), cheio: Math.max(r.cheio, maiorDia(f, (d) => d.servidos)), servidos: Math.max(r.servidos, f.servidos),
+  conquistas: [...r.conquistas, ...CONQUISTAS.filter((c) => !r.conquistas.includes(c.id) && c.vale(f)).map((c) => c.id)],
+})
 /** Luz do menu principal: a hora de verdade no relógio do jogo, que vai das 8 às 22. De madrugada continua noite. */
 export const horaReal = (h: number) => (h < 6 ? 22 : Math.min(22, Math.max(8, h)))
 
