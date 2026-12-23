@@ -4241,6 +4241,8 @@ function guiasDeMesa() {
 /** A caixa (com folga) aparece na câmera agora? */
 const naTela = ([x0, y0, x1, y1]: Caixa) => x1 + 8 > cam.x && x0 - 8 < cam.x + W && y1 + 8 > cam.y && y0 - 24 < cam.y + H
 let tempo = 0, anterior = 0, velocidade = 1, ultimoSom = 0
+/** Borda que pisca; na pausa fica sempre acesa. */
+const pisca = (ms: number) => !velocidade || Math.floor(tempo / ms) % 2 === 1
 /** A conversa cresce com a casa cheia; o fogo se ouve com a câmera perto de uma lareira ou braseiro. */
 function somDeFundo() {
   const perto = s.pecas.filter((p) => p.tipo === 'lareira' || p.k === 'braseiro').map((p) => 1 - Math.hypot(p.x - cam.x - W / 2, p.y - cam.y - H / 2) / 260)
@@ -4410,7 +4412,7 @@ function quadro(agora: number) {
       return
     }
   })
-  if (Math.floor(tempo / 250) % 2) for (const tarefa of [henridu.tarefa, ...limpezas]) { // mancha e pegada na fila do Henridu piscam como a mesa
+  if (pisca(250)) for (const tarefa of [henridu.tarefa, ...limpezas]) { // mancha e pegada na fila do Henridu piscam como a mesa
     if (tarefa?.tipo === 'acorda' && tarefa.quem.estado === 'dormindo') { // dorminhoco na fila: contorno em volta do corpo, 3 px mais baixo (debruçado)
       const { quem, humor, x, y } = tarefa.quem, [x0, y0, x1, y1] = contorno(rosto(quem, humor))
       ctx.strokeStyle = '#5ce6e6'
@@ -4426,7 +4428,7 @@ function quadro(agora: number) {
     const resto = vivo[ci].resto
     if (!resto) continue
     const [x, y] = pratoEm(ci)
-    if (resto.limpar && Math.floor(tempo / 250) % 2) ctx.strokeStyle = '#5ce6e6', ctx.strokeRect(x - 6.5, y - 9.5, 14, 13) // na fila do Henridu
+    if (resto.limpar && pisca(250)) ctx.strokeStyle = '#5ce6e6', ctx.strokeRect(x - 6.5, y - 9.5, 14, 13) // na fila do Henridu
   }
   for (const c of clientes) {
     if (c.pedido) rect('#ffd23b', c.x - 2, c.y - 17, 5, 1), rect('#ffd23b', c.x - 2, c.y - 19, 1, 2), rect('#ffd23b', c.x, c.y - 19, 1, 2), rect('#ffd23b', c.x + 2, c.y - 19, 1, 2) // coroa na cabeça
@@ -4445,7 +4447,7 @@ function quadro(agora: number) {
     rect(resta > 0.5 ? '#6cdc4a' : resta > 0.25 ? '#ffd23b' : '#ff5a4a', c.x - 6, c.y - 24 - alto, Math.max(1, Math.round(12 * resta)), 2)
     if (c.pedido) balao(icone(c.pedido.icone), c.x, c.y - 29 - alto)
   }
-  if (colocando && Math.floor(tempo / 300) % 2) { // modo colocar: balcões vazios piscando em dourado
+  if (colocando && pisca(300)) { // modo colocar: balcões vazios piscando em dourado
     ctx.lineWidth = 1
     ctx.strokeStyle = '#ffd23b'
     for (const b of balcoesVazios()) { const [x0, y0, x1, y1] = caixaBalcao(b); ctx.strokeRect(x0 - 1.5, y0 - 1.5, x1 - x0 + 3, y1 - y0 + 3) }
