@@ -1,6 +1,7 @@
 #cena .modal { position: absolute; inset: 0; display: grid; place-items: center; background: #0009; font-size: clamp(8px, 2.15cqw, 34px); }
 #cena .modal[hidden] { display: none; }
-.modal > .painel { width: min(60%, 34em); max-height: 88%; overflow: auto; display: grid; gap: .5em; padding: .8em 1em; }
+.modal > .painel { width: min(60%, 34em); max-height: 88%; overflow: auto; display: flex; flex-direction: column; gap: .5em; padding: .8em 1em; }
+.modal > .painel > * { flex: none; }
 .modal .lista { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
 .modal .lista.tres { grid-template-columns: 1fr 1fr 1fr; }
 .modal .lista .btn.produto.estilo { grid-template-columns: 1fr 1.7em; gap: .2em; }
@@ -171,7 +172,7 @@
 .modal .lista .btn.produto svg { width: 2.4em; height: 2.4em; justify-self: end; }
 /* fechar: ícone no canto de cima à direita do painel */
 .modal > .painel { position: relative; }
-.modal .btn.fechar { position: absolute; top: .4em; right: .4em; width: 1.6em; height: 1.6em; padding: 0; display: grid; place-items: center; line-height: 1; z-index: 1; }
+.modal .btn.fechar { position: sticky; top: 0; align-self: flex-end; margin: -.4em -.6em -1.7em 0; width: 1.6em; height: 1.6em; padding: 0; /* preso no canto: não some ao rolar */ display: grid; place-items: center; line-height: 1; z-index: 1; }
 .modal > .painel > .painel-titulo { padding-right: 2em; }
 /* item trancado na loja: bem mais apagado que o que só falta ouro */
 .modal .lista .btn.produto.trancado:disabled { opacity: .25; }
@@ -187,7 +188,7 @@
 .modal .dia-novo { display: inline-flex; align-items: center; gap: .3em; padding: .2em .5em; color: var(--green); background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
 .modal .dia-novo svg { width: 1.6em; height: 1.6em; }
 /* loja: altura fixa, conteúdo começa no topo; troca de aba não mexe no painel */
-.modal > .painel.loja-painel { height: 82%; align-content: start; grid-auto-rows: max-content; } /* cada linha no tamanho do conteúdo: nada encolhe; o painel rola */
+.modal > .painel.loja-painel { height: 82%; }
 /* ícones de pixel no HUD (pausa, velocidades, configuração, clima) */
 #cena .cena-tempo .btn svg, #cena #clima svg { width: 1.2em; height: 1.2em; display: block; }
 /* modo vender é verde, como o arrumar é amarelo */
