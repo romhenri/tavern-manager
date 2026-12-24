@@ -65,9 +65,10 @@
 #cena #loja svg { width: 70%; height: 70%; }
 #cena .cena-rodape .linha > .btn { font-size: .8em; gap: .35em; } /* menores que a Loja */
 #cena .cena-rodape .linha > .btn svg { width: .8em; height: .8em; }
-/* zoom: + e - lado a lado em cima da Loja, juntos da largura dela */
+/* zoom, desfazer e refazer: dois por linha em cima da Loja, juntos da largura dela */
 #cena .loja-pilha { display: flex; flex-direction: column; gap: .3em; }
-#cena .zooms { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
+#cena .zooms svg { width: .9em; height: .9em; }
+#cena .zooms { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: .3em; }
 #cena .zooms .btn { min-width: 0; padding: 0; text-align: center; justify-content: center; }
 #cena .direita { align-self: flex-start; display: flex; flex-direction: column; align-items: flex-end; gap: .4em; } /* barra do tempo no topo e, embaixo, os botões da equipe e do guia */
 /* o topo e a coluna da direita ficam mais altos com os botões empilhados: o vão entre as caixas não rouba o clique do salão */

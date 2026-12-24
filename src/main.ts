@@ -674,6 +674,8 @@ const ICONE_EQUIPE = ic(['......wwww......', '.....wwwwww.....', '.....wwwwww...
 const ICONE_CONFIG = ic(['.......ww.......', '...w..wwww..w...', '...wwwwwwwwww...', '....ww....ww....', '..www......www..', '..www......www..', '....ww....ww....', '...wwwwwwwwww...', '...w..wwww..w...', '.......ww.......'])
 const ICONE_TROFEU = ic(['....wwwwwwww....', '..wwwwwwwwwwww..', '..w.wwwwwwww.w..', '..w.wwwwwwww.w..', '..ww.wwwwww.ww..', '.....wwwwww.....', '......wwww......', '.......ww.......', '.......ww.......', '.....wwwwww.....', '....wwwwwwww....'])
 const ICONE_LIVRO = ic(['..wwwww..wwwww..', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.wwwwwwwwwwwwww.', '.......ww.......'])
+const SETA_VOLTA = ['.....w..........', '....w...........', '...wwwwwwww.....', '....w......w....', '.....w......w...', '............w...', '............w...', '...........w....', '.....wwwwww.....'] // traço fino, de 1 px
+const ICONE_DESFAZ = ic(SETA_VOLTA), ICONE_REFAZ = ic(SETA_VOLTA.map((l) => [...l].reverse().join('')))
 const ICONE_TELA = ic(['wwww....wwww', 'w..........w', 'w..........w', 'w..........w', '............', '............', 'w..........w', 'w..........w', 'w..........w', 'wwww....wwww'].map((r) => `..${r}..`))
 const ICONE_SOL = ic(['.......y........', '..y....y....y...', '...y.......y....', '.....yyyyy......', '....yyyyyyy.....', 'yy..yyyyyyy..yy.', '....yyyyyyy.....', '.....yyyyy......', '...y.......y....', '..y....y....y...', '.......y........'], { y: '#ffd23b' })
 const ICONE_NEVE = ic(['.......w........', '.....w.w.w......', '......www.......', '..w....w....w...', '...w...w...w....', 'w..www.w.www..w.', '.w...wwWww...w..', 'wwwwwwWWWwwwwww.', '.w...wwWww...w..', 'w..www.w.www..w.', '...w...w...w....', '..w....w....w...', '......www.......', '.....w.w.w......', '.......w........', '................'], { w: '#bfe0ff', W: '#ffffff' }) // floco de neve
@@ -718,7 +720,7 @@ cena.innerHTML = `
     <div class="painel cena-ficha">${svg(vestir(HENRIDU), 25)}
       <div><span id="aviso"></span></div>
     </div>
-    <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="encher" hidden></button><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="desfazer" title="Undo the last furniture change (Ctrl+Z)" hidden>Undo</button><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">${svg(VENDER_G, 11)}<span>Sell</span></button><button class="btn" id="arrumar" aria-pressed="false">${svg(ARRUMAR_G, 11)}<span>Arrange</span></button><button class="btn" id="zonas" aria-pressed="false" title="Change or buy rooms, farm plots and the main entry (Z)" hidden>${svg(ZONA_G, 11)}<span>Zone</span></button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
+    <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="encher" hidden></button><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">${svg(VENDER_G, 11)}<span>Sell</span></button><button class="btn" id="arrumar" aria-pressed="false">${svg(ARRUMAR_G, 11)}<span>Arrange</span></button><button class="btn" id="zonas" aria-pressed="false" title="Change or buy rooms, farm plots and the main entry (Z)" hidden>${svg(ZONA_G, 11)}<span>Zone</span></button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button><button class="btn" id="desfazer" aria-label="Undo" title="Undo the last furniture change (Ctrl+Z)" disabled>${svg(ICONE_DESFAZ, 16)}</button><button class="btn" id="refazer" aria-label="Redo" title="Redo what you undid (Ctrl+Shift+Z)" disabled>${svg(ICONE_REFAZ, 16)}</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
   </footer>
   <div class="menu" id="menu" hidden></div>
   <div class="modal" hidden><div class="painel"></div></div>`
@@ -971,7 +973,7 @@ function config(confirmar = false) {
     <h3>Tips</h3>
     <div class="linha config-dicas"><button class="btn" data-a="dicas" aria-pressed="${!s.semDicas}">Tips <b>${s.semDicas ? 'off' : 'on'}</b></button><button class="btn" data-a="rever">Show all tips again</button></div>
     <h3>Controls</h3>
-    <div class="config-teclas">${tecla('E', 'Shop')}${tecla('Q', 'Quick shop category')}${tecla('R', 'Arrange')}${tecla('K', 'Sell')}${tecla('Z', 'Zone')}${tecla('Ctrl Z', 'Undo')}${tecla('Shift click', 'Copy a piece')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('W A S D', 'Move camera (further from day 10)')}${tecla('- +', 'Zoom out / in (from day 10)')}${tecla('Drag', 'Move camera (touch)')}</div>
+    <div class="config-teclas">${tecla('E', 'Shop')}${tecla('Q', 'Quick shop category')}${tecla('R', 'Arrange')}${tecla('K', 'Sell')}${tecla('Z', 'Zone')}${tecla('Ctrl Z', 'Undo')}${tecla('Ctrl Shift Z', 'Redo')}${tecla('Shift click', 'Copy a piece')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('W A S D', 'Move camera (further from day 10)')}${tecla('- +', 'Zoom out / in (from day 10)')}${tecla('Drag', 'Move camera (touch)')}</div>
     <p class="muted small">Arrange mode: arrows/WASD move the selected piece, Space places it, Enter is Done, Esc cancels.</p>
     <h3>Your tavern</h3>
     <div class="config-placar">
@@ -1998,7 +2000,7 @@ function resumo() {
   fimDoDia = true
   toque = undefined // clique que começou antes do fim não vale mais
   for (const e of cena.children) (e as HTMLElement).inert = e !== modal // nem o teclado aciona um botão que ficou focado
-  feitos = []
+  feitos = [], refeitos = []
   const neve = s.dia + 1 === NEVE_DESDE || feriado(s.dia + 1)?.id === 'natal' || (s.dia + 1 > NEVE_DESDE && Math.random() < CHANCE_NEVE) // o primeiro dia de neve e o Natal são certos
   const amanha = { neve, chuva: !neve && (s.dia + 1 === CHUVA_DESDE || (s.dia + 1 > CHUVA_DESDE && Math.random() < 0.3)), barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: diaAberto(s.dia + 1) >= ENCOMENDAS_DESDE ? renovaEncomendas(s.encomendas, s.dia + 1, usosAnexos(), diaAberto(s.dia + 1)) : [] } // eventos do próximo dia: chuva (certa no primeiro dia dela) e barraca na rua
   const novas = RECEITAS.filter((r) => r.dia === diaAberto(s.dia + 1))
@@ -3445,8 +3447,8 @@ document.addEventListener('pointerdown', tocarMusica, { once: true })
 // ---------------------------------------------------------------- desfazer (Ctrl+Z ou o botão): móvel comprado, vendido, mudado de lugar ou virado, do mais novo ao mais velho
 const PRAZO_DESFAZ = 30 // segundos de taverna aberta (parada, não conta): senão dava para usar a decoração o dia todo e pegar o ouro de volta
 type Feito = { tipo: 'compra' | 'venda' | 'lugar'; pecas: Peca[]; antes?: [number, number, boolean | undefined]; quando: number }
-let feitos: Feito[] = []
-const fez = (tipo: Feito['tipo'], pecas: Peca[], antes?: Feito['antes']) => void feitos.push({ tipo, pecas, antes, quando: relogio })
+let feitos: Feito[] = [], refeitos: Feito[] = [] // refeitos: o que foi desfeito e ainda dá para refazer; uma mudança nova esvazia
+const fez = (tipo: Feito['tipo'], pecas: Peca[], antes?: Feito['antes']) => void (feitos.push({ tipo, pecas, antes, quando: relogio }), (refeitos = []))
 /** O último que ainda dá para desfazer. Venda tem a peça fora do salão; os outros, dentro. */
 function ultimoFeito() {
   feitos = feitos.filter((f) => relogio - f.quando <= PRAZO_DESFAZ)
@@ -3456,11 +3458,42 @@ function desfaz() {
   if (cancelaArrasto()) return // no meio de um movimento, desiste dele
   const f = ultimoFeito()
   if (!f) return avisar('Nothing to undo.')
-  const erro = volta(f)
+  const { x, y, espelho } = f.pecas[0], erro = volta(f)
   if (erro) return som.erro(), avisar(`Can't undo: ${erro}`)
   feitos.pop()
+  refeitos.push({ ...f, antes: [x, y, espelho] })
   refazLugares(), refazRotas(), escolhe(undefined), som.poe(), hud()
   avisar({ compra: 'Undone: the gold is back.', venda: 'Undone: it is yours again.', lugar: 'Undone.' }[f.tipo])
+}
+/** Refaz a última coisa desfeita: compra e vende de novo pelo mesmo preço. */
+function refaz() {
+  if (cancelaArrasto()) return
+  const f = refeitos.at(-1)
+  if (!f) return avisar('Nothing to redo.')
+  const p = f.pecas[0], i = s.pecas.indexOf(p), { x, y, espelho } = p
+  let erro: string | undefined
+  if (f.tipo === 'compra') {
+    const preco = f.pecas.reduce((n, q) => n + (q.pago ?? 0), 0), falta = s.ouro < preco ? undefined : f.pecas.findIndex((q) => !devolve(q))
+    if (falta === undefined) erro = 'not enough gold'
+    else if (falta >= 0) f.pecas.slice(0, falta).forEach((q) => removePeca(s.pecas.indexOf(q))), (erro = 'something is in the way')
+    else s.ouro -= preco
+  } else if (i < 0) return refeitos.pop(), avisar('Nothing to redo.') // a peça sumiu por outro motivo
+  else if (f.tipo === 'lugar') erro = volta(f)
+  else if (emUso(i)) erro = 'it is in use'
+  else s.ouro += reembolso(p), removePeca(i)
+  if (erro) return som.erro(), avisar(`Can't redo: ${erro}`)
+  refeitos.pop()
+  feitos.push({ ...f, antes: [x, y, espelho], quando: relogio })
+  refazLugares(), refazRotas(), escolhe(undefined), som.poe(), hud()
+  avisar({ compra: 'Redone: bought again.', venda: 'Redone: sold again.', lugar: 'Redone.' }[f.tipo])
+}
+/** Põe de volta no salão uma peça que saiu dele; falso (e nada muda) se o lugar foi ocupado. */
+function devolve(p: Peca) {
+  const n = s.pecas.length
+  s.pecas.push(p), vivo.push(novoVivo())
+  if (!cabe(n, [p.x, p.y])) return s.pecas.pop(), vivo.pop(), false
+  if (p.k === 'triplo') for (const _ of [1, 2]) s.pecas.push({ tipo: 'balcao', k: 'vaga', x: p.x, y: p.y }), vivo.push(novoVivo())
+  return true
 }
 /** Desfaz uma ação; se não der, não muda nada e diz por quê. */
 function volta({ tipo, pecas, antes }: Feito): string | undefined {
@@ -3475,14 +3508,12 @@ function volta({ tipo, pecas, antes }: Feito): string | undefined {
     if (!cabe(i, [p.x, p.y])) return ([p.x, p.y, p.espelho] = agora), 'something is in the way'
   } else {
     if (s.ouro < reembolso(p)) return 'you already spent the gold'
-    const n = s.pecas.length
-    s.pecas.push(p), vivo.push(novoVivo())
-    if (!cabe(n, [p.x, p.y])) return s.pecas.pop(), vivo.pop(), 'something is in the way'
-    if (p.k === 'triplo') for (const _ of [1, 2]) s.pecas.push({ tipo: 'balcao', k: 'vaga', x: p.x, y: p.y }), vivo.push(novoVivo())
+    if (!devolve(p)) return 'something is in the way'
     s.ouro -= reembolso(p)
   }
 }
 $('desfazer').addEventListener('click', desfaz)
+$('refazer').addEventListener('click', refaz)
 
 // ---------------------------------------------------------------- faíscas: moedas, confete, poeira
 const OURO = ['#ffd23b', '#fff0a0', '#e0a82a']
@@ -4455,7 +4486,8 @@ function quadro(agora: number) {
   alinhaVagas()
   passo(dt / 1000)
   hud()
-  $('desfazer').hidden = !!arrasto || !ultimoFeito()
+  ;($('desfazer') as HTMLButtonElement).disabled = !!arrasto || !ultimoFeito()
+  ;($('refazer') as HTMLButtonElement).disabled = !!arrasto || !refeitos.length
   mostraDica(agora)
 
   moveCamera(Math.min(50, agora - antes) / 1000)
@@ -4844,7 +4876,7 @@ addEventListener('keydown', (e) => {
 // atalhos: E loja, R arrumar, Espaço pausa/volta, Esc fecha a janela aberta ou abre a configuração
 let antesDaPausa = 1
 addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && modal.hidden && !fimDoDia) return e.preventDefault(), desfaz()
+  if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase()) && modal.hidden && !fimDoDia) return e.preventDefault(), e.shiftKey || e.key.toLowerCase() === 'y' ? refaz() : desfaz()
   if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select')) return
   const k = e.key.toLowerCase(), aberto = !modal.hidden
   if (arrumando && !aberto) { // modo arrumar: setas/WASD movem, Espaço/Enter confirma, Esc cancela (ou sai do modo)
