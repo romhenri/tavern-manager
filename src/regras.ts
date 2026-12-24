@@ -86,6 +86,8 @@ export const cumpre = (f: Festa, pecas: { tipo: string; k?: string }[], pratos: 
 /** Entre uma festa provocada e a próxima; em feriado não se provoca outra. */
 export const DESCANSO_FESTA = 3
 export const podeFestejar = (dia: number, ultima: number) => !feriado(dia) && (!ultima || dia - ultima >= DESCANSO_FESTA)
+/** Gorjeta em dia de festa: metade a mais em qualquer uma, o dobro no Natal. `festa`: id da que está acontecendo. */
+export const bonusFesta = (festa?: string) => (festa === 'natal' ? 2 : festa ? 1.5 : 1)
 /** Quanto a festa muda o tempo entre chegadas: em festa vem o dobro; feriado sem festa, bem menos gente. */
 export const ritmoFesta = (emFesta: boolean, dia: number) => emFesta ? 0.5 : feriado(dia) ? 2 : 1
 export const NIVEIS: [number, string][] = [[0, 'Rustic'], [25, 'Fine'], [50, 'Royal']]

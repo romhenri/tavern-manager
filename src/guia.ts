@@ -294,7 +294,7 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">Parties</h2>
     <div class="ciclo">
       <div>${svg(FESTA_G['arvore-natal'], 40)}<span>Holidays</span><p>Christmas is on day ${NATAL} and every ${NATAL_CADA} days after that, always with snow. Fire Day comes every 10 days. Each one asks for decor and food on your counters, and Christmas also for Santa hats.</p></div><i>→</i>
-      <div>${svg(FESTA_G.estandarte, 40)}<span>Be ready</span><p>With everything in place, twice the guests come until closing time. If not, the day is much emptier. You can still finish it during the day. Party decor is sold only in the Parties panel and lasts one day.</p></div><i>→</i>
+      <div>${svg(FESTA_G.estandarte, 40)}<span>Be ready</span><p>With everything in place, twice the guests come until closing time and tips are 50% bigger, or doubled at Christmas. If not, the day is much emptier. You can still finish it during the day. Party decor is sold only in the Parties panel and lasts one day.</p></div><i>→</i>
       <div>${svg(FESTA_G.baloes, 40)}<span>Make a party</span><p>Gather what a birthday, a harvest feast or an ale festival asks for and start it when you like, once every ${DESCANSO_FESTA} days.</p></div>
     </div>`,
   [CHAPEU_DESDE]: `<h2 class="painel-titulo">Hats</h2>

@@ -10,7 +10,7 @@ import { POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, tapeteG
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
-  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
+  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
@@ -1860,6 +1860,7 @@ function publicos(acoes: Record<string, () => void>) {
 // ---------------------------------------------------------------- festas (dia 24): feriados com data e festas provocadas, pedindo decoração e comida
 const pratosNoBalcao = () => vivo.flatMap((v) => (v.prato ? [v.prato.receita.id] : []))
 const pronta = (f: Festa) => cumpre(f, s.pecas.filter((p) => !naMao.has(p)), pratosNoBalcao(), s.chapeu)
+const maisGorjeta = (f: Festa) => (bonusFesta(f.id) === 2 ? 'tips are doubled' : `tips are ${Math.round((bonusFesta(f.id) - 1) * 100)}% bigger`)
 /** Vale até o fim do dia, mesmo que a comida acabe. */
 function comecaFesta(f: Festa) {
   hoje.festa = f.id
@@ -1867,7 +1868,7 @@ function comecaFesta(f: Festa) {
   s.festas = [...s.festas, [s.dia, f.id]]
   som.fanfarra()
   explode(cam.x + W / 2, cam.y + 40, 60, CONFETE, 90)
-  avisar(`${f.nome}! The party is on: a lot of guests are coming until closing time.`)
+  avisar(`${f.nome}! The party is on: a lot of guests are coming until closing time, and ${maisGorjeta(f)}.`)
 }
 let abaFesta: 'feriados' | 'fazer' = 'feriados'
 function festas() {
@@ -1879,7 +1880,7 @@ function festas() {
     acoes.gorro = () => ((abaEstilo = 'equipe'), personalizar())
     return `<button class="btn produto${usa ? ' contratado' : ''}" data-a="gorro" ${diaAberto() < CHAPEU_DESDE ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${diaAberto() < CHAPEU_DESDE ? travaDia(CHAPEU_DESDE) : usa ? 'Staff wearing it' : 'Pick the hat'}</span></span><span class="produto-preco">${tem ? 'Owned' : `${c.preco}g`}</span>${svg(c.g, 24)}</button>`
   }
-  const cartao = (f: Festa, quando: string, vende: boolean, botao = '', temComida = contaComida(f, pratos)) => `<div class="festa-titulo"><h3 class="ouro">${f.nome} · ${quando}</h3>${botao}</div><p class="muted small">${f.texto}</p>
+  const cartao = (f: Festa, quando: string, vende: boolean, botao = '', temComida = contaComida(f, pratos)) => `<div class="festa-titulo"><h3 class="ouro">${f.nome} · ${quando}</h3>${botao}</div><p class="muted small">${f.texto} During the party, <b class="ouro">${maisGorjeta(f)}</b>.</p>
     <div class="lista">${f.decor.flatMap(({ ks, n }) => ks.map((k) => {
       const d = DECOR.find((d) => d.k === k)!, tem = contaDecor(ks, s.pecas), trava = !!d.festa && !vende // só dura o dia: fora da hora seria ouro jogado fora
       acoes[`decor-${k}`] = () => segura({ tipo: 'decor', k, x: 0, y: 0 }, d.preco)
@@ -2757,7 +2758,7 @@ function cliente(c: Cliente, dt: number) {
     if (vip) hoje.vips++
     // O cliente ainda ocupa sua cadeira. Só outro lugar pronto para receber alguém dá o bônus.
     const rodada = c.rodada ?? 0
-    const gorjetaDaVez = gorjetaRodada(gorjeta({ dia: diaAberto(), preco: prato.preco * (c.porcoes ?? 1), fama: famaAgora(), sujeira: sujo(), cadeiraLivre: livres().length > 0, espera: c.espera, publicoMisturado: !!c.publicoMisturado, vip, grupo: !!c.grupo }), rodada)
+    const gorjetaDaVez = Math.round(bonusFesta(hoje.festa) * gorjetaRodada(gorjeta({ dia: diaAberto(), preco: prato.preco * (c.porcoes ?? 1), fama: famaAgora(), sujeira: sujo(), cadeiraLivre: livres().length > 0, espera: c.espera, publicoMisturado: !!c.publicoMisturado, vip, grupo: !!c.grupo }), rodada))
     if (!vip && diaAberto() >= DECOR_DESDE && Math.random() < chanceRepetir(diversao(), rodada)) { // o show anima: compra mais uma (a gorjeta fica guardada e sai no fim, maior)
       c.guardada = (c.guardada ?? 0) + gorjetaDaVez
       c.rodada = rodada + 1
