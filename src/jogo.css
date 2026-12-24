@@ -315,8 +315,10 @@
 .menu nav .btn { padding: .3em .6em; font-size: 1.1em; }
 .menu nav > .par { grid-template-columns: 1fr 1fr; }
 .menu nav > div .btn { display: flex; align-items: center; justify-content: center; gap: .4em; }
-/* lista de slots: número, taverna e, à direita, apagar */
-.menu nav > .save { grid-template-columns: 1fr auto; }
+/* lista de slots: número, taverna e, à direita, exportar e apagar */
+.menu nav > .save { grid-template-columns: 1fr; grid-auto-columns: auto; grid-auto-flow: column; }
+#cena .menu:has(.save) { gap: .8em; }
+.menu nav:has(> .save) { width: 29em; } /* mais larga: com os 3 cheios, nomes compridos e os avisos, ainda cabe no celular */
 .menu nav > .save .btn { justify-content: flex-start; text-align: left; }
 .menu nav > .save .vazio { grid-column: 1 / -1; color: var(--muted); }
 .menu .save span { min-width: 0; overflow-wrap: anywhere; }
@@ -329,7 +331,7 @@
 .menu nav .continua { display: grid; grid-template-columns: 1fr; gap: .2em; padding: .2em .15em .15em; } /* só um fio dourado em volta dos números */
 .menu .continua small { padding: .15em .6em; font-size: .85em; overflow-wrap: anywhere; color: var(--gold); text-shadow: none; background: #1b1410; border: 2px solid #8a5a2c; }
 .menu p { margin: 0; text-shadow: 1px 1px 0 #000, 0 0 .4em #000; }
-.menu .perigo { color: var(--red); }
+.menu :is(.perigo, .vermelho) { color: var(--red); }
 /* Settings: a última taverna apagada, com a foto dela */
 .modal .config-anterior { display: flex; align-items: center; gap: .6em; padding: .4em; background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
 .modal .config-anterior img { width: 5.4em; aspect-ratio: 16 / 9; image-rendering: pixelated; }

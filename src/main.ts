@@ -4,6 +4,7 @@ import './cena.css'
 import './jogo.css'
 import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deUniforme, CHAPEUS, comChapeu, ehGoblin, spriteDe, type Anao } from './anoes.ts'
 import { arteTaverna } from './livre.ts'
+import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica } from './audio.ts'
 import { POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
@@ -107,6 +108,30 @@ function recuperaTaverna() {
     if (atual) localStorage.setItem(ANTERIOR, atual)
     else localStorage.removeItem(ANTERIOR)
   } catch { /* modo privado: não há o que recuperar */ }
+}
+/** Baixa a taverna guardada no slot `n`, como ela ficou no fim do último dia fechado. */
+function exportaTaverna(n: number) {
+  const v = lerSave(chaveDo(n))
+  if (!v) return
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([paraArquivo(v)], { type: 'application/json' }))
+  a.href = url
+  a.download = nomeDoArquivo(v)
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000) // o navegador ainda pode estar lendo
+}
+/** Guarda a taverna importada no slot `n`; a que estava lá vira a última apagada. Se não couber, volta tudo como era e devolve false. */
+function guardaImportada(n: number, v: object) {
+  let anterior: string | null = null, trocou = false
+  try {
+    const antes = lerSave(chaveDo(n)) && localStorage.getItem(chaveDo(n))
+    anterior = localStorage.getItem(ANTERIOR)
+    if (antes) localStorage.setItem(ANTERIOR, antes), trocou = true
+    localStorage.setItem(chaveDo(n), JSON.stringify(v)) // se falhar, o que estava no slot continua lá
+    return true
+  } catch {
+    try { if (trocou) anterior === null ? localStorage.removeItem(ANTERIOR) : localStorage.setItem(ANTERIOR, anterior) } catch { /* modo privado */ }
+    return false
+  }
 }
 /** Dia, ouro e nome de um save, em uma linha. É texto do jogador: vai sempre por textContent. */
 const resumoDoSave = (v: Partial<typeof s>) => `Day ${v.dia} · ${v.ouro}g${v.titulo ? ` · ${v.titulo}` : ''}${v.avancado ? ' · Advanced' : ''}`
@@ -676,6 +701,7 @@ const ICONE_TROFEU = ic(['....wwwwwwww....', '..wwwwwwwwwwww..', '..w.wwwwwwww.w
 const ICONE_LIVRO = ic(['..wwwww..wwwww..', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.w.www.ww.www.w.', '.w.....ww.....w.', '.wwwwwwwwwwwwww.', '.......ww.......'])
 const SETA_VOLTA = ['.....w..........', '....w...........', '...wwwwwwww.....', '....w......w....', '.....w......w...', '............w...', '............w...', '...........w....', '.....wwwwww.....'] // traço fino, de 1 px
 const ICONE_DESFAZ = ic(SETA_VOLTA), ICONE_REFAZ = ic(SETA_VOLTA.map((l) => [...l].reverse().join('')))
+const ICONE_EXPORTA = ic(['.......ww.......', '.......ww.......', '.......ww.......', '...ww..ww..ww...', '....wwwwwwww....', '.....wwwwww.....', '......wwww......', '..w....ww....w..', '..w..........w..', '..wwwwwwwwwwww..']) // seta para baixo, numa bandeja
 const ICONE_TELA = ic(['wwww....wwww', 'w..........w', 'w..........w', 'w..........w', '............', '............', 'w..........w', 'w..........w', 'w..........w', 'wwww....wwww'].map((r) => `..${r}..`))
 const ICONE_SOL = ic(['.......y........', '..y....y....y...', '...y.......y....', '.....yyyyy......', '....yyyyyyy.....', 'yy..yyyyyyy..yy.', '....yyyyyyy.....', '.....yyyyy......', '...y.......y....', '..y....y....y...', '.......y........'], { y: '#ffd23b' })
 const ICONE_NEVE = ic(['.......w........', '.....w.w.w......', '......www.......', '..w....w....w...', '...w...w...w....', 'w..www.w.www..w.', '.w...wwWww...w..', 'wwwwwwWWWwwwwww.', '.w...wwWww...w..', 'w..www.w.www..w.', '...w...w...w....', '..w....w....w...', '......www.......', '.....w.w.w......', '.......w........', '................'], { w: '#bfe0ff', W: '#ffffff' }) // floco de neve
@@ -981,12 +1007,14 @@ function config(confirmar = false) {
       <span><b>${rating()}</b>rating</span><span><b>${s.fama}%</b>popularity</span><span><b>${s.pecas.filter((p) => p.k !== 'vaga').length}</b>pieces</span>
     </div>
     <h3>Save</h3>
-    <p class="muted small">Progress is saved when each day closes.</p>
+    <p class="muted small">Progress is saved in this browser when each day closes. Export it to a file to keep a copy or move it to another device.</p>
     ${velha ? `<div class="config-anterior">${fotoDe(velha) && '<img alt="">'}<span><small class="muted">Last deleted tavern</small><b></b><small class="muted">${livre ? `It goes to slot ${livre}, which is empty.` : 'All slots are full: it swaps places with the one you have now.'}</small></span><button class="btn" data-a="traz">Bring it back</button></div>` : ''}
     ${confirmar
       ? `<p class="vermelho">Delete this tavern? You can bring it back from here, until you delete another one.</p>
         <div class="linha"><button class="btn" data-a="nao">Keep it</button><button class="btn" data-a="apaga">Yes, delete</button></div>`
-      : `<div class="linha"><button class="btn perigo" data-a="pergunta">Delete this tavern</button></div>`}`, {
+      : `<div class="linha">${lerSave(CHAVE) ? '<button class="btn" data-a="exporta">Export to file</button>' : ''}<button class="btn" data-a="importa">Import from file</button><button class="btn perigo" data-a="pergunta">Delete this tavern</button></div>`}`, {
+    exporta: () => exportaTaverna(slotAtual),
+    importa: escolheArquivo,
     menu: () => {
       modal.hidden = true
       mostraMenu(true)
@@ -4770,24 +4798,52 @@ function abreTaverna(n: number, como = 'normal') {
   try { localStorage.setItem(SLOT, String(n)), sessionStorage.setItem(PULA_MENU, como) } catch { /* modo privado: não há slots */ }
   location.reload()
 }
-/** Telas do menu: a inicial, a lista de slots, o começo de uma taverna no slot `n` e a confirmação de apagar a do slot `n`. */
-function menuPrincipal(tela: 'inicio' | 'slots' | 'novo' | 'apagar' = 'inicio', n = slotAtual) {
+/** O arquivo escolhido para importar: a taverna que há nele ou por que não serve. Só vai para um slot quando o jogador escolhe qual. */
+let importada: ReturnType<typeof deArquivo> = { erro: '' }
+/** Abre a escolha de arquivo e mostra no menu o que veio. Cancelar não muda nada. */
+function escolheArquivo() {
+  const campo = document.createElement('input')
+  campo.type = 'file'
+  campo.accept = '.json,application/json'
+  campo.addEventListener('change', async () => {
+    const arquivo = campo.files?.[0]
+    if (!arquivo) return
+    const ilegivel = { erro: 'This file could not be read.' }
+    importada = arquivo.size > ARQUIVO_MAX ? { erro: 'This file is too big to be a Tavern Manager save.' }
+      : await arquivo.text().then((t) => deArquivo(t, { decor: (k) => Object.hasOwn(props, k), artista: (id) => ARTISTAS.some((a) => a.id === id) }), () => ilegivel)
+    modal.hidden = true
+    if (menu.hidden) mostraMenu(true)
+    menuPrincipal('importar')
+  })
+  campo.click()
+}
+/** Telas do menu: a inicial, a lista de slots, o começo de uma taverna no slot `n`, a confirmação de apagar a do slot `n`, para onde vai a importada e a confirmação de pôr ela no lugar da do slot `n`. */
+function menuPrincipal(tela: 'inicio' | 'slots' | 'novo' | 'apagar' | 'importar' | 'trocar' = 'inicio', n = slotAtual) {
   const fundoDoMenu = fotoDe(s, horaReal(new Date().getHours()) >= ACENDE), livre = SAVES.find((k) => !noSlot(k)), temJogo = !!noSlot(slotAtual), avancado = recordes.dia > 1 // só para quem já passou do primeiro dia em alguma taverna
   menu.style.setProperty('--foto', fundoDoMenu ? `url("${fundoDoMenu}")` : 'none') // sem foto, aparece a taverna parada atrás
   const aviso = !jogando ? '' : `<p>${novo && s.dia === 1 ? 'Day 1 is not saved yet: leaving now loses this tavern.' : `Day ${s.dia} is not over: if you leave now, it starts over when you come back.`}</p>`
   const telas = {
-    inicio: () => `${temJogo ? '<button class="btn btn-gold continua" data-m="joga">Continue<small data-slot="' + slotAtual + '"></small></button><div class="par"><button class="btn" data-m="novo">New game</button><button class="btn" data-m="lista">Load game</button></div>' : '<button class="btn btn-gold" data-m="novo">New game</button>'}
+    inicio: () => `${temJogo ? '<button class="btn btn-gold continua" data-m="joga">Continue<small data-slot="' + slotAtual + '"></small></button><div class="par"><button class="btn" data-m="novo">New game</button><button class="btn" data-m="lista">Load game</button></div>' : '<button class="btn btn-gold" data-m="novo">New game</button><button class="btn" data-m="arquivo">Import a tavern</button>'}
       <div><button class="btn" data-m="recordes">${svg(ICONE_TROFEU, 16)}Records</button><button class="btn" data-m="config">${svg(ICONE_CONFIG, 16)}Settings</button><a class="btn" href="/guide" target="_blank" rel="noopener">${svg(ICONE_LIVRO, 16)}Guide</a></div>`,
     slots: () => `${aviso}${livre ? '' : '<p>All 3 slots are full. Delete a tavern to start a new one.</p>'}
       ${SAVES.map((k) => `<div class="save">${noSlot(k)
-        ? `<button class="btn${k === slotAtual ? ' btn-gold' : ''}" data-m="slot-${k}"><b>${k}</b><span data-slot="${k}"></span></button><button class="btn perigo" data-m="apagar-${k}" aria-label="Delete the tavern in slot ${k}" title="Delete">✕</button>`
+        ? `<button class="btn${k === slotAtual ? ' btn-gold' : ''}" data-m="slot-${k}"><b>${k}</b><span data-slot="${k}"></span></button>${lerSave(chaveDo(k)) ? `<button class="btn" data-m="exporta-${k}" aria-label="Export the tavern in slot ${k} to a file" title="Export to file">${svg(ICONE_EXPORTA, 16)}</button>` : ''}<button class="btn perigo" data-m="apagar-${k}" aria-label="Delete the tavern in slot ${k}" title="Delete">✕</button>`
         : `<button class="btn vazio" data-m="novo-${k}"><b>${k}</b><span>Empty · New game</span></button>`}</div>`).join('')}
-      <button class="btn" data-m="volta">Back</button>`,
+      <div class="par"><button class="btn" data-m="arquivo">Import a tavern</button><button class="btn" data-m="volta">Back</button></div>`,
     novo: () => `${aviso}<button class="btn btn-gold modo" data-m="normal">New game<small>Tools and panels open one by one as the days go by.</small></button>
       ${avancado ? `<button class="btn modo" data-m="avancado"><span>${svg(MARTELOS, 16)}Advanced</span><small>Every tool and panel is open on day 1. Dirt, rain, fights and crowds still come with the days.</small></button>` : ''}
       <button class="btn" data-m="volta">Back</button>`,
     apagar: () => `<p>Delete this tavern?</p><p class="qual" data-slot="${n}"></p><p>${lerSave(chaveDo(n)) ? 'You can bring it back in Settings, until you delete another one.' : 'Day 1 is not saved yet, so it will be lost.'}</p>
       <button class="btn" data-m="volta">Keep it</button><button class="btn perigo" data-m="apaga">Yes, delete it</button>`,
+    importar: () => 'erro' in importada
+      ? `<p class="vermelho" role="alert">${importada.erro}</p><p>Your taverns were not changed.</p>
+        <button class="btn btn-gold" data-m="arquivo">Choose another file</button><button class="btn" data-m="volta">Back</button>`
+      : `<p>Import this tavern?</p><p class="qual importada"></p><p>Choose a slot for it.</p>
+        ${SAVES.map((k) => `<div class="save"><button class="btn${noSlot(k) ? '' : ' vazio'}" data-m="poe-${k}"><b>${k}</b>${noSlot(k) ? `<span data-slot="${k}"></span>` : '<span>Empty</span>'}</button></div>`).join('')}
+        <button class="btn" data-m="volta">Cancel</button>`,
+    trocar: () => `<p>Replace this tavern?</p><p class="qual" data-slot="${n}"></p><p>With the one from the file:</p><p class="qual importada"></p>
+      <p>${lerSave(chaveDo(n)) ? 'You can bring the old one back in Settings, until you delete or replace another one.' : 'Day 1 is not saved yet, so it will be lost.'}</p>
+      <button class="btn" data-m="volta">Keep it</button><button class="btn perigo" data-m="troca">Yes, replace it</button>`,
   }
   menu.innerHTML = `<h1><span class="caneca" aria-hidden="true">${svg(COPO_VAZIO, 64)}${svg(icone('B'), 64)}</span><span>Tavern<br><b>Manager</b></span></h1>
     <nav aria-label="Main menu">${telas[tela]()}</nav>`
@@ -4796,7 +4852,20 @@ function menuPrincipal(tela: 'inicio' | 'slots' | 'novo' | 'apagar' = 'inicio', 
     e.textContent = resumoDoSave(v)
     if (v.avancado) e.insertAdjacentHTML('afterbegin', svg(MARTELOS, 16))
   })
+  const nova = menu.querySelector('.importada')
+  if (nova && 'save' in importada) nova.textContent = resumoDoSave(importada.save)
+  const poe = (k: number) => {
+    if (!('save' in importada)) return
+    if (!guardaImportada(k, importada.save)) return (importada = { erro: 'There is no room left in this browser for another save.' }), menuPrincipal('importar')
+    if (k !== slotAtual && noSlot(slotAtual)) return menuPrincipal('slots') // a de agora segue como está
+    try { localStorage.setItem(SLOT, String(k)) } catch { /* modo privado */ }
+    location.reload()
+  }
   const acoes: Record<string, (k: number) => void> = {
+    arquivo: escolheArquivo,
+    exporta: exportaTaverna,
+    poe: (k) => (noSlot(k) ? menuPrincipal('trocar', k) : poe(k)),
+    troca: () => poe(n),
     joga: () => mostraMenu(false),
     lista: () => menuPrincipal('slots'),
     novo: (k) => { const alvo = k || livre; !alvo ? menuPrincipal('slots') : avancado || jogando ? menuPrincipal('novo', alvo) : abreTaverna(alvo) },
@@ -4804,7 +4873,7 @@ function menuPrincipal(tela: 'inicio' | 'slots' | 'novo' | 'apagar' = 'inicio', 
     normal: () => abreTaverna(n),
     avancado: () => abreTaverna(n, 'avancado'),
     apagar: (k) => menuPrincipal('apagar', k),
-    volta: () => menuPrincipal(tela === 'apagar' ? 'slots' : 'inicio'),
+    volta: () => menuPrincipal(tela === 'apagar' ? 'slots' : tela === 'trocar' ? 'importar' : 'inicio'),
     apaga: () => {
       apagaTaverna(n)
       if (n === slotAtual) location.reload()
