@@ -166,7 +166,7 @@
 #cena .rapida-q i { font-style: normal; font-size: .8em; color: var(--muted); cursor: pointer; }
 #cena .rapida-q i:hover { color: #c8a878; }
 /* cartão da loja: texto à esquerda, preço numa coluna fixa, foto fixa à direita */
-.modal .lista .btn.produto { display: grid; grid-template-columns: 1fr 3.2em 2.4em; align-items: center; gap: .4em; min-height: 3.2em; }
+.modal .lista .btn.produto { display: grid; grid-template-columns: 1fr minmax(3.2em, max-content) 2.4em; align-items: center; gap: .4em; min-height: 3.2em; }
 .modal .lista .produto-info { display: grid; gap: .1em; min-width: 0; }
 .modal .lista .produto-info b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nomes longos vêm resumidos (nomeCurto) */
 .modal .lista .encomenda .produto-info b { white-space: normal; } /* o prato pedido aparece inteiro */
@@ -343,3 +343,22 @@
 .modal .conquistas .ganha b { color: var(--gold); }
 .modal .conquistas svg { width: 1.6em; height: 1.6em; flex: none; }
 .modal .conquistas span { display: grid; }
+
+/* no toque: botões maiores, e cada um ainda recebe o dedo um pouco além da borda */
+@media (pointer: coarse) {
+  #cena .cena-tempo .btn { display: inline-grid; place-items: center; min-width: 2.3em; height: 2.3em; padding: 0; }
+  #cena .cena-tempo #tela { display: none; }
+  #cena .cena-tempo .ceu { width: 3.5em; }
+  #cena .zooms .btn { width: 2.4em; height: 2em; min-height: 0; }
+  #cena #loja { height: 3em; width: 100%; aspect-ratio: auto; }
+  #cena .guia-btn { width: 2.4em; height: 2.4em; }
+  #cena .direita { gap: .3em; }
+  #cena .inv-btn { width: 2em; height: 2em; }
+  #cena .linha-ouro .tabua { padding-inline: .9em; }
+  #cena .cena-rodape .linha > .btn:not(#loja), #cena #selecao .btn { min-height: 2.4em; }
+  .modal .btn.fechar { width: 2.4em; height: 2.4em; margin-bottom: -2.5em; }
+  .modal .abas .btn { min-height: 2.3em; }
+  #cena :is(.cena-tempo .btn, .zooms .btn, .inv-btn) { position: relative; }
+  #cena :is(.cena-tempo .btn, .inv-btn)::after { content: ''; position: absolute; inset: -.25em 0; }
+}
+@media (pointer: coarse) and (display-mode: browser) { #cena .cena-tempo #tela { display: inline-grid; } }

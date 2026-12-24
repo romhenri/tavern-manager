@@ -73,6 +73,8 @@ const forma = (c: Conhecidos): Record<string, Confere> => ({
   encomendas: lista(campos({ id: um([...RECEITAS, ...DOS_ANEXOS].map((r) => r.id)), n: numero, paga: numero, ate: numero }), 20),
   ultimaFesta: numero, festas: lista(tupla(numero, id)), exp: campos({ soma: numero, n: numero }),
   foto: lista((v) => typeof v === 'string' && /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]*$/.test(v), 2),
+  devido: inteiro(0, 1e9),
+  sobras: campos({ fogo: lista(tupla(inteiro(0, 5000), id, numero)), mesas: lista(tupla(inteiro(0, 5000), inteiro(0, 2), numero, sim, sim)), palcos: mapa((k) => PALCOS.some((p) => p.k === k) || PLOTS.some((n) => `g${n}` === k), numero) }),
   balcao: lista(tupla(inteiro(0, 5000), id, numero)), bares: (v) => sim(v) || numero(v),
   equipe: mapa((f) => Object.hasOwn(FUNCAO_DESDE, f), (v) => id(v) || lista(id, 50)(v)), // save antigo: um id só por função
   casas: mapa(id, ponto), artistas: mapa((k) => PALCOS.some((p) => p.k === k), id),

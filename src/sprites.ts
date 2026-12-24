@@ -600,6 +600,8 @@ const ICONES: Record<string, Grid> = {
     '................',
   ]], { b: '#4a90c0', B: '#8accf0', w: '#e8f0f4', o: '#2a6090' }),
 }
+const ASSADA: Record<string, string> = { '#e02a3a': '#a8481e', '#a01424': '#5e2410', '#ffb0b8': '#f0a860', '#6cdc4a': '#5a4a1e' }
+ICONES.T = ICONES.a.map((l) => l.map((c) => (c && ASSADA[c]) ?? c)) // Maçã assada: a maçã, tostada
 export const icone = (s: string) => ICONES[s]
 /** Cadeado: argola de ferro e corpo de latão com o buraco da chave. */
 export const CADEADO = compose([[

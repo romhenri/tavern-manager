@@ -9,7 +9,7 @@ export const RECEITAS: Receita[] = [
   { id: 'cogumelo', nome: 'Mushroom stew', icone: 'g', onde: 'forno', custo: 8, tempo: 10, porcoes: 8, preco: 5, dia: 1 },
   { id: 'torta', nome: 'Berry pie', icone: 'b', onde: 'forno', custo: 25, tempo: 25, porcoes: 10, preco: 7, dia: 2 },
   { id: 'hidromel', nome: 'Honey mead', icone: 'm', onde: 'barril', custo: 20, tempo: 20, porcoes: 8, preco: 7, dia: 3, alcool: true },
-  { id: 'maca', nome: 'Roast apple', icone: 'a', onde: 'forno', custo: 40, tempo: 40, porcoes: 12, preco: 10, dia: 4 },
+  { id: 'maca', nome: 'Roast apple', icone: 'T', onde: 'forno', custo: 40, tempo: 40, porcoes: 12, preco: 10, dia: 4 },
   { id: 'nozes', nome: 'Coal-roasted nuts', icone: 'z', onde: 'forno', custo: 30, tempo: 30, porcoes: 10, preco: 8, dia: 5 },
   { id: 'cerveja-preta', nome: 'Dwarven stout', icone: 'S', onde: 'barril', custo: 35, tempo: 35, porcoes: 10, preco: 10, dia: 5, alcool: true },
   { id: 'ovos', nome: 'Scrambled eggs', icone: 'o', onde: 'forno', custo: 60, tempo: 50, porcoes: 14, preco: 13, dia: 6 },
@@ -74,7 +74,7 @@ export const feriado = (dia: number): Festa | undefined => dia >= NATAL && (dia 
 export const proximosFeriados = (dia: number) => [FESTA_NATAL, FESTA_FOGO].map((festa) => { let d = dia; while (feriado(d) !== festa) d++; return { dia: d, festa } }).sort((a, b) => a.dia - b.dia)
 /** Festas que já passaram, da mais nova para a mais antiga: os feriados, comemorados ou não, e as provocadas. Só as 8 últimas, mas o Natal fica sempre. */
 export function historicoFestas(dia: number, feitas: [number, string][]) {
-  const todas = Array.from({ length: Math.max(0, dia - NATAL) }, (_, k) => dia - 1 - k).flatMap((d) => {
+  const todas = Array.from({ length: Math.max(0, dia - 1) }, (_, k) => dia - 1 - k).flatMap((d) => {
     const festa = feriado(d) ?? FESTAS.find((f) => feitas.some(([x, id]) => x === d && id === f.id))
     return festa ? [{ dia: d, festa, feita: feitas.some(([x]) => x === d) }] : []
   })
@@ -125,6 +125,8 @@ export function fama(o: { decor: number; variedade: number; sat: number; sujeira
 
 /** A fama (na tela, Popularity) nunca fica abaixo disto. */
 export const FAMA_MINIMA = 20
+/** Fama depois de desfazer a compra de decoração que valia `decor`: nunca abaixo da de antes da compra. O que subiu por outro motivo fica. */
+export const semDecor = (agora: number, antes: number, decor: number) => Math.max(Math.min(agora, antes), agora - decor)
 /** Quanto de fama (em %) o dia tira pela nota dele: só 1, e só abaixo de 1 estrela. */
 export const perdaFama = (nota: number, fama: number) => nota < 1 && fama > FAMA_MINIMA ? 1 : 0
 
@@ -644,6 +646,8 @@ export const emoteDaEspera = (t: number, paciencia: number) => t > paciencia * 0
 
 /** Depois de fechar: quantos segundos de jogo esperar os últimos clientes antes de mandar todos embora, e de novo antes de esvaziar à força. */
 export const FECHA_FORCADO = 20
+/** Salário de quem é dispensado: a parte do dia que trabalhou, mais o que já tinha ganhado hoje, até um dia inteiro. */
+export const salarioParcial = (valor: number, desde: number, agora: number, antes = 0) => Math.max(antes, Math.min(valor, antes + valor * Math.min(1, Math.max(0, agora - desde) / DIA)))
 /** 0 aberto, 1 fechando (espera os últimos), 2 manda quem sobrou embora, 3 esvazia tudo para o dia fechar de qualquer jeito. */
 export const fechamento = (relogio: number) => relogio < DIA ? 0 : relogio < DIA + FECHA_FORCADO ? 1 : relogio < DIA + 2 * FECHA_FORCADO ? 2 : 3
 

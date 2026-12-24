@@ -5,6 +5,7 @@ const conhecidos = { decor: (k: string) => k === 'vaso', artista: (id: string) =
 const save = () => ({
   dia: 40, ouro: 1234, titulo: 'The <b>Mug</b>', cor: 0, corPalco: -1, areas: [0, 1, 3, 4, 9], bares: 3,
   pecas: [{ tipo: 'mesa', x: 272, y: 124, pago: 20 }, { tipo: 'decor', k: 'vaso', x: 300, y: 90 }, { tipo: 'palco', k: 'magia', x: 400, y: 90 }, { tipo: 'balcao', k: 'triplo', x: 272, y: 60 }, { tipo: 'balcao', k: 'vaga', x: 288, y: 60 }, { tipo: 'balcao', k: 'vaga', x: 304, y: 60 }],
+  devido: 12, sobras: { fogo: [[4, 'assado', 10.5]], mesas: [[2, 1, 25, false, false]], palcos: { magia: 6, g10: 3 } },
   balcao: [[3, 'cerveja', 5]], equipe: { limpeza: ['toco'] }, casas: { limpeza: [200, 50] }, artistas: { magia: 'fizz' },
   anexos: { cima: [{ uso: 'vinho', t: 3, slots: [0, 1], portas: [0] }], cima2: [{ uso: 'peixe', t: 0, slots: [1], portas: [1] }] },
   fazenda: { 9: { uso: 'horta', cultura: 'torta', fase: 'seca', t: 0 }, 10: { uso: 'palco', artistas: ['fizz'] } },
@@ -31,6 +32,7 @@ test('arquivo: valor que quebraria o jogo não entra', () => {
     { pecas: [{ tipo: 'nada', x: 0, y: 0 }] }, { pecas: [{ tipo: 'mesa', x: 1e12, y: 0 }] }, { pecas: [{ tipo: 'decor', k: 'outro', x: 0, y: 0 }] }, { pecas: [{ tipo: 'palco', x: 0, y: 0 }] }, { pecas: [{ tipo: 'balcao', k: 'triplo', x: 0, y: 0 }] },
     { fazenda: { 9: { uso: 'horta', cultura: 'x' } } }, { fazenda: { 999: { uso: 'patio' } } }, { fazenda: { 9: { uso: 'palco', artistas: ['x'] } } },
     { anexos: { lua: [] } }, { anexos: { cima: [{ uso: 'vinho', t: 0, slots: [7], portas: [7] }] } }, { anexos: { cima: [{ uso: 'vinho', t: 0, slots: [0], portas: [] }] } }, { anexos: { cima2: [{ uso: 'vinho', t: 0, slots: [0], portas: [0] }] } },
+    { devido: -5 }, { sobras: { fogo: [[0, '<b>', 1]], mesas: [], palcos: {} } }, { sobras: { fogo: [], mesas: [], palcos: { x: 1 } } },
     { encomendas: [{ id: 'x', n: 1, paga: 1, ate: 1 }] }, { equipe: { rei: ['toco'] } }, { dicas: ['<b>'] }, { historico: [null] }, { titulo: 5 }, { titulo: 'x'.repeat(99) }, { foto: ['data:image/png;base64,AA") , url("http://x'] },
   ]
   for (const r of ruins) expect(le(r), JSON.stringify(r)).toHaveProperty('erro')
