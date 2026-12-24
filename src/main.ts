@@ -1707,9 +1707,10 @@ function equipe() {
     }
     return `<button class="btn produto${meu ? ' contratado' : outra ? ' trancado' : ''}" ${meu || outra ? 'data-selo="Hired"' : ''} data-a="${c.id}" ${outra ? 'disabled' : ''}><span class="produto-info"><b title="${c.nome}">${nomeCurto(c.nome, 13)}</b><span class="muted">${meu || outra ? ABAS_EQUIPE.find(([f]) => f === (outra ?? funcao))![1] : artistasNoPalco().some((a) => a.id === c.id) ? 'On stage' : t.nome}</span></span><span class="produto-preco">${s.gratis ? 'Free' : `${salarioDe(c.empregado!.tipo, funcao)}g/day`}</span>${svg(meu || outra ? uniforme(c) : rosto(c, 'feliz'), 24)}<span class="produto-nota">${desc}</span></button>`
   }).join('')}</div>`
+  const pontos = (id: Funcao) => { const n = s.equipe[id]?.length ?? 0; return n ? `<span class="pontos" role="img" aria-label="${n} hired">${'<i></i>'.repeat(Math.min(n, 3))}</span>` : '' } // um por contratado; 3 é o que cabe na altura da aba
   abrir(`<h2 class="painel-titulo">Staff</h2>
     <div class="abas abas-equipe" role="tablist">${ABAS_EQUIPE.map(([id, nome]) => abaAberta(id)
-      ? `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaEquipe}">${nome}</button>`
+      ? `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaEquipe}">${nome}${pontos(id)}</button>`
       : `<button class="btn trancado" role="tab" disabled title="Unlocks on day ${FUNCAO_DESDE[id]}">${nome}</button>`).join('')}</div>
     ${secao(abaEquipe, ABAS_EQUIPE.find(([id]) => id === abaEquipe)![2])}
     <p class="muted small">Each one does only one job. ${diaAberto() >= VARIOS_DESDE ? 'You can hire several for the same job. ' : ''}${s.gratis ? 'Cheat on: no wages.' : `Wages are paid at the end of each day, and who you dismiss gets their part of it.${s.devido ? ` You still owe ${s.devido}g.` : ''}`} Hiring a performer takes them off the stage.</p>`, acoes)
