@@ -818,7 +818,9 @@ function abrir(html: string, acoes: Record<string, () => void> = {}) {
   if (fimDoDia && !acoes.abrir) return // por cima do resumo não abre nada: o botão do próximo dia sumiria e o jogo ficaria parado para sempre
   caixa.className = 'painel' // cada painel começa sem o tamanho fixo da loja
   caixa.innerHTML = (fimDoDia ? '' : '<button class="btn fechar" data-a="fechar" aria-label="Close" title="Close (Esc)">✕</button>') + html // fim do dia só fecha abrindo o próximo
+  const reabriu = modal.hidden
   modal.hidden = false
+  if (reabriu) caixa.scrollTop = 0 // só depois de visível; redesenhar um painel já aberto mantém a rolagem
   caixa.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.a !== 'fechar') acoes[b.dataset.a!]()
     else if (!fimDoDia) modal.hidden = true
