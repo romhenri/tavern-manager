@@ -971,7 +971,7 @@ function config(confirmar = false) {
     <h3>Tips</h3>
     <div class="linha config-dicas"><button class="btn" data-a="dicas" aria-pressed="${!s.semDicas}">Tips <b>${s.semDicas ? 'off' : 'on'}</b></button><button class="btn" data-a="rever">Show all tips again</button></div>
     <h3>Controls</h3>
-    <div class="config-teclas">${tecla('E', 'Shop')}${tecla('Q', 'Quick shop category')}${tecla('R', 'Arrange')}${tecla('K', 'Sell')}${tecla('Z', 'Zone')}${tecla('Ctrl Z', 'Undo')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('W A S D', 'Move camera (further from day 10)')}${tecla('- +', 'Zoom out / in (from day 10)')}${tecla('Drag', 'Move camera (touch)')}</div>
+    <div class="config-teclas">${tecla('E', 'Shop')}${tecla('Q', 'Quick shop category')}${tecla('R', 'Arrange')}${tecla('K', 'Sell')}${tecla('Z', 'Zone')}${tecla('Ctrl Z', 'Undo')}${tecla('Shift click', 'Copy a piece')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('W A S D', 'Move camera (further from day 10)')}${tecla('- +', 'Zoom out / in (from day 10)')}${tecla('Drag', 'Move camera (touch)')}</div>
     <p class="muted small">Arrange mode: arrows/WASD move the selected piece, Space places it, Enter is Done, Esc cancels.</p>
     <h3>Your tavern</h3>
     <div class="config-placar">
@@ -3024,7 +3024,7 @@ canvas.addEventListener('pointerdown', (ev) => {
     ;[p.x, p.y] = [Math.round((x - arrasto.dx) / 4) * 4, Math.round((y - arrasto.dy) / 4) * 4]
     arrasto.ok = cabe(arrasto.i, [p.x, p.y])
     if (!arrasto.ok) return som.erro(), avisar(porQueNao(arrasto.i, [p.x, p.y])!)
-    const molde: Peca = { tipo: p.tipo, k: p.k, x: 0, y: 0 }
+    const molde: Peca = { tipo: p.tipo, k: p.k, espelho: p.espelho, x: 0, y: 0 }
     solta()
     if (ev.shiftKey && s.pecas.includes(p) && p.pago !== undefined && molde.tipo !== 'palco') segura(molde, precoDe(molde)) // Shift: pagou e já pega outro igual (o palco é um de cada)
     return
@@ -3033,6 +3033,7 @@ canvas.addEventListener('pointerdown', (ev) => {
   const aj = ajudanteEm(x, y)
   if (aj) return void ((puxado = { a: aj, de: [aj.x, aj.y] }), (aj.alvo = undefined), (aj.rota = []), canvas.setPointerCapture(ev.pointerId))
   const i = pecaEm([x, y])
+  if (ev.shiftKey && i !== undefined) return copia(i)
   escolhe(i)
   if (i === undefined) return
   if (presa(i)) return avisar(s.pecas[i].tipo === 'balcao' ? 'This counter has food on it: wait until it is empty' : comPreparo(i) ? 'It is busy: collect what it made first' : 'Wait until the table is empty and clean')
@@ -3057,10 +3058,12 @@ canvas.addEventListener('pointermove', (ev) => {
   ;[p.x, p.y] = [Math.round((x - arrasto.dx) / 4) * 4, Math.round((y - arrasto.dy) / 4) * 4]
   arrasto.ok = cabe(arrasto.i, [p.x, p.y])
 })
-canvas.addEventListener('pointerup', () => {
+canvas.addEventListener('pointerup', (ev) => {
   const t = toque
   toque = undefined
-  if (t && !t.mexeu) (zonando ? () => cliqueZona(t.ponto) : macieira(...t.ponto) ?? alvo(...t.ponto))?.()
+  const igual = t && !t.mexeu && ev.shiftKey && !zonando ? pecaEm(t.ponto) : undefined
+  if (igual !== undefined) copia(igual)
+  else if (t && !t.mexeu) (zonando ? () => cliqueZona(t.ponto) : macieira(...t.ponto) ?? alvo(...t.ponto))?.()
   if (puxado) larga()
   if (arrasto?.novo === undefined) solta() // peça comprada só se põe no clique (senão o Shift, que já pegou a próxima, a soltaria aqui mesmo)
 })
@@ -3157,6 +3160,14 @@ function segura(nova: Peca, preco: number) {
   botoes()
   const nome = nomePeca(nova)
   avisar(`Click where the ${nome.toLowerCase()} goes (${preco}g on placing). Hold Shift to place more. Esc cancels.`)
+}
+/** Shift + clique numa peça: pega outra igual no cursor, para comprar, com as mesmas regras da loja. */
+function copia(i: number) {
+  while (s.pecas[i].k === 'vaga') i-- // vaga do balcão triplo: a peça é a principal, logo antes
+  const { tipo, k, espelho } = s.pecas[i], molde: Peca = { tipo, k, espelho, x: 0, y: 0 }, preco = precoDe(molde), nivel = DECOR.find((d) => tipo === 'decor' && d.k === k)?.nivel ?? 0
+  const trava = tipo === 'palco' ? 'Only one stage of each kind' : famaAgora() < nivel ? `Needs ${nivel}% popularity` : s.ouro < preco ? `Not enough gold: another one costs ${preco}g` : ''
+  if (trava) return som.erro(), avisar(trava)
+  segura(molde, preco)
 }
 function cancelaArrasto() {
   if (!arrasto) return false
