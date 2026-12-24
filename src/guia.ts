@@ -200,8 +200,8 @@ const DIAS: Record<string, string> = {
   [BRIGA_DESDE]: `<h2 class="painel-titulo">Tavern fights</h2>
     <div class="ciclo">
       <div><em class="grupo">${bravo(comuns[1].id)}${bravo(comuns[3].id)}</em><span>A fight!</span><p>Two guests who drink alcohol may start a fight when the house is busy.</p></div><i>→</i>
-      <div>${svg(CURSOR_G, 40)}<span>Click the cloud</span><p>Henridu drops everything and runs to break it up. You have 8 seconds.</p></div><i>→</i>
-      <div>${svg(CADEIRA_G, 40)}<span>Too late?</span><p>A piece of furniture breaks, both leave, and everyone inside rates their visit 1 point lower.</p></div>
+      <div>${svg(CURSOR_G, 40)}<span>Click the cloud</span><p>Henridu drops everything and runs to break it up. After 4 seconds, a piece of furniture breaks.</p></div><i>→</i>
+      <div>${svg(CADEIRA_G, 40)}<span>Too late?</span><p>After 8 seconds another piece breaks, both leave, and everyone inside rates their visit 1 point lower.</p></div>
     </div>
     <p class="nota">Click a broken piece to fix it for half its price. Nobody can use it until then.</p>
     <h2 class="painel-titulo">The cook</h2>
@@ -234,7 +234,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(icone('B'), 40)}<span>Drink and play</span><p>Only guests who drink alcohol sit there, and they stay twice as long.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>The house wins</span><p>With 2 or more players, you keep 20% of every bet.</p></div>
     </div>
-    <p class="nota">Any game can end in a fight. If nobody stops it, the table itself may break.</p>
+    <p class="nota">Any game can end in a fight. If nobody stops it fast, the table itself may break.</p>
     <h2 class="painel-titulo">Security</h2>
     <div class="ciclo">
       <div>${svg(PEPITA, 40)}<span>Order in the house</span><p>Security runs to break up fights, wakes a sleeper when a waiting guest needs the seat, and gets back most of what a goblin on your staff pockets.</p></div><i>→</i>

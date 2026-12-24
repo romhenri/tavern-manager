@@ -303,9 +303,10 @@ export const CHANCE_SOZINHO = 0.25
 /** Henridu leva este tempo misturando na mesa de alquimia antes de a bebida começar a fermentar. */
 export const PREPARO = 4
 export const daAlquimia = (r: Receita) => r.onde === 'barril' && r.id !== 'cerveja' && r.id !== 'hidromel' && r.tempo > 0 // cerveja e hidromel seguem prontos; chás da barraca (tempo 0) ficam de fora
-/** Brigas: só entre quem bebe álcool. Clicou a tempo, Henridu separa; senão algo quebra e o salão inteiro fica com a visita pior. */
+/** Brigas: só entre quem bebe álcool. Demorou BRIGA_QUEBRA segundos, um móvel quebra; se ninguém separar até BRIGA_TEMPO, quebra outro e o salão inteiro fica com a visita pior. */
 export const BRIGA_DESDE = 17
 export const BRIGA_TEMPO = 8 // segundos para separar
+export const BRIGA_QUEBRA = 4 // segundos até quebrar o primeiro móvel
 export const CHANCE_BRIGA = 0.012 // por segundo, com a casa cheia o bastante
 export const podeBrigar = (dia: number, pessoas: number, jaHoje: number) => dia >= BRIGA_DESDE && pessoas >= 6 && jaHoje < 2
 /** Consertar um móvel quebrado: metade do que ele custou. */

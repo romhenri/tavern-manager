@@ -12,7 +12,7 @@ import {
   FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, renovaEncomendas, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
-  FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
+  FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
   BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
@@ -2045,7 +2045,7 @@ function resumo() {
       if (diaAberto() === INVENTARIO_DESDE) dica('inventario', 'New: the chest at the left, below your gold. It shows all the food you have and what is ready to collect.', INVENTARIO_DESDE)
       if (diaAberto() === ENCOMENDAS_DESDE) dica('encomendas', 'New: food orders, in the chest at the left! Hand over a batch of servings for a lot of gold. Fine food pays best.', ENCOMENDAS_DESDE)
       if (diaAberto() === ANEXO_DESDE) dica('anexos', 'New: build above and below the tavern! Click the empty land: wine or fish above, guest rooms or a couples lounge below, or just more tavern floor. Three plots on each side.', ANEXO_DESDE)
-      if (s.dia === BRIGA_DESDE) dica('briga', 'Drinkers may now start fights! Click the dust cloud fast: Henridu drops everything to break it up.', BRIGA_DESDE)
+      if (s.dia === BRIGA_DESDE) dica('briga', 'Drinkers may now start fights! Click the dust cloud fast, before they break your furniture: Henridu drops everything to break it up.', BRIGA_DESDE)
       if (s.dia === SONO_DESDE) dica('sono', 'Some drinkers now fall asleep at the table. Click to wake them (no tip), or let them nap for a double tip.', SONO_DESDE)
       if (diaAberto() === ENTRADA_DESDE) dica('entrada', 'New: click the front door to make the main entry bigger: two double doors, one to come in and one to go out, or a big one with four leaves.', ENTRADA_DESDE)
       if (diaAberto() === TAXAS_DESDE) dica('taxas', 'New: the Taxes tab in Finances! Add a profit margin to food, drinks and entertainment. Raise it when the tavern is packed, lower it to fill it again.', TAXAS_DESDE)
@@ -2434,27 +2434,33 @@ function separa(g: Briga) {
   g.b.estado = g.antes[1]
   refazLugares()
 }
-/** Ninguém separou: quebra um móvel dos dois, eles vão embora e o salão inteiro fica com a visita pior. */
+/** Quebra um móvel da briga: a mesa do jogo, o lugar de um dos dois ou, se já não sobrou nenhum inteiro, o que estiver perto. */
+function quebraNaBriga(g: Briga) {
+  const inteiro = (p?: Peca): p is Peca => !!p && !p.quebrado && s.pecas.includes(p)
+  const lugares = [g.a, g.b].flatMap((c) => (c.cadeira >= 0 ? [s.pecas[c.cadeira], s.pecas[mesaDa(c.cadeira)]] : [])).filter(inteiro)
+  const perto = s.pecas.filter((p) => (p.tipo === 'mesa' || p.tipo === 'cadeira') && inteiro(p) && Math.hypot(p.x - g.x, p.y - g.y) < 48)
+  const p = inteiro(g.mesa) && Math.random() < 0.5 ? g.mesa : lugares.length ? sorteia(lugares) : perto.length ? sorteia(perto) : undefined
+  if (p) quebra(p)
+  return !!p
+}
+/** Ninguém separou: quebra mais um móvel, eles vão embora e o salão inteiro fica com a visita pior. */
 function perdeBriga(g: Briga) {
+  const quebrou = quebraNaBriga(g) // antes de separar: os dois ainda têm lugar marcado
   separa(g)
-  const lugares = [g.a, g.b].flatMap((c) => (c.cadeira >= 0 ? [c.cadeira, mesaDa(c.cadeira)] : [])).filter((i) => i >= 0).map((i) => s.pecas[i])
-  const perto = s.pecas.filter((p) => (p.tipo === 'mesa' || p.tipo === 'cadeira') && Math.hypot(p.x - g.x, p.y - g.y) < 48)
-  const inteiros = (g.mesa && Math.random() < 0.5 ? [g.mesa] : lugares.length ? lugares : perto).filter((p) => !p.quebrado && s.pecas.includes(p))
   for (const c of clientes) if (c !== g.a && c !== g.b && c.estado !== 'saindo' && c.estado !== 'quarto' && naCasa(c)) c.brigas = (c.brigas ?? 0) + 1
   vaiEmboraBravo(g.a, 'Out of here!', 3)
   vaiEmboraBravo(g.b, 'Bah!', 3)
-  const p = inteiros.length ? sorteia(inteiros) : undefined
-  if (p) {
-    p.quebrado = true
-    explode(p.x, p.y - 8, 20, ['#8c5a2c', '#5a3616', '#a06a36'])
-    refazLugares()
-  }
-  avisar(p ? 'The fight broke some furniture and upset everyone. Click the broken piece to fix it.' : 'Nobody stopped the fight, and it upset everyone.')
+  avisar(quebrou ? 'The fight broke some furniture and upset everyone. Click the broken pieces to fix them.' : 'Nobody stopped the fight, and it upset everyone.')
 }
 const bebado = (c: Cliente) => c.publico === 'alcool' && !c.pedido && !c.rota.length && (c.estado === 'comendo' || c.estado === 'esperando')
 /** Brigas em andamento, brigas novas e as partidas nas mesas de apostas. */
 function confusao(dt: number) {
-  for (const g of [...brigas]) if ((g.t += dt) >= BRIGA_TEMPO) perdeBriga(g)
+  for (const g of [...brigas]) {
+    const antes = g.t
+    g.t += dt
+    if (antes < BRIGA_QUEBRA && g.t >= BRIGA_QUEBRA) quebraNaBriga(g)
+    if (g.t >= BRIGA_TEMPO) perdeBriga(g)
+  }
   if (relogio >= DIA) return
   const dentroDaCasa = clientes.filter((c) => c.estado !== 'saindo' && c.estado !== 'quarto' && naCasa(c)).length
   if (!semBriga() && podeBrigar(s.dia, dentroDaCasa, hoje.brigas) && Math.random() < CHANCE_BRIGA * dt) {
