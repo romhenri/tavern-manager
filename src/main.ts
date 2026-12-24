@@ -406,7 +406,7 @@ const pegadas: Ponto[] = [] // lama da chuva, entra com os anões
 const idade = new WeakMap<Ponto, number>() // há quantos segundos cada mancha ou pegada está no chão
 let incomoda = 0 // quantas já passaram de SUJEIRA_TOLERA: só essas pesam na nota
 const textos: { txt: string; x: number; y: number; t: number; cor: string }[] = []
-type Limpeza = { tipo: 'mesa'; cadeira: number } | { tipo: 'mancha'; ponto: Ponto } | { tipo: 'pegada'; ponto: Ponto } | { tipo: 'alquimia'; peca: number } | { tipo: 'goblin'; quem: Ajudante } | { tipo: 'briga'; briga: Briga } | { tipo: 'acorda'; quem: Cliente } | { tipo: 'horta'; k: number } | { tipo: 'anexo'; sala: Comodo }
+type Limpeza = { tipo: 'mesa'; cadeira: number } | { tipo: 'mancha'; ponto: Ponto } | { tipo: 'pegada'; ponto: Ponto } | { tipo: 'alquimia'; peca: number } | { tipo: 'goblin'; quem: Ajudante } | { tipo: 'briga'; briga: Briga } | { tipo: 'acorda'; quem: Cliente } | { tipo: 'horta'; k: number } | { tipo: 'maca'; k: number } | { tipo: 'anexo'; sala: Comodo }
 /** Dois fregueses brigando dentro da nuvem. `mesa`: a mesa de apostas, quando a briga saiu do jogo. */
 type Briga = { a: Cliente; b: Cliente; antes: [Cliente['estado'], Cliente['estado']]; t: number; x: number; y: number; mesa?: Peca }
 const brigas: Briga[] = []
@@ -1229,8 +1229,8 @@ const servicosFazenda = () => PLOTS.flatMap((k): Servico[] => {
 })
 /** Sem nada nas hortas, o fazendeiro colhe as macieiras perto da rua. Só abre um balcão novo para as maçãs se sobrar outro vazio. */
 const servicosMaca = () => ARVORES.flatMap(([x, y], k): Servico[] => {
-  const vale = () => temMaca(k) && balcaoPara(MACA, MACAS_POR_ARVORE) !== undefined && (balcoesVazios().length > 1 || !!vivo[balcaoPara(MACA, MACAS_POR_ARVORE)!].prato)
-  return x > 0 && x < 160 && y > -70 && y < 290 && vale() ? [{ onde: [x, y + 6], vale, faz: () => colheMaca(k) }] : []
+  const vale = () => temMaca(k) && !indoColher(k) && balcaoPara(MACA, MACAS_POR_ARVORE) !== undefined && (balcoesVazios().length > 1 || !!vivo[balcaoPara(MACA, MACAS_POR_ARVORE)!].prato)
+  return x > 0 && x < 160 && y > -70 && y < 290 && vale() ? [{ onde: peDaArvore(k), vale, faz: () => colheMaca(k) }] : []
 })
 /** Acorda o dorminhoco (sai sem gorjeta e o copo já vai junto) e tira o pedido da fila, para o outro não ir à toa. */
 function acorda(c: Cliente) {
@@ -2690,6 +2690,7 @@ const destinoDe = (t: Limpeza): Ponto =>
     : t.tipo === 'alquimia' ? [s.pecas[t.peca].x, s.pecas[t.peca].y + 8]
     : t.tipo === 'goblin' ? [t.quem.x, t.quem.y]
     : t.tipo === 'horta' ? pontoPlot(t.k)
+    : t.tipo === 'maca' ? peDaArvore(t.k)
     : t.tipo === 'anexo' ? passagem(t.sala)
     : t.tipo === 'briga' ? [t.briga.a.x, t.briga.a.y + 8]
     : t.tipo === 'acorda' ? [t.quem.x, t.quem.y + 10]
@@ -2718,8 +2719,9 @@ function limpador(dt: number) {
     if (Math.hypot(g.x - henridu.x, g.y - henridu.y) > 14) return void ((henridu.tarefa = tarefa), (henridu.rota = rota([henridu.x, henridu.y], [g.x, g.y])))
     return cobra(g)
   }
-  if (tarefa.tipo === 'horta' || tarefa.tipo === 'anexo') {
+  if (tarefa.tipo === 'horta' || tarefa.tipo === 'anexo' || tarefa.tipo === 'maca') {
     if (tarefa.tipo === 'anexo') pegaLote(tarefa.sala)
+    else if (tarefa.tipo === 'maca') colheMaca(tarefa.k)
     else cuidaHorta(tarefa.k)
     if (!limpezas.length) henridu.rota = rota([henridu.x, henridu.y], canto()) // volta para dentro
     return
@@ -3733,14 +3735,29 @@ const colhidas = new Set<number>() // macieiras já colhidas hoje: voltam a dar 
 const MACAS_POR_ARVORE = 2
 const MACA = RECEITAS.find((r) => r.id === 'maca-crua')!
 const temMaca = (k: number) => COM_MACA[k] && !colhidas.has(k) && !construido(...ARVORES[k])
-/** Segredo: clicar numa macieira leva as maçãs para o balcão. Fica fora de alvo() para o cursor não entregar. */
+/** Onde se fica em pé para colher. */
+const peDaArvore = (k: number): Ponto => [ARVORES[k][0], ARVORES[k][1] + 6]
+const indoColher = (k: number) => [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'maca' && t.k === k)
+/** Dá para o Henridu chegar ao pé da árvore? Atrás da taverna e no quintal das casas ninguém anda. */
+function alcanca(k: number) {
+  const [x, y] = peDaArvore(k), fim = rota([henridu.x, henridu.y], [x, y]).at(-1)
+  return !!fim && Math.hypot(fim[0] - x, fim[1] - y) < 4
+}
+/** Segredo: clicar numa macieira manda o Henridu até lá colher; as maçãs vão para o balcão. Fica fora de alvo() para o cursor não entregar. */
 function macieira(x: number, y: number): (() => void) | undefined {
   const k = ARVORES.findIndex(([ax, ay], k) => temMaca(k) && naCaixa([x, y], [ax, ay - 8], 14, 28)) // só a copa
   if (k < 0 || (balcaoPara(MACA, MACAS_POR_ARVORE) === undefined && alvo(x, y))) return // sem balcão para as maçãs, a árvore não fica na frente do lote à venda
-  return () => colheMaca(k)
+  return () => {
+    if (indoColher(k)) return avisar('Henridu is on his way to the tree.')
+    if (balcaoPara(MACA, MACAS_POR_ARVORE) === undefined) return som.erro(), avisar('Every counter is full: buy another one')
+    if (!alcanca(k)) return som.erro(), avisar('Henridu can\'t get to that tree.')
+    limpezas.push({ tipo: 'maca', k })
+    som.serve()
+    falaHenridu()
+  }
 }
 function colheMaca(k: number) {
-  if (!noBalcao(MACA, MACAS_POR_ARVORE)) return // sem balcão livre: as maçãs continuam no pé
+  if (!temMaca(k) || !noBalcao(MACA, MACAS_POR_ARVORE)) return // sem balcão livre: as maçãs continuam no pé
   colhidas.add(k)
   const [x, y] = ARVORES[k]
   som.poe()
