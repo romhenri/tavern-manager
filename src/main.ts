@@ -197,6 +197,8 @@ const ladoDesde = (l: Lado) => (l === 'oeste' ? PREDIO_DESDE : l in FRENTE ? FIL
 const slotsAVenda = () => LADOS.flatMap((lado) => diaAberto() < ladoDesde(lado) ? [] : lotesDe(lado).flatMap((slot) => (s.anexos[lado]?.some((a) => a.slots.includes(slot)) || (lado in FRENTE && !daFrente(lado, slot)) ? [] : [{ lado, slot, caixa: caixaSlot(lado, slot) }])))
 /** As caixas das salas (com as paredes) sem repetir a parede que duas vizinhas dividem. */
 const semSobra = () => salas.map(({ lado, caixa: [x0, y0, x1, y1] }): Caixa => [x0, y0, salas.some((o) => o.lado === lado && o.caixa[0] === x1 - 16) ? x1 - 16 : x1, salas.some((o) => lado === 'oeste' && o.lado === lado && o.caixa[1] === y1 - 16) ? y1 - 16 : y1])
+/** A parede que fecha o lote da rua onde ele passa da ponta da taverna (ver tile): fica fora da caixa da sala, mas não é céu aberto. */
+const fechos = () => salas.filter((c) => c.lado !== 'oeste' && !(c.lado in FRENTE) && c.caixa[0] < 160).map(({ lado, caixa: [x0, y0, , y1] }): Caixa => (emCima(lado) ? [x0, y1, 160, y1 + 16] : [x0, y0 - 16, 160, y0]))
 /** A parede do fundo em x: onde o salão principal cresceu para cima, ela fica 112 px mais longe por fileira. É nela que vão as lanternas e a tabuleta. */
 const fundoEm = (x: number) => (tile(Math.floor(x / 16), 1) === '#' ? 0 : tile(Math.floor(x / 16), -6) === '#' ? -112 : -224)
 /** Dentro de um prédio já comprado, ou em cima de um terreno novo da fazenda já comprado (com folga para a copa e o tronco), ou na parede que fecha a ala de baixo: ali não tem árvore, poça nem neve. */
@@ -4044,7 +4046,7 @@ function pintaFora(cor: string) {
   ctx.rect(160, -FORA, LARGO - 160, FORA)
   ctx.rect(160, MH, LARGO - 160, FORA)
   ctx.rect(MW, 0, LARGO - MW, MH)
-  for (const [x0, y0, x1, y1] of semSobra()) ctx.rect(x0, y0, x1 - x0, y1 - y0) // nem dentro dos anexos
+  for (const [x0, y0, x1, y1] of [...semSobra(), ...fechos()]) ctx.rect(x0, y0, x1 - x0, y1 - y0) // nem dentro dos anexos
   ctx.fill('evenodd')
 }
 /** Espalha `n` gotas ou flocos pelo mundo, só onde é céu aberto. Os passos 0.7549 e 0.5698 (sequência R2) espalham sem formar linhas. */
@@ -4055,7 +4057,7 @@ function caindo(n: number, pos: (k: number) => Ponto, desenhaUm: (x: number, y: 
     if (ceuAberto(x, y)) desenhaUm(x, y, k)
   }
 }
-const ceuAberto = (x: number, y: number) => (x < 160 && !emCasa(x, y) && !salaEm(x, y)) || x >= MW || (x >= 160 && (y < -4 || y >= MH) && !construido(x, y))
+const ceuAberto = (x: number, y: number) => (x < 160 && !emCasa(x, y) && !salaEm(x, y) && !fechos().some((c) => dentro([x, y], c))) || x >= MW || (x >= 160 && (y < -4 || y >= MH) && !construido(x, y))
 
 // ---------------------------------------------------------------- vida lá fora: tudo sai do relógio do desenho (`tempo`), sem guardar estado; só o passarinho lembra que se assustou
 /** No alto da parede, acima de cada fogo da taverna, e nas casas da rua. `acesa`: solta fumaça agora. */
