@@ -94,6 +94,11 @@ export function rachado(g: Grid): Grid {
   rachados.set(g, n)
   return n
 }
+/** Ícones de uma cor só dos botões do rodapé: cifrão (Sell), setas para os quatro lados (Arrange) e área marcada (Zone). */
+const mono = (cor: string, linhas: string[]): Grid => linhas.map((l) => [...l].map((c) => (c === '#' ? cor : null)))
+export const VENDER_G = mono('#6cdc4a', ['.....#.....', '..#######..', '.#########.', '.##..#..##.', '.##..#.....', '..#######..', '.....#..##.', '.##..#..##.', '.#########.', '..#######..', '.....#.....'])
+export const ARRUMAR_G = mono('#5aa8ff', ['.....#.....', '....###....', '...#####...', '.....#.....', '..#..#..#..', '###########', '..#..#..#..', '.....#.....', '...#####...', '....###....', '.....#.....'])
+export const ZONA_G = mono('#ffd23b', ['####...####', '####...####', '##.......##', '##.......##', '...........', '...........', '...........', '##.......##', '##.......##', '####...####', '####...####'])
 export const CURSOR_G = compose([['k...............', 'kk..............', 'kwk.............', 'kwwk............', 'kwwwk...........', 'kwwwwk..........', 'kwwwwwk.........', 'kwwwwwwk........', 'kwwwwkkkk.......', 'kwkwwk..........', 'kk.kwwk.........', 'k..kwwk.........', '....kwwk........', '....kwwk........', '.....kk.........', '................']], { w: '#f4ecd8' })
 
 /** Palco 48x18 (3 tiles): cortina com emblema (estrela, nota ou máscara) e tablado de madeira na frente. */

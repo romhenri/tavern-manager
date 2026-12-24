@@ -63,6 +63,8 @@
 #cena #loja { height: calc(2 * (1.15em + 4px)); aspect-ratio: 1; padding: 0; }
 #cena .cena-rodape .linha { align-items: flex-end; } /* só a Loja cresce; os outros ficam no tamanho normal, alinhados pela base */
 #cena #loja svg { width: 70%; height: 70%; }
+#cena .cena-rodape .linha > .btn { font-size: .8em; gap: .35em; } /* menores que a Loja */
+#cena .cena-rodape .linha > .btn svg { width: .8em; height: .8em; }
 /* zoom: + e - lado a lado em cima da Loja, juntos da largura dela */
 #cena .loja-pilha { display: flex; flex-direction: column; gap: .3em; }
 #cena .zooms { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
@@ -191,8 +193,9 @@
 .modal > .painel.loja-painel { height: 82%; }
 /* ícones de pixel no HUD (pausa, velocidades, configuração, clima) */
 #cena .cena-tempo .btn svg, #cena #clima svg { width: 1.2em; height: 1.2em; display: block; }
-/* modo vender é verde, como o arrumar é amarelo */
-#cena #vendermodo[aria-pressed="true"] { color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+/* modo ligado: texto e borda na cor do ícone (vender verde, arrumar azul, zona amarela) */
+#cena #vendermodo { --modo: #6cdc4a; } #cena #arrumar { --modo: #5aa8ff; } #cena #zonas { --modo: #ffd23b; }
+#cena :is(#vendermodo, #arrumar, #zonas)[aria-pressed="true"] { color: var(--modo); box-shadow: 0 0 0 2px var(--modo); }
 /* velocidade/pausa ativa: ícone e borda amarelos */
 #cena .cena-tempo .btn[data-speed] { color: #f4ecd8; }
 #cena .cena-tempo .btn[data-speed][aria-pressed="true"] { color: var(--gold); } /* só o ícone amarelo, sem borda */

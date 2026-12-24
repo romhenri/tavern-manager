@@ -5,7 +5,7 @@ import './jogo.css'
 import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deUniforme, CHAPEUS, comChapeu, ehGoblin, spriteDe, type Anao } from './anoes.ts'
 import { arteTaverna } from './livre.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica } from './audio.ts'
-import { rachado, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G } from './arte.ts'
+import { rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
@@ -718,7 +718,7 @@ cena.innerHTML = `
     <div class="painel cena-ficha">${svg(vestir(HENRIDU), 25)}
       <div><span id="aviso"></span></div>
     </div>
-    <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="encher" hidden></button><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="desfazer" title="Undo the last furniture change (Ctrl+Z)" hidden>Undo</button><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">Sell</button><button class="btn" id="arrumar" aria-pressed="false">Arrange</button><button class="btn" id="zonas" aria-pressed="false" title="Change or buy rooms, farm plots and the main entry (Z)" hidden>Zone</button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
+    <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="encher" hidden></button><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="desfazer" title="Undo the last furniture change (Ctrl+Z)" hidden>Undo</button><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">${svg(VENDER_G, 11)}<span>Sell</span></button><button class="btn" id="arrumar" aria-pressed="false">${svg(ARRUMAR_G, 11)}<span>Arrange</span></button><button class="btn" id="zonas" aria-pressed="false" title="Change or buy rooms, farm plots and the main entry (Z)" hidden>${svg(ZONA_G, 11)}<span>Zone</span></button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
   </footer>
   <div class="menu" id="menu" hidden></div>
   <div class="modal" hidden><div class="painel"></div></div>`
@@ -759,7 +759,7 @@ function hud() {
   if (clima !== climaVisto) $('clima').innerHTML = svg((climaVisto = clima), 16)
   $('clima').setAttribute('aria-label', s.neve ? 'Snowy weather' : s.chuva ? 'Rainy weather' : 'Clear weather')
   $('clima').title = s.neve ? (temLareira() ? 'Snowy (the fireplace keeps guests coming)' : `Snowy: ${assentosQuentes()} of ${s.pecas.filter((p) => p.tipo === 'cadeira').length} seats warm. Braziers warm nearby seats, a fireplace warms them all`) : s.chuva ? 'Rainy' : 'Clear'
-  $('zonas').hidden = arrumando || !zonas().length // só com o que mudar
+  $('zonas').hidden = arrumando || vendendo || !zonas().length // só com o que mudar
   escreve('aberto', aberto() ? 'Open' : 'Closed')
   $('aberto').classList.toggle('fechado', !aberto())
   ;($('aberto') as HTMLButtonElement).disabled = relogio >= DIA
@@ -3169,9 +3169,7 @@ function modoArrumar(liga: boolean, peca?: number) {
   if (!liga) solta(), soltaAjudante()
   teclas.clear()
   arrumando = liga
-  $('arrumar').textContent = arrumando ? 'Done' : 'Arrange'
-  $('arrumar').setAttribute('aria-pressed', String(arrumando))
-  avisar(peca !== undefined ? 'Drag it or use the arrows/WASD, then Space to place.' : arrumando ? 'Drag anything, or select it and use the arrows/WASD. Space places, Enter is Done, Esc cancels.' : 'Back to work!')
+  avisar(peca !== undefined ? 'Drag it or use the arrows/WASD, then Space to place.' : arrumando ? 'Drag anything, or select it and use the arrows/WASD. Space places, Enter is Done, Esc cancels.' : DE_VOLTA)
   escolhe(peca)
   if (!arrumando) refazLugares()
   if (!arrumando) refazRotas()
@@ -3192,15 +3190,21 @@ function escolhe(i: number | undefined) {
   botoes()
 }
 let vagasNova = 0 // lugares de cadeira livres, contados ao pegar uma cadeira nova
-/** Botões do rodapé conforme o momento. Peça nova no cursor: Fill, Flip e Cancel. Arrumando: Flip e Sell da peça escolhida, e Done. Fora disso: Sell e Arrange. */
+/** Botões do rodapé conforme o momento. Peça nova no cursor: Fill, Flip e Cancel. Arrumando: Flip e Sell da peça escolhida, e Done. Vendendo ou trocando zona: só Done. Fora disso: Sell, Arrange e Zone. */
+const DE_VOLTA = 'Back to work!' // aviso ao sair de qualquer modo
 function botoes() {
   const preco = arrasto?.novo, nova = preco !== undefined
   $('selecao').hidden = escolhida === undefined
   $('encher').hidden = !nova || !vagasNova
   if (nova) $('encher').textContent = `Fill all tables · ${vagasNova * preco}g`, $('encher').title = `Buy ${vagasNova} chairs, one for every free spot around your tables (${preco}g each)`
   if (escolhida !== undefined) $('vender').textContent = nova ? 'Cancel' : `Sell +${reembolso(s.pecas[escolhida])}g`
-  $('vendermodo').hidden = arrumando
-  $('arrumar').hidden = nova // o clique no salão é que confirma o lugar
+  // os três modos se comportam igual: o ligado vira Done na cor dele e os outros dois somem até sair
+  for (const [id, nome, ligado] of [['vendermodo', 'Sell', vendendo], ['arrumar', 'Arrange', arrumando], ['zonas', 'Zone', zonando]] as const) {
+    $(id).lastElementChild!.textContent = ligado ? 'Done' : nome
+    $(id).setAttribute('aria-pressed', String(ligado))
+    $(id).hidden = !ligado && (vendendo || arrumando || zonando || (id === 'zonas' && !zonas().length))
+  }
+  if (nova) $('arrumar').hidden = true // o clique no salão é que confirma o lugar
 }
 /** Compra uma cadeira para cada lugar livre em volta das mesas, até acabar o ouro. */
 $('encher').addEventListener('click', () => {
@@ -3234,38 +3238,37 @@ $('girar').addEventListener('click', () => {
 /** Botão Sell do rodapé: o próximo clique numa peça vende por metade do que ela custou. */
 let vendendo = false
 function modoVender(liga: boolean) {
-  if (liga && arrasto?.novo !== undefined) cancelaArrasto() // peça comprada e ainda não posta: desiste dela antes de vender
+  if (liga && arrumando) cancelaArrasto(), arrumando && modoArrumar(false) // peça ainda na mão: desiste dela antes de vender
   if (liga && zonando) modoZona(false)
   vendendo = liga
-  $('vendermodo').setAttribute('aria-pressed', String(liga))
-  $('vendermodo').textContent = liga ? 'Cancel' : 'Sell'
-  if (liga) avisar('Click a piece to sell it for half its price. Esc cancels.')
+  botoes()
+  if (liga) avisar('Click a piece to sell it for half its price. Done or Esc to leave.')
 }
-$('vendermodo').addEventListener('click', () => {
-  if (!vendendo && arrumando) modoArrumar(false)
-  modoVender(!vendendo)
-})
+/** Sai do modo vender ou zona pelo botão, Enter ou Esc. */
+const saiDoModo = () => (modoVender(false), modoZona(false), avisar(DE_VOLTA))
+$('vendermodo').addEventListener('click', () => (vendendo ? saiDoModo() : modoVender(true)))
 /** Botão Zone: o próximo clique numa sala ou num terreno abre o painel de trocar o uso. Arrastar continua movendo a câmera. */
 let zonando = false
 function modoZona(liga: boolean) {
   if (liga && arrumando) cancelaArrasto(), arrumando && modoArrumar(false)
   if (liga && vendendo) modoVender(false)
   zonando = liga
-  $('zonas').setAttribute('aria-pressed', String(liga))
-  $('zonas').textContent = liga ? 'Cancel' : 'Zone'
-  if (liga) avisar('Click what is yours to change it, or what is for sale (yellow) to buy it. Gray is still locked. Esc cancels.')
+  botoes()
+  if (liga) avisar('Click what is yours to change it, or what is for sale (yellow) to buy it. Gray is still locked. Done or Esc to leave.')
 }
-$('zonas').addEventListener('click', () => modoZona(!zonando))
+$('zonas').addEventListener('click', () => (zonando ? saiDoModo() : modoZona(true)))
 /** Um lote de sala até o meio da parede dividida com o vizinho. */
 const caixaZona = (l: Lado, k: number): Caixa => { const [x0, y0, x1, y1] = caixaSlot(l, k), v = l === 'oeste' ? 8 : 0; return [x0 + 8 - v, y0 + v, x1 - 8 + v, y1 - v] }
 /** Tudo que já tem um uso: cada lote de sala, cada terreno comprado e a entrada. */
-const zonas = () => [
+/** A entrada inteira (uma ou duas portas) numa zona só, com meio tile de folga em volta: a porta sozinha é um alvo pequeno. */
+const caixaEntrada = (): Caixa => { const p = portasDaRua(); return [p[0][0] - 8, p[0][1] - 8, p[0][2] + 8, p.at(-1)![3] + 8] }
+const zonas = (): Vaga[] => [
   ...salas.flatMap((c) => c.sala.slots.map((k) => ({ nome: nomeSala(c), caixa: caixaZona(c.lado, k), abre: () => comprarSlot(c.lado, k) }))),
   ...PLOTS.filter((k) => s.fazenda[k]).map((k) => ({ nome: USOS.find(([uso]) => uso === s.fazenda[k].uso)![1], caixa: caixaArea(k), abre: () => comprarPlot(k) })),
-  ...(diaAberto() >= ENTRADA_DESDE ? portasDaRua().map((caixa) => ({ nome: 'Entry', caixa, abre: melhoraEntrada })) : []),
+  ...(diaAberto() >= ENTRADA_DESDE ? [{ nome: 'Entry', caixa: caixaEntrada(), abre: melhoraEntrada, cor: '#ffd23b' }] : []),
 ]
 /** O que ainda não é seu: à venda ou, com `trava`, ainda fechado (`nome` diz até quando). */
-type Vaga = { caixa: Caixa; abre: () => void; nome: string; trava?: string }
+type Vaga = { caixa: Caixa; abre: () => void; nome: string; trava?: string; cor?: string }
 function vagas(): Vaga[] {
   const vaga = (caixa: Caixa, abre: () => void, dia: number, falta = ''): Vaga => diaAberto() < dia ? { caixa, abre, nome: `Day ${dia}`, trava: `This one opens on day ${dia}.` } : { caixa, abre, nome: falta && 'Locked', trava: falta || undefined }
   const mapa = ZOOMS[ZOOMS.length - 1][1]
@@ -3492,6 +3495,16 @@ function texto(txt: string, x: number, y: number, cor: string) {
   ctx.fillText(txt, x + e, y + e)
   ctx.fillStyle = cor
   ctx.fillText(txt, x, y)
+}
+/** Título do modo ligado (vender, arrumar, zona), num painel escuro no alto da tela, logo abaixo da barra do topo. */
+function tituloDoModo(txt: string, cor: string) {
+  const e = letra(), x = Math.round(cam.x + W / 2), y = Math.round(cam.y + H * 0.13 + 4 * e)
+  ctx.font = `${10 * e}px VT323, monospace`
+  const w = Math.ceil(ctx.measureText(txt).width / 2) * 2 + 12 * e, l = x - w / 2, t = y - 9 * e, h = 13 * e
+  rect('#0c0806', l - e, t - e, w + 2 * e, h + 2 * e)
+  rect('#6a5a4a', l, t, w, h)
+  rect('#261d18', l + e, t + e, w - 2 * e, h - 2 * e)
+  texto(txt, x, y, cor)
 }
 /** Balão branco com o ícone do prato. */
 /** Sem escala fracionada (cada pixel da arte = 1 pixel do jogo). `recorte`: só corta a borda vazia. `pequena`: a única versão pequena de cada sprite, a metade exata do recorte (blocos 2×2). */
@@ -4585,18 +4598,18 @@ function pinta(seg: number, h: number) {
     s.pecas.forEach((p, i) => {
       if (p.k === 'vaga') return
       const [x0, y0, x1, y1] = caixaDe(i), solto = arrasto?.i === i
-      ctx.strokeStyle = solto ? (arrasto!.ok ? '#6cdc4a' : '#ff5a4a') : i === escolhida ? '#ffffff' : presa(i) ? '#ff5a4a60' : '#ffd23b80'
+      ctx.strokeStyle = solto ? (arrasto!.ok ? '#6cdc4a' : '#ff5a4a') : i === escolhida ? '#ffffff' : presa(i) ? '#ff5a4a60' : '#5aa8ffc0' // azul é a cor do modo arrumar
       ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1)
     })
     guiasDeMesa()
     alcanceDoBraseiro()
     for (const a of ajudantes) { // ajudantes contratados também se arrastam: mesmo contorno (verde enquanto segura)
-      ctx.strokeStyle = puxado?.a === a ? '#6cdc4a' : '#ffd23b80'
+      ctx.strokeStyle = puxado?.a === a ? '#6cdc4a' : '#5aa8ffc0'
       ctx.strokeRect(Math.round(a.x) - 7.5, Math.round(a.y) - 16.5, 15, 18)
     }
     // cadeira sem mesa do lado não recebe ninguém
     for (const ci of indices('cadeira')) if (mesaDa(ci) < 0 && !ehBanco(ci)) texto('?', s.pecas[ci].x, s.pecas[ci].y - 12, '#ff5a4a')
-    texto('Arrange: drag anything', cam.x + W / 2, cam.y + H * 0.13, '#ffd23b') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
+    tituloDoModo('Arrange: drag anything', '#5aa8ff') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
   }
   if (vendendo) { // modo vender: contorno em tudo que dá para vender, o preço em cima da peça sob o cursor
     ctx.lineWidth = 1
@@ -4604,11 +4617,11 @@ function pinta(seg: number, h: number) {
     s.pecas.forEach((p, i) => {
       if (p.k === 'vaga') return
       const [x0, y0, x1, y1] = caixaDe(i), emUso = presa(i) || !!vivo[i].prato || !!vivo[i].receita
-      ctx.strokeStyle = emUso ? '#ff5a4a40' : i === sob ? '#6cdc4a' : '#6cdc4a80' // verde é a cor do modo vender (amarelo é do arrumar)
+      ctx.strokeStyle = emUso ? '#ff5a4a40' : i === sob ? '#6cdc4a' : '#6cdc4a80' // verde é a cor do modo vender (azul é do arrumar)
       ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1)
       if (i === sob) texto(emUso ? 'In use' : `+${reembolso(p)}g`, (x0 + x1) / 2, y0 - 3, emUso ? '#ff5a4a' : '#6cdc4a')
     })
-    texto('Sell: click a piece for half its price', cam.x + W / 2, cam.y + H * 0.13, '#6cdc4a')
+    tituloDoModo('Sell: click a piece for half its price', '#6cdc4a')
   }
   if (zonando) { // modo zona: cada sala e terreno com o nome do que é; borda amarela no que está à venda (o preço já está lá), cinza no que ainda não abriu
     ctx.lineWidth = 1
@@ -4620,15 +4633,15 @@ function pinta(seg: number, h: number) {
       if (nome) texto(nome, (x0 + x1) / 2, (y0 + y1) / 2 + 3, cor)
     }
     const sob = ultimoPonto && zonaEm(ultimoPonto)?.caixa.join()
-    for (const { nome, caixa: [x0, y0, x1, y1] } of zonas()) {
+    for (const { nome, caixa: [x0, y0, x1, y1], cor = '#5ce6e6' } of zonas()) {
       const nela = sob === [x0, y0, x1, y1].join()
-      ctx.fillStyle = nela ? '#5ce6e650' : '#5ce6e620'
+      ctx.fillStyle = cor + (nela ? '50' : '20')
       ctx.fillRect(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4)
-      ctx.strokeStyle = nela ? '#ffffff' : '#5ce6e6'
+      ctx.strokeStyle = nela ? '#ffffff' : cor
       ctx.strokeRect(x0 + 2.5, y0 + 2.5, x1 - x0 - 5, y1 - y0 - 5)
-      texto(nome, (x0 + x1) / 2, (y0 + y1) / 2 + 3, nela ? '#ffffff' : '#5ce6e6')
+      texto(nome, (x0 + x1) / 2, (y0 + y1) / 2 + 3, nela ? '#ffffff' : cor)
     }
-    texto('Zone: click to change or to buy', cam.x + W / 2, cam.y + H * 0.13, '#5ce6e6')
+    tituloDoModo('Zone: click to change or to buy', '#ffd23b')
   }
   for (const f of faiscas) (f.t += seg), (f.vy += 160 * seg), (f.x += f.vx * seg), (f.y += f.vy * seg), rect(f.cor, f.x, f.y, f.t < 0.3 ? 2 : 1, 1)
   faiscas.splice(0, faiscas.length, ...faiscas.filter((f) => f.t < 0.9))
@@ -4774,8 +4787,7 @@ addEventListener('keydown', (e) => {
     if (k === 'enter') return e.preventDefault(), terminaArrumar() // Enter = Done (confirma a peça e sai)
     if (k === 'escape') return e.preventDefault(), cancelaArrasto() || modoArrumar(false)
   }
-  if (k === 'escape' && vendendo && !aberto) return e.preventDefault(), modoVender(false), avisar('Cancelled.')
-  if (k === 'escape' && zonando && !aberto) return e.preventDefault(), modoZona(false), avisar('Cancelled.')
+  if ((k === 'escape' || k === 'enter') && (vendendo || zonando) && !aberto) return e.preventDefault(), saiDoModo()
   if (k === 'escape') return e.preventDefault(), aberto ? (fimDoDia || (modal.hidden = true)) : $('config').click()
   if (fimDoDia) return
   if (k === ' ') {
@@ -4790,7 +4802,7 @@ addEventListener('keydown', (e) => {
   if (k === 'q') trocaRapida()
   if (k >= '1' && k <= '5') $('rapida').querySelector<HTMLButtonElement>(`[data-r="${Number(k) - 1}"]`)?.click() // 1 a 5: compra o slot da loja rápida (desabilitado não faz nada)
   if (k === 'r') $('arrumar').click()
-  if (k === 'z' && !$('zonas').hidden) $('zonas').click()
+  if (k === 'z' && zonas().length) $('zonas').click()
   if (k === 'k') $('vendermodo').click() // K liga/desliga o modo vender
 })
 requestAnimationFrame(quadro)
