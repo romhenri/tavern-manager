@@ -24,7 +24,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 
 ![The shop's Decor tab, with rustic and fine pieces](docs/screenshots/shop.png)
 
-**Then see it all.** From day 10 you can buy more of the hall, look around outside, and zoom out to take in the whole place.
+**Then see it all.** From day 10 you can buy more of the hall, look around outside, and zoom out. Later the tavern grows past its walls: a farm, a winery, a fish farm, guest rooms, and even the houses across the street.
 
 ![Zoomed out: the whole tavern, the street and the trees around it](docs/screenshots/zoom-out.png)
 
@@ -52,9 +52,23 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 
 ![Day 14 closed: rating, profit, guests served, and the dishes and furniture that unlock next](docs/screenshots/day-closed.png)
 
-**Follow the money.** Profit, tips and guests, day by day.
+**Follow the money.** Profit, tips and guests, day by day, with tabs for what your staff costs and for your prices.
 
 ![The finance report, with charts of profit and guests by day](docs/screenshots/finances.png)
+
+## Keep more than one tavern
+
+**Pick up where you left off.** The main menu shows your tavern as it was when you last closed.
+
+![The main menu, with Continue, New game, Load game, Records, Settings and Guide](docs/screenshots/menu.png)
+
+**Three save slots.** Try another plan without losing the first one.
+
+![The three save slots: two taverns and an empty one](docs/screenshots/slots.png)
+
+**Records and achievements.** The best of every tavern you ran, and 14 achievements to earn.
+
+![The Records panel, with the best results and the list of achievements](docs/screenshots/records.png)
 
 ## What unlocks when
 
@@ -63,6 +77,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 1 | Ale, apples and your first guests |
 | 3 | Cleaning spills |
 | 4 | Tips |
+| 5 | Food guests and alcohol guests, who prefer separate tables |
 | 6 | Rainy days and muddy footprints |
 | 7 | The street stall |
 | 8 | Famous guests (VIPs) and the finances report |
@@ -70,20 +85,29 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 10 | New areas, a wider camera and zoom |
 | 11 | The rug, to keep mud out on rainy days |
 | 12 | Groups and the drinking bench |
-| 13 | The alchemy table |
+| 13 | The alchemy table, and guests who want to be alone |
 | 14 | Your first helper (cleaning), snow and the fireplace |
-| 15 | The furnace, fancy dishes and the tip collector |
+| 15 | The furnace, fancy dishes, the tip collector, and decor that makes visits better |
 | 16 | Stages, performers and the supplier |
 | 17 | Tavern fights and the cook |
 | 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera and a farmer |
 | 19 | The gambling table and security |
 | 20 | Goblins, orcs and other outsiders as guests, a repair helper, and policies to choose who gets in |
 | 21 | A line at the door when the tavern is full |
-| 22 | A name for your tavern, and a subtitle that brings in the guests you want |
-| 24 | Colors for your staff, your stages and your lights |
-| 26 | New materials to buy for the floor, the walls and the furniture |
-| 28 | A second subtitle |
-| 32 | Two big expansions: a winery or a fish farm above the tavern, guest rooms or a couples lounge below |
+| 22 | A name for your tavern, a subtitle that brings in the guests you want, 14 more farm plots, the inventory and a view of the whole map |
+| 23 | The east road, for guests who come for the show |
+| 24 | Uniforms for your staff, a bigger front door, and parties |
+| 25 | Christmas, and hats for your staff |
+| 26 | Colors for your stages, carpets, beds and lights, and the triple counter |
+| 27 | New materials to buy for the floor, the walls and the furniture |
+| 28 | A second subtitle, and food orders |
+| 29 | Taxes: set your own prices |
+| 30 | Several helpers for the same job, and four new candidates |
+| 31 | House rules for tips |
+| 32 | Building above and below the tavern: a winery, a fish farm, guest rooms, a couples lounge, or just more floor |
+| 42 | A second row of rooms, behind the first |
+| 44 | 15 more farm plots |
+| 45 | The five houses across the street, for sale one by one |
 
 New dishes and drinks keep arriving along the way. The in-game [guide](https://tavern-manager-alpha.vercel.app/guide) explains each day with pictures. Open it with the **?** button.
 
@@ -100,7 +124,7 @@ Everything works with the mouse. On a phone, turn it sideways and drag to move t
 | `R` | Arrange furniture |
 | `K` | Sell |
 | `W` `A` `S` `D` or arrows | Move the camera (up and down from day 10) |
-| `-` / `+` | Zoom out / in, in 4 steps (the 2 widest from day 10) |
+| `-` / `+` | Zoom out / in, in 6 steps (2 from the start, 2 more on day 10, then 1 on day 18 and 1 on day 22) |
 | `Space` | Pause |
 | `Esc` | Close, or open settings |
 
