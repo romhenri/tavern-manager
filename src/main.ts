@@ -686,7 +686,7 @@ cena.innerHTML = `
       <div class="painel cena-recursos">
         <span data-rotulo="Popularity" aria-label="Popularity">${svg(arteTaverna.estatuaAzul, 16)} <b id="fama"></b></span>
         <span data-rotulo="Served all-time" aria-label="Served all-time">${svg(icone('B'), 16)} <b id="servidos"></b></span>
-        <span data-rotulo="Rating (0-5), mostly the last 7 days" aria-label="Rating">${svg(ESTRELA, 16)} <b id="exp"></b></span>
+        <span data-rotulo="Rating (0-5)" aria-label="Rating">${svg(ESTRELA, 16)} <b id="exp"></b></span>
       </div>
       <div class="linha-ouro"><div class="painel cena-recursos"><span data-rotulo="Gold" aria-label="Gold">${svg(PEPITA, 16)} <b id="ouro"></b></span></div><button class="painel cena-recursos tabua" id="aberto"></button></div>
       <button class="btn inv-btn" id="inventario" aria-label="Inventory" title="Inventory">${svg(BAU_G, 24)}<b id="inv-n" hidden></b></button>
