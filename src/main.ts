@@ -2024,7 +2024,7 @@ function resumo() {
       s.barraca = amanha.barraca
       s.encomendas = amanha.encomendas
       if (s.chuva) avisar('Rainy day! Fewer passers-by on the street, but guests hurry in out of the rain more often.')
-      if (s.dia === SUJEIRA_DESDE && sujeira.length) dica('mancha', 'You can now clean spills! Click them: dirt that stays on the floor spoils the guests\' visit and holds your popularity back.', SUJEIRA_DESDE)
+      if (!s.avancado && s.dia === SUJEIRA_DESDE && sujeira.length) dica('mancha', 'You can now clean spills! Click them: dirt that stays on the floor spoils the guests\' visit and holds your popularity back.', SUJEIRA_DESDE)
       if (diaAberto() === EXPANSAO_DESDE) dica('expansao', 'You can now expand the tavern! Click a dark locked area to unlock it. Each new area costs more than the last.', EXPANSAO_DESDE), dica('camera-y', DICA_CAMERA_Y, EXPANSAO_DESDE)
       sorteGoblin = Math.floor(Math.random() * 4)
       if (diaAberto() === BANCO_DESDE) dica('banco-bebida', 'New: the Drinking bench (Furniture). Guests who order a drink can sit there without a table!', BANCO_DESDE)
@@ -2927,7 +2927,7 @@ function alvo(x: number, y: number): (() => void) | undefined {
   if (gob && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'goblin')) return () => (limpezas.push({ tipo: 'goblin', quem: gob }), falaHenridu())
   const marca = pegadas.find((p) => perto(p, 7))
   if (marca && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'pegada' && t.ponto === marca)) return () => (limpezas.push({ tipo: 'pegada', ponto: marca }), falaHenridu()) // Henridu vai até a pegada
-  const mancha = s.dia >= SUJEIRA_DESDE ? sujeira.find((p) => perto(p, 9)) : undefined
+  const mancha = diaAberto() >= SUJEIRA_DESDE ? sujeira.find((p) => perto(p, 9)) : undefined
   if (mancha && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'mancha' && t.ponto === mancha)) return () => {
     limpezas.push({ tipo: 'mancha', ponto: mancha })
     som.serve()
