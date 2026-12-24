@@ -263,7 +263,7 @@ function refazMapa() {
 }
 function pintaFundo() {
   refazMapa()
-  const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => tile(x - ESQ / 16, y - FORA / 16)))
+  const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => { const tx = x - ESQ / 16, t = tile(tx, y - FORA / 16); return t === 'p' && tx > 10 && tx < 29 ? 'w' : t })) // passagem entre salas: o piso da taverna; pedra só nas portas para fora
   const c = fundo.getContext('2d')!, pinta = (cor: string, x: number, y: number, w: number, h: number) => ((c.fillStyle = cor), c.fillRect(x, y, w, h))
   mapa.forEach((linha, y) => linha.forEach((t, x) => {
     const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = (tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12) || salas.some(({ lado, tiles: [a, b, c, d] }) => { const f = lado === 'oeste' ? 0 : 1; return tx >= a && tx <= c && ty >= b - f && ty <= d + f }) // só a taverna (e os anexos dela) troca de material, as casas não
