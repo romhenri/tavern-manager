@@ -6,7 +6,7 @@ export const audio = { mudo: false, musica: true, volEfeitos: 1, volMusica: 1 } 
 function contexto(musica = false) {
   if (!musica && audio.mudo) return
   ac ??= new AudioContext()
-  if (ac.state === 'suspended') void ac.resume()
+  if (ac.state === 'suspended' && !document.hidden) void ac.resume()
   return ac
 }
 
@@ -108,7 +108,7 @@ export function atualizarMusica() {
 /** Agenda notas um pouco à frente do relógio do áudio. */
 function agenda() {
   const c = ac
-  if (!c || !audio.musica || musica.pausada) return
+  if (!c || document.hidden || !audio.musica || musica.pausada) return
   if (proxima < c.currentTime) proxima = c.currentTime + 0.05
   while (proxima < c.currentTime + 0.12) {
     const P = noMenu ? MENU : PARTES[parte], [n, dura] = P.notas[nota]
