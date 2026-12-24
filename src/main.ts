@@ -13,7 +13,7 @@ import {
   FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
-  FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
+  FAMA_MINIMA, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, NIVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
   semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
@@ -2048,6 +2048,7 @@ function relatorio() {
 
 const CINZA: Record<string, string> = { '#4a2e05': '#14100e', '#e0a82a': '#403a36', '#a87418': '#302a27', '#fff0a0': '#5c5550' }
 const ESTRELA_APAGADA: Grid = ESTRELA.map((l) => l.map((c) => c && CINZA[c])) // cor no desenho, sem filtro CSS
+const estrelaAte = (parte: number): Grid => ESTRELA.map((l, y) => l.map((c, x) => (x < l.length * parte ? c : ESTRELA_APAGADA[y][x]))) // acesa da esquerda até `parte`
 /** O que há de novo no dia que começa: clima, barraca, feriado e as dicas do que abriu. Vale ao abrir o dia e ao voltar para um save. */
 function anunciaDia() {
   if (s.neve) avisar(temLareira() ? 'Snowy day! Your fireplace keeps the tavern warm and guests keep coming.' : 'Snowy day! Few guests brave the cold. A fireplace (Furniture) warms the whole tavern, a brazier (Decor) only the seats near it.')
@@ -2104,7 +2105,7 @@ function resumo() {
   const neve = s.dia + 1 === NEVE_DESDE || feriado(s.dia + 1)?.id === 'natal' || (s.dia + 1 > NEVE_DESDE && Math.random() < CHANCE_NEVE) // o primeiro dia de neve e o Natal são certos
   const amanha = { neve, chuva: !neve && (s.dia + 1 === CHUVA_DESDE || (s.dia + 1 > CHUVA_DESDE && Math.random() < 0.3)), barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: diaAberto(s.dia + 1) >= ENCOMENDAS_DESDE ? novasEncomendas(diaAberto(s.dia + 1), usosAnexos()) : [] } // eventos do próximo dia: chuva (certa no primeiro dia dela) e barraca na rua
   const novas = RECEITAS.filter((r) => r.dia === diaAberto(s.dia + 1))
-  const media = hoje.avaliados ? hoje.exp / hoje.avaliados : 0, n = Math.round(media), total = hoje.vendas + hoje.gorjetas, recorde = total > s.recorde && s.dia > 1
+  const media = hoje.avaliados ? hoje.exp / hoje.avaliados : 0, acesas = luzEstrelas(Math.round(media * 10) / 10), n = acesas.filter(Boolean).length, total = hoje.vendas + hoje.gorjetas, recorde = total > s.recorde && s.dia > 1
   if (total > s.recorde) s.recorde = total
   const perda = hoje.avaliados ? perdaFama(Math.round(media * 10) / 10, famaAgora()) : 0 // a nota arredondada, a mesma que aparece na tela
   s.fama -= perda
@@ -2127,7 +2128,7 @@ function resumo() {
     ...novidades(s.dia + 1, GOBLIN_CLIENTE_DESDE).filter((n) => !s.avancado || CHEGA_COM_O_DIA.includes(n)).map((n) => `<span class="dia-novo">${svg(NOVIDADE[n][1], 24)}${NOVIDADE[n][0]}</span>`),
   ]
   abrir(`<h2 class="painel-titulo">Day ${s.dia} closed</h2>
-    <p class="estrelas" aria-label="Day rating ${hoje.avaliados ? media.toFixed(1) : '-'} of 5">${[0, 1, 2, 3, 4].map((k) => `<span class="${k < n ? 'ganhou' : ''}" style="animation-delay:${0.3 + k * 0.35}s">${svg(k < n ? ESTRELA : ESTRELA_APAGADA, 32)}</span>`).join('')}</p>
+    <p class="estrelas" aria-label="Day rating ${hoje.avaliados ? media.toFixed(1) : '-'} of 5">${acesas.map((parte, k) => `<span class="${parte ? 'ganhou' : ''}" style="animation-delay:${0.3 + k * 0.35}s">${svg(estrelaAte(parte), 32)}</span>`).join('')}</p>
     <p class="nota-dia">Day rating: <b>${hoje.avaliados ? media.toFixed(1) : '-'}</b> / 5</p>
     <div class="dia-grade">
       ${cartao(PEPITA, 'Profit', `<small>${conta(dia.ganho, '')} - ${conta(dia.custo, 'vermelho')} =</small> ${conta(dia.lucro, dia.lucro < 0 ? 'vermelho' : '')}g`)}

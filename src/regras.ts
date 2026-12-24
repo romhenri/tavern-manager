@@ -350,6 +350,8 @@ export const PLACAS = [
 export const chanceEntrar = (fama: number) => Math.max(0, Math.min(100, fama)) / 100
 
 /** Estrelas do dia (0 a 3): serviu alguém, quase ninguém saiu com fome, e serviu bastante para o dia. */
+/** Quanto cada uma das 5 estrelas do fim do dia acende (0 a 1), de quarto em quarto e sempre para baixo: 2,7 dá 2 e meia. */
+export const luzEstrelas = (nota: number) => [0, 1, 2, 3, 4].map((k) => Math.floor(Math.min(1, Math.max(0, nota - k)) * 4 + 1e-9) / 4) // 1e-9: 4,3 - 4 não chega a 0,3 na conta do computador
 export function estrelas(o: { servidos: number; bravos: number }, dia: number) {
   if (!o.servidos) return 0
   return 1 + (o.bravos <= o.servidos / 10 ? 1 : 0) + (o.servidos >= 4 + dia * 2 ? 1 : 0)
