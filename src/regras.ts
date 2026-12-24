@@ -535,6 +535,8 @@ export function caixaArea(k: number): [number, number, number, number] {
  * A espera desconta aos poucos (ver descontoEspera). A sujeira que ficou no chão conta pelo pior momento da visita; a espera, pela visita inteira. Cada briga que ninguém separou tira 1. */
 export const ESCOLHA_DESDE = 9
 export const bonusEscolha = (opcoes: number) => (opcoes >= 3 ? 1.5 : opcoes >= 2 ? 1 : 0)
+/** Cardápio variado: comidas e bebidas diferentes nos balcões ao mesmo tempo. Vale desde o dia 1 e para todos: 5 ou mais +0,5, 9 ou mais +1, 12 ou mais +1,5. */
+export const bonusVariedade = (n: number) => (n >= 12 ? 1.5 : n >= 9 ? 1 : n >= 5 ? 0.5 : 0)
 /** Do dia DECOR_DESDE a decoração faz mais que dar fama: melhora a visita e faz o anão comprar de novo. */
 export const DECOR_DESDE = 15
 /** Decoração (soma da fama dos enfeites): salão bonito deixa a visita melhor, +0,25 a cada 10, até +1,5. */
@@ -551,9 +553,9 @@ export const descontoSujeira = (n: number) => Math.min(1, n * 0.25)
 /** Graça mínima do artista no salão para o show contar na nota de quem come. */
 export const SHOW_BOM = 2
 export const BONUS_SHOW = 0.5
-export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; dia: number; decor?: number; brigas?: number; incomodo?: boolean; acompanhado?: boolean; show?: boolean }) { // acompanhado: queria ficar sozinho e acabou numa mesa
+export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; variedade?: number; dia: number; decor?: number; brigas?: number; incomodo?: boolean; acompanhado?: boolean; show?: boolean }) { // acompanhado: queria ficar sozinho e acabou numa mesa
   if (!o.servido) return 0
-  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) + bonusRapidez(o.paciencia) + (o.show ? BONUS_SHOW : 0) - descontoSujeira(o.sujeira) - descontoEspera(o.paciencia) - (o.brigas ?? 0) - (o.incomodo ? 1 : 0) - (o.acompanhado ? PENA_MESA : 0)
+  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + bonusVariedade(o.variedade ?? 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) + bonusRapidez(o.paciencia) + (o.show ? BONUS_SHOW : 0) - descontoSujeira(o.sujeira) - descontoEspera(o.paciencia) - (o.brigas ?? 0) - (o.incomodo ? 1 : 0) - (o.acompanhado ? PENA_MESA : 0)
   return Math.max(0, Math.min(5, n))
 }
 

@@ -80,7 +80,8 @@ const DIAS: Record<string, string> = {
       <div>${anao(comuns[0].id)}<span>More than one favorite</span><p>A dwarf can like more than one dish.</p></div><i>→</i>
       <div><em class="grupo">${gosto[comuns[0].id].map((id) => svg(icone(RECEITAS.find((r) => r.id === id)!.icone), 32)).join('')}</em><span>Options to choose</span><p>The more of their favorites are on the counters at once, the better.</p></div><i>→</i>
       <div>${svg(ESTRELA, 40)}<span>Happier guest</span><p>They rate their visit higher. The star in the top bar is your rating.</p></div>
-    </div>`,
+    </div>
+    <p class="nota">A varied menu pleases everyone: ratings go up with <b>5</b>, <b>9</b> and <b>12</b> different foods and drinks on the counters at once.</p>`,
   [EXPANSAO_DESDE]: `<h2 class="painel-titulo">Bigger tavern</h2>
     <div class="ciclo">
       <div><span class="area-trancada" aria-hidden="true">${svg(CADEADO, 24)}</span><span>Locked area</span><p>The dark, striped parts of the hall.</p></div><i>→</i>

@@ -345,6 +345,11 @@ test('experiência: 0 sem servir, 3 limpo, +1 com 2 favoritos e +1,5 com 3 no di
   expect(exp({ ...ok, opcoes: 3, dia: 9 })).toBe(4.5)
   expect([1, 2, 4, 9].map((sujeira) => exp({ ...ok, sujeira }))).toEqual([2.75, 2.5, 2, 2])
 })
+test('cardápio variado: 5, 9 e 12 opções nos balcões somam 0,5, 1 e 1,5, em qualquer dia', () => {
+  const ok = { servido: true, paciencia: 0.4, sujeira: 0, opcoes: 0, dia: 1 }
+  expect([0, 4, 5, 8, 9, 11, 12, 20].map((variedade) => exp({ ...ok, variedade }))).toEqual([3, 3, 3.5, 3.5, 4, 4, 4.5, 4.5])
+  expect(exp({ ...ok, servido: false, variedade: 12 })).toBe(0)
+})
 test('bom show no salão soma 0,5, mas só para quem comeu, e a nota nunca passa de 5', () => {
   const ok = { servido: true, paciencia: 0.4, sujeira: 0, opcoes: 1, dia: 16, show: true }
   expect(exp(ok)).toBe(3.5)
