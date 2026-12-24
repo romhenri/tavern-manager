@@ -2127,6 +2127,13 @@ function resumo() {
     ...(feriado(s.dia + 1) ? [`<span class="dia-novo">${svg(props[feriado(s.dia + 1)!.decor[0].ks[0]], 24)}${feriado(s.dia + 1)!.nome}</span>`] : []),
     ...novidades(s.dia + 1, GOBLIN_CLIENTE_DESDE).filter((n) => !s.avancado || CHEGA_COM_O_DIA.includes(n)).map((n) => `<span class="dia-novo">${svg(NOVIDADE[n][1], 24)}${NOVIDADE[n][0]}</span>`),
   ]
+  const stats: [string, string, string?][] = [ // só o que houve no dia
+    ['Left hungry', conta(hoje.bravos, 'vermelho')],
+    ...(diaAberto() >= GORJETA_DESDE ? [['Sales', `${conta(hoje.vendas, '')}g`], ['Tips', `${conta(hoje.gorjetas, '')}g`]] as [string, string][] : []),
+    ...(hoje.custos ? [['Food', `-${hoje.custos}g`]] as [string, string][] : []),
+    ...(pago || s.devido ? [['Wages', `-${pago}g`, s.devido ? `${s.devido}g owed` : '']] as [string, string, string][] : []),
+    ['Popularity', `${famaAgora()}%`, perda ? `-${perda}%` : ''],
+  ]
   abrir(`<h2 class="painel-titulo">Day ${s.dia} closed</h2>
     <p class="estrelas" aria-label="Day rating ${hoje.avaliados ? media.toFixed(1) : '-'} of 5">${acesas.map((parte, k) => `<span class="${parte ? 'ganhou' : ''}" style="animation-delay:${0.3 + k * 0.35}s">${svg(estrelaAte(parte), 32)}</span>`).join('')}</p>
     <p class="nota-dia">Day rating: <b>${hoje.avaliados ? media.toFixed(1) : '-'}</b> / 5</p>
@@ -2134,7 +2141,7 @@ function resumo() {
       ${cartao(PEPITA, 'Profit', `<small>${conta(dia.ganho, '')} - ${conta(dia.custo, 'vermelho')} =</small> ${conta(dia.lucro, dia.lucro < 0 ? 'vermelho' : '')}g`)}
       ${cartao(rosto(COMUNS[0], 'feliz'), 'Served', `${conta(hoje.servidos, '')}${hoje.vips ? ` <small>(${conta(hoje.vips, '')} VIP)</small>` : ''}`)}
     </div>
-    <p class="dia-linha">Left hungry ${conta(hoje.bravos, 'vermelho')}${diaAberto() >= GORJETA_DESDE ? ` · Sales ${conta(hoje.vendas, '')}g · Tips ${conta(hoje.gorjetas, '')}g` : ''}${hoje.custos ? ` · Food -${hoje.custos}g` : ''}${pago || s.devido ? ` · Wages -${pago}g${s.devido ? ` <b class="vermelho">(${s.devido}g still owed)</b>` : ''}` : ''} · Popularity <b>${famaAgora()}%</b>${perda ? ` <b class="vermelho">(-${perda}%)</b>` : ''}</p>
+    <dl class="dia-stats">${stats.map(([nome, valor, extra]) => `<div><dt>${nome}</dt><dd>${valor}${extra ? `<small class="vermelho">${extra}</small>` : ''}</dd></div>`).join('')}</dl>
     ${destrava.length ? `<div class="dia-amanha"><span class="muted">Unlocks tomorrow</span><div>${destrava.join('')}</div></div>` : ''}
     ${ganhas.length ? `<div class="dia-amanha"><span class="muted">New achievement${ganhas.length > 1 ? 's' : ''}</span><div>${ganhas.map((c) => `<span class="dia-novo" title="${c.desc}">${svg(ESTRELA, 24)}${c.nome}</span>`).join('')}</div></div>` : ''}
     <div class="linha"><button class="btn btn-gold" data-a="abrir">Open day ${s.dia + 1}</button></div>`, {

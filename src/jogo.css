@@ -185,7 +185,11 @@
 /* fim do dia: números em cartões, destravas com sprite */
 .modal .dia-grade { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
 .modal .dia-valor { white-space: nowrap; } /* número e 'g' na mesma linha */
-.modal .dia-linha { text-align: center; }
+.modal .dia-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: .3em 0; text-align: center; background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; } /* os números do dia numa faixa só: rótulo em cima, valor embaixo */
+.modal .dia-stats > div + div { border-left: 1px solid #3d322a; }
+.modal .dia-stats dt { font-size: .7em; color: var(--muted); white-space: nowrap; }
+.modal .dia-stats dd { margin: 0; white-space: nowrap; }
+.modal .dia-stats small { display: block; font-size: .7em; }
 .modal .dia-cartao { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .4em; align-items: center; padding: .3em .45em; background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
 .modal .dia-cartao svg { grid-row: span 2; width: 1.8em; height: 1.8em; }
 .modal .dia-cartao span { font-size: .8em; color: var(--muted); }
@@ -203,8 +207,8 @@
 /* velocidade/pausa ativa: ícone e borda amarelos */
 #cena .cena-tempo .btn[data-speed] { color: #f4ecd8; }
 #cena .cena-tempo .btn[data-speed][aria-pressed="true"] { color: var(--gold); } /* só o ícone amarelo, sem borda */
-.modal .dia-cartao b, .modal .dia-linha b, .modal .nota-dia b { color: inherit; } /* números na mesma cor do texto; só o 'left hungry' fica vermelho */
-.modal .dia-linha b.vermelho { color: var(--red); }
+.modal .dia-cartao b, .modal .dia-stats b, .modal .nota-dia b { color: inherit; } /* números na mesma cor do texto; só o 'left hungry' fica vermelho */
+.modal .dia-stats .vermelho { color: var(--red); }
 /* painel de ajudantes */
 .modal .equipe-titulo { margin: .3em 0 0; font-size: .95em; color: var(--muted); }
 .modal .lista .btn.produto.contratado { box-shadow: inset 0 0 0 1px var(--green); }
