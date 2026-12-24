@@ -470,22 +470,20 @@ export const DOS_ANEXOS: Receita[] = [
 /** Inventário (dia 22): a comida que há e a que dá para recolher. Do dia 28, também as encomendas. */
 export const INVENTARIO_DESDE = 22
 export const ENCOMENDAS_DESDE = 28
-/** Comida para viagem: `n` porções do prato por `paga`; vale até o fim do dia `ate`. */
-export type Encomenda = { id: string; n: number; paga: number; ate: number }
-export const MAX_ENCOMENDAS = 4
-/** Dias que uma encomenda fica à espera, contando o da chegada. */
-export const PRAZO_ENCOMENDA = 3
+/** Comida para viagem: `n` porções do prato por `paga`; vale só no dia. */
+export type Encomenda = { id: string; n: number; paga: number }
+export const MAX_ENCOMENDAS = 3
 /** Prato caro de fazer: fornalha, alquimia, vinho e peixe. A encomenda dele paga bem mais. */
 export const ehFino = (r: Receita) => !!r.fornalha || daAlquimia(r) || DOS_ANEXOS.includes(r)
 export const bonusEncomenda = (r: Receita) => ehFino(r) ? 2.5 : 1.5
-/** Encomendas da manhã: saem as vencidas e entram novas até MAX_ENCOMENDAS, 3 em 4 de pratos finos. Vinho ou peixe só para quem produz; o que é barato demais ninguém encomenda. */
-export function renovaEncomendas(atuais: Encomenda[], dia: number, usos: (UsoAnexo | undefined)[] = [], nivel = dia, sorte: () => number = Math.random): Encomenda[] { // nivel: até que dia os pratos estão liberados (no modo avançado, todos)
-  const lista = atuais.filter((e) => e.ate >= dia), um = <T,>(l: T[]) => l[Math.floor(sorte() * l.length)]
+/** Encomendas do dia: toda manhã o quadro troca inteiro, com MAX_ENCOMENDAS novas. No máximo uma é de prato simples; com 0,63 por sorteio, ela aparece em 75% dos quadros, e os finos ficam com 75% das encomendas. Vinho ou peixe só para quem produz; o que é barato demais ninguém encomenda. */
+export function novasEncomendas(nivel: number, usos: (UsoAnexo | undefined)[] = [], sorte: () => number = Math.random): Encomenda[] { // nivel: até que dia os pratos estão liberados (no modo avançado, todos)
+  const lista: Encomenda[] = [], um = <T,>(l: T[]) => l[Math.floor(sorte() * l.length)]
   const pratos = [...RECEITAS.filter((r) => r.dia <= nivel && r.id !== 'maca' && r.preco >= 7), ...DOS_ANEXOS.filter((r) => usos.includes(r.id as UsoAnexo))]
   while (lista.length < MAX_ENCOMENDAS) {
-    const livres = pratos.filter((r) => !lista.some((e) => e.id === r.id)), fino = sorte() < 0.75
+    const livres = pratos.filter((r) => !lista.some((e) => e.id === r.id)), fino = lista.some((e) => RECEITAS.some((r) => r.id === e.id && !ehFino(r))) || sorte() < 0.63
     const r = um(livres.filter((r) => ehFino(r) === fino)) ?? um(livres), n = Math.min(MAX_BALCAO, Math.round(r.porcoes * um([1, 1.5, 2]) * (DOS_ANEXOS.includes(r) ? 2 : 1)))
-    lista.push({ id: r.id, n, paga: Math.round(n * r.preco * bonusEncomenda(r) / 5) * 5, ate: dia + PRAZO_ENCOMENDA - 1 })
+    lista.push({ id: r.id, n, paga: Math.round(n * r.preco * bonusEncomenda(r) / 5) * 5 })
   }
   return lista
 }

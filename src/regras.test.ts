@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, renovaEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 import { ANOES, CHAPEUS, deFora } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
@@ -115,21 +115,23 @@ test('margens: em 0% nada muda; quanto maior, menos gente compra, e o que mais r
   }
   expect([novoPico(undefined, () => 0), novoPico(undefined, () => 1), novoPico(1.7, () => 1), novoPico(0.8, () => 0)]).toEqual([1.1, 1.7, 1.7, 1.1]) // save antigo, com pico abaixo do normal, sobe no dia seguinte
 })
-test('encomendas: 4 pratos diferentes, os finos pagam mais, as vencidas saem e as outras ficam', () => {
+test('encomendas: 3 pratos diferentes, 75% finos e no máximo um simples e os finos pagam mais', () => {
   const preco = (id: string) => [...RECEITAS, ...DOS_ANEXOS].find((r) => r.id === id)!, ids = new Set<string>()
-  let finas = 0
-  for (let k = 0; k < 300; k++) for (const e of renovaEncomendas([], 28)) {
+  let finas = 0, simples = 0
+  for (let k = 0; k < 4000; k++) for (const [i, e] of novasEncomendas(28).entries()) {
     const r = preco(e.id)
-    expect(e.n > 0 && e.n <= MAX_BALCAO && e.ate === 30).toBe(true)
+    if (!i) simples = 0
+    if (!ehFino(r)) expect(++simples).toBe(1)
+    expect(e.n > 0 && e.n <= MAX_BALCAO).toBe(true)
     expect(e.paga / (e.n * r.preco)).toBeGreaterThan(ehFino(r) ? 2.4 : 1.4)
     ids.add(e.id)
     if (ehFino(r)) finas++
   }
-  expect(finas / 1200).toBeGreaterThan(0.6)
+  expect(finas / 12000).toBeCloseTo(0.75, 1)
   expect(ids.has('vinho') || ids.has('peixe') || ids.has('maca') || ids.has('maca-crua')).toBe(false) // sem o prédio, ninguém pede
-  expect(Array.from({ length: 100 }, () => renovaEncomendas([], 32, ['peixe', 'vinho'])).flat().some((e) => e.id === 'vinho')).toBe(true)
-  const velha = { id: 'bolo', n: 12, paga: 780, ate: 28 }, boa = { id: 'assado', n: 14, paga: 1050, ate: 30 }, nova = renovaEncomendas([velha, boa], 29)
-  expect([nova.length, new Set(nova.map((e) => e.id)).size, nova.includes(velha), nova.includes(boa)]).toEqual([4, 4, false, true])
+  expect(Array.from({ length: 100 }, () => novasEncomendas(32, ['peixe', 'vinho'])).flat().some((e) => e.id === 'vinho')).toBe(true)
+  const quadro = novasEncomendas(29)
+  expect([quadro.length, new Set(quadro.map((e) => e.id)).size]).toEqual([3, 3])
 })
 test('chapéus: todos têm preço, e o gorro cabe no bolso de quem chega ao Natal', () => {
   expect(CHAPEUS.every((c) => c.preco > 0)).toBe(true)
@@ -464,9 +466,8 @@ test('recordes: nenhum diminui numa taverna nova, conquista não se perde nem re
 test('modo avançado: só público e problemas chegam com os dias, e as encomendas do dia 1 já pedem pratos finos', () => {
   const chegam = Array.from({ length: 60 }, (_, k) => novidades(k + 1, 20).filter((n) => CHEGA_COM_O_DIA.includes(n))).flat()
   expect(chegam).toEqual(['grupos', 'grupos3', 'neve', 'grupos4', 'brigas', 'dorminhocos', 'forasteiros', 'fila'])
-  const pedidos = Array.from({ length: 100 }, () => renovaEncomendas([], 1, [], Infinity)).flat()
+  const pedidos = Array.from({ length: 100 }, () => novasEncomendas(Infinity)).flat()
   expect(pedidos.some((e) => e.id === 'assado')).toBe(true)
-  expect(pedidos.every((e) => e.ate === 3)).toBe(true) // o prazo continua no dia de verdade
 })
 test('luz do menu: a hora real cabe no relógio do jogo, e de madrugada é noite', () => {
   expect([0, 5.9, 6, 7, 12.5, 19, 23.5].map(horaReal)).toEqual([22, 22, 8, 8, 12.5, 19, 22])

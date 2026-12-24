@@ -70,7 +70,7 @@ const forma = (c: Conhecidos): Record<string, Confere> => ({
   fazenda: mapa((k) => PLOTS.some((n) => String(n) === k), campos({ uso: um(['horta', 'patio', 'palco']), cultura: talvez(cultura), ultima: talvez(cultura), fase: talvez(um(['plantar', 'seca', 'crescendo'])), t: talvez(numero), artistas: talvez(lista((v) => typeof v === 'string' && c.artista(v), 10)) })),
   banidos: lista(id), estilos: lista(um(['bar', 'restaurante', 'entretenimento', 'apostas', 'culturas']), 5),
   titulo: (v) => typeof v === 'string' && v.length <= TITULO_MAX,
-  encomendas: lista(campos({ id: um([...RECEITAS, ...DOS_ANEXOS].map((r) => r.id)), n: numero, paga: numero, ate: numero }), 20),
+  encomendas: lista(campos({ id: um([...RECEITAS, ...DOS_ANEXOS].map((r) => r.id)), n: numero, paga: numero }), 20),
   ultimaFesta: numero, festas: lista(tupla(numero, id)), exp: campos({ soma: numero, n: numero }),
   foto: lista((v) => typeof v === 'string' && /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]*$/.test(v), 2),
   devido: inteiro(0, 1e9),
