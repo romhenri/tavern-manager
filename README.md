@@ -46,7 +46,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 
 **Hire help.** Cleaner, collector, cook and supplier. Goblins are cheap, Goodbros are fast and honest, and each one works on their own.
 
-![The staff panel, with four candidates and their daily wages](docs/screenshots/staff.png)
+![The staff panel, with the candidates, their skills and their daily wages](docs/screenshots/staff.png)
 
 **Close the day.** See what you earned, how guests rated you, and what unlocks tomorrow.
 
