@@ -94,6 +94,11 @@ export function rachado(g: Grid): Grid {
   rachados.set(g, n)
   return n
 }
+/** Pote de gorjetas num banquinho. `n`: fileiras de moedas dentro do vidro (0 a 4). */
+export const poteG = (n: number): Grid => compose([['................', '................', '................', '.....kkkkkk.....', '....kLLLLLLk....', '....kddddddk....', '....kwggggvk....',
+  ...[7, 8, 9, 10].map((y) => (y > 10 - n ? (y % 2 ? '...kwYyyoyyvk...' : '...kwyoyyYyvk...') : '...kwggggggvk...')),
+  '...kkkkkkkkkk...', '..kLLLLLLLLLLk..', '..kkkkkkkkkkkk..', '..kdk......kdk..', '..kkk......kkk..']], { ...MADEIRA, w: '#f4fcff', g: '#a8c8d0', v: '#7aa0ac', y: '#f0c040', Y: '#fff0a0', o: '#a87418' })
+export const POTES_G = [0, 1, 2, 3, 4].map(poteG)
 /** Ícones de uma cor só dos botões do rodapé: cifrão (Sell), setas para os quatro lados (Arrange) e área marcada (Zone). */
 const mono = (cor: string, linhas: string[]): Grid => linhas.map((l) => [...l].map((c) => (c === '#' ? cor : null)))
 export const VENDER_G = mono('#6cdc4a', ['.....#.....', '..#######..', '.#########.', '.##..#..##.', '.##..#.....', '..#######..', '.....#..##.', '.##..#..##.', '.#########.', '..#######..', '.....#.....'])

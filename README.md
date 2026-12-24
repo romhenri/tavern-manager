@@ -66,6 +66,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 6 | Rainy days and muddy footprints |
 | 7 | The street stall |
 | 8 | Famous guests (VIPs) and the finances report |
+| 9 | Favorite dishes and the tip jar |
 | 10 | New areas, a wider camera and zoom |
 | 11 | The rug, to keep mud out on rainy days |
 | 12 | Groups and the drinking bench |

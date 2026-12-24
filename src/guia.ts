@@ -2,9 +2,9 @@
 import './style.css'
 import './guia.css'
 import { ANOES, SO_AJUDANTES, HENRIDU, CHAPEUS, comChapeu, spriteDe, type Anao } from './anoes.ts'
-import { BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
+import { POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, PRAZO_ENCOMENDA, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, PRAZO_ENCOMENDA, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -81,7 +81,14 @@ const DIAS: Record<string, string> = {
       <div><em class="grupo">${gosto[comuns[0].id].map((id) => svg(icone(RECEITAS.find((r) => r.id === id)!.icone), 32)).join('')}</em><span>Options to choose</span><p>The more of their favorites are on the counters at once, the better.</p></div><i>→</i>
       <div>${svg(ESTRELA, 40)}<span>Happier guest</span><p>They rate their visit higher. The star in the top bar is your rating.</p></div>
     </div>
-    <p class="nota">A varied menu pleases everyone: ratings go up with <b>5</b>, <b>9</b> and <b>12</b> different foods and drinks on the counters at once.</p>`,
+    <p class="nota">A varied menu pleases everyone: ratings go up with <b>5</b>, <b>9</b> and <b>12</b> different foods and drinks on the counters at once.</p>
+    <h2 class="painel-titulo">The tip jar</h2>
+    <div class="ciclo">
+      <div>${svg(POTES_G[0], 40)}<span>Put it near tables</span><p>Buy it in the Shop, Workshop. The yellow square shows which seats it reaches.</p></div><i>→</i>
+      <div>${svg(POTES_G[3], 40)}<span>Tips go in</span><p>Guests seated nearby drop their tips in the jar, so nobody else can pocket them. VIPs still leave theirs on the table.</p></div><i>→</i>
+      <div>${svg(CURSOR_G, 40)}<span>Click to empty it</span><p>Henridu collects everything at once. A jar with ${POTE_MAX}g is full. What is left goes to you when the day ends.</p></div>
+    </div>
+    <p class="nota">Later on, goblin guests may rob the fullest jar. Empty it often, or hire security.</p>`,
   [EXPANSAO_DESDE]: `<h2 class="painel-titulo">Bigger tavern</h2>
     <div class="ciclo">
       <div><span class="area-trancada" aria-hidden="true">${svg(CADEADO, 24)}</span><span>Locked area</span><p>The dark, striped parts of the hall.</p></div><i>→</i>
