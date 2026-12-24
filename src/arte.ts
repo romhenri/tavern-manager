@@ -77,6 +77,23 @@ export const MANCHA_G = compose([['................', '................', '.....
 /** Pegadas de lama (dia de chuva). */
 export const PEGADAS_G = compose([['................', '................', '..........mm....', '.........mmmm...', '.........mmmm...', '..........mm....', '...mm...........', '..mmmm..........', '..mmmm.....mm...', '...mm.....mmmm..', '..........mmmm..', '...........mm...', '....mm..........', '...mmmm.........', '...mmmm.........', '....mm..........']], { m: '#f3a348' })
 /** Ponteiro do mouse em pixel, para as dicas de "clique aqui". */
+/** Móvel quebrado: lasca na borda de cima e uma rachadura em zigue-zague que desce só por cima do desenho, com a beirada clara da madeira aberta. */
+const RACHA = [0, 0, 1, 2, 2, 1, 0, 0, -1, -1, 0, 1, 1]
+const rachados = new Map<Grid, Grid>()
+export function rachado(g: Grid): Grid {
+  const pronto = rachados.get(g)
+  if (pronto) return pronto
+  const n = g.map((l) => [...l]), meio = Math.floor(g[0].length / 2) - 1
+  const topo = g.findIndex((l) => l[meio]), base = g.reduce((b, l, y) => (l[meio] ? y : b), 0)
+  const pinta = (x: number, y: number, cor: string | null) => { if (n[y]?.[x]) n[y][x] = cor }
+  const fim = Math.min(RACHA.length, base - topo - 1) // não corta o contorno de baixo
+  for (let k = 1; k < fim; k++) pinta(meio + RACHA[k] + 1, topo + k, '#e0a868')
+  for (let k = 1; k < fim; k++) for (let x = Math.min(RACHA[k], RACHA[k - 1]); x <= Math.max(RACHA[k], RACHA[k - 1]); x++) pinta(meio + x, topo + k, '#120a06')
+  for (const [x, y] of [[3, 4], [4, 5], [-1, 6], [-2, 7]]) if (y < fim) pinta(meio + x, topo + y, '#120a06') // galhos
+  for (const x of [-1, 0, 1]) pinta(meio + x, topo, null), pinta(meio + x, topo + 1, '#120a06') // lasca
+  rachados.set(g, n)
+  return n
+}
 export const CURSOR_G = compose([['k...............', 'kk..............', 'kwk.............', 'kwwk............', 'kwwwk...........', 'kwwwwk..........', 'kwwwwwk.........', 'kwwwwwwk........', 'kwwwwkkkk.......', 'kwkwwk..........', 'kk.kwwk.........', 'k..kwwk.........', '....kwwk........', '....kwwk........', '.....kk.........', '................']], { w: '#f4ecd8' })
 
 /** Palco 48x18 (3 tiles): cortina com emblema (estrela, nota ou máscara) e tablado de madeira na frente. */
