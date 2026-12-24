@@ -10,7 +10,7 @@ import { POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, tapeteG
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
-  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, renovaEncomendas, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
+  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
@@ -71,7 +71,7 @@ const novo = !salvo.dia || salvo.dia <= 1
 if (!novo) {
   Object.assign(s, salvo)
   for (const l of ['cima', 'baixo'] as const) if (s.anexos[l] && !Array.isArray(s.anexos[l])) s.anexos[l] = salasDeAntes(s.anexos[l] as never) // save de antes dos lotes
-  if (diaAberto() >= ENCOMENDAS_DESDE && !s.encomendas.length) s.encomendas = renovaEncomendas([], s.dia, usosAnexos(), diaAberto()) // save de antes das encomendas
+  if (diaAberto() >= ENCOMENDAS_DESDE && (!s.encomendas.length || s.encomendas.length > MAX_ENCOMENDAS)) s.encomendas = novasEncomendas(diaAberto(), usosAnexos()) // save de antes das encomendas, ou de quando eram 4
   if (salvo.corTapete === undefined) s.corTapete = s.corPalco // antes os tapetes seguiam a cor dos palcos
   if (salvo.corCama === undefined) s.corCama = s.cor // e as camas, a do uniforme
   if (s.chapeu && !s.chapeus.includes(s.chapeu)) s.chapeus.push(s.chapeu) // vestido quando ainda era grátis
@@ -86,7 +86,7 @@ if (!novo) {
 }
 else if (modo === 'avancado') {
   s.avancado = true
-  s.encomendas = renovaEncomendas([], s.dia, [], diaAberto())
+  s.encomendas = novasEncomendas(diaAberto())
 }
 /** Salva só no fim do dia: recarregar no meio do dia recomeça o dia do zero, com o que se tinha ao abrir. */
 const salvar = (estado = s) => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); return true } catch { return false } } // false: modo privado ou sem espaço
@@ -1954,11 +1954,11 @@ function inventario() {
       return `<button class="btn inv-slot" data-a="colhe-${k}" ${indo || !cabe ? 'disabled' : ''}>${svg(icone(r.icone), 32)}<b>${n}</b><span>${r.nome}</span><span class="muted">${indo ? 'On the way' : cabe ? onde : 'No free counter'}</span></button>`
     }).join('')}</div>` : '<p class="muted small">Nothing is ready right now.</p>'}`
   }
-  const encomendas = () => `<p class="muted small">Click an order to hand over the servings from your counters. Furnace dishes, alchemy drinks, wine and fish pay the most. New orders come every morning.</p>
+  const encomendas = () => `<p class="muted small">Click an order to hand over the servings from your counters. Furnace dishes, alchemy drinks, wine and fish pay the most. They last until closing time, and ${MAX_ENCOMENDAS} new ones come every morning.</p>
     ${s.encomendas.length ? `<div class="lista uma-coluna">${s.encomendas.map((e, k) => {
-      const r = pratoDe(e.id), tem = porcoesDe(r), ok = tem >= e.n, dias = e.ate - s.dia
+      const r = pratoDe(e.id), tem = porcoesDe(r), ok = tem >= e.n
       acoes[`entrega-${k}`] = () => (entrega(e), inventario())
-      return `<button class="btn produto encomenda${ok ? ' contratado' : ''}" data-a="entrega-${k}" ${ok ? '' : 'disabled'}><span class="produto-info"><b>${e.n} ${r.nome}</b><span class="muted">${ok ? 'Click to deliver' : `You have ${tem}`}</span></span><span class="produto-preco">${e.paga}g</span>${svg(icone(r.icone), 24)}<span class="produto-nota">Pays ${bonusEncomenda(r)}x · ${dias ? `${dias + 1} days left` : 'last day'}</span></button>`
+      return `<button class="btn produto encomenda${ok ? ' contratado' : ''}" data-a="entrega-${k}" ${ok ? '' : 'disabled'}><span class="produto-info"><b>${e.n} ${r.nome}</b><span class="muted">${ok ? 'Click to deliver' : `You have ${tem}`}</span></span><span class="produto-preco">${e.paga}g</span>${svg(icone(r.icone), 24)}<span class="produto-nota">Pays ${bonusEncomenda(r)}x</span></button>`
     }).join('')}</div>` : '<p>All orders delivered! New ones come tomorrow morning.</p>'}`
   if (diaAberto() < ENCOMENDAS_DESDE) abaInventario = 'comida'
   const corpo = { comida, encomendas }[abaInventario]()
@@ -2101,7 +2101,7 @@ function resumo() {
   for (const e of cena.children) (e as HTMLElement).inert = e !== modal // nem o teclado aciona um botão que ficou focado
   feitos = [], refeitos = []
   const neve = s.dia + 1 === NEVE_DESDE || feriado(s.dia + 1)?.id === 'natal' || (s.dia + 1 > NEVE_DESDE && Math.random() < CHANCE_NEVE) // o primeiro dia de neve e o Natal são certos
-  const amanha = { neve, chuva: !neve && (s.dia + 1 === CHUVA_DESDE || (s.dia + 1 > CHUVA_DESDE && Math.random() < 0.3)), barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: diaAberto(s.dia + 1) >= ENCOMENDAS_DESDE ? renovaEncomendas(s.encomendas, s.dia + 1, usosAnexos(), diaAberto(s.dia + 1)) : [] } // eventos do próximo dia: chuva (certa no primeiro dia dela) e barraca na rua
+  const amanha = { neve, chuva: !neve && (s.dia + 1 === CHUVA_DESDE || (s.dia + 1 > CHUVA_DESDE && Math.random() < 0.3)), barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: diaAberto(s.dia + 1) >= ENCOMENDAS_DESDE ? novasEncomendas(diaAberto(s.dia + 1), usosAnexos()) : [] } // eventos do próximo dia: chuva (certa no primeiro dia dela) e barraca na rua
   const novas = RECEITAS.filter((r) => r.dia === diaAberto(s.dia + 1))
   const media = hoje.avaliados ? hoje.exp / hoje.avaliados : 0, n = Math.round(media), total = hoje.vendas + hoje.gorjetas, recorde = total > s.recorde && s.dia > 1
   if (total > s.recorde) s.recorde = total
