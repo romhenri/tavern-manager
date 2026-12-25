@@ -2117,6 +2117,7 @@ function resumo() {
   s.historico = [...s.historico.filter((d) => d.dia !== s.dia), { dia: s.dia, vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago, lucro: dia.lucro, servidos: hoje.servidos, bravos: hoje.bravos, vips: hoje.vips, nota: hoje.avaliados ? Math.round(media * 10) / 10 : null, avaliados: hoje.avaliados, fama: famaAgora(), ...(diaAberto() >= TAXAS_DESDE && { taxas: taxasDeHoje() }) }] // vai para o save junto com o dia fechado
   s.foto = fotografa()
   const ganhas = atualizaRecordes(s.dia + 1)
+  famaAgora() // a fama que o dia devolveu entra no save, antes de sair a decoração de festa
   const conta = (v: number, cls = 'ouro') => `<b class="${cls}" data-n="${v}">0</b>`
   const cartao = (g: Grid, rotulo: string, valor: string) => `<div class="dia-cartao">${svg(g, 24)}<span>${rotulo}</span><b class="dia-valor">${valor}</b></div>`
   // o que destrava amanhã, cada um com o seu sprite
@@ -2132,7 +2133,6 @@ function resumo() {
     ...(diaAberto() >= GORJETA_DESDE ? [['Sales', `${conta(hoje.vendas, '')}g`], ['Tips', `${conta(hoje.gorjetas, '')}g`]] as [string, string][] : []),
     ...(hoje.custos ? [['Food', `-${hoje.custos}g`]] as [string, string][] : []),
     ...(pago || s.devido ? [['Wages', `-${pago}g`, s.devido ? `${s.devido}g owed` : '']] as [string, string, string][] : []),
-    ['Popularity', `${famaAgora()}%`, perda ? `-${perda}%` : ''],
   ]
   abrir(`<h2 class="painel-titulo">Day ${s.dia} closed</h2>
     <p class="estrelas" aria-label="Day rating ${hoje.avaliados ? media.toFixed(1) : '-'} of 5">${acesas.map((parte, k) => `<span class="${parte ? 'ganhou' : ''}" style="animation-delay:${0.3 + k * 0.35}s">${svg(estrelaAte(parte), 32)}</span>`).join('')}</p>
