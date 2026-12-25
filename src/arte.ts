@@ -59,6 +59,41 @@ export function barG(semEsq = false, semDir = false) {
   if (!bares.has(k)) bares.set(k, compose([BAR_LINHAS.map((r) => /^k+$/.test(r) || r[0] === '.' ? r : (semEsq ? r[1] : r[0]) + r.slice(1, 15) + (semDir ? r[14] : r[15]))], MADEIRA))
   return bares.get(k)!
 }
+/** Canto de bar, 16 x 32: a frente continua a do bar e o tampo sobe pela direita (virado, pela esquerda). `emendado`: sem a borda do lado onde encosta em outro bar. */
+const BAR_CANTO_LINHAS = [
+  ...Array<string>(6).fill('................'), '......kkkkkkkkkk', '......kLLLLLLLLk',
+  ...Array.from({ length: 15 }, (_, i) => `......kL${i % 9 === 2 ? 'NnNNN' : i % 11 === 6 ? 'NNNnN' : 'NNNNN'}Ndk`),
+  'kkkkkkkLNNNNNNdk', 'LLLLLLLLNNNNNNdk', 'NNNNNNnNNNNnNNdk', 'NNnNNNNNNNNNNNdk', 'dddddddddddddddk',
+  'nnnnnnnnnnnnnnnk', 'nnnNnnnnnnnnNnnk', 'nnnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk',
+]
+const pintaMadeira = (linhas: string[], pal: Record<string, string> = {}): Grid => { const p: Record<string, string> = { k: '#1b1410', ...MADEIRA, ...pal }; return linhas.map((r) => [...r].map((c) => p[c] ?? null)) }
+const CANTO_EMENDADO = pintaMadeira(BAR_CANTO_LINHAS), CANTO_SOLTO = pintaMadeira(BAR_CANTO_LINHAS.map((r, y) => (y > 23 ? 'k' + r.slice(1) : r)))
+export const cantoG = (emendado = false) => (emendado ? CANTO_EMENDADO : CANTO_SOLTO)
+/** Mesa comprida, 32 x 16: um tampo só, com uma tábua atravessada em cada ponta e três pares de pés. */
+const tabua = (meio: string) => `kNNNd${meio}dNNNk`
+export const MESA_LONGA_G = pintaMadeira([
+  '.'.repeat(32), `.${'k'.repeat(30)}.`, `kLLLd${'L'.repeat(22)}dLLLk`, tabua('N'.repeat(22)),
+  tabua('NNnNNNNNNNNNNNNnNNNNNN'), tabua('d'.repeat(22)), tabua('NNNNNNNNnNNNNNNNNNNNNN'), tabua('N'.repeat(22)),
+  tabua('NNNNnNNNNNNNNNNNNNnNNN'), tabua('d'.repeat(22)), tabua('N'.repeat(22)), tabua('NNNNNNNNNNNNNnNNNNNNNN'),
+  tabua('NnNNNNNNNNNNNNNNNNNNNN'), `k${'d'.repeat(30)}k`, `.${'k'.repeat(30)}.`, '.kdk..........kddk..........kdk.',
+])
+/** Rede listrada entre dois postes, 36 x 20. `soFrente`: só a beirada de baixo, que passa por cima de quem dorme nela. */
+function redeG(soFrente: boolean): Grid {
+  const L = 36, g = Array.from({ length: 20 }, () => Array<string>(L).fill('.'))
+  if (!soFrente) for (const x of [0, L - 5]) for (let y = 0; y < 19; y++) {
+    const meio = y === 0 || y === 18 ? 'kkk' : y === 17 ? 'ddd' : y === 5 ? 'sss' : y === 6 ? 'SSS' : 'LNn' // nó da corda no alto do poste
+    ;[...(y ? `k${meio}k` : `.${meio}.`)].forEach((c, k) => (g[y][x + k] = c))
+  }
+  if (!soFrente) for (const [x, y] of [[5, 5], [6, 6], [L - 6, 5], [L - 7, 6]]) g[y][x] = 's', g[y + 1][x] = 'S'
+  for (let x = 7; x <= L - 8; x++) {
+    const cai = 1 - ((x - 17.5) / 11) ** 2, topo = Math.round(6 + cai * 3), meio = Math.round(7 + cai * 5), fim = Math.round(8 + cai * 8), vermelha = Math.floor((x - 7) / 3) % 2 === 0
+    if (!soFrente) { g[topo - 1][x] = 'k'; for (let y = topo; y < meio; y++) g[y][x] = vermelha ? 'm' : 'C' } // o fundo, na sombra
+    for (let y = meio; y < fim; y++) g[y][x] = y === meio ? (vermelha ? 'l' : 'w') : y === fim - 1 && cai > 0.35 ? (vermelha ? 'R' : 'C') : vermelha ? 'r' : 'c'
+    g[fim][x] = 'k'
+  }
+  return pintaMadeira(g.map((l) => l.join('')), { r: '#a83232', R: '#6e1c20', m: '#942a2c', l: '#c8605a', c: '#e4d4ac', C: '#b89c6c', w: '#f4ecd8', s: '#c8b070', S: '#8a7440' })
+}
+export const REDE_G = redeG(false), REDE_FRENTE_G = redeG(true)
 /** Cadeira vista de cima: assento quadrado, encosto escuro à esquerda (olha para a direita; espelha quando a mesa fica à esquerda). */
 export const CADEIRA_G = compose([['................', '................', '................', '...kkkkkkkkkk...', '...kdkLLLLLLk...', '...kdkNNNNNNk...', '...kdkNnNNNNk...', '...kdkNNNNNNk...', '...kdkNNNNnNk...', '...kdkNNNNNNk...', '...kdknnnnnnk...', '...kkkkkkkkkk...', '...kdk....kdk...', '...kkk....kkk...', '................', '................']], MADEIRA)
 /** Mesa redonda vista de cima, com o pé central aparecendo embaixo. */
