@@ -454,9 +454,9 @@ export const quartosDoLote = (lado: Lado, k: number) => Array.from({ length: QUA
 export const caixaSlot = (lado: Lado, de: number, ate = de): Retangulo => { if (lado === 'oeste') return [-144, (7 * de - 3) * 16, 0, (7 * ate + 5) * 16]; const [y0, y1] = LINHAS_ANEXO[lado]; return [SLOTS[de] * 16, y0 * 16, (SLOTS[ate + 1] + 1) * 16, (y1 + 1) * 16] }
 export const comodos = (lado: Lado, salas: Sala[] = []): Comodo[] => salas.map((sala) => {
   const { uso, slots } = sala, caixa = caixaSlot(lado, slots[0], slots.at(-1)), [x0, topo, x1] = caixa, cima = emCima(lado), quartos = uso in ESTADIA ? slots.flatMap((k) => quartosDoLote(lado, k)) : []
-  if (lado === 'oeste') { // 7 linhas por lote, e a parede de baixo é a de cima do próximo; quartos têm uma linha a mais de chão, com o corredor no alto. A porta fica sempre no meio
+  if (lado === 'oeste') { // 7 linhas por lote, e a parede de baixo é a de cima do próximo; quartos têm uma linha a mais de chão, com o corredor no alto. A porta fica sempre na primeira linha de chão: nos quartos, a do corredor
     const y = topo / 16, alto = quartos.length ? 1 : 2
-    return { lado, uso, sala, caixa, tiles: [x0 / 16, y, x1 / 16 - 1, y + 7], chao: [x0 + 16, (y + alto) * 16, x1 - 16, (y + 7) * 16], porta: y + 4, quartos }
+    return { lado, uso, sala, caixa, tiles: [x0 / 16, y, x1 / 16 - 1, y + 7], chao: [x0 + 16, (y + alto) * 16, x1 - 16, (y + 7) * 16], porta: y + alto, quartos }
   }
   const [y0, y1] = LINHAS_ANEXO[lado]
   return {

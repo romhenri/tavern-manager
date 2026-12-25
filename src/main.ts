@@ -4342,7 +4342,7 @@ function vinicola({ lado, chao, sala: { slots } }: Comodo, cheio: number) {
     for (let n = 0; n < 3; n++) garrafa(o + 8 + n * 4, -12, n % 2 ? '#6a1430' : '#2a5a3a')
     const u = o + w - (w > 96 ? 36 : 14)
     rect(K, u - 1, -13, 11, 8), rect(M, u, -12, 9, 6), rect(E, u, -9, 9, 1), cacho(u, -14), cacho(u + 4, -15) // caixote de uvas
-    if (w > 96) for (const y of lado === 'oeste' ? [-54, -8] : [-54, -28]) sombra(o + w - 13, y + 1, 11), desenha(props.B, o + w - 8, y)
+    if (w > 96) for (const y of lado === 'oeste' ? [-34, -8] : [-54, -28]) sombra(o + w - 13, y + 1, 11), desenha(props.B, o + w - 8, y)
     if (o + w < chao[2]) for (const y of [-54, -28]) sombra(o + w + 2, y + 1, 11), desenha(props.B, o + w + 8, y) // no lugar da parede que saiu
   }
 }
