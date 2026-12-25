@@ -1259,20 +1259,23 @@ function atende(a: Ajudante, dt: number, lista: () => Servico[], passo: number, 
   a.servico = undefined
   if (!errou(a)) servico.faz()
 }
+/** O fazendeiro só colhe para um balcão que já tem o prato: os vazios ficam para o fornecedor. */
+const temOnde = (r: Receita, porcoes: number) => { const b = balcaoPara(r, porcoes); return b !== undefined && !!vivo[b].prato }
 /** Rega, colhe e replanta o que o jogador plantou por último em cada campo. O que está na fila do Henridu fica com ele. */
 const servicosFazenda = () => PLOTS.flatMap((k): Servico[] => {
   const p = s.fazenda[k]
   if (p?.uso !== 'horta' || [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'horta' && t.k === k)) return []
   const acao = proximaAcao(p), planta = CULTURAS.find((c) => c.id === p.ultima)
-  if (acao === 'esperar' || (acao === 'escolher' && (!planta || s.ouro < planta.custo)) || (acao === 'colher' && balcaoPara(RECEITAS.find((r) => r.id === p.cultura)!, COLHEITA) === undefined)) return []
-  return [{ onde: pontoPlot(k), vale: () => proximaAcao(p) === acao, faz: () => {
+  const cabe = () => acao !== 'colher' || temOnde(RECEITAS.find((r) => r.id === p.cultura)!, COLHEITA)
+  if (acao === 'esperar' || (acao === 'escolher' && (!planta || s.ouro < planta.custo)) || !cabe()) return []
+  return [{ onde: pontoPlot(k), vale: () => proximaAcao(p) === acao && cabe(), faz: () => {
     if (acao === 'escolher') { if (s.ouro < planta!.custo) return; gasta(planta!.custo), Object.assign(p, { cultura: planta!.id, fase: 'plantar', t: 0 }) }
     cuidaHorta(k)
   } }]
 })
-/** Sem nada nas hortas, o fazendeiro colhe as macieiras perto da rua. Só abre um balcão novo para as maçãs se sobrar outro vazio. */
+/** Sem nada nas hortas, o fazendeiro colhe as macieiras perto da rua, também só para um balcão que já tem maçãs. */
 const servicosMaca = () => ARVORES.flatMap(([x, y], k): Servico[] => {
-  const vale = () => temMaca(k) && !indoColher(k) && balcaoPara(MACA, MACAS_POR_ARVORE) !== undefined && (balcoesVazios().length > 1 || !!vivo[balcaoPara(MACA, MACAS_POR_ARVORE)!].prato)
+  const vale = () => temMaca(k) && !indoColher(k) && temOnde(MACA, MACAS_POR_ARVORE)
   return x > 0 && x < 160 && y > -70 && y < 290 && vale() ? [{ onde: peDaArvore(k), vale, faz: () => colheMaca(k) }] : []
 })
 /** Acorda o dorminhoco (sai sem gorjeta e o copo já vai junto) e tira o pedido da fila, para o outro não ir à toa. */

@@ -234,7 +234,7 @@ const DIAS: Record<string, string> = {
       <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>
       <div>${svg(icone('g'), 40)}<span>The field runs itself</span><p>Plant a field once. The farmer waters it, harvests it and plants the same crop again, paying for the seeds.</p></div>
     </div>
-    <p class="nota">A harvest needs a free counter, or one with the same dish and room for it. Performers can't be on stage and on staff at once.</p>`,
+    <p class="nota">When you harvest, the food needs a free counter, or one with the same dish and room for it. The farmer never takes a free counter: without one that already has the dish and room, the crop waits in the field until you harvest it. Performers can't be on stage and on staff at once.</p>`,
   [APOSTAS_DESDE]: `<h2 class="painel-titulo">The gambling table</h2>
     <div class="ciclo">
       <div>${svg(APOSTAS_G, 40)}<span>Buy the table</span><p>It is in the Shop's Furniture tab. Put chairs around it, up to 4.</p></div><i>→</i>
