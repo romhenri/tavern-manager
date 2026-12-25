@@ -1012,7 +1012,7 @@ function config(confirmar = false) {
     <div class="linha config-dicas"><button class="btn" data-a="dicas" aria-pressed="${!s.semDicas}">Tips <b>${s.semDicas ? 'off' : 'on'}</b></button><button class="btn" data-a="rever">Show all tips again</button></div>
     <h3>Controls</h3>
     <div class="config-teclas">${tecla('E', 'Shop')}${tecla('Q', 'Quick shop category')}${tecla('R', 'Arrange')}${tecla('K', 'Sell')}${tecla('Z', 'Zone')}${tecla('Ctrl Z', 'Undo')}${tecla('Ctrl Shift Z', 'Redo')}${tecla('Shift click', 'Copy a piece')}${tecla('Space', 'Pause')}${tecla('Esc', 'Close / settings')}${tecla('W A S D', 'Move camera (further from day 10)')}${tecla('- +', 'Zoom out / in (from day 10)')}${tecla('Drag', 'Move camera (touch)')}</div>
-    <p class="muted small">Arrange mode: arrows/WASD move the selected piece, Space places it, Enter is Done, Esc cancels.</p>
+    <p class="muted small">Arrange mode: drag over the floor to select several pieces and move them together. Arrows/WASD move what is selected, Space places it, Enter is Done, Esc cancels.</p>
     <h3>Your tavern</h3>
     <div class="config-placar">
       <span><b>${s.dia}</b>day</span><span><b>${s.ouro}g</b>gold</span><span><b>${s.recorde}g</b>best day</span>
@@ -3126,13 +3126,43 @@ function recolhe(i: number) {
 }
 
 const canvas = cena.querySelector('canvas')!
-const ponto = (ev: MouseEvent): Ponto => {
+const ponto = (ev: Pick<MouseEvent, 'clientX' | 'clientY'>): Ponto => {
   const r = canvas.getBoundingClientRect()
   return [cam.x + ((ev.clientX - r.left) / r.width) * W, cam.y + ((ev.clientY - r.top) / r.height) * H]
 }
 const pecaEm = (p: Ponto) => { const em = s.pecas.flatMap((_, i) => (dentro(p, caixaDe(i)) ? [i] : [])).reverse(); return em.find((i) => !rasa(s.pecas[i])) ?? em[0] } // o tapete fica embaixo do resto
 /** `novo`: peça da loja rápida presa no cursor, ainda não paga (o preço sai só ao confirmar o lugar). */
-let arrasto: { i: number; dx: number; dy: number; de: Ponto; ok: boolean; novo?: number; sai?: boolean } | undefined // sai: o modo arrumar foi aberto pela compra e fecha depois dela
+let arrasto: { i: number; dx: number; dy: number; de: Ponto; ok: boolean; novo?: number; sai?: boolean; grupo?: Levada[] } | undefined // sai: o modo arrumar foi aberto pela compra e fecha depois dela
+/** Cada peça de um grupo sendo movido: de onde saiu e por que não cabe onde está agora. */
+type Levada = { i: number; de: Ponto; erro?: string }
+let grupo: number[] = [] // peças selecionadas juntas no modo arrumar (duas ou mais; uma só é a `escolhida`)
+let laco: { de: Ponto; mouse: { clientX: number; clientY: number } } | undefined // retângulo de seleção sendo puxado; o canto solto acompanha a câmera
+const caixaLaco = ({ de, mouse }: NonNullable<typeof laco>): Caixa => { const [x, y] = ponto(mouse); return [Math.min(de[0], x), Math.min(de[1], y), Math.max(de[0], x), Math.max(de[1], y)] }
+/** Peça que não sai do lugar com o grupo: em uso, ou cadeira de uma mesa em uso (senão a mesa ficava sem ela). */
+const ficaParada = (i: number) => presa(i) || (s.pecas[i].tipo === 'cadeira' && mesaDa(i) >= 0 && presa(mesaDa(i)))
+/** As peças que o retângulo toca. Tapete só inteiro dentro: ele fica embaixo de tudo e viria junto sem querer. */
+const pecasNoLaco = (c: Caixa) => s.pecas.flatMap((p, i) => {
+  if (p.k === 'vaga') return []
+  const o = caixaDe(i)
+  return (p.tipo === 'tapete' ? o[0] >= c[0] && o[1] >= c[1] && o[2] <= c[2] && o[3] <= c[3] : cruza(o, c)) ? [i] : []
+})
+/** Solta o retângulo: seleciona o que ele pegou e dá para mover. */
+function fechaLaco() {
+  const pegas = pecasNoLaco(caixaLaco(laco!)), livres = pegas.filter((i) => !ficaParada(i)), presas = pegas.length - livres.length
+  escolhe(livres.length === 1 ? livres[0] : undefined)
+  if (livres.length > 1) grupo = livres
+  if (!pegas.length) return
+  const sobra = presas ? ` ${presas} in use ${presas > 1 ? 'stay' : 'stays'} put.` : ''
+  avisar(livres.length ? `${livres.length} selected. Drag ${livres.length > 1 ? 'any of them' : 'it'} or use the arrows/WASD.${sobra}` : 'Everything there is in use: wait until it is empty')
+}
+/** Leva a peça ou o grupo do arrasto para `dx`, `dy` de onde saiu e confere se tudo cabe lá. */
+function leva(dx: number, dy: number) {
+  const a = arrasto!, todas: Levada[] = a.grupo ?? [{ i: a.i, de: a.de }]
+  for (const { i, de } of todas) [s.pecas[i].x, s.pecas[i].y] = [de[0] + dx, de[1] + dy] // todas antes de conferir: uma do grupo não esbarra em onde a outra estava
+  for (const l of todas) l.erro = porQueNao(l.i, [s.pecas[l.i].x, s.pecas[l.i].y])
+  a.ok = todas.every((l) => !l.erro)
+}
+const pegaGrupo = () => (grupo.length ? grupo.map((i): Levada => ({ i, de: [s.pecas[i].x, s.pecas[i].y] })) : undefined)
 let ultimoPonto: Ponto | undefined // onde o mouse está no mundo: a peça nova aparece ali
 let toque: { cx: number; cy: number; camx: number; camy: number; ponto: Ponto; mexeu: boolean } | undefined
 canvas.addEventListener('pointerdown', (ev) => {
@@ -3166,11 +3196,11 @@ canvas.addEventListener('pointerdown', (ev) => {
   if (aj) return void ((puxado = { a: aj, de: [aj.x, aj.y] }), (aj.alvo = undefined), (aj.rota = []), canvas.setPointerCapture(ev.pointerId))
   const i = pecaEm([x, y])
   if (ev.shiftKey && i !== undefined) return copia(i)
-  escolhe(i)
-  if (i === undefined) return
+  if (i === undefined || !grupo.includes(i)) escolhe(i)
+  if (i === undefined) return void ((laco = { de: [x, y], mouse: ev }), canvas.setPointerCapture(ev.pointerId)) // do chão vazio: puxa a seleção de várias peças
   if (presa(i)) return avisar(s.pecas[i].tipo === 'balcao' ? 'This counter has food on it: wait until it is empty' : comPreparo(i) ? 'It is busy: collect what it made first' : 'Wait until the table is empty and clean')
   const p = s.pecas[i]
-  arrasto = { i, dx: x - p.x, dy: y - p.y, de: [p.x, p.y], ok: true }
+  arrasto = { i, dx: x - p.x, dy: y - p.y, de: [p.x, p.y], ok: true, grupo: pegaGrupo() }
   canvas.setPointerCapture(ev.pointerId)
 })
 canvas.addEventListener('pointermove', (ev) => {
@@ -3183,12 +3213,13 @@ canvas.addEventListener('pointermove', (ev) => {
   }
   const [x, y] = ponto(ev)
   ultimoPonto = [x, y]
+  if (laco) return void (laco.mouse = ev)
   if (puxado) return void ((puxado.a.x = x), (puxado.a.y = y))
   if (arrumando && !arrasto && ajudanteEm(x, y)) return void (canvas.style.cursor = 'grab')
   if (!arrasto) return void (canvas.style.cursor = zonando ? (zonaEm([x, y]) ? 'pointer' : 'not-allowed') : vendendo ? (pecaEm([x, y]) !== undefined ? 'pointer' : 'not-allowed') : arrumando ? (pecaEm([x, y]) !== undefined ? 'grab' : '') : alvo(x, y) ? 'pointer' : '')
-  const p = s.pecas[arrasto.i]
-  ;[p.x, p.y] = [Math.round((x - arrasto.dx) / 4) * 4, Math.round((y - arrasto.dy) / 4) * 4]
-  arrasto.ok = cabe(arrasto.i, [p.x, p.y])
+  const { dx, dy, de } = arrasto, passo4 = (v: number) => Math.round(v / 4) * 4
+  if (arrasto.grupo) leva(passo4(x - dx - de[0]), passo4(y - dy - de[1])) // o grupo anda de 4 em 4 px: cada peça continua alinhada como estava
+  else leva(passo4(x - dx) - de[0], passo4(y - dy) - de[1])
 })
 canvas.addEventListener('pointerup', (ev) => {
   const t = toque
@@ -3197,9 +3228,11 @@ canvas.addEventListener('pointerup', (ev) => {
   if (igual !== undefined) copia(igual)
   else if (t && !t.mexeu) (zonando ? () => cliqueZona(t.ponto) : macieira(...t.ponto) ?? alvo(...t.ponto))?.()
   if (puxado) larga()
+  if (laco) return (laco.mouse = ev), fechaLaco()
+  if (arrasto?.grupo && s.pecas[arrasto.i].x === arrasto.de[0] && s.pecas[arrasto.i].y === arrasto.de[1]) escolhe(arrasto.i) // clique sem arrastar: fica só com esta
   if (arrasto?.novo === undefined) solta() // peça comprada só se põe no clique (senão o Shift, que já pegou a próxima, a soltaria aqui mesmo)
 })
-canvas.addEventListener('pointercancel', () => ((toque = undefined), soltaAjudante()))
+canvas.addEventListener('pointercancel', () => ((toque = laco = undefined), soltaAjudante()))
 // ajudante arrastado no modo arrumar: onde for solto (chão livre, sem móvel em cima) vira o lugar de espera dele
 let puxado: { a: Ajudante; de: Ponto } | undefined
 const ajudanteEm = (x: number, y: number) => (arrumando ? ajudantes.find((a) => Math.abs(a.x - x) <= 6 && y >= a.y - 16 && y <= a.y + 2) : undefined)
@@ -3236,23 +3269,26 @@ function solta() {
     explode(p.x, p.y, 6, POEIRA, 20)
     return avisar('Placed!')
   }
-  const p = s.pecas[arrasto.i]
+  const p = s.pecas[arrasto.i], todas: Levada[] = arrasto.grupo ?? [{ i: arrasto.i, de: arrasto.de }]
   const mexeu = p.x !== arrasto.de[0] || p.y !== arrasto.de[1]
-  if (!arrasto.ok) som.erro(), avisar(porQueNao(arrasto.i, [p.x, p.y]) ?? 'No room there'), [p.x, p.y] = arrasto.de
-  else if (mexeu) fez('lugar', [p], [...arrasto.de, p.espelho]), som.poe(), explode(p.x, p.y, 6, POEIRA, 20), avisar('Placed!')
+  if (!arrasto.ok) som.erro(), avisar(todas.map(({ i }) => porQueNao(i, [s.pecas[i].x, s.pecas[i].y])).find(Boolean) ?? 'No room there'), leva(0, 0)
+  else if (mexeu) {
+    fez('lugar', todas.map(({ i }) => s.pecas[i]), todas.map(({ i, de }) => [...de, s.pecas[i].espelho]))
+    som.poe(), avisar('Placed!')
+    for (const { i } of todas) explode(s.pecas[i].x, s.pecas[i].y, 6, POEIRA, 20)
+  }
   arrasto = undefined
 }
-/** Teclado no modo arrumar: setas/WASD empurram a peça escolhida de 4 em 4 px. */
+/** Teclado no modo arrumar: setas/WASD empurram a peça escolhida, ou o grupo, de 4 em 4 px. */
 const EMPURRA: Record<string, Ponto> = { a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0], w: [0, -1], arrowup: [0, -1], s: [0, 1], arrowdown: [0, 1] }
 function empurra([dx, dy]: Ponto) {
-  const i = escolhida
+  const i = arrasto?.grupo ? arrasto.i : grupo[0] ?? escolhida // já na mão: continua com a mesma peça de referência
   if (i === undefined) return avisar('Click a piece to select it first')
   if (presa(i)) return avisar(s.pecas[i].tipo === 'balcao' ? 'This counter has food on it: wait until it is empty' : comPreparo(i) ? 'It is busy: collect what it made first' : 'Wait until the table is empty and clean')
   const p = s.pecas[i]
-  if (arrasto?.i !== i) solta(), (arrasto = { i, dx: 0, dy: 0, de: [p.x, p.y], ok: true })
-  p.x += dx * 4
-  p.y += dy * 4
-  arrasto!.ok = cabe(i, [p.x, p.y])
+  if (arrasto?.i !== i) solta(), (arrasto = { i, dx: 0, dy: 0, de: [p.x, p.y], ok: true, grupo: pegaGrupo() })
+  const { de } = arrasto!
+  leva(p.x - de[0] + dx * 4, p.y - de[1] + dy * 4)
 }
 /** Esc no meio de um movimento pelo teclado: a peça volta para onde estava. */
 /** Desfaz a peça nova não paga (é sempre a última da lista). */
@@ -3306,9 +3342,10 @@ function copia(i: number) {
   segura(molde, preco)
 }
 function cancelaArrasto() {
+  if (laco) return (laco = undefined), true
   if (!arrasto) return false
   if (arrasto.novo !== undefined) { const { i, sai } = arrasto; arrasto = undefined; tiraNova(i); if (sai) modoArrumar(false); avisar('Cancelled.'); return true }
-  ;[s.pecas[arrasto.i].x, s.pecas[arrasto.i].y] = arrasto.de
+  leva(0, 0)
   arrasto = undefined
   avisar('Cancelled.')
   return true
@@ -3319,7 +3356,7 @@ function modoArrumar(liga: boolean, peca?: number) {
   teclas.clear()
   if (liga) colocando = undefined
   arrumando = liga
-  avisar(peca !== undefined ? 'Drag it or use the arrows/WASD, then Space to place.' : arrumando ? 'Drag anything, or select it and use the arrows/WASD. Space places, Enter is Done, Esc cancels.' : DE_VOLTA)
+  avisar(peca !== undefined ? 'Drag it or use the arrows/WASD, then Space to place.' : arrumando ? 'Drag a piece to move it. Drag over the floor to select several.' : DE_VOLTA)
   escolhe(peca)
   if (!arrumando) refazLugares()
   if (!arrumando) refazRotas()
@@ -3337,6 +3374,8 @@ const consertoDe = (p: Peca) => precoConserto(p.pago ?? MOVEIS.find((m) => m.tip
 const reembolso = (p: Peca) => Math.floor((p.pago ?? MOVEIS.find((m) => m.tipo === p.tipo)?.base ?? DECOR.find((d) => d.k === p.k)?.preco ?? 0) / 2)
 function escolhe(i: number | undefined) {
   escolhida = i
+  grupo = []
+  laco = undefined
   botoes()
 }
 let vagasNova = 0 // lugares de cadeira livres, contados ao pegar uma cadeira nova
@@ -3382,7 +3421,7 @@ $('girar').addEventListener('click', () => {
   const p = s.pecas[i]
   p.espelho = !p.espelho
   if (!cabe(i, [p.x, p.y])) return (p.espelho = !p.espelho), som.erro(), avisar("No room to flip it there")
-  if (arrasto?.novo === undefined) fez('lugar', [p], [p.x, p.y, !p.espelho])
+  if (arrasto?.novo === undefined) fez('lugar', [p], [[p.x, p.y, !p.espelho]])
   som.poe()
 })
 /** Botão Sell do rodapé: o próximo clique numa peça vende por metade do que ela custou. */
@@ -3550,7 +3589,9 @@ document.addEventListener('pointerdown', tocarMusica, { once: true })
 
 // ---------------------------------------------------------------- desfazer (Ctrl+Z ou o botão): móvel comprado, vendido, mudado de lugar ou virado, do mais novo ao mais velho
 const PRAZO_DESFAZ = 30 // segundos de taverna aberta (parada, não conta): senão dava para usar a decoração o dia todo e pegar o ouro de volta
-type Feito = { tipo: 'compra' | 'venda' | 'lugar'; pecas: Peca[]; antes?: [number, number, boolean | undefined]; quando: number; fama: number } // fama: a de antes da ação
+type Lugar = [number, number, boolean | undefined] // x, y e se está virada
+const lugaresDe = (pecas: Peca[]) => pecas.map((p): Lugar => [p.x, p.y, p.espelho])
+type Feito = { tipo: 'compra' | 'venda' | 'lugar'; pecas: Peca[]; antes?: Lugar[]; quando: number; fama: number } // antes: o lugar de cada peça; fama: a de antes da ação
 let feitos: Feito[] = [], refeitos: Feito[] = [] // refeitos: o que foi desfeito e ainda dá para refazer; uma mudança nova esvazia
 const fez = (tipo: Feito['tipo'], pecas: Peca[], antes?: Feito['antes']) => void (feitos.push({ tipo, pecas, antes, quando: relogio, fama: famaAgora() }), (refeitos = []))
 /** O último que ainda dá para desfazer. Venda tem a peça fora do salão; os outros, dentro. */
@@ -3562,10 +3603,10 @@ function desfaz() {
   if (cancelaArrasto()) return // no meio de um movimento, desiste dele
   const f = ultimoFeito()
   if (!f) return avisar('Nothing to undo.')
-  const { x, y, espelho } = f.pecas[0], erro = volta(f)
+  const lugares = lugaresDe(f.pecas), erro = volta(f)
   if (erro) return som.erro(), avisar(`Can't undo: ${erro}`)
   feitos.pop()
-  refeitos.push({ ...f, antes: [x, y, espelho] })
+  refeitos.push({ ...f, antes: lugares })
   refazLugares(), refazRotas(), escolhe(undefined), som.poe(), hud()
   avisar({ compra: 'Undone: the gold is back.', venda: 'Undone: it is yours again.', lugar: 'Undone.' }[f.tipo])
 }
@@ -3574,20 +3615,20 @@ function refaz() {
   if (cancelaArrasto()) return
   const f = refeitos.at(-1)
   if (!f) return avisar('Nothing to redo.')
-  const p = f.pecas[0], i = s.pecas.indexOf(p), { x, y, espelho } = p, fama = famaAgora()
+  const p = f.pecas[0], i = s.pecas.indexOf(p), lugares = lugaresDe(f.pecas), fama = famaAgora()
   let erro: string | undefined
   if (f.tipo === 'compra') {
     const preco = f.pecas.reduce((n, q) => n + (q.pago ?? 0), 0), falta = s.ouro < preco ? undefined : f.pecas.findIndex((q) => !devolve(q))
     if (falta === undefined) erro = 'not enough gold'
     else if (falta >= 0) f.pecas.slice(0, falta).forEach((q) => removePeca(s.pecas.indexOf(q))), (erro = 'something is in the way')
     else s.ouro -= preco
-  } else if (i < 0) return refeitos.pop(), avisar('Nothing to redo.') // a peça sumiu por outro motivo
+  } else if (f.pecas.some((q) => !s.pecas.includes(q))) return refeitos.pop(), avisar('Nothing to redo.') // a peça sumiu por outro motivo
   else if (f.tipo === 'lugar') erro = volta(f)
   else if (emUso(i)) erro = 'it is in use'
   else esvaziaPote(p), s.ouro += reembolso(p), removePeca(i)
   if (erro) return som.erro(), avisar(`Can't redo: ${erro}`)
   refeitos.pop()
-  feitos.push({ ...f, antes: [x, y, espelho], quando: relogio, fama })
+  feitos.push({ ...f, antes: lugares, quando: relogio, fama })
   refazLugares(), refazRotas(), escolhe(undefined), som.poe(), hud()
   avisar({ compra: 'Redone: bought again.', venda: 'Redone: sold again.', lugar: 'Redone.' }[f.tipo])
 }
@@ -3601,16 +3642,17 @@ function devolve(p: Peca) {
 }
 /** Desfaz uma ação; se não der, não muda nada e diz por quê. */
 function volta({ tipo, pecas, antes, fama }: Feito): string | undefined {
-  const p = pecas[0], i = s.pecas.indexOf(p)
+  const p = pecas[0]
   if (tipo === 'compra') {
     if (pecas.some((q) => emUso(s.pecas.indexOf(q)))) return 'it is in use'
     for (const q of pecas) esvaziaPote(q), s.ouro += q.pago ?? 0, removePeca(s.pecas.indexOf(q))
     s.fama = semDecor(s.fama, fama, pecas.reduce((n, q) => n + famaDe(q), 0)) // a fama que a peça trouxe volta junto com o ouro
   } else if (tipo === 'lugar') {
-    if (presa(i)) return 'it is in use'
-    const agora = [p.x, p.y, p.espelho] as const
-    ;[p.x, p.y, p.espelho] = antes!
-    if (!cabe(i, [p.x, p.y])) return ([p.x, p.y, p.espelho] = agora), 'something is in the way'
+    const quais = pecas.map((q) => s.pecas.indexOf(q)), agora = lugaresDe(pecas)
+    if (quais.some(presa)) return pecas.length > 1 ? 'some of it is in use' : 'it is in use'
+    const poe = (lugares: Lugar[]) => pecas.forEach((q, n) => ([q.x, q.y, q.espelho] = lugares[n]))
+    poe(antes!)
+    if (quais.some((i) => !cabe(i, [s.pecas[i].x, s.pecas[i].y]))) return poe(agora), 'something is in the way'
   } else {
     if (s.ouro < reembolso(p)) return 'you already spent the gold'
     if (!devolve(p)) return 'something is in the way'
@@ -4622,9 +4664,17 @@ function regua(eixo: 'x' | 'y', a: number, b: number, q: number, cor: string) {
 function guiasDeMesa() {
   const i = arrasto?.i
   if (i === undefined || s.pecas[i].tipo !== 'mesa') return
-  const p = s.pecas[i], [x0, y0, x1, y1] = caixaDe(i), outras = indices('mesa').filter((j) => j !== i)
+  const p = s.pecas[i], [x0, y0, x1, y1] = caixaDe(i), outras = indices('mesa').filter((j) => j !== i && !grupo.includes(j)) // as do grupo andam junto
   const coluna = outras.filter((j) => s.pecas[j].x === p.x).map((j) => caixaDe(j)), fileira = outras.filter((j) => s.pecas[j].y === p.y).map((j) => caixaDe(j))
   const mx = Math.round((x0 + x1) / 2), my = Math.round((y0 + y1) / 2)
+  /** Com a mesa em `la` (e o grupo junto) tudo caberia? Experimenta e volta. */
+  const caberia = (la: Ponto) => {
+    const { de } = arrasto!, [ax, ay] = [p.x - de[0], p.y - de[1]]
+    leva(la[0] - de[0], la[1] - de[1])
+    const { ok } = arrasto!
+    leva(ax, ay)
+    return ok
+  }
   ctx.save()
   ctx.globalAlpha = 0.5
   ctx.strokeStyle = '#5ce6e6'
@@ -4640,7 +4690,7 @@ function guiasDeMesa() {
       regua(eixo, vizinho, p[eixo], base + depois, certo ? cor : '#5ce6e6')
       if (!igual) continue
       const la: Ponto = eixo === 'x' ? [igual.alvo, base] : [base, igual.alvo]
-      if (!certo && !cabe(i, la)) continue
+      if (!certo && !caberia(la)) continue
       regua(eixo, ...igual.par, base + antes, cor)
       if (!certo) regua(eixo, vizinho, igual.alvo, base + antes, cor), desenha(gradeDe(p), ...la)
     }
@@ -4868,12 +4918,18 @@ function pinta(seg: number, h: number) {
   }
   if (arrumando) {
     ctx.lineWidth = 1
+    const area = laco && caixaLaco(laco), pegas = area ? pecasNoLaco(area).filter((i) => !ficaParada(i)) : grupo
     s.pecas.forEach((p, i) => {
       if (p.k === 'vaga') return
-      const [x0, y0, x1, y1] = caixaDe(i), solto = arrasto?.i === i
-      ctx.strokeStyle = solto ? (arrasto!.ok ? '#6cdc4a' : '#ff5a4a') : i === escolhida ? '#ffffff' : presa(i) ? '#ff5a4a60' : '#5aa8ffc0' // azul é a cor do modo arrumar
+      const [x0, y0, x1, y1] = caixaDe(i), levada = arrasto?.grupo?.find((l) => l.i === i), solto = !!levada || arrasto?.i === i
+      ctx.strokeStyle = solto ? (arrasto!.ok ? '#6cdc4a' : levada && !levada.erro ? '#ff5a4a80' : '#ff5a4a') : i === escolhida || pegas.includes(i) ? '#ffffff' : presa(i) ? '#ff5a4a60' : '#5aa8ffc0' // azul é a cor do modo arrumar
       ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1)
     })
+    if (area) {
+      const [x0, y0, x1, y1] = area.map(Math.round)
+      ctx.fillStyle = '#5aa8ff30', ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
+      ctx.strokeStyle = '#ffffff', ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0)
+    }
     guiasDeMesa()
     alcance()
     for (const a of ajudantes) { // ajudantes contratados também se arrastam: mesmo contorno (verde enquanto segura)
@@ -4882,7 +4938,7 @@ function pinta(seg: number, h: number) {
     }
     // cadeira sem mesa do lado não recebe ninguém
     for (const ci of indices('cadeira')) if (mesaDa(ci) < 0 && !ehBanco(ci)) texto('?', s.pecas[ci].x, s.pecas[ci].y - 12, '#ff5a4a')
-    tituloDoModo('Arrange: drag anything', '#5aa8ff') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
+    tituloDoModo(pegas.length > 1 ? `Arrange: ${pegas.length} selected` : 'Arrange: drag anything', '#5aa8ff') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
   }
   if (vendendo) { // modo vender: contorno em tudo que dá para vender, o preço em cima da peça sob o cursor
     ctx.lineWidth = 1
