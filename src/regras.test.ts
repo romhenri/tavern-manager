@@ -673,6 +673,7 @@ test('prédio do dia 45: cinco lotes empilhados no lugar das casas, com os cinco
   expect(a.caixa[3] - 16).toBe(b.caixa[1]) // a parede do meio é uma só
   expect([a.chao, b.chao]).toEqual([[-128, -16, -16, 64], [-128, 80, -16, 176]]) // o mesmo tamanho do maior lote da taverna
   expect(c.caixa[2]).toBe(0) // não encosta na rua
+  for (const uso of ['vinho', 'peixe', 'hospedagem', 'casais', 'salao'] as const) for (const { porta, chao } of comodos('oeste', lotesDe('oeste').map((k): Sala => ({ uso, t: 0, slots: [k], portas: [k] })))) expect(porta! * 16).toBe(chao[1]) // a porta dá na primeira linha de chão: nos quartos, o corredor
   expect([...b.quartos, ...c.quartos]).toEqual([8, 9, 10, 11])
   expect(comodos('baixo', [{ uso: 'casais', t: 0, slots: [0, 1, 2], portas: [0] }])[0].quartos).toEqual([0, 1, 2, 3, 4, 5])
   const lotes = lotesDe('oeste'), quartos = [...(['baixo', 'baixo2', 'oeste'] as const).flatMap((l) => lotesDe(l).flatMap((k) => quartosDoLote(l, k)))]
