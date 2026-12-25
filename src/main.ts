@@ -3776,7 +3776,7 @@ function luzes(h: number) {
   ctx.globalCompositeOperation = 'overlay'
   ctx.globalAlpha = 0.25
   ctx.fillStyle = cor
-  for (const [x0, y0, x1, y1] of iluminadas()) ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
+  enche(ctx, cor)
   ctx.globalCompositeOperation = 'screen' // só clareia
   const brilho = (x: number, y: number, r: number, forca: number) => {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r)
@@ -3791,12 +3791,51 @@ function luzes(h: number) {
   for (const [x, y] of luzPalcos()) brilho(x, y, 70, 0.12)
   ctx.restore()
 }
-/** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. */
 /** Meio de cada palco grande: ele também ilumina, para o lado da plateia. */
 const luzPalcos = () => PLOTS.filter((k) => s.fazenda[k]?.uso === 'palco').map((k): Ponto => { const [x0, , x1, y1] = caixaArea(k); return [(x0 + x1) / 2, y1 - 28] })
+/** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. As portas para fora ficam em `portasAcesas`. */
 const iluminadas = () => s.areas.filter((k) => k < PLOT_0).map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
-  salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0 - 16, x1, y1], ...(porta !== undefined ? [[-16, porta * 16, 0, porta * 16 + 16] as Caixa] : !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : sala.portas.map((k): Caixa => [PORTA_SLOT[k] * 16, y1, PORTA_SLOT[k] * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
-  portasDaRua(), tile(29, 6) === 'p' && s.areas.includes(AREA_DA_PORTA) ? [[464, 96, 480, 128]] : [], patio) // as portas da rua e dos fundos
+  salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0 - 16, x1, y1], ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : sala.portas.map((k): Caixa => [PORTA_SLOT[k] * 16, y1, PORTA_SLOT[k] * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
+  patio)
+/** As portas que dão para fora e para que lado a luz sai (-1: esquerda): as da rua, a dos fundos e as das salas do outro lado da rua. */
+const portasAcesas = (): [Caixa, -1 | 1][] => [
+  ...portasDaRua().map((c): [Caixa, -1] => [c, -1]),
+  ...(tile(29, 6) === 'p' && s.areas.includes(AREA_DA_PORTA) ? [[[464, 96, 480, 128], 1] as [Caixa, 1]] : []),
+  ...salas.flatMap(({ porta }): [Caixa, 1][] => porta === undefined ? [] : [[[-16, porta * 16, 0, porta * 16 + 16], 1]])]
+const VAO = 16, DERRAMA = 36 // fundura da porta e até onde a luz dela chega lá fora
+const luzesDePorta = new Map<string, HTMLCanvasElement>()
+/** A luz que sai por uma porta de altura `alto`, para a direita: cheia do lado de dentro, some aos poucos e abre em leque lá fora. */
+function luzDePorta(alto: number, cor: string) {
+  const chave = `${alto} ${cor}`, pronta = luzesDePorta.get(chave)
+  if (pronta) return pronta
+  const tela = Object.assign(document.createElement('canvas'), { width: VAO + DERRAMA, height: alto + 2 * DERRAMA }), c = tela.getContext('2d')!
+  const img = c.createImageData(tela.width, tela.height)
+  for (let y = 0; y < tela.height; y++) for (let x = 0; x < tela.width; x++) {
+    const fora = x + 0.5 - VAO, desvio = Math.max(0, DERRAMA - y - 0.5, y + 0.5 - DERRAMA - alto) // quanto passou da soleira e do vão
+    if (fora < 0 && desvio) continue // a parede em volta da porta
+    const perto = Math.max(0, 1 - (VAO + Math.hypot(Math.max(0, fora), desvio) + Math.min(0, fora)) / (VAO + DERRAMA))
+    const leque = Math.max(0, 1 - desvio / (Math.max(0, fora) + 4))
+    img.data[(y * tela.width + x) * 4 + 3] = 255 * perto * perto * (3 - 2 * perto) * leque
+  }
+  c.putImageData(img, 0, 0)
+  c.globalCompositeOperation = 'source-in'
+  c.fillStyle = cor
+  c.fillRect(0, 0, tela.width, tela.height)
+  luzesDePorta.set(chave, tela)
+  return tela
+}
+/** Enche de `cor` tudo que está aceso, com a força do globalAlpha: as áreas por igual e as portas num degradê para fora. */
+function enche(c: CanvasRenderingContext2D, cor: string) {
+  c.fillStyle = cor
+  for (const [x0, y0, x1, y1] of iluminadas()) c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  for (const [[x0, y0, x1, y1], lado] of portasAcesas()) {
+    c.save()
+    c.translate(lado < 0 ? x1 : x0, y0 - DERRAMA)
+    c.scale(lado, 1)
+    c.drawImage(luzDePorta(y1 - y0, cor), 0, 0)
+    c.restore()
+  }
+}
 /** Entardecer e noite, com os furos de luz. */
 function escuridao(h: number) {
   const quente = h < 10 ? ((10 - h) / 2) * 0.12 : h > 16 ? Math.min(1, (h - 16) / 3) * 0.14 : 0
@@ -3821,9 +3860,9 @@ function escuridao(h: number) {
     nctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
   // a luz enche só as áreas liberadas do salão (e a parede acima delas); trancadas e rua continuam escuras
-  const acesas = iluminadas()
-  nctx.fillStyle = 'rgba(0,0,0,0.85)'
-  for (const [x0, y0, x1, y1] of acesas) nctx.fillRect(x0, y0, x1 - x0, y1 - y0)
+  nctx.globalAlpha = 0.85
+  enche(nctx, '#000')
+  nctx.globalAlpha = 1
   LANTERNAS.forEach((x, k) => { if (aberta(x, 40)) furo(x, fundoEm(x) + 30, 34 + chama(k)) }) // foco menor
   POSTES.forEach(([x, y], k) => furo(x, y - 18, 44 + chama(k + 4)))
   for (const [x, y] of luzFazenda()) for (let n = 0; n < 2; n++) furo(x, y + 14, 88) // luz forte e firme, dobrada para clarear o terreno todo
@@ -3841,8 +3880,9 @@ function escuridao(h: number) {
   ctx.drawImage(noite, -ESQ, -FORA)
   ctx.restore()
   if (corLuz()) return // a luz colorida entra no lugar do tom de lanterna
-  ctx.fillStyle = `rgba(255,150,60,${escuro * 0.12})` // áreas acesas: luz quente de lanterna
-  for (const [x0, y0, x1, y1] of acesas) ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
+  ctx.globalAlpha = escuro * 0.12
+  enche(ctx, '#ff963c') // áreas acesas: luz quente de lanterna
+  ctx.globalAlpha = 1
   for (const [x, y] of luzPalcos()) { // luz de ribalta: sai do palco grande e se espalha na plateia
     const g = ctx.createRadialGradient(x, y, 0, x, y, 84)
     g.addColorStop(0, `rgba(255,200,90,${escuro * 0.25})`)
