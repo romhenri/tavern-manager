@@ -3684,6 +3684,21 @@ function texto(txt: string, x: number, y: number, cor: string) {
   ctx.fillStyle = cor
   ctx.fillText(txt, x, y)
 }
+/** Selo com as porções de cada prato, no tamanho da letra. No balcão triplo fica em cima do seu prato; com o zoom afastado a letra cresce, e o selo que cobriria outro sobe. */
+function selosBalcao() {
+  const e = letra(), postos: Caixa[] = []
+  const comPrato = indices('balcao').filter((b) => vivo[b].prato).sort((a, b) => Number(!!s.pecas[a].k) - Number(!!s.pecas[b].k) || s.pecas[a].x - s.pecas[b].x) // os balcões simples primeiro: o selo deles não sai do lugar
+  for (const b of comPrato) {
+    const p = s.pecas[b], n = String(vivo[b].prato!.porcoes), w = (n.length * 4 + 3) * e, x = p.k ? p.x - w / 2 : p.x + 3
+    let y = p.y - (p.k ? 16 : 14) - 8 * e
+    const cobre = () => postos.find(([x0, y0, x1, y1]) => x < x1 - e && x + w > x0 + e && y < y1 - e && y + 8 * e > y0 + e) // dividir a borda pode
+    if (p.k) for (let c = cobre(); c; c = cobre()) y = c[1] - 7 * e
+    postos.push([x, y, x + w, y + 8 * e])
+    rect('#1b1410', x, y, w, 8 * e)
+    rect('#b0302a', x + e, y + e, w - 2 * e, 6 * e)
+    texto(n, x + w / 2, y + 6.5 * e, '#fff0a0')
+  }
+}
 /** Título do modo ligado (vender, arrumar, zona), num painel escuro no alto da tela, logo abaixo da barra do topo. */
 function tituloDoModo(txt: string, cor: string) {
   const e = letra(), x = Math.round(cam.x + W / 2), y = Math.round(cam.y + H * ALTURA_TITULO + 4 * e)
@@ -4791,14 +4806,9 @@ function pinta(seg: number, h: number) {
   avisosFazenda()
   for (const [p, v] of potes) texto(v >= POTE_MAX ? 'Full' : `${v}g`, p.x, p.y - 15, '#ffd23b')
 
+  selosBalcao()
   s.pecas.forEach((p, i) => {
     const v = vivo[i]
-    if (p.tipo === 'balcao' && !p.k && v.prato) { // o triplo não mostra o selo: três números juntos poluem, e a conta está no painel de cada prato
-      const n = String(v.prato.porcoes), e = letra(), bw = (n.length * 4 + 3) * e, x = p.x + 3, y = p.y - 14 - 8 * e // selo com as porções, no tamanho da letra
-      rect('#1b1410', x, y, bw, 8 * e)
-      rect('#b0302a', x + e, y + e, bw - 2 * e, 6 * e)
-      texto(n, x + bw / 2, y + 6.5 * e, '#fff0a0')
-    }
     const r = v.receita
     if (!r) return
     const topo = caixaDe(i)[1] - 2
