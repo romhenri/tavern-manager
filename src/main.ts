@@ -3793,9 +3793,14 @@ function luzes(h: number) {
 }
 /** Meio de cada palco grande: ele também ilumina, para o lado da plateia. */
 const luzPalcos = () => PLOTS.filter((k) => s.fazenda[k]?.uso === 'palco').map((k): Ponto => { const [x0, , x1, y1] = caixaArea(k); return [(x0 + x1) / 2, y1 - 28] })
+/** A fileira de tiles logo acima do chão de uma sala: a luz pega só a face da parede, sem a borda escura de 4 px no alto; passagem e chão aberto acendem inteiros. */
+const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ length: (x1 - x0) / 16 }, (_, k): Caixa => {
+  const x = x0 + k * 16, y = chao - 16
+  return [x, tile(x / 16, y / 16) === '#' ? y + 4 : y, x + 16, chao]
+})
 /** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. As portas para fora ficam em `portasAcesas`. */
 const iluminadas = () => s.areas.filter((k) => k < PLOT_0).map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
-  salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0 - 16, x1, y1], ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : sala.portas.map((k): Caixa => [PORTA_SLOT[k] * 16, y1, PORTA_SLOT[k] * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
+  salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0, x1, y1], ...paredeAcesa(x0, x1, y0), ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : sala.portas.map((k): Caixa => [PORTA_SLOT[k] * 16, y1, PORTA_SLOT[k] * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
   patio)
 /** As portas que dão para fora e para que lado a luz sai (-1: esquerda): as da rua, a dos fundos e as das salas do outro lado da rua. */
 const portasAcesas = (): [Caixa, -1 | 1][] => [
