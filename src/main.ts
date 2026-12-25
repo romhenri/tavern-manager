@@ -4110,7 +4110,7 @@ function quadroNegro([x, y]: Ponto) {
   if (!pratos.length) rect('#e8e0d0', x - 6, y - 12, 12, 1)
   pratos.forEach((r, k) => desenha(pequena(icone(r.icone)), x - 7 + (k % 3) * 7, y - 12 + Math.floor(k / 3) * 6))
 }
-/** Portas da rua: cada uma abre quando alguém chega perto, com sininho. Aberta, sobra só o batente e a folha encostada na parede de dentro. */
+/** Portas da rua: cada uma abre quando alguém chega perto, com sininho. Aberta, sobram só o batente e as duas folhas viradas para dentro. */
 const portaAberta: boolean[] = []
 function porta() {
   portasDaRua().forEach(([, y0, , y1], n, todas) => {
@@ -4124,8 +4124,8 @@ function porta() {
       rect(cor, 164, y + 2, 8, 2)
       for (let k = 0; k < 2; k++) rect(cor, n ? 165 + k : 170 - k, y + 1 - k, 1, 4 + k * 2)
     }
-    if (perto) { // aberta para dentro: a folha gira na dobradiça; na grande, a de baixo também
-      for (const y of y1 - y0 > 32 ? [y0, y1 - 3] : [y0]) {
+    if (perto) { // aberta para dentro: as duas folhas giram na dobradiça, uma para cada lado do vão
+      for (const y of [y0, y1 - 3]) {
         rect('#1b1410', 176, y - 1, 14, 5) // contorno
         rect(MADEIRA.n, 177, y, 12, 3) // a folha vista de lado
         rect(MADEIRA.N, 177, y, 12, 1) // luz em cima
