@@ -146,6 +146,7 @@ export const MOVEIS = [
   { tipo: 'alquimia', nome: 'Alchemy table', base: 80, sobe: 40 }, // faz as bebidas, menos a cerveja
   { tipo: 'fornalha', nome: 'Furnace', base: 90, sobe: 45 }, // pratos complexos (dia 15), com preparo como a alquimia
   { tipo: 'lareira', nome: 'Fireplace', base: 70, sobe: 70 }, // dia 14: com ela, dia de neve não espanta a freguesia
+  { tipo: 'rede', nome: 'Hammock', base: 40, sobe: 0 }, // dia 21: quem dorme de tanto beber vai para ela e libera a cadeira
   { tipo: 'pote', nome: 'Tip jar', base: 50, sobe: 25 }, // guarda as gorjetas dos assentos por perto (dia 9)
   { tipo: 'palco', nome: 'Stage', base: 60, sobe: 0 }, // entretenimento (dia 16): o preço de cada palco está em PALCOS
 ] as const
@@ -590,11 +591,13 @@ export const GRUPOS_4_DESDE = 16
 export const maxGrupo = (dia: number) => dia >= GRUPOS_4_DESDE ? 4 : dia >= GRUPOS_3_DESDE ? 3 : 2
 export const CHANCE_GRUPO = 0.3
 export const BONUS_GRUPO = 1.5
-export function gorjeta(o: { dia: number; preco: number; fama: number; sujeira: number; cadeiraLivre: boolean; espera: number; publicoMisturado?: boolean; vip: boolean; grupo?: boolean }) {
+/** Grupo sentado a uma mesa comprida: em cima do bônus de grupo. */
+export const BONUS_LONGA = 1.5
+export function gorjeta(o: { dia: number; preco: number; fama: number; sujeira: number; cadeiraLivre: boolean; espera: number; publicoMisturado?: boolean; vip: boolean; grupo?: boolean; longa?: boolean }) {
   if (o.dia < GORJETA_DESDE) return 0
   const base = Math.round(o.preco * (0.2 + o.fama / 150))
   const valor = Math.max(1, Math.round(base * experiencia(o.sujeira)))
-  return Math.max(1, Math.round((valor + (o.cadeiraLivre ? BONUS_CADEIRA : 0)) * Math.max(0, 1 - o.espera / (o.vip ? PACIENCIA_VIP : PACIENCIA)) * (o.dia >= PUBLICO_DESDE && o.publicoMisturado ? 0.5 : 1) * (o.grupo ? BONUS_GRUPO : 1))) * (o.vip ? 3 : 1)
+  return Math.max(1, Math.round((valor + (o.cadeiraLivre ? BONUS_CADEIRA : 0)) * Math.max(0, 1 - o.espera / (o.vip ? PACIENCIA_VIP : PACIENCIA)) * (o.dia >= PUBLICO_DESDE && o.publicoMisturado ? 0.5 : 1) * (o.grupo ? BONUS_GRUPO * (o.longa ? BONUS_LONGA : 1) : 1))) * (o.vip ? 3 : 1)
 }
 
 /** Comida pronta na loja: mais cara que cozinhar, mas chega na hora. */
@@ -604,6 +607,14 @@ export const PRECO_BAR = 14
 /** Balcão triplo: 3 pratos no espaço de 2 balcões. Custa mais que 3 balcões: o que ele poupa é chão. */
 export const TRIPLO_DESDE = 26
 export const PRECO_TRIPLO = 90
+/** Mesa comprida: 2 tiles de largura, os mesmos 6 lugares de duas mesas coladas. Os grupos preferem ela e dão mais gorjeta (BONUS_LONGA). */
+export const LONGA_DESDE = 17
+export const PRECO_LONGA = 35
+/** Rede: um dia calmo, quando a fila na porta começa e cadeira presa por dorminhoco passa a fazer falta. */
+export const REDE_DESDE = 21
+/** Canto de bar: vira o bar para cima, com um lugar na frente e dois do lado de fora. */
+export const CANTO_DESDE = 23
+export const PRECO_CANTO = 28
 export const precoMovel = (m: (typeof MOVEIS)[number], tem: number) => m.base + m.sobe * tem
 
 type P = [number, number]
@@ -628,14 +639,14 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 /** No modo avançado as ferramentas e os painéis já estão todos abertos no dia 1: só isto, o público e os problemas, ainda chega com os dias. */
 export const CHEGA_COM_O_DIA: readonly Novidade[] = ['grupos', 'grupos3', 'grupos4', 'neve', 'brigas', 'dorminhocos', 'forasteiros', 'fila']
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: TAPETE_DESDE, pote: POTE_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: TAPETE_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }
@@ -847,6 +858,20 @@ export function espacos(eu: number, outras: number[]): { vizinho: number; igual?
     const vao = par ? Math.abs(par[1] - par[0]) : Infinity
     return [{ vizinho: fila[0], igual: par && vao <= max ? { par, alvo: fila[0] - vao * lado } : undefined }]
   })
+}
+type MesaNoChao = { k?: string; x: number; y: number; espelho?: boolean }
+/** Os tampos de 1 tile de uma mesa: a comprida vale por duas mesas lado a lado. */
+export const tampos = ({ k, x, y }: MesaNoChao): P[] => (k === 'longa' ? [[x - 8, y], [x + 8, y]] : [[x, y]])
+/** A que distância a cadeira está encostada nesta mesa; Infinity se não está. Bar: só pela frente. Canto de bar: pela frente e pelo lado de fora (o esquerdo quando virado). */
+export function encosta(m: MesaNoChao, c: { x: number; y: number }): number {
+  const frente = c.y - (m.y + 4)
+  if (m.k === 'bar' || m.k === 'canto') {
+    if (frente >= 12 && frente <= 20 && Math.abs(c.x - m.x) <= 6) return Math.hypot(c.x - m.x, frente)
+    const fora = (c.x - m.x) * (m.espelho ? -1 : 1)
+    return m.k === 'canto' && fora >= 12 && fora <= 20 && c.y >= m.y - 20 && c.y <= m.y ? fora : Infinity
+  }
+  const meia = m.k === 'longa' ? 8 : 0, dx = Math.max(0, Math.abs(c.x - m.x) - meia), dy = Math.abs(frente) // da comprida, conta a partir do tampo mais perto
+  return (dx >= 12 && dx <= 20 && dy <= 6) || (dy >= 12 && dy <= 20 && dx <= 6) ? Math.hypot(dx, dy) : Infinity
 }
 export function mesasConectadas(mesas: { id: number; x: number; y: number }[], inicio: number): number[] {
   const grupo = new Set([inicio]), fila = [inicio]
