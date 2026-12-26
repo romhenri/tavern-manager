@@ -243,7 +243,7 @@ const DIAS: Record<string, string> = {
     <p class="nota">When you harvest, the food needs a free counter, or one with the same dish and room for it. The farmer never takes a free counter: without one that already has the dish and room, the crop waits in the field until you harvest it. Performers can't be on stage and on staff at once.</p>`,
   [APOSTAS_DESDE]: `<h2 class="painel-titulo">The gambling table</h2>
     <div class="ciclo">
-      <div>${svg(APOSTAS_G, 40)}<span>Buy the table</span><p>It is in the Shop's Furniture tab. Put chairs around it, up to 4.</p></div><i>→</i>
+      <div>${svg(APOSTAS_G, 40)}<span>Buy the table</span><p>It is in the Shop's Activities tab. Put chairs around it, up to 4.</p></div><i>→</i>
       <div>${svg(icone('B'), 40)}<span>Drink and play</span><p>Only guests who drink alcohol sit there, and they stay twice as long.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>The house wins</span><p>With 2 or more players, you keep 20% of every bet.</p></div>
     </div>
@@ -279,7 +279,7 @@ const DIAS: Record<string, string> = {
     </div>
     <h2 class="painel-titulo">The hammock</h2>
     <div class="ciclo">
-      <div>${svg(REDE_G, 40)}<span>Hang one up</span><p>New in the Shop, Furniture. Each Hammock holds one sleeper.</p></div><i>→</i>
+      <div>${svg(REDE_G, 40)}<span>Hang one up</span><p>New in the Shop, Activities. Each Hammock holds one sleeper.</p></div><i>→</i>
       <div>${svg(CADEIRA_G, 40)}<span>The seat is free</span><p>A guest who drank too much walks to a free Hammock. Clear the empty cup and someone else can sit down.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Still a double tip</span><p>After the nap, the double tip goes straight to your gold, so nobody can take it. Click to wake them early, with no tip.</p></div>
     </div>`,

@@ -38,8 +38,10 @@
 .modal .abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3em; overflow: visible; flex: none; } /* sem overflow: com a loja de altura fixa, o .abas com scroll encolhia a altura 0 */
 /* 7 funções: duas linhas de 4 */
 .modal .abas.abas-equipe { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); }
-/* loja: 6 abas em duas linhas de 3 */
-.modal .abas.abas-loja { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+/* loja: 7 abas em duas linhas, 4 em cima e 3 embaixo */
+.modal .abas.abas-loja { grid-auto-flow: row; grid-template-columns: repeat(12, 1fr); }
+.modal .abas-loja .btn { grid-column: span 3; }
+.modal .abas-loja .btn:nth-child(n + 5) { grid-column: span 4; }
 .modal .abas-equipe .btn { position: relative; }
 .modal .abas-equipe .pontos { position: absolute; right: .35em; top: 0; bottom: 0; display: grid; align-content: center; gap: .12em; } /* um ponto verde por contratado, empilhados */
 .modal .abas-equipe .pontos i { width: .25em; height: .25em; background: var(--green); }
@@ -174,7 +176,7 @@
 .modal .lista .btn.produto { display: grid; grid-template-columns: 1fr minmax(3.2em, max-content) 2.4em; align-items: center; gap: .4em; min-height: 3.2em; }
 .modal .lista .produto-info { display: grid; gap: .1em; min-width: 0; }
 .modal .lista .produto-info b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nomes longos vêm resumidos (nomeCurto) */
-.modal .lista .encomenda .produto-info b { white-space: normal; } /* o prato pedido aparece inteiro */
+.modal .lista .encomenda .produto-info b, .modal .lista.pecas .produto-info b { white-space: normal; } /* o prato pedido e a peça da loja aparecem inteiros */
 .modal .lista .produto-info .muted { font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .modal .lista .produto-info .venda { color: #6cdc4a; }
 .modal .lista .produto-preco { color: var(--gold); text-align: right; white-space: nowrap; }
