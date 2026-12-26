@@ -136,6 +136,14 @@ export const semDecor = (agora: number, antes: number, decor: number) => Math.ma
 /** Quanto de fama (em %) o dia tira pela nota dele: só 1, e só abaixo de 1 estrela. */
 export const perdaFama = (nota: number, fama: number) => nota < 1 && fama > FAMA_MINIMA ? 1 : 0
 
+/** O que acontece no dia também mexe na fama, na hora: gente que desiste, briga e roubo tiram; VIP contente, festa e plateia cheia dão. */
+export const FOME_POR_PONTO = 5 // a cada tantos que desistem, 1%
+export const QUEDA_MAX = 5 // o máximo que um dia tira, contando a nota do fim
+export const PLATEIA_CHEIA = 6 // gente em pé vendo o mesmo palco ou a arena
+export const FAMA_BOA = { vip: 1, festa: 3, plateia: 2 } // cada um vale uma vez por dia
+/** Quanto da queda pedida vale de fato: respeita o máximo do dia e a fama mínima. */
+export const quedaFama = (pedida: number, jaCaiu: number, fama: number) => Math.max(0, Math.min(pedida, QUEDA_MAX - jaCaiu, fama - FAMA_MINIMA))
+
 /** Segundos entre clientes: cai com a fama e com os dias. O mínimo desce aos poucos do dia 5 ao 8. */
 export const intervalo = (fama: number, dia: number) => Math.max(dia <= 4 ? 8 : dia <= 8 ? 11 - dia : 1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
 

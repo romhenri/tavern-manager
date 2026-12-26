@@ -14,7 +14,7 @@ import {
   FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, deCevada, comCevada, camposDeCevada, descontoCevada, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
-  FAMA_MINIMA, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
+  FAMA_MINIMA, FOME_POR_PONTO, PLATEIA_CHEIA, FAMA_BOA, quedaFama, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
   POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, CONJUNTO_DESDE, PRECO_CONJUNTO, REDE_DESDE, DARDOS_DESDE, PACIENCIA_DARDOS, lugaresDardos, LEITURA_DESDE, PRECO_LEITURA, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, ARENA_DESDE, novaLuta, passoLuta, bolsaDaLuta, PLATEIA_ARENA, cabeNoPalco, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, tamanhoGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
@@ -470,7 +470,7 @@ let relogio = s.dia === 1 && !s.avancado ? DIA / 2 : 0, chegada = 4.5, // o dia 
   fimDoDia = false, arrumando = false, fechada = false, vazia = 0 // fechada: a placa da porta; vazia: há quantos segundos não sobra cliente depois disso
 /** Entra gente: ainda é dia e a placa está em Open. */
 const aberto = () => relogio < DIA && !fechada
-const novoHoje = () => ({ servidos: 0, bravos: 0, vendas: 0, gorjetas: 0, custos: 0, vips: 0, chegaram: 0, exp: 0, avaliados: 0, barraca: false, brigas: 0, caros: 0, festa: '', devidos: {} as Record<string, number>, taxas: { food: { n: 0, g: 0 }, alcool: { n: 0, g: 0 }, show: { n: 0, g: 0 } } as Record<Margem, { n: number; g: number }> }) // festa: id da que está acontecendo; caros: quem não veio pelo preço; taxas: vendas e ouro de cada margem
+const novoHoje = () => ({ servidos: 0, bravos: 0, vendas: 0, gorjetas: 0, custos: 0, vips: 0, chegaram: 0, fomeu: 0, caiu: 0, bons: [] as string[], exp: 0, avaliados: 0, barraca: false, brigas: 0, caros: 0, festa: '', devidos: {} as Record<string, number>, taxas: { food: { n: 0, g: 0 }, alcool: { n: 0, g: 0 }, show: { n: 0, g: 0 } } as Record<Margem, { n: number; g: number }> }) // festa: id da que está acontecendo; caros: quem não veio pelo preço; taxas: vendas e ouro de cada margem
 let hoje = novoHoje()
 /** Quantos topam o preço de hoje, em relação ao preço normal. */
 const topam = (m: Margem, quem?: Anao) => procura(s.margens[m], s.picos[m] * (BOLSO[quem?.raca ?? ''] ?? 1))
@@ -492,9 +492,26 @@ const naMao = new WeakSet<Peca>()
 const decorFama = () => s.pecas.reduce((n, p) => n + (naMao.has(p) ? 0 : famaDe(p)), 0)
 const variedade = () => new Set(vivo.map((v) => v.prato?.receita.id).filter(Boolean)).size
 const sujo = () => s.dia < SUJEIRA_DESDE ? 0 : sujeira.length + pegadas.length / 2 + vivo.filter((v) => v.resto).length / 2
-/** Fama em % (0 a 100): durante o dia só sobe (sujeira e clientes bravos só seguram a subida). Só um dia com nota baixa tira, no fechamento.
+/** Fama em % (0 a 100): a base só sobe durante o dia (sujeira e sat baixa só seguram a subida). Tiram dela os acontecimentos (perdeFama) e, no fechamento, um dia com nota baixa.
  * `famaPerdida` desconta do que a taverna vale, senão a decoração devolveria na hora o que o dia tirou. */
 const famaAgora = () => (s.fama = Math.max(FAMA_MINIMA, s.fama, Math.min(100, fama({ decor: decorFama() + PLACAS[s.placa].fama, variedade: variedade(), sat: s.sat, sujeira: sujo() })) - s.famaPerdida))
+/** Perde fama na hora e mostra o motivo onde aconteceu. */
+function perdeFama(motivo: string, x: number, y: number) {
+  const n = quedaFama(1, hoje.caiu, famaAgora())
+  if (!n) return
+  hoje.caiu += n
+  s.fama -= n
+  s.famaPerdida += n
+  flutua(`-${n}% ${motivo}`, x, y, '#ff5a4a')
+}
+/** Uma boa noite vira assunto: cada tipo dá fama uma vez por dia. */
+function ganhaFama(tipo: keyof typeof FAMA_BOA, motivo: string, x: number, y: number) {
+  if (hoje.bons.includes(tipo)) return
+  hoje.bons.push(tipo)
+  const antes = famaAgora()
+  s.fama = Math.min(100, antes + FAMA_BOA[tipo])
+  if (s.fama > antes) flutua(`+${s.fama - antes}% ${motivo}`, x, y, '#6cdc4a')
+}
 /** Dica do tutorial: só no dia 1, cada uma uma vez. */
 /** Dica do tutorial: sem `desde`, só no dia 1; com `desde`, na primeira vez que acontecer a partir daquele dia. */
 function dica(id: string, txt: string, desde?: number) {
@@ -1989,6 +2006,7 @@ const maisGorjeta = (f: Festa) => (bonusFesta(f.id) === 2 ? 'tips are doubled' :
 /** Vale até o fim do dia, mesmo que a comida acabe. */
 function comecaFesta(f: Festa) {
   hoje.festa = f.id
+  ganhaFama('festa', 'great party', cam.x + W / 2, cam.y + 56)
   feitos = feitos.filter((x) => !x.pecas.some((p) => p.tipo === 'decor')) // a decoração já serviu: não volta mais ao preço cheio
   s.festas = [...s.festas, [s.dia, f.id]]
   som.fanfarra()
@@ -2246,9 +2264,9 @@ function resumo() {
   const novas = RECEITAS.filter((r) => r.dia === diaAberto(s.dia + 1))
   const media = hoje.avaliados ? hoje.exp / hoje.avaliados : 0, acesas = luzEstrelas(Math.round(media * 10) / 10), n = acesas.filter(Boolean).length, total = hoje.vendas + hoje.gorjetas, recorde = total > s.recorde && s.dia > 1
   if (total > s.recorde) s.recorde = total
-  const perda = hoje.avaliados ? perdaFama(Math.round(media * 10) / 10, famaAgora()) : 0 // a nota arredondada, a mesma que aparece na tela
+  const perda = hoje.avaliados ? quedaFama(perdaFama(Math.round(media * 10) / 10, famaAgora()), hoje.caiu, famaAgora()) : 0 // a nota arredondada, a mesma que aparece na tela
   s.fama -= perda
-  s.famaPerdida = perda ? s.famaPerdida + perda : Math.max(0, s.famaPerdida - 3) // os outros dias devolvem aos poucos, até os sem cliente
+  s.famaPerdida = perda || hoje.caiu ? s.famaPerdida + perda : Math.max(0, s.famaPerdida - 3) // os outros dias devolvem aos poucos, até os sem cliente
   const aPagar = salarios() + acertos() + s.devido, pago = Math.max(0, Math.min(s.ouro, aPagar)) // salário do dia, dos dispensados hoje e o atrasado
   s.ouro -= pago
   s.devido = aPagar - pago // faltou ouro: fica para o próximo fechamento
@@ -2582,7 +2600,7 @@ function satisfeito(c: Cliente) {
 /** Kobold não dá gorjeta, nem quem se incomodou. */
 const gorjetaFinal = (c: Cliente, valor: number) => (c.quem.raca === 'kobold' || c.incomodo ? 0 : Math.round(valor * bonusDe(c).gorjeta))
 /** Sai com fome: cara feia, conta em "left hungry" e vai embora com nota 0 (ou sem nota, com `avalia` falso). `sat`: quanto derruba a satisfação. */
-function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo', avalia = true) {
+function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo', avalia = true, fome = true) {
   if (c.rodada) return satisfeito(c)
   c.humor = 'bravo'
   c.emote = balao
@@ -2590,6 +2608,7 @@ function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo'
   s.sat = Math.max(0, s.sat - sat)
   hoje.bravos++
   flutua(txt, c.x, c.y - 18, '#ff5a4a')
+  if (fome && ++hoje.fomeu % FOME_POR_PONTO === 0) perdeFama('hungry guests', c.x, c.y - 30)
   som.bravo()
   sair(c, false, avalia)
 }
@@ -2603,11 +2622,12 @@ function sair(c: Cliente, servido = false, avalia = true) {
     const pote = [...potes].sort((a, b) => b[1] - a[1])[0]?.[0] // o pote mais cheio tenta mais que uma gorjeta na mesa
     const ci = indices('cadeira').find((i) => i !== c.cadeira && vivo[i].resto?.gorjeta && !vivo[i].resto!.limpar)
     if ((pote || ci !== undefined) && ajudantes.some((a) => a.funcao === 'seguranca' && Math.random() < chanceFlagra(nivelDe(a)))) flutua('Caught! Tip saved', c.x, c.y - 22, '#6cdc4a')
-    else if (pote) flutua(`-${potes.get(pote)} tip jar robbed!`, pote.x, pote.y - 20, '#ff5a4a'), som.erro(), potes.delete(pote), dica('pote-roubado', 'A goblin robbed the tip jar! Empty it often, or hire security.')
+    else if (pote) flutua(`-${potes.get(pote)} tip jar robbed!`, pote.x, pote.y - 20, '#ff5a4a'), som.erro(), perdeFama('theft', pote.x, pote.y - 32), potes.delete(pote), dica('pote-roubado', 'A goblin robbed the tip jar! Empty it often, or hire security.')
     else if (ci !== undefined) {
       const r = vivo[ci].resto!, [px, py] = pratoEm(ci)
       flutua(`-${r.gorjeta} tip stolen!`, px, py - 6, '#ff5a4a')
       som.erro()
+      perdeFama('theft', px, py - 18)
       if (r.louca) r.gorjeta = 0
       else vivo[ci].resto = undefined
     }
@@ -2619,6 +2639,7 @@ function sair(c: Cliente, servido = false, avalia = true) {
     hoje.exp += nota
     hoje.avaliados++
   }
+  if (servido && c.pedido && nota >= 4) ganhaFama('vip', 'happy VIP', c.x, c.y - 32)
   if (servido) c.emote = emoteDaNota(nota), c.emoteT = 2.5 // sai mostrando o que achou: coração, joinha, mais ou menos ou não gostou
   c.vaga = c.banco = c.dardos = undefined
   if (c.cadeira >= 0) vivo[c.cadeira].cliente = undefined
@@ -2732,8 +2753,8 @@ function perdeBriga(g: Briga) {
   separa(g)
   for (const c of clientes) if (c !== g.a && c !== g.b && c.estado !== 'saindo' && c.estado !== 'quarto' && naCasa(c)) c.brigas = (c.brigas ?? 0) + 1
   g.a.rodada = g.b.rodada = undefined // expulsos: aqui não importa se já comeram
-  vaiEmboraBravo(g.a, 'Out of here!', 3)
-  vaiEmboraBravo(g.b, 'Bah!', 3)
+  vaiEmboraBravo(g.a, 'Out of here!', 3, 'bravo', true, false)
+  vaiEmboraBravo(g.b, 'Bah!', 3, 'bravo', true, false)
   avisar(quebrou ? 'The fight broke some furniture and upset everyone. Click the broken pieces to fix them.' : 'Nobody stopped the fight, and it upset everyone.')
 }
 const bebado = (c: Cliente) => c.publico === 'alcool' && !c.pedido && !c.rota.length && (c.estado === 'comendo' || c.estado === 'esperando')
@@ -2742,7 +2763,7 @@ function confusao(dt: number) {
   for (const g of [...brigas]) {
     const antes = g.t
     g.t += dt
-    if (antes < BRIGA_QUEBRA && g.t >= BRIGA_QUEBRA) quebraNaBriga(g)
+    if (antes < BRIGA_QUEBRA && g.t >= BRIGA_QUEBRA) quebraNaBriga(g), perdeFama('tavern fight', g.x, g.y - 58) // separou antes: ninguém fica sabendo
     if (g.t >= BRIGA_TEMPO) perdeBriga(g)
   }
   if (relogio >= DIA) return
@@ -2806,7 +2827,10 @@ function cliente(c: Cliente, dt: number) {
   }
   if (c.estado === 'assistindo' && !andando(c.rota)) {
     const onde = posPalco(c.palco!), graca = Math.max(0, ...emCena().filter((e) => e.l === c.palco).map((e) => gracaDe(e.a)))
-    if (onde && emCena().some((e) => e.l === c.palco && (e.l !== 'arena' || temLuta())) && (c.t += dt) < TEMPO_SHOW && relogio < DIA) return
+    if (onde && emCena().some((e) => e.l === c.palco && (e.l !== 'arena' || temLuta())) && (c.t += dt) < TEMPO_SHOW && relogio < DIA) {
+      if (clientes.filter((o) => o.estado === 'assistindo' && o.palco === c.palco && !o.rota.length).length >= PLATEIA_CHEIA) ganhaFama('plateia', 'packed show', onde[0], onde[1] - 40)
+      return
+    }
     if (onde && c.t >= TEMPO_SHOW / 2) { // viu pelo menos metade: deixa moedas
       gorjetaPalco[c.palco!] = Math.min(cabeNoPalco(c.palco!), (gorjetaPalco[c.palco!] ?? 0) + moedasDoShow(graca))
       flutua('+tip!', onde[0], onde[1] - 26, '#ffd23b')
@@ -2816,7 +2840,7 @@ function cliente(c: Cliente, dt: number) {
   }
   if (c.estado === 'fila') {
     if (c.emoteT) c.emoteT = Math.max(0, c.emoteT - dt)
-    if (relogio >= DIA) return vaiEmboraBravo(c, 'Closing time!', 0, 'bravo', false)
+    if (relogio >= DIA) return vaiEmboraBravo(c, 'Closing time!', 0, 'bravo', false, false)
     if ((c.t += dt) > PACIENCIA_FILA) return vaiEmboraBravo(c, 'Too long!', 0, 'lotado', false) // não chegou a entrar: não avalia
     const onde: Ponto = [148 - naFila().indexOf(c) * 12, 127] // beirada de baixo do calçamento, sem tampar a porta
     if (indices('balcao').some((b) => serve(c, b)) && busca(c)) return void (c.t = 0) // abriu lugar: entra já com cadeira e prato reservados
@@ -3133,7 +3157,7 @@ function forcaFechar() {
   if (fase === 2) for (const c of clientes) { // quem ainda come termina agora (conta como servido); o resto vai embora
     if (c.estado === 'comendo') c.t = Math.max(c.t, tempoMesa('kobold', COMER_JOGO))
     else if (c.palco || c.estado === 'subindo') sair(c, false, false) // veio pelo show ou já comeu e ia para o quarto: não saiu com fome
-    else if (c.estado !== 'saindo') vaiEmboraBravo(c, 'Closing time!', 0, 'bravo', false)
+    else if (c.estado !== 'saindo') vaiEmboraBravo(c, 'Closing time!', 0, 'bravo', false, false)
   }
   if (fase < 3) return
   for (const c of clientes) if (c.cadeira >= 0 && vivo[c.cadeira]?.cliente === c) vivo[c.cadeira].cliente = undefined
