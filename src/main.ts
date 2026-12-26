@@ -5006,7 +5006,8 @@ function pinta(seg: number, h: number) {
   avisosFazenda()
   for (const [p, v] of potes) texto(v >= POTE_MAX ? 'Full' : `${v}g`, p.x, p.y - 15, '#ffd23b')
 
-  if (W < ZOOMS.at(-1)![0]) selosBalcao() // no mapa inteiro os números só tapam a taverna
+  const mapaInteiro = W >= ZOOMS.at(-1)![0] // de tão longe, os números e os emotes só tapam a taverna
+  if (!mapaInteiro) selosBalcao()
   s.pecas.forEach((p, i) => {
     const v = vivo[i]
     const r = v.receita
@@ -5054,7 +5055,7 @@ function pinta(seg: number, h: number) {
     const espera = (c.estado === 'esperando' || c.estado === 'fila') && !c.rota.length
     const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera
     const alto = Math.max(0, recorte(rosto(c.quem, 'neutro')).length - 16) // troll e elfo são mais altos: tudo sobe junto com a cabeça
-    if (humor) emote(humor, c.x, c.y - (espera ? 28 : 19) - alto)
+    if (humor && !mapaInteiro) emote(humor, c.x, c.y - (espera ? 28 : 19) - alto)
     if (!espera) continue
     const resta = 1 - c.t / limite
     // de baixo para cima, sem encostar: coroa, paciência, balão do pedido
