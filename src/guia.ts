@@ -2,9 +2,9 @@
 import './style.css'
 import './guia.css'
 import { ANOES, SO_AJUDANTES, HENRIDU, CHAPEUS, comChapeu, spriteDe, type Anao } from './anoes.ts'
-import { POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G } from './arte.ts'
+import { POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, cantoG } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -215,6 +215,12 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${anao('bram')}<span>Hire a cook</span><p>The cook prepares everything at the Furnace and the Alchemy table, so Henridu stays free. Spoiled food goes out too.</p></div><i>→</i>
       <div>${ajudante('brina')}<span>A new face</span><p>Brina can't sing, but she cooks well and has a way with plants. From now on, one new person can join the staff each day until day 20.</p></div>
+    </div>
+    <h2 class="painel-titulo">The long table</h2>
+    <div class="ciclo">
+      <div>${svg(MESA_LONGA_G, 40)}<span>Room for six</span><p>New in the Shop, Furniture, for ${PRECO_LONGA}g. It takes the room of two Tables and has the same six seats.</p></div><i>→</i>
+      <div><em class="grupo">${comuns.slice(0, 3).map((a) => anao(a.id)).join('')}</em><span>Groups sit there first</span><p>A group picks a Long table with room for everyone before any other table.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Bigger tips</span><p>Everyone in a group tips 50% more there, on top of the usual group bonus. A guest alone tips as usual.</p></div>
     </div>`,
   [SONO_DESDE]: `<h2 class="painel-titulo">Sleepy drinkers</h2>
     <div class="ciclo">
@@ -270,6 +276,12 @@ const DIAS: Record<string, string> = {
       <div><em class="grupo">${anao('elena')}${anao('bram')}${anao('torvik')}</em><span>Full house</span><p>When the tavern is full, up to ${FILA_MAX} guests now line up outside instead of leaving.</p></div><i>→</i>
       <div>${svg(CADEIRA_G, 40)}<span>A seat opens</span><p>The next guest walks straight in. After ${PACIENCIA_FILA} seconds they give up, without rating you.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Time to grow</span><p>A line all day long means more tables would pay off.</p></div>
+    </div>
+    <h2 class="painel-titulo">The hammock</h2>
+    <div class="ciclo">
+      <div>${svg(REDE_G, 40)}<span>Hang one up</span><p>New in the Shop, Furniture. Each Hammock holds one sleeper.</p></div><i>→</i>
+      <div>${svg(CADEIRA_G, 40)}<span>The seat is free</span><p>A guest who drank too much walks to a free Hammock. Clear the empty cup and someone else can sit down.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Still a double tip</span><p>After the nap, the double tip goes straight to your gold, so nobody can take it. Click to wake them early, with no tip.</p></div>
     </div>`,
   [ESTILO_DESDE]: `<h2 class="painel-titulo">Make it yours</h2>
     <div class="ciclo">
@@ -284,7 +296,12 @@ const DIAS: Record<string, string> = {
       <div>${svg(BAU_G, 40)}<span>The chest</span><p>A new button at the left, below your gold. It shows all the food on your counters and what is ready to collect from your stations, your farm and the building above. Click a dish there to collect it.</p></div>
     </div>`,
   [ESTRADA_DESDE]: `<h2 class="painel-titulo">East road</h2>
-    <p class="nota">Build a road at the far right, past the farm. Guests who come for the show arrive and leave by it, through your back door. It does not bring more guests.</p>`,
+    <p class="nota">Build a road at the far right, past the farm. Guests who come for the show arrive and leave by it, through your back door. It does not bring more guests.</p>
+    <h2 class="painel-titulo">The corner bar</h2>
+    <div class="ciclo">
+      <div>${svg(cantoG(), 40)}<span>Turn the corner</span><p>New in the Shop, Furniture, for ${PRECO_CANTO}g. Put it at the end of a Bar. Flip it to turn the other way.</p></div><i>→</i>
+      <div>${svg(CADEIRA_G, 40)}<span>Three seats</span><p>One in front and two on the outer side. Guests who want to be alone like them as much as any bar seat.</p></div>
+    </div>`,
   [UNIFORME_DESDE]: `<h2 class="painel-titulo">Employees</h2>
     <div class="ciclo">
       <div>${svg(henridu, 40)}<span>Uniform</span><p>A new tab in Customize. Eight colors for the clothes of Henridu and all your staff and for the sign. Default means no uniform.</p></div>
