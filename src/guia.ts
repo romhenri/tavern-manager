@@ -266,7 +266,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(icone('c'), 40)}<span>Grow barley</span><p>While a field of barley grows on the farm, Ale and Dwarven stout cost ${DESCONTO_CEVADA * 100}% less, brewed or bought ready.</p></div><i>→</i>
       <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('S'), 32)}</em><span>Two fields, half price</span><p>Each field counts, up to ${DESCONTO_CEVADA * CEVADA_MAX * 100}% off. The discount starts when the field is watered and ends at the harvest.</p></div>
     </div>
-    <p class="nota">Henridu or the cook prepares it, like the Alchemy table. With a vat, the supplier orders ale from it instead of buying it ready.</p>`,
+    <p class="nota">Henridu or the cook prepares it, like the Alchemy table. When ale or stout runs low on a counter, the cook brews more without being asked and carries it over. If you also have a supplier, the supplier orders it from the vat and does the carrying.</p>`,
   [FUNCAO_DESDE.conserto]: `<h2 class="painel-titulo">Repairs</h2>
     <div class="ciclo">
       <div>${svg(CADEIRA_G, 40)}<span>Broken furniture</span><p>Someone on repairs fixes what fights break, at the usual price, with no clicks.</p></div><i>→</i>
