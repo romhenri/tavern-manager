@@ -13,9 +13,9 @@ function expand(rows: Layer): string[] {
   return rows.map((r) => (r.length === 8 ? r + [...r].reverse().join('') : r.padEnd(16, '.')))
 }
 
-export function compose(layers: Layer[], pal: Pal): Grid {
+export function compose(layers: Layer[], pal: Pal, altura = 16): Grid {
   const p = { ...BASE, ...pal }
-  const grid: Grid = Array.from({ length: 16 }, () => Array(16).fill(null))
+  const grid: Grid = Array.from({ length: altura }, () => Array(16).fill(null))
   for (const layer of layers) {
     expand(layer).forEach((row, y) => {
       for (let x = 0; x < 16; x++) {
@@ -150,7 +150,47 @@ const NA_CABECA: Record<'capuz' | 'gorro' | 'lenco' | 'aba', Layer> = {
   aba: top(['.....kkk', '....kccc', '....kccc', '.kkkCCCC', 'kccccccc', '.kkk....']), // chapéu de aba larga
 }
 
+// Humano: 1 tile de largura e 1,5 de altura. Rosto mais estreito, com olhos e testa nas mesmas linhas do anão, para usar os mesmos cabelos, expressões e chapéus.
+const HUMANO: Layer = [
+  '........',
+  '.....kkk',
+  '....khhh',
+  '...khhhh',
+  '...khsss',
+  '...ksess',
+  '...ksssS',
+  '....ksss',
+  '...kkkss',
+  '..kccccs',
+  '..kccccc',
+  '..kckccc',
+  '..kckccc',
+  '..kckccc',
+  '..kskccc',
+  '..kskccc',
+  '...kklll',
+  '....kccc',
+  '....kccc',
+  '....kddk',
+  '....kddk',
+  '....kddk',
+  '...kDDDk',
+  '...kkkkk',
+]
+const BARBA_HUMANO: Record<NonNullable<Visual['barba']>, Layer> = {
+  nenhuma: [],
+  bigode: top(['', '', '', '', '', '', '.....bbb', '.....b..']),
+  curta: top(['', '', '', '', '', '', '...kbbbS', '....kbbb', '.....kbb']),
+  cheia: top(['', '', '', '', '', '', '...kbbbS', '...kbbbb', '...kBbbb', '....kBbb', '.....kBb']),
+  trancas: top(['', '', '', '', '', '', '...kbbbS', '...kbbbb', '...kBbbb', '....kbbk', '....kbk.', '....kok.']),
+  longa: top(['', '', '', '', '', '', '...kbbbS', '...kbbbb', '...kBbbb', '...kBbbb', '....kBbb', '....kBbb', '.....kBb', '......kB']),
+}
+/** Peça da cabeça do anão no rosto do humano, 1 px mais estreito de cada lado. */
+const estreita = (l: Layer): Layer => expand(l).map((r) => `.${r.slice(0, 3)}${r.slice(4, 12)}${r.slice(13)}.`)
+
 export type Visual = {
+  /** Humano: mais alto (1,5 tile) e mais esguio que o anão. */
+  humano?: boolean
   cabelo?: string
   pele?: string
   roupa?: string
@@ -170,7 +210,7 @@ export type Visual = {
   listras?: boolean
 }
 
-/** Retrato de anão, sempre igual para o mesmo nome e ofício. `v` fixa partes da aparência. */
+/** Retrato de anão (ou de humano, com `v.humano`), sempre igual para o mesmo nome e ofício. `v` fixa partes da aparência. */
 export function dwarfSprite(name: string, profession: string, expr: Expressao = 'neutro', v: Visual = {}): Grid {
   const r = rng(hash(name))
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)]
@@ -178,30 +218,34 @@ export function dwarfSprite(name: string, profession: string, expr: Expressao = 
   const skin = v.pele ?? pick(SKIN)
   const pal: Pal = {
     h: shade(beard, 0.85), b: beard, B: shade(beard, 0.7), s: expr === 'bravo' ? '#d8604a' : skin, S: v.pele ? shade(v.pele, 0.8) : '#c08a6a',
-    e: expr === 'bravo' ? '#ff3b2f' : '#1b1410', c: v.roupa ?? CLOTH[profession] ?? '#7a6a5a', l: '#3a2a18', d: '#3a2a18',
+    e: expr === 'bravo' ? '#ff3b2f' : '#1b1410', c: v.roupa ?? CLOTH[profession] ?? '#7a6a5a', l: '#3a2a18', d: v.humano ? '#5a4a34' : '#3a2a18', D: '#3a2a18',
     m: '#9aa0aa', M: '#d8dce4', C: v.detalhe ?? '#d8dce4',
   }
   const pano = (l: Layer): Layer => (v.listras ? l.map((linha, y) => (y % 2 ? linha.replaceAll('c', 'C') : linha)) : l) // listras só no pano, nunca na barba
-  const layers = [pano(DWARF)]
-  if (v.barba && v.barba !== 'cheia' && v.barba !== 'longa') layers.push(pano(SEM_BARBA))
-  if (v.barba === 'curta') layers.push(pano(BARBA_CURTA))
-  if (v.barba === 'trancas') layers.push(pano(TRANCAS))
-  if (v.barba === 'longa') layers.push(LONGA)
-  if (v.careca) layers.push(CARECA)
-  if (v.barba === 'bigode') layers.push(BIGODE)
-  if (v.longo) layers.push(CABELO_LONGO)
-  if (v.cachos) layers.push(CACHOS)
-  if (v.franja) layers.push(FRANJA)
-  if (v.trancas) layers.push(TRANCAS_CABELO)
-  if (v.cabeca) layers.push(NA_CABECA[v.cabeca])
-  else if (MILITARY.has(profession)) layers.push(HELMET)
-  else if (v.coque) layers.push(COQUE)
+  const cabeca = v.humano ? estreita : (l: Layer) => l
+  const layers = [pano(v.humano ? HUMANO : DWARF)]
+  if (v.humano) layers.push(BARBA_HUMANO[v.barba ?? 'cheia'])
+  else {
+    if (v.barba && v.barba !== 'cheia' && v.barba !== 'longa') layers.push(pano(SEM_BARBA))
+    if (v.barba === 'curta') layers.push(pano(BARBA_CURTA))
+    if (v.barba === 'trancas') layers.push(pano(TRANCAS))
+    if (v.barba === 'longa') layers.push(LONGA)
+    if (v.barba === 'bigode') layers.push(BIGODE)
+  }
+  if (v.careca) layers.push(cabeca(CARECA))
+  if (v.longo) layers.push(cabeca(CABELO_LONGO))
+  if (v.cachos) layers.push(cabeca(CACHOS))
+  if (v.franja) layers.push(cabeca(FRANJA))
+  if (v.trancas) layers.push(cabeca(TRANCAS_CABELO))
+  if (v.cabeca) layers.push(cabeca(NA_CABECA[v.cabeca]))
+  else if (MILITARY.has(profession)) layers.push(cabeca(HELMET))
+  else if (v.coque) layers.push(cabeca(COQUE))
   const tool = TOOL_OF[profession]
-  if (tool) layers.push(TOOL[tool])
+  if (tool) layers.push(v.humano ? [...Array(4).fill(''), ...TOOL[tool].slice(0, 12)] : TOOL[tool]) // a mão do humano fica mais embaixo
   layers.push(EXPRESSAO[expr])
   if (v.oculos) layers.push(OCULOS)
   if (v.tapaOlho) layers.push(TAPA_OLHO)
-  return compose(layers, { ...pal, w: '#c8ccd4', y: '#f0d070', n: '#9c6a2f', o: '#d8dce4' })
+  return compose(layers, { ...pal, w: '#c8ccd4', y: '#f0d070', n: '#9c6a2f', o: '#d8dce4' }, v.humano ? 24 : 16)
 }
 
 // ---------------------------------------------------------------- balcão: ingredientes e ações
