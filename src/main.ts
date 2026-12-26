@@ -863,8 +863,9 @@ function cardapio(i: number) {
 }
 
 
-type Aba = 'moveis' | 'oficina' | 'decor' | 'comida' | 'show'
-/** Móveis de cada aba: Furniture é onde o freguês fica; Workshop é onde a comida sai. */
+type AbaMovel = 'moveis' | 'oficina' | 'utilidades'
+type Aba = AbaMovel | 'decor' | 'comida' | 'show'
+/** Móveis de cada aba: Furniture é onde o freguês fica; Workshop é onde a comida sai; Utility são as peças que ajudam o salão sozinhas. */
 type ItemMovel = { id: string; nome: string; peca: Peca }
 /** Selo de cada novidade no "Unlocks tomorrow": nome curto e o desenho da peça (a estrela quando é regra nova, não peça). */
 const NOVIDADE: Record<Novidade, [string, Grid]> = {
@@ -872,19 +873,27 @@ const NOVIDADE: Record<Novidade, [string, Grid]> = {
   neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Staff: Cook', ESTRELA], coleta: ['Staff: Collector', ESTRELA], fazendeiro: ['Staff: Farmer', ESTRELA], seguranca: ['Staff: Security', ESTRELA], conserto: ['Staff: Repairs', ESTRELA], financas: ['Finances', ESTRELA], politicas: ['Policies', ESTRELA], fila: ['A line at the door', ESTRELA], estilo: ['Name and subtitle', ESTRELA], uniforme: ['Staff uniform', ESTRELA], chapeus: ['Staff hats', CHAPEUS[0].g], cor: ['Tavern colors', ESTRELA], materiais: ['Floor, walls and furniture', ESTRELA], anexos: ['Tavern expansions', ESTRELA], predio: ['Houses for sale', ESTRELA], entrada: ['Bigger main entry', ESTRELA], fileira: ['A second row of rooms', ESTRELA], linhas: ['Even more farm plots', ESTRELA], taxas: ['Taxes: set your prices', PEPITA], varios: ['Several helpers per job', ESTRELA], regras: ['House rules: tips', ESTRELA], doisEstilos: ['A second subtitle', ESTRELA],
   palcos: ['Stages', PALCO_G.musica], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], maisPlots: ['More farm plots', ESTRELA], estrada: ['East road', ESTRELA], festas: ['Parties', FESTA_G.baloes], inventario: ['Inventory', BAU_G], encomendas: ['Food orders', BAU_G], tapete: ['Rug', tapeteG()], pote: ['Tip jar', POTES_G[3]], triplo: ['Triple counter', BALCAO_TRIPLO_G], longa: ['Long table', MESA_LONGA_G], rede: ['Hammock', REDE_G], canto: ['Corner bar', cantoG()], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA],
 }
-const ITENS_ABA: Record<'moveis' | 'oficina', ItemMovel[]> = {
-  moveis: [{ id: 'mesa', nome: 'Table', peca: { tipo: 'mesa', x: 0, y: 0 } }, { id: 'bar', nome: 'Bar', peca: { tipo: 'mesa', k: 'bar', x: 0, y: 0 } }, { id: 'cadeira', nome: 'Chair', peca: { tipo: 'cadeira', x: 0, y: 0 } }, { id: 'banco', nome: 'Drinking bench', peca: { tipo: 'cadeira', k: 'banco', x: 0, y: 0 } }, { id: 'tapete', nome: 'Rug', peca: { tipo: 'tapete', x: 0, y: 0 } }, { id: 'lareira', nome: 'Fireplace', peca: { tipo: 'lareira', x: 0, y: 0 } }, { id: 'apostas', nome: 'Gambling table', peca: { tipo: 'mesa', k: 'apostas', x: 0, y: 0 } }, { id: 'longa', nome: 'Long table', peca: { tipo: 'mesa', k: 'longa', x: 0, y: 0 } }, { id: 'canto', nome: 'Corner bar', peca: { tipo: 'mesa', k: 'canto', x: 0, y: 0 } }, { id: 'rede', nome: 'Hammock', peca: { tipo: 'rede', x: 0, y: 0 } }],
-  oficina: [{ id: 'balcao', nome: 'Counter', peca: { tipo: 'balcao', x: 0, y: 0 } }, { id: 'triplo', nome: 'Triple counter', peca: { tipo: 'balcao', k: 'triplo', x: 0, y: 0 } }, { id: 'alquimia', nome: 'Alchemy table', peca: { tipo: 'alquimia', x: 0, y: 0 } }, { id: 'fornalha', nome: 'Furnace', peca: { tipo: 'fornalha', x: 0, y: 0 } }, { id: 'pote', nome: 'Tip jar', peca: { tipo: 'pote', x: 0, y: 0 } }],
+const ITENS_ABA: Record<AbaMovel, ItemMovel[]> = {
+  moveis: [{ id: 'mesa', nome: 'Table', peca: { tipo: 'mesa', x: 0, y: 0 } }, { id: 'bar', nome: 'Bar', peca: { tipo: 'mesa', k: 'bar', x: 0, y: 0 } }, { id: 'cadeira', nome: 'Chair', peca: { tipo: 'cadeira', x: 0, y: 0 } }, { id: 'banco', nome: 'Drinking bench', peca: { tipo: 'cadeira', k: 'banco', x: 0, y: 0 } }, { id: 'apostas', nome: 'Gambling table', peca: { tipo: 'mesa', k: 'apostas', x: 0, y: 0 } }, { id: 'longa', nome: 'Long table', peca: { tipo: 'mesa', k: 'longa', x: 0, y: 0 } }, { id: 'canto', nome: 'Corner bar', peca: { tipo: 'mesa', k: 'canto', x: 0, y: 0 } }, { id: 'rede', nome: 'Hammock', peca: { tipo: 'rede', x: 0, y: 0 } }],
+  oficina: [{ id: 'balcao', nome: 'Counter', peca: { tipo: 'balcao', x: 0, y: 0 } }, { id: 'triplo', nome: 'Triple counter', peca: { tipo: 'balcao', k: 'triplo', x: 0, y: 0 } }, { id: 'alquimia', nome: 'Alchemy table', peca: { tipo: 'alquimia', x: 0, y: 0 } }, { id: 'fornalha', nome: 'Furnace', peca: { tipo: 'fornalha', x: 0, y: 0 } }],
+  utilidades: [{ id: 'pote', nome: 'Tip jar', peca: { tipo: 'pote', x: 0, y: 0 } }, { id: 'tapete', nome: 'Rug', peca: { tipo: 'tapete', x: 0, y: 0 } }, { id: 'lareira', nome: 'Fireplace', peca: { tipo: 'lareira', x: 0, y: 0 } }],
 }
 /** Dia em que cada item abre; quem não está aqui vende desde o começo. */
 const ABRE: Record<string, number | undefined> = { alquimia: ALQUIMIA_DESDE, fornalha: FORNALHA_DESDE, lareira: NEVE_DESDE, banco: BANCO_DESDE, apostas: APOSTAS_DESDE, tapete: TAPETE_DESDE, triplo: TRIPLO_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE }
+const ehAbaMovel = (aba: Aba): aba is AbaMovel => aba in ITENS_ABA
 /** Itens da aba com preço de agora (o bar tem preço fixo, mais barato que a mesa). */
-const itensDa = (aba: 'moveis' | 'oficina') => ITENS_ABA[aba].map((it) => {
+const itensDa = (aba: AbaMovel) => ITENS_ABA[aba].map((it) => {
   const abre = ABRE[it.id], trava = abre && diaAberto() < abre ? travaDia(abre) : undefined // trancado aparece, mas não compra
   return { ...it, g: gradeDe(it.peca), preco: precoDe(it.peca), trava }
 })
-const ABAS: [Aba, string][] = [['comida', 'Food'], ['moveis', 'Furniture'], ['oficina', 'Workshop'], ['decor', 'Decor'], ['show', 'Entertainment']]
+const ABAS: [Aba, string][] = [['comida', 'Food'], ['moveis', 'Furniture'], ['oficina', 'Workshop'], ['utilidades', 'Utility'], ['decor', 'Decor'], ['show', 'Entertainment']]
 let abaLoja: Aba = 'comida'
+/** A dica embaixo dos itens; o que ainda não abriu não é citado. */
+const DICA_ABA: Record<AbaMovel, () => string> = {
+  moveis: () => `Chairs go beside a table or in front of a Bar. A lone chair is for waiting.${diaAberto() >= LONGA_DESDE ? ' Groups tip more at a Long table.' : ''}${diaAberto() >= REDE_DESDE ? ' Sleepy guests move to a Hammock.' : ''}${diaAberto() >= CANTO_DESDE ? ' Flip a Corner bar to turn the other way.' : ''}`,
+  oficina: () => `Each counter holds one dish${diaAberto() >= TRIPLO_DESDE ? ', a Triple counter holds three' : ''}.${diaAberto() >= ALQUIMIA_DESDE ? ' The Alchemy table brews drinks.' : ''}${diaAberto() >= FORNALHA_DESDE ? ' The Furnace cooks fancy dishes.' : ''}`,
+  utilidades: () => `Pieces that help the tavern run.${diaAberto() >= POTE_DESDE ? ' A Tip jar gathers the tips of nearby seats.' : ''}${diaAberto() >= TAPETE_DESDE ? ' A Rug at the door stops mud.' : ''}${diaAberto() >= NEVE_DESDE ? ' A Fireplace keeps guests coming on snow days.' : ''}`,
+}
 function loja() {
   const f = famaAgora()
   const botao = (id: string, nome: string, g: Grid, preco: number, trava?: string, quantidade?: number) =>
@@ -894,10 +903,10 @@ function loja() {
   const acoes: Record<string, () => void> = {}
   for (const [id] of ABAS) acoes[`aba-${id}`] = () => ((abaLoja = id), loja())
   let corpo = ''
-  if (abaLoja === 'moveis' || abaLoja === 'oficina') corpo = `<div class="lista">${itensDa(abaLoja).map((it) => {
+  if (ehAbaMovel(abaLoja)) corpo = `<div class="lista">${itensDa(abaLoja).map((it) => {
     acoes[it.id] = () => segura({ ...it.peca }, it.preco)
     return botao(it.id, it.nome, it.g, it.preco, it.trava)
-  }).join('')}</div><p class="muted small">${abaLoja === 'moveis' ? 'Chairs go beside a table or in front of a Bar. A lone chair is for waiting. A Rug at the door stops mud.' + (diaAberto() >= LONGA_DESDE ? ' Groups tip more at a Long table.' : '') + (diaAberto() >= REDE_DESDE ? ' Sleepy guests move to a Hammock.' : '') + (diaAberto() >= CANTO_DESDE ? ' Flip a Corner bar to turn the other way.' : '') : `Each counter holds one dish${diaAberto() >= TRIPLO_DESDE ? ', a Triple counter holds three' : ''}.${diaAberto() >= ALQUIMIA_DESDE ? ' The Alchemy table brews drinks.' : ''}${diaAberto() >= FORNALHA_DESDE ? ' The Furnace cooks fancy dishes.' : ''}${diaAberto() >= POTE_DESDE ? ' A Tip jar gathers the tips of nearby seats.' : ''}`}</p>`
+  }).join('')}</div><p class="muted small">${DICA_ABA[abaLoja]()}</p>`
   if (abaLoja === 'show') corpo = `<div class="lista">${PALCOS.map((pl) => {
     const feito = s.pecas.some((p) => p.tipo === 'palco' && p.k === pl.k) // um palco de cada
     const trava = diaAberto() < ENTRETENIMENTO_DESDE ? travaDia(ENTRETENIMENTO_DESDE) : feito ? 'Already built' : undefined
@@ -915,7 +924,7 @@ function loja() {
     return botao(`comida-${r.id}`, r.nome, icone(r.icone), r.dia <= diaAberto() && (r.fornalha || soAlquimia(r)) ? r.custo : precoPronto(r), trava, r.porcoes) // feito em casa: mostra o custo dos ingredientes, não um preço de compra
   }).join('')}</div><p class="muted small">Pick a dish, then click an empty counter to place it. ${diaAberto() >= ALQUIMIA_DESDE ? 'Other drinks are brewed at an Alchemy table (Workshop).' : ''}</p>`
   abrir(`<h2 class="painel-titulo">Shop · ${s.ouro}g</h2>
-    <div class="abas" role="tablist">${ABAS.map(([id, nome]) => `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaLoja}">${nome}</button>`).join('')}</div>
+    <div class="abas abas-loja" role="tablist">${ABAS.map(([id, nome]) => `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaLoja}">${nome}</button>`).join('')}</div>
     ${corpo}`, acoes)
   caixa.classList.add('loja-painel') // mesmo tamanho e lugar em todas as abas
 }
@@ -924,12 +933,12 @@ $('loja').addEventListener('click', () => ((balcaoAlvo = undefined), loja()))
 let balcaoAlvo: number | undefined
 
 // ---------------------------------------------------------------- loja rápida: coluna à esquerda com 4 itens da categoria; Q troca a categoria
-const ABAS_RAPIDA: [Aba, string][] = [['moveis', 'Furniture'], ['oficina', 'Workshop'], ['comida', 'Food']] // decoração só na loja grande
+const ABAS_RAPIDA: [Aba, string][] = [['moveis', 'Furniture'], ['oficina', 'Workshop'], ['utilidades', 'Utility'], ['comida', 'Food']] // decoração só na loja grande
 let abaRapida = 0, rapidaVista = ''
 type ItemRapido = { nome: string; g: Grid; preco: number; trava?: string; faz: () => void }
 function itensRapidos(): ItemRapido[] {
   const aba = ABAS_RAPIDA[abaRapida][0]
-  if (aba === 'moveis' || aba === 'oficina') return itensDa(aba).slice(0, 5).map((it) => ({ nome: it.nome, g: it.g, preco: it.preco, trava: it.trava, faz: () => segura({ ...it.peca }, it.preco) })) // trancado aparece apagado, com o dia em que abre
+  if (ehAbaMovel(aba)) return itensDa(aba).slice(0, 5).map((it) => ({ nome: it.nome, g: it.g, preco: it.preco, trava: it.trava, faz: () => segura({ ...it.peca }, it.preco) })) // trancado aparece apagado, com o dia em que abre
   return RECEITAS.filter((r) => !soAlquimia(r) && !r.fornalha).sort((a, b) => Number(a.dia > diaAberto()) - Number(b.dia > diaAberto())).slice(0, 5) // liberados primeiro, os trancados completam os 5
     .map((r) => ({ nome: `${r.nome} ×${r.porcoes}`, g: icone(r.icone), preco: precoPronto(r), trava: r.dia > diaAberto() ? travaDia(r.dia) : undefined, faz: () => ((balcaoAlvo = undefined), colocar(r)) }))
 }
@@ -2059,13 +2068,13 @@ const ESTRELA_APAGADA: Grid = ESTRELA.map((l) => l.map((c) => c && CINZA[c])) //
 const estrelaAte = (parte: number): Grid => ESTRELA.map((l, y) => l.map((c, x) => (x < l.length * parte ? c : ESTRELA_APAGADA[y][x]))) // acesa da esquerda até `parte`
 /** O que há de novo no dia que começa: clima, barraca, feriado e as dicas do que abriu. Vale ao abrir o dia e ao voltar para um save. */
 function anunciaDia() {
-  if (s.neve) avisar(temLareira() ? 'Snowy day! Your fireplace keeps the tavern warm and guests keep coming.' : 'Snowy day! Few guests brave the cold. A fireplace (Furniture) warms the whole tavern, a brazier (Decor) only the seats near it.')
-  if (s.dia === NEVE_DESDE) dica('neve', 'From now on some days bring snow, and few guests come out in the cold. Build a Fireplace (Furniture) to keep them coming!', NEVE_DESDE)
+  if (s.neve) avisar(temLareira() ? 'Snowy day! Your fireplace keeps the tavern warm and guests keep coming.' : 'Snowy day! Few guests brave the cold. A fireplace (Utility) warms the whole tavern, a brazier (Decor) only the seats near it.')
+  if (s.dia === NEVE_DESDE) dica('neve', 'From now on some days bring snow, and few guests come out in the cold. Build a Fireplace (Shop, Utility) to keep them coming!', NEVE_DESDE)
   if (s.chuva) avisar('Rainy day! Fewer passers-by on the street, but guests hurry in out of the rain more often.')
   if (!s.avancado && s.dia === SUJEIRA_DESDE && sujeira.length) dica('mancha', 'You can now clean spills! Click them: dirt that stays on the floor spoils the guests\' visit and holds your popularity back.', SUJEIRA_DESDE)
   if (diaAberto() === EXPANSAO_DESDE) dica('expansao', 'You can now expand the tavern! Click a dark locked area to unlock it. Each new area costs more than the last.', EXPANSAO_DESDE), dica('camera-y', DICA_CAMERA_Y, EXPANSAO_DESDE)
   if (diaAberto() === BANCO_DESDE) dica('banco-bebida', 'New: the Drinking bench (Furniture). Guests who order a drink can sit there without a table!', BANCO_DESDE)
-  if (diaAberto() === POTE_DESDE) dica('pote', 'New: the Tip jar (Shop, Workshop). Put it near your tables and guests drop their tips in it. Click it to collect them all at once.', POTE_DESDE)
+  if (diaAberto() === POTE_DESDE) dica('pote', 'New: the Tip jar (Shop, Utility). Put it near your tables and guests drop their tips in it. Click it to collect them all at once.', POTE_DESDE)
   if (diaAberto() === FORNALHA_DESDE) dica('fornalha', 'New: the Furnace (Workshop) cooks fancy dishes!', FORNALHA_DESDE)
   if (diaAberto() === DECOR_DESDE) dica('decor', 'Decor now does more than raise popularity: a pretty tavern makes visits nicer and guests order one more round!', DECOR_DESDE)
   if (diaAberto() === ENTRETENIMENTO_DESDE) dica('show', 'You can now build stages! Find them in the Shop, Entertainment tab.', ENTRETENIMENTO_DESDE)
@@ -2100,7 +2109,7 @@ function anunciaDia() {
   if (diaAberto() === ESTRADA_DESDE) dica('estrada', 'New: build a road at the far right, past the farm. The show crowd will come and go by it.', ESTRADA_DESDE)
   if (diaAberto() === APOSTAS_DESDE) dica('apostas', 'New: the Gambling table (Shop, Furniture)! Drinkers play while they drink and the house takes a cut. Watch out for fights.', APOSTAS_DESDE)
   if (s.dia === CHUVA_DESDE) dica('chuva', 'Rain can bring muddy footprints. Click each one and Henridu will clean it.', CHUVA_DESDE)
-  if (diaAberto() === TAPETE_DESDE) dica('tapete', 'New: the Rug (Shop, Furniture). Put it at the door to keep the mud out on rainy days.', TAPETE_DESDE)
+  if (diaAberto() === TAPETE_DESDE) dica('tapete', 'New: the Rug (Shop, Utility). Put it at the door to keep the mud out on rainy days.', TAPETE_DESDE)
   if (especialHoje()) avisar(`A stall is on the street selling ${especialHoje()!.nome}, a special famous guests love!`)
   if (diaAberto() === FESTAS_DESDE) dica('festas', 'New: the Parties button at the right. Christmas is tomorrow! Save gold and have the food ready: its decor is sold on the day and lasts only that day.', FESTAS_DESDE)
   const hojeE = feriado(s.dia)

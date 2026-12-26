@@ -84,7 +84,7 @@ const DIAS: Record<string, string> = {
     <p class="nota">A varied menu pleases everyone: ratings go up with <b>5</b>, <b>9</b> and <b>12</b> different foods and drinks on the counters at once.</p>
     <h2 class="painel-titulo">The tip jar</h2>
     <div class="ciclo">
-      <div>${svg(POTES_G[0], 40)}<span>Put it near tables</span><p>Buy it in the Shop, Workshop. The yellow square shows which seats it reaches.</p></div><i>→</i>
+      <div>${svg(POTES_G[0], 40)}<span>Put it near tables</span><p>Buy it in the Shop, Utility. The yellow square shows which seats it reaches.</p></div><i>→</i>
       <div>${svg(POTES_G[3], 40)}<span>Tips go in</span><p>Guests seated nearby drop their tips in the jar, so nobody else can pocket them. VIPs still leave theirs on the table.</p></div><i>→</i>
       <div>${svg(CURSOR_G, 40)}<span>Click to empty it</span><p>Henridu collects everything at once. A jar with ${POTE_MAX}g is full. What is left goes to you when the day ends.</p></div>
     </div>
@@ -110,7 +110,7 @@ const DIAS: Record<string, string> = {
     </div>
     <p class="nota">Keep dishes on the counters and seats free so the line stays short.</p>
     <h2 class="painel-titulo">The rug</h2>
-    <p class="nota">${svg(TAPETE_G, 28)} A <b>Rug</b> (Shop, Furniture) cleans the feet of everyone who steps on it. Put it right at the door and no mud gets in on rainy days.</p>
+    <p class="nota">${svg(TAPETE_G, 28)} A <b>Rug</b> (Shop, Utility) cleans the feet of everyone who steps on it. Put it right at the door and no mud gets in on rainy days.</p>
     <h2 class="painel-titulo">Tip thieves</h2>
     <div class="ciclo">
       <div>${svg(PEPITA, 40)}<span>A tip left on the table</span><p>Waiting for Henridu to collect it.</p></div><i>→</i>
@@ -159,7 +159,7 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">Snow days</h2>
     <div class="ciclo">
       <div>${svg(PEGADAS_G, 40)}<span>It snows</span><p>Some days now bring snow, and few guests leave home in the cold.</p></div><i>→</i>
-      <div>${svg(LAREIRA_G, 40)}<span>Build a Fireplace</span><p>Find it in the Shop's Furniture tab. One is enough to keep the tavern warm. A Brazier (Decor tab) is a small one: it warms only the seats near it.</p></div><i>→</i>
+      <div>${svg(LAREIRA_G, 40)}<span>Build a Fireplace</span><p>Find it in the Shop's Utility tab. One is enough to keep the tavern warm. A Brazier (Decor tab) is a small one: it warms only the seats near it.</p></div><i>→</i>
       <div>${feliz('hidromel')}<span>Warm and full</span><p>With a fireplace, guests keep coming on snowy days as usual.</p></div>
     </div>
     <h2 class="painel-titulo">Groups of up to 3</h2>
