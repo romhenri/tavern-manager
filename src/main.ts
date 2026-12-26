@@ -4073,7 +4073,7 @@ function texto(txt: string, x: number, y: number, cor: string) {
 /** Selo com as porções de cada prato, nos balcões e nos estoques, no tamanho da letra. No balcão triplo fica em cima do seu prato; com o zoom afastado a letra cresce, e o selo que cobriria outro sobe. */
 function selosBalcao(fundo: Fila) {
   const e = letra(), postos: Caixa[] = []
-  const selo = (base: number, n: string, x: number, y: number, w: number) => fundo.aviso(base, () => (rect('#927a62', x, y, w, 8 * e), rect('#2e201d', x + e, y + e, w - 2 * e, 6 * e), texto(n, x + w / 2, y + 6.5 * e, '#fbf2da')))
+  const selo = (base: number, n: string, x: number, y: number, w: number) => fundo.aviso(base, () => (rect('#927a62', x, y, w, 8 * e), (ctx.fillStyle = '#2e201d', ctx.fillRect(Math.round(x) + e / 2, Math.round(y) + e / 2, Math.round(w) - e, 7 * e)), texto(n, x + w / 2, y + 6.5 * e, '#fbf2da')))
   const comPrato = indices('balcao').filter((b) => vivo[b].prato).sort((a, b) => Number(!!s.pecas[a].k) - Number(!!s.pecas[b].k) || s.pecas[a].x - s.pecas[b].x) // os balcões simples primeiro: o selo deles não sai do lugar
   for (const b of comPrato) {
     const p = s.pecas[b], n = String(vivo[b].prato!.porcoes), w = (n.length * 4 + 3) * e, x = p.k ? p.x - w / 2 : p.x + 3
