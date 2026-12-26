@@ -5,7 +5,7 @@ import { PARADO, posar, quadroDe, riNaHora, type Acao, type Raca } from './anima
 import './style.css'
 import './cena.css'
 import './jogo.css'
-import { HALFLING_G, TABAXI_G, CHANGELING_G, DRACONATO_G, MINOTAURO_G } from './lutadores.ts'
+import { HALFLING_G, TABAXI_G, CHANGELING_G, DRACONATO_G, MINOTAURO_G, OLHO_MINOTAURO } from './lutadores.ts'
 import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deUniforme, CHAPEUS, comChapeu, ehGoblin, spriteDe, trajeLivre, vestido, type Anao } from './anoes.ts'
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
@@ -5155,21 +5155,37 @@ function baseDoCliente(c: Cliente): number {
   return Math.max(baseDe(c.cadeira), mi >= 0 && Math.abs(s.pecas[mi].y - s.pecas[c.cadeira].y) < 8 ? baseDe(mi) : -Infinity)
 }
 const RACA_DO_LUTADOR: Record<string, Raca> = { pip: 'halfling', vex: 'changeling', sable: 'tabaxi', rhazek: 'draconato', morgath: 'minotauro' } // os outros são anões
+/** Os olhos acesos do minotauro e o clarão em volta. Vai na camada dos avisos: a noite não apaga e quem está à frente cobre. */
+function olhosEmBrasa(g: Grid, x: number, y: number, espelho: boolean) {
+  const w = g[0].length, l = Math.round(x - w / 2), t = Math.round(y - g.length) // o mesmo canto de `desenha`
+  const olhos = g.flatMap((linha, j) => linha.flatMap((c, i): Ponto[] => c === OLHO_MINOTAURO ? [[l + (espelho ? w - 1 - i : i), t + j]] : []))
+  const pulso = 1 + Math.sin(tempo / 220) * 0.12
+  for (const [px, py] of olhos) {
+    const r = 5 * pulso, luz = ctx.createRadialGradient(px + 0.5, py + 0.5, 0, px + 0.5, py + 0.5, r)
+    luz.addColorStop(0, `${OLHO_MINOTAURO}60`)
+    luz.addColorStop(1, `${OLHO_MINOTAURO}00`)
+    ctx.fillStyle = luz
+    ctx.fillRect(px + 0.5 - r, py + 0.5 - r, r * 2, r * 2)
+  }
+  for (const [px, py] of olhos) rect(OLHO_MINOTAURO, px, py, 1, 1) // depois dos clarões, para o miolo ficar vivo
+}
 /** Os lutadores entre as cordas de trás (na peça) e as da frente (aqui). */
 function pintaArena(objs: Fila) {
   const onde = posPalco('arena')
   if (!onde) return
   const [x, y] = onde, dupla = naArena(), brigam = temLuta() && relogio < DIA, chao = y - 13, base = baseDe(palcoDe('arena'))
-  dupla.forEach((a, n) => objs.objeto(base, CAMADA.emCima, () => {
+  dupla.forEach((a, n) => {
     const lado = n ? 1 : -1, copia = a.graca === 'copia' && brigam && luta.t > 2.5, g = copia ? disfarce(rivalDe(a)!.g()) : a.g()
     const caiu = brigam && luta.ganhou !== undefined && luta.ganhou !== n, venceu = brigam && luta.ganhou === n
-    if (caiu) return desenha(tombado(a.g()), x + lado * 12, chao + 4) // no chão, o changeling volta a ser ele mesmo
+    if (caiu) return objs.objeto(base, CAMADA.emCima, () => desenha(tombado(a.g()), x + lado * 12, chao + 4)) // no chão, o changeling volta a ser ele mesmo
     const bate = brigam && !venceu && luta.golpe < 0.3 && luta.t > 1, investida = bate ? Math.sin((luta.golpe / 0.3) * Math.PI) : 0
     const dx = luta.vez === n ? -lado * 7 * investida : lado * 3 * investida // um avança, o outro recua
     // cada raça espera o golpe e comemora do seu jeito; o changeling disfarçado se mexe como quem copia
     const raca = RACA_DO_LUTADOR[(copia ? rivalDe(a)! : a).id] ?? 'anao', p = !brigam || bate ? PARADO : quadroDe(raca, venceu ? 'rir' : 'guarda', tempo + n * 700)
-    desenha(posar(g, raca, p), Math.round(x + lado * 15 + dx), chao - p.sobe, n > 0)
-  }))
+    const quadro = posar(g, raca, p), px = Math.round(x + lado * 15 + dx), py = chao - p.sobe
+    objs.objeto(base, CAMADA.emCima, () => desenha(quadro, px, py, n > 0))
+    if (a.id === 'morgath') objs.aviso(base, () => olhosEmBrasa(quadro, px, py, n > 0)) // o disfarce do changeling tem outra cor: não acende
+  })
   objs.objeto(base, CAMADA.louca, () => desenha(cordasPintadas(), x, y))
   if (gorjetaPalco.arena) objs.objeto(base, CAMADA.gorjeta, () => desenha(recorte(MOEDAS), x, y - 2))
 }
