@@ -142,50 +142,50 @@ export const andavel = (x: number, y: number) => !SOLIDO.includes(MAPA[y]?.[x] ?
 // ---------------------------------------------------------------- desenho
 
 const PISO: Record<string, [string, string]> = {
-  '#': ['#2a221d', '#3d322a'], '.': ['#4a3c30', '#3d322a'], p: ['#2a221d', '#5a4e44'], x: ['#5e5652', '#3e3834'],
-  s: ['#3e3834', '#5e5652'], v: ['#8a6438', '#6a4420'], ',': ['#2c5620', '#376428'], w: ['#6a4018', '#543214'],
-  r: ['#8a1424', '#b0302a'], '~': ['#1a3a6a', '#5ce6e6'], '=': ['#9c6a2f', '#5a3a18'], '-': ['#6a5e52', '#3d322a'], a: ['#5a3a1a', '#3a2410'],
+  '#': ['#4c3933', '#70594c'], '.': ['#715a4c', '#70594c'], p: ['#4c3933', '#765e51'], x: ['#755d50', '#503c37'],
+  s: ['#503c37', '#755d50'], v: ['#8f6b21', '#765f51'], ',': ['#344a2d', '#556c3e'], w: ['#8a5b2c', '#734c27'],
+  r: ['#8c2430', '#ba3e3d'], '~': ['#2f4564', '#8aaeba'], '=': ['#91691e', '#513d38'], '-': ['#765f52', '#70594c'], a: ['#4a3732', '#352724'],
 }
-const MADEIRA = { n: '#9c6a2f', N: '#c88a4a' }
+const MADEIRA = { n: '#91691e', N: '#c67e4d' }
 const VEIO = [
   '................', '..o.........O...', '.oOo.......oo...', '..oo..........o.', '.......o.....oOo', '......oOo.....o.',
   '.......oo.......', '..o.............', '.oOo........o...', '..o........oOo..', '............oo..', '....o...........',
   '...oOo.....o....', '....oo....oOo...', '...........o....', '................',
 ]
 const MINERIO: Record<string, Grid> = {
-  o: compose([VEIO], { o: '#f0c040', O: '#fff0a0' }), // ouro
-  1: compose([VEIO], { o: '#a8705a', O: '#d8a890' }), // ferro
-  2: compose([VEIO], { o: '#d87830', O: '#ffb070' }), // cobre
-  3: compose([VEIO], { o: '#111111', O: '#4a4a4a' }), // carvão
-  4: compose([VEIO], { o: '#2fc870', O: '#aaffcc' }), // esmeralda
+  o: compose([VEIO], { o: '#e4b64b', O: '#f6da89' }), // ouro
+  1: compose([VEIO], { o: '#a76b51', O: '#b39f82' }), // ferro
+  2: compose([VEIO], { o: '#c4804f', O: '#e9bf9c' }), // cobre
+  3: compose([VEIO], { o: '#362724', O: '#513e38' }), // carvão
+  4: compose([VEIO], { o: '#a7b36b', O: '#f5edd4' }), // esmeralda
 }
 const PEDRA = [
   '', '', '', '', '', '......kkkk......', '....kkssSskk....', '...ksSssssssk...', '..kssosssssOsk..', '..kssOossssssk..',
   '.ksssssssoOsssk.', '.ksoOssssssssSk.', '.kssossssOsssSk.', '..kkSSSSSSSSkk..', '....kkkkkkkk....',
 ]
-const VEIOS: [string, string, string][] = [['5', '#f0c040', '#fff0a0'], ['6', '#a8705a', '#d8a890'], ['7', '#d87830', '#ffb070'], ['8', '#111111', '#4a4a4a'], ['9', '#2fc870', '#aaffcc']]
-const PEDRAS = Object.fromEntries(VEIOS.map(([c, o, O]) => [c, compose([PEDRA], { s: '#7a6a5a', S: '#5a4a3a', o, O })]))
+const VEIOS: [string, string, string][] = [['5', '#e4b64b', '#f6da89'], ['6', '#a76b51', '#b39f82'], ['7', '#c4804f', '#e9bf9c'], ['8', '#362724', '#513e38'], ['9', '#a7b36b', '#f5edd4']]
+const PEDRAS = Object.fromEntries(VEIOS.map(([c, o, O]) => [c, compose([PEDRA], { s: '#6e574a', S: '#6f584a', o, O })]))
 // O que sobra do minério quebrado: uma pedra e uma pepita da cor do veio.
 const CASCALHO = ['', '', '', '', '', '', '', '', '', '..........kkk...', '.........koOok..', '...kkkk..kooOk..', '..ksSssk..kkk...', '.kssssSsk.......', '.kSsssssk.......', '..kkkkkk........']
 // Barril quebrado pelo martelo: aduelas e aros no chão.
 const BARRIL_DIAMANTE = [94, 22] // um barril só, no fim do corredor militar: quebrado, solta um diamante no chão (enfeite, não conta)
-const BARRIL_QUEBRADO = compose([['................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '....kk...kkk....', '...knnk.knnnk...', '..knNnkknNnk....', '.kiiikkkiiik....', '.kkkk...kkkk....', '................']], { n: '#7a4a22', N: '#a86a32', i: '#5a5a62' })
-const ENTULHO = Object.fromEntries(VEIOS.map(([c, o, O]) => [c, compose([CASCALHO], { s: '#7a6a5a', S: '#5a4a3a', o, O })]))
+const BARRIL_QUEBRADO = compose([['................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '....kk...kkk....', '...knnk.knnnk...', '..knNnkknNnk....', '.kiiikkkiiik....', '.kkkk...kkkk....', '................']], { n: '#9b6636', N: '#a76b50', i: '#745d4f' })
+const ENTULHO = Object.fromEntries(VEIOS.map(([c, o, O]) => [c, compose([CASCALHO], { s: '#6e574a', S: '#6f584a', o, O })]))
 const MICROFONE = compose([[
   '', '......kkkk......', '.....kIiIik.....', '.....kiIiIk.....', '......kkkk......', '.......kk.......', '.......ki.......', '.......ki.......',
   '.......ki.......', '.......ki.......', '.......ki.......', '.......ki.......', '.......ki.......', '.....kkiikk.....', '....kiiiiiik....', '....kkkkkkkk....',
-]], { i: '#6a6a72', I: '#b8bcc4' })
+]], { i: '#745d50', I: '#b29f82' })
 /** Troca cada cor do sprite por um dos quatro `tons`, do escuro ao claro, conforme o brilho. */
 const tinge = (g: Grid, tons: string[]): Grid => g.map((row) => row.map((c) => {
   if (!c) return c
   const n = parseInt(c.slice(1), 16), luz = ((n >> 16) + ((n >> 8) & 255) + (n & 255)) / 3
   return tons[luz < 50 ? 0 : luz < 110 ? 1 : luz < 170 ? 2 : 3]
 }))
-const ESTATUA = tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#4a2e05', '#a87418', '#e0a82a', '#fff0a0']) // anão de ouro
-const QUEIMADO = ['#000000', '#141414', '#262626', '#3a3a3a']
-const ENVENENADO = ['#2a0a3a', '#6a2a8a', '#a050c8', '#d8a0f0']
+const ESTATUA = tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#4c3934', '#93671d', '#e4b64c', '#f6da89']) // anão de ouro
+const QUEIMADO = ['#2e1f1c', '#362824', '#362825', '#513e39']
+const ENVENENADO = ['#372825', '#5f375b', '#8a5c7e', '#85a9b5']
 const SUPORTE = ['', '', '', '', '', '', '', '', '', '', '', '', '', '....kkkkkkkk....', '...knnnnnnnnk...', '...kkkkkkkkkk...']
-const ARMA = { ...MADEIRA, i: '#6a6a72', I: '#b8bcc4', w: '#e8ecf0', y: '#e0a82a' }
+const ARMA = { ...MADEIRA, i: '#745d50', I: '#b29f82', w: '#f5ecd4', y: '#e4b64c' }
 const ESPADA = compose([SUPORTE, [
   '.......kk.......', '......kwIk......', '......kwIk......', '......kwIk......', '......kwIk......', '......kwIk......',
   '......kwIk......', '......kwIk......', '....kkkwIkkk....', '....kyyyyyyk....', '....kkknnkkk....', '......knnk......', '......kyyk......',
@@ -193,25 +193,25 @@ const ESPADA = compose([SUPORTE, [
 const ESCUDO = compose([[
   '........', '....kkkk', '..kkiiii', '.kinnnnn', '.kinNnnn', 'kinnNnnn', 'kinnNnkk', 'kiNNNkII',
   'kinnNkII', 'kinnNnkk', '.kinNnnn', '.kinnnnn', '..kiiiii', '...kkkkk', '........', '........',
-]], { n: '#a8302a', N: '#d8a040', i: '#8a8f99', I: '#d8dce4' })
+]], { n: '#b64242', N: '#c18d2e', i: '#927962', I: '#f9f0d7' })
 const CABO = ['........', ...Array(12).fill('......kn'), '....kkkk', '...knnnn', '...kkkkk']
 const MARTELO = compose([CABO, ['..kkkkkk', '.kIIIIII', '.kiiiiii', '.kiiiiii', '..kkkkkk']], ARMA)
 const MACHADO = compose([CABO, ['......kk', '.kk...kn', 'kIik..kn', 'kIiikkkn', 'kIiiiiin', 'kIiikkkn', 'kIik..kn', '.kk...kn']], ARMA)
 const BONECO = compose([[
   '........', '.....kkk', '....kyYy', '....kyyy', '.....kkk', 'kkkkkyyy', 'nnnnkyrr', 'kkkkkyrw',
   '....kyrr', '....kyyy', '.....kkk', '......kn', '......kn', '....kkkn', '...knnnn', '...kkkkk',
-]], { y: '#c8a050', Y: '#e8c070', r: '#c43a1a', w: '#f4ecd8', n: '#7a4a22' })
-const FOGO = { r: '#e83a1a', y: '#ffb02a', w: '#fff0a0' }
+]], { y: '#c18d2f', Y: '#e0b34f', r: '#ba3d3d', w: '#fdf5dc', n: '#9b6636' })
+const FOGO = { r: '#d96d56', y: '#e1b44e', w: '#f6da89' }
 const CALDEIRAO = compose([[
   '................', '.....s....s.....', '......s..s......', '.....s.Gg..s....', '...kkkkkkkkkk...', '..kIIIIIIIIIIk..',
   '..kgGggGgggGgk..', '.kkiiiiiiiiiikk.', 'k.kiIIiiiiiiik.k', 'k.kiIiiiiiiiik.k', '.kkiiiiiiiiiikk.', '..kiiiiiiiiiik..',
   '...kkkkkkkkkk...', '...ry.wyrr.yr...', '..knnkkknnkkknk.', '..kkkkkkkkkkkkk.',
-]], { g: '#5ac83a', G: '#b8ff8a', i: '#2a2a32', I: '#5a5a66', s: '#c8c8c8', n: '#7a4a22', ...FOGO })
+]], { g: '#a6b36b', G: '#f4d886', i: '#372925', I: '#775f52', s: '#b29e82', n: '#9b6636', ...FOGO })
 const MONTE = compose([[
   '................', '................', '................', '................', '................', '.......kk.......',
   '.....kkaakk.....', '....kaaAaaak....', '...kaaAkkAaak...', '..kaaAkxxkAaak..', '..kaaaAkkAaaak..', '.kaAaaaaaaaAaak.',
   '.kaaaAaaaAaaaak.', 'kkkkkkkkkkkkkkkk', '................', '................',
-]], { a: '#7a5028', A: '#9a6a3a', x: '#0d0a08' })
+]], { a: '#776052', A: '#90691f', x: '#332522' })
 const FORMIGA = compose([[
   '', '', '', '', '', '', '', '', '', '', '.....k.k..k.....', '......kk.k......', '...kk.kkkkkk.kk.', '..kkkkkkkk.kkkk.', '.....k.k..k.k...',
 ]], {})
@@ -226,16 +226,16 @@ const MESA = compose([[
 const ESTANTE = compose([[
   'kkkkkkkk', 'knnnnnnn', 'knkkkkkk', 'knrrbbgk', 'knrrbbgk', 'knrrbbgk', 'knnnnnnn', 'knkkkkkk',
   'knyygrrk', 'knyygrrk', 'knyygrrk', 'knnnnnnn', 'knkkkkkk', 'knbbyyrk', 'knnnnnnn', 'kkkkkkkk',
-]], { ...MADEIRA, r: '#b0302a', b: '#3a5aa8', g: '#3a8a2a', y: '#e0a82a' })
+]], { ...MADEIRA, r: '#ba3e3d', b: '#50718d', g: '#78874b', y: '#e4b64c' })
 const FORJA = compose([[
   '.kkkkkkk', 'kbBbbBbb', 'kbbbbbbb', 'kBbbBbbb', 'kbbkkkkk', 'kbkryryr', 'kbkyrwyr', 'kbkrryrr',
   'kbkkkkkk', 'kbBbbbBb', 'kbbbbbbb', 'kkkkkkkk', '........', '........', '........', '........',
-]], { ...FOGO, b: '#8a3a1a', B: '#a84a2a' })
+]], { ...FOGO, b: '#89412b', B: '#a55d39' })
 const BIGORNA = compose([[
   '........', '........', '........', '........', '.kkkkkkk', 'kiIIIIII', 'kiiiiiii', '.kkkiiii',
   '...kkiii', '....kiii', '...kkiii', '..kiiiii', '..kiiiii', '..kkkkkk', '........', '........',
-]], { i: '#4a4a52', I: '#8a8f99' })
-const VERDE = { g: '#3f8a30', G: '#5cae44' } // tons de folha próximos: menos contraste
+]], { i: '#4b3832', I: '#927962' })
+const VERDE = { g: '#78864c', G: '#79864c' } // tons de folha próximos: menos contraste
 /** Copa 32x22: meio tile para cada lado e por cima do tronco. Elipse com borda irregular e brilho espalhado. */
 // Copa feita de tufos redondos: cada tufo tem luz em cima à esquerda, sombra embaixo à direita e um traço que o separa do vizinho.
 const TUFOS = [[16, 6, 7], [9, 10, 7], [23, 10, 7], [5, 15, 5], [27, 15, 5], [12, 15, 6], [20, 15, 6], [16, 12, 6]]
@@ -248,14 +248,14 @@ const tufo = (i: number, j: number) => {
 const COPA: Grid = Array.from({ length: 22 }, (_, j) => Array.from({ length: 32 }, (_, i) => {
   const t = tufo(i, j)
   if (!t) return null
-  if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !tufo(i + a, j + b))) return '#1e3a16' // contorno verde-escuro, não preto
-  if (t.borda && tufo(i, j + 1)?.n !== t.n && t.dy > 0) return '#2e6226' // dobra entre tufos
-  return t.dx + t.dy < -0.7 ? VERDE.G : t.dx + t.dy > 0.4 ? '#367a2c' : VERDE.g
+  if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !tufo(i + a, j + b))) return '#344a2e' // contorno verde-escuro, não preto
+  if (t.borda && tufo(i, j + 1)?.n !== t.n && t.dy > 0) return '#556d3e' // dobra entre tufos
+  return t.dx + t.dy < -0.7 ? VERDE.G : t.dx + t.dy > 0.4 ? '#556d3f' : VERDE.g
 }))
 const ARVORE = compose([[
   '.....knn', '.....knn', '.....knn', '.....knn', '.....knn', '.....knn', '.....kNn', '.....knn',
   '.....knn', '.....knn', '.....knn', '....kknn', '...knnnn', '..kkkkkk', '........', '........',
-]], { n: '#5a3a18', N: '#7a5a2a' })
+]], { n: '#513d38', N: '#8f6a20' })
 const CERCA_V = compose([[
   '......kN', '......kN', '.....kkn', '.....knn', '.....kkn', '......kN', '......kN', '......kN',
   '......kN', '......kN', '.....kkn', '.....knn', '.....kkn', '......kN', '......kN', '......kN',
@@ -270,27 +270,27 @@ const FOLHAGEM = [
   'kgdgrrgggrwrgddk', '.kdddgggggrgdddk',
   '..kdddddddddddk.', '...kkkkkkkkkkk..',
 ]
-const ARBUSTO = compose([FOLHAGEM], { ...VERDE, k: '#1e3a16', d: '#367a2c', r: '#e02a3a', w: '#ffb0b8' })
-const ARBUSTO_COLHIDO = compose([FOLHAGEM], { ...VERDE, k: '#1e3a16', d: '#367a2c', r: VERDE.g, w: VERDE.g })
+const ARBUSTO = compose([FOLHAGEM], { ...VERDE, k: '#344a2e', d: '#556d3f', r: '#b93f3f', w: '#eac19d' })
+const ARBUSTO_COLHIDO = compose([FOLHAGEM], { ...VERDE, k: '#344a2e', d: '#556d3f', r: VERDE.g, w: VERDE.g })
 const FLORES = compose([[
   '................', '................', '...r.......y....', '..rwr.....ywy...', '...r.......y....', '...g.......g....',
   '...g...p...g....', '......pwp.......', '.......p........', '.......g........',
-]], { ...VERDE, r: '#e02a3a', y: '#ffd23b', p: '#c070e0', w: '#fff6e0' })
+]], { ...VERDE, r: '#b93f3f', y: '#e5b74b', p: '#895c7e', w: '#f8f0d7' })
 const PORCO = compose([[
   '', '', '', '', '', '..k.kkkkkkk.....', '.kpkpppppppkk...', '..kpppppppppkk..', '.kppppppppepPk..',
   '.kppppppppppPPk.', '.kppppppppppPPk.', '..kpppppppppkk..', '...kkkkkkkkk....', '...kpk...kpk....', '...kk.....kk....',
-]], { p: '#f0a0a8', P: '#d87888', e: '#1b1410' })
+]], { p: '#e9bf9b', P: '#d86e58', e: '#2c1e1b' })
 const GALINHA = compose([[
   '', '', '', '..........kk....', '.........krrk...', '........kwwwwk..', '........kwwewkk.', '..k.....kwwwkyyk',
   '.kwk...kwwwwkkk.', '.kwwkkkwwwwwwk..', 'kwwwwwwwwwwwwk..', 'kwwWWWwwwwwwwk..', 'kwwwWWWwwwwwk...', '.kwwwwwwwwwk....',
   '..kkkkkkkkk.....', '....y...y.......',
-]], { w: '#f4ecd8', W: '#d8d0b8', r: '#e02a3a', y: '#ffb02a', e: '#1b1410' })
+]], { w: '#fdf5dc', W: '#f5ecd3', r: '#b93f3f', y: '#e1b44e', e: '#2c1e1b' })
 /** Grade de qualquer tamanho, para o que não cabe em 16x16. */
-const grade = (rows: string[], pal: Record<string, string>): Grid => rows.map((r) => [...r].map((c) => (c === '.' ? null : (pal[c] ?? '#1b1410'))))
+const grade = (rows: string[], pal: Record<string, string>): Grid => rows.map((r) => [...r].map((c) => (c === '.' ? null : (pal[c] ?? '#2c1e1b'))))
 const pad = (r: string) => r.padEnd(32, '.')
 // Porteira dos cercados: mourões altos com capa, tábuas vermelhas, travessa diagonal, dobradiças e trinco dourado,
 // para destacar da cerca. Aberta: só os mourões e a folha virada para dentro, de lado.
-const COR_PORTEIRA = { ...MADEIRA, N: '#c8402a', y: '#e0a82a', a: '#a0a6b0' } // tábuas e capas pintadas de vermelho, de longe já se vê
+const COR_PORTEIRA = { ...MADEIRA, N: '#b54242', y: '#e4b64c', a: '#b29e81' } // tábuas e capas pintadas de vermelho, de longe já se vê
 const PORTEIRA = grade([
   '.kk..........kk.', 'kNNk........kNNk', 'knnk........knnk', 'knnkkkkkkkkkknnk', 'knnkaNNNNNNNknnk', 'knnkkkkkkkkkknnk', 'knnk......kNNnnk', 'knnk....kNkyknnk',
   'knnk..kNNkkyknnk', 'knnkkNNk....knnk', 'knnkkkkkkkkkknnk', 'knnkaNNNNNNNknnk', 'knnkkkkkkkkkknnk', 'knnk........knnk', 'knnk........knnk', 'kkkk........kkkk',
@@ -341,7 +341,7 @@ const FOGAO = grade([
   '....kiik................kiik....',
   '....kkkk................kkkk....',
   '................................',
-], { i: '#3e4654', I: '#5c6678', H: '#7c889c', d: '#2a303a', c: '#b8602e', C: '#e89a58', g: '#d8a83c', o: '#c83a1a', y: '#ff8a2a' })
+], { i: '#2f4565', I: '#50728d', H: '#50728c', d: '#523e39', c: '#a45d39', C: '#c08d2f', g: '#e2b54d', o: '#b84040', y: '#c77d4d' })
 // Barraca 2x2: toldo listrado, postes e balcão com quatro montes de mercadoria.
 const MONTE_BENS = ['..1..', '.111.', '1w111', '11111']
 const barraca = (bens = true) => [
@@ -358,13 +358,13 @@ const barraca = (bens = true) => [
   'k'.repeat(32),
   '.'.repeat(32),
 ]
-const BENS = { ...MADEIRA, w: '#fff6e0' }
+const BENS = { ...MADEIRA, w: '#f8f0d7' }
 // Carrinho de frutas 2x1
 const CARRINHO = grade([
   '', '', '.......1....2.....3', '.....11w1..2w2...3w33', '....1111122222.33333331', '...k1112222w22333332111k',
   '...knnnnnnnnnnnnnnnnnnnk', '...kNNNNNNNNNNNNNNNNNNNkkkkkkkk', '...knnnnnnnnnnnnnnnnnnnknnnnnnnk', '...kNNNNNNNNNNNNNNNNNNNkkkkkkkk',
   '...kkkkkkkkkkkkkkkkkkkkk', '.....kkkk.......kkkk', '....kiiiik.....kiiiik', '....kiNNik.....kiNNik', '....kiiiik.....kiiiik', '.....kkkk.......kkkk',
-].map(pad), { ...MADEIRA, 1: '#e02a3a', 2: '#ffb02a', 3: '#6cdc4a', w: '#fff6e0', i: '#4a4a52' })
+].map(pad), { ...MADEIRA, 1: '#b93f3f', 2: '#e1b44e', 3: '#a8b46a', w: '#f8f0d7', i: '#4b3832' })
 // 2x2 tiles de corpo e meio tile a mais (40 px) para a cabeça; de perfil olhando para a direita, sela no lombo onde o anão senta.
 // Silhueta de uma peça: garupa redonda, barril, peito, pescoço arqueado, cabeça com bochecha, cauda e jarretes dobrando para trás.
 const CORPO_CAVALO = [
@@ -377,7 +377,7 @@ const CORPO_CAVALO = [
   '.kmMk.kBBBkbbbkkkkk.kBBBkbbbk', '.kMmk.kBBBkbbbk.....kBBBkbbbk', '.kmmk.kBBBkbbbk.....kBBBkbbbk', '..kk..kBBBkbbbk.....kBBBkbbbk',
   '......kBBBkbbbk.....kBBBkwwwk', '......kdddkdddk.....kdddkdddk', '......kdddkdddk.....kdddkdddk', '.......kkk.kkk.......kkk.kkk',
 ]
-const COR_CAVALO = { b: '#8a5a2a', B: '#6a4018', h: '#a87a4a', m: '#2a1a0a', M: '#3a2612', d: '#3a2a18', n: '#5a3a1a', w: '#f4ecd8', s: '#c43a1a', S: '#8a1424' }
+const COR_CAVALO = { b: '#93661c', B: '#8a5b2c', h: '#a66b51', m: '#342522', M: '#372926', d: '#2d1f1b', n: '#4a3732', w: '#fdf5dc', s: '#ba3d3d', S: '#8c2430' }
 const padCavalo = (r: string) => r.padEnd(40, '.')
 const CAVALO = grade(CORPO_CAVALO.map(padCavalo), COR_CAVALO)
 // Passos do anão a pé: só os pés (linhas 14 e 15) mudam, a altura fica a mesma.
@@ -393,7 +393,7 @@ const TROTE = [[
 const COBRA = compose([[
   '', '', '', '', '', '', '', '', '..........kkk...', '.........kgegk..', '..kkk....kgggkr.', '.kgGgk..kgGgk...',
   'kgk.kgkkgGgk....', 'kgk..kgGggk.....', '.kgk..kkkk......', '..kk............',
-]], { g: '#5a9a2a', G: '#c8d84a', e: '#ffe14a', r: '#e02a3a' })
+]], { g: '#79854c', G: '#e0b24f', e: '#f7db89', r: '#b93f3f' })
 const PAPAGAIO = [
   '................', '................', '.......kkk......', '......kpppk.....', '......kpepkk....', '......kppkyyk...',
   '.....kppppkk....', '....kpPPppk.....', '....kpPPPpk.....', '....kpPPppk.....', '.....kppkk......', '...kkkpkkkkk....',
@@ -404,8 +404,8 @@ const MEIA_ASA = [...PAPAGAIO.slice(0, 6), '...kkppppkk.....', '..kPPkPppk......
 const ASA_CIMA = [...PAPAGAIO.slice(0, 3), '..k...kpppk.....', '.kPk..kpepkk....', '.kPPk.kppkyyk...', '.kPPPkppppkk....', '..kPPPkpppk.....',
   '...kPPPkppk.....', '....kkkpppk.....', ...PAPAGAIO.slice(10)]
 /** Quadros de cada papagaio: pousado, meia asa, asa em cima, meia asa. */
-const PAPAGAIOS: Record<string, Grid[]> = Object.fromEntries(Object.entries({ '@': ['#e02a3a', '#3a5aa8'], '&': ['#3a7ae8', '#ffd23b'], '%': ['#3a9a3a', '#e02a3a'] })
-  .map(([ch, [p, P]]) => [ch, [PAPAGAIO, MEIA_ASA, ASA_CIMA, MEIA_ASA].map((g) => compose([g], { ...MADEIRA, p, P, e: '#1b1410', y: '#f0e0a0' }))]))
+const PAPAGAIOS: Record<string, Grid[]> = Object.fromEntries(Object.entries({ '@': ['#b93f3f', '#50718d'], '&': ['#51728c', '#e5b74b'], '%': ['#79854d', '#b93f3f'] })
+  .map(([ch, [p, P]]) => [ch, [PAPAGAIO, MEIA_ASA, ASA_CIMA, MEIA_ASA].map((g) => compose([g], { ...MADEIRA, p, P, e: '#2c1e1b', y: '#f3d886' }))]))
 // Bar: prateleira de garrafas de todo tamanho e balcão com drinks.
 const FUNDO = Array(16).fill('dddddddd')
 const GARRAFAS = [
@@ -413,22 +413,22 @@ const GARRAFAS = [
   'k.111.6333.444.k', 'knnnnnnnnnnnnnnk', 'k...5......2...k', 'k..555.11..2.4.k', 'k..5w5.1w..2.4.k', 'k..555.11.2224.k',
   'k..555.11.2w2.4k', 'k..555.11.222.4k', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk',
 ]
-const VIDROS = { ...MADEIRA, d: '#2a1a0a', w: '#fff6e0' }
+const VIDROS = { ...MADEIRA, d: '#342522', w: '#f8f0d7' }
 const BALCAO = ['', '', '', '', '', '', '', '', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'knnnnnnnnnnnnnnk', 'knnnnnnnnnnnnnnk',
   'knnNnnnnnnnnNnnk', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk']
 const CANECO = ['', '', '', '..fff.......2...', '.kyyyk.....k2k..', '.kyyykk....k2k..', '.kyyyk.k...kkk..', '.kkkkkk.....k...']
 const TACAS = ['', '.........3......', '.........3......', '........333.....', '..k.k...3w3.....', '..kgk...333.....', '...k....333.....', '..kkk...333.....']
 
 // Lapidação: bancada com roda de pedra, mostruário de gemas e monte de gemas brutas.
-const GEMAS_PAL = { r: '#e02a3a', R: '#ff8a8a', g: '#2fc870', G: '#aaffcc', b: '#3a7ae8', B: '#9ad0ff', y: '#ffd23b', Y: '#fff6b0' }
+const GEMAS_PAL = { r: '#b93f3f', R: '#d76e58', g: '#a7b36b', G: '#f5edd4', b: '#51728c', B: '#84a9b5', y: '#e5b74b', Y: '#f6db89' }
 const LAPIDARIO = compose([[
   '................', '................', '....kkkk........', '...kiIIik.......', '..kiIiiIik......', '..kiIkkIik......', '..kiiiiiik...k..', '...kiiiik...kgk.',
   '....kkkk...kgGgk', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk', '.knk........knk.', '.knk........knk.', '.kkk........kkk.',
-]], { ...MADEIRA, ...GEMAS_PAL, i: '#6a6a72', I: '#b8bcc4' })
+]], { ...MADEIRA, ...GEMAS_PAL, i: '#745d50', I: '#b29f82' })
 const MOSTRUARIO = compose([[
   '', '', '', '.kkkkkkkkkkkkkk.', '.kwccccccccccck.', '.kvrRvgGvbBvyYk.', '.kvvvvvvvvvvvvk.', '.kkkkkkkkkkkkkk.',
   '.kNNNNNNNNNNNNk.', '.knnnnnnnnnnnnk.', '.knnnnnNNnnnnnk.', '.kkkkkkkkkkkkkk.', '.knk........knk.', '.kkk........kkk.',
-]], { ...MADEIRA, ...GEMAS_PAL, c: '#9ad0e8', w: '#f4ecd8', v: '#5a1a3a' })
+]], { ...MADEIRA, ...GEMAS_PAL, c: '#84a8b5', w: '#fdf5dc', v: '#60375b' })
 const GEMAS = compose([[
   '', '', '', '', '', '', '', '', '.......k........', '......kGk...k...', '......kgk..kBk..', '..k..kggGk.kbk..',
   '.kRk.kgggkkbBbk.', 'krRrkkkkkkkbbbk.', 'kkkkkkkkkkkkkkk.',
@@ -438,85 +438,85 @@ const GEMAS = compose([[
 const COLMEIA = compose([[
   '', '', '......kkkk......', '....kkyYyykk....', '...kyyyyyyyyk...', '...kYYYYYYYYk.b.', '..kyyyyyyyyyyk..', '..kyyyyyyyyyyk.b',
   '..kYYYYYYYYYYk..', '..kyyyykkyyyyk..', '..kyyykxxkyyyk..', '..kYYYkxxkYYYk..', '.kkkkkkkkkkkkkk.', '.knnnnnnnnnnnnk.', '.kkkkkkkkkkkkkk.', '..kk........kk..',
-]], { ...MADEIRA, y: '#d8a040', Y: '#a8742a', x: '#1b1410', b: '#ffd23b' })
+]], { ...MADEIRA, y: '#c18d2e', Y: '#8e6b21', x: '#2c1e1b', b: '#e5b74b' })
 
 // Mais dois cogumelos, para o canteiro: o vermelho de pintas brancas e um trio pardo.
 const AMANITA = compose([[
   '', '', '', '', '', '.....kkkkkk.....', '...kkrrwrrrkk...', '..krwrrrrrwrrk..', '..krrrrwrrrrrk..', '.krrwrrrrrrwrrk.',
   '.kkkkkkkkkkkkkk.', '......kssk......', '......kssk......', '.....ksSssk.....', '.....kkkkkk.....',
-]], { r: '#c43a1a', w: '#f4ecd8', s: '#e8dcc0', S: '#c8b898' })
+]], { r: '#ba3d3d', w: '#fdf5dc', s: '#fcf4db', S: '#b4a083' })
 const PARDOS = compose([[
   '', '', '', '', '', '', '', '..kkkk....kkkk..', '.kbBBbk..kbBBbk.', '.kbbbbk..kbbbbk.', '..kssk.kkk.ksk..', '..kssk.kBk.ksk..',
   '..kssk..s..ksk..', '.kkkkkkkkkkkkkk.',
-]], { b: '#8a5a2a', B: '#b07a3a', s: '#e8dcc0' })
+]], { b: '#93661c', B: '#c67d4d', s: '#fcf4db' })
 
 // Carpintaria: bancada com serrote, pilha de tábuas e toras vistas de ponta.
 const BANCADA_CARP = compose([[
   '', '', '', '', '', '...kkkkkkkk.kkk.', '...kIIIIIIIkknnk', '...kkikikikk.kk.', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'knnnnnnnnnnnnnnk',
   'kkkkkkkkkkkkkkkk', '.knk..kkkk..knk.', '.knk..knnk..knk.', '.knk..kkkk..knk.', '.kkk........kkk.',
-]], { ...MADEIRA, i: '#6a6a72', I: '#b8bcc4' })
+]], { ...MADEIRA, i: '#745d50', I: '#b29f82' })
 const TABUAS = compose([[
   '', '', '', '', '', '', '', '.kkkkkkkkkkkkkk.', 'kNNNNNNNNNNNNNNk', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk',
   'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'kkkkkkkkkkkkkkkk',
 ]], MADEIRA)
-const TORAS = compose([['................', '................', '................', '................', '................', '................', '......kkk.......', '.....kyYyk......', '.....kYoYk......', '.....kyYyk......', '...kkkkkkkkk....', '..kyYyk.kyYyk...', '..kYoYk.kYoYk...', '..kyYyk.kyYyk...', '...kkk...kkk....', '................']], { y: '#c88a4a', Y: '#9c6a2f', o: '#5a3a18' })
+const TORAS = compose([['................', '................', '................', '................', '................', '................', '......kkk.......', '.....kyYyk......', '.....kYoYk......', '.....kyYyk......', '...kkkkkkkkk....', '..kyYyk.kyYyk...', '..kYoYk.kYoYk...', '..kyYyk.kyYyk...', '...kkk...kkk....', '................']], { y: '#c67e4d', Y: '#91691e', o: '#513d38' })
 // Administração: escrivaninha com papéis, pena e tinteiro; baú com faixas de ferro.
 const ESCRIVANINHA = compose([[
   '', '', '', '', '', '..kkkkk...kk....', '..kwwwwk.kfk....', '..kwlwwk.kfk....', '..kwlwlkkkxk....', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk',
   'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk', '.knk........knk.', '.knk........knk.', '.kkk........kkk.',
-]], { ...MADEIRA, w: '#f4ecd8', l: '#8a7a6a', f: '#e8e0d0', x: '#1b1410' })
+]], { ...MADEIRA, w: '#fdf5dc', l: '#917b64', f: '#f4ecd3', x: '#2c1e1b' })
 const BAU = compose([[
   '', '', '', '', '', '', '', '..kkkkkkkkkkkk..', '.kNNNNNNNNNNNNk.', '.knnnnnnnnnnnnk.', '.kiiiiiyyiiiiik.', '.knnnnnyynnnnnk.',
   '.knnnnnnnnnnnnk.', '.kiiiiiiiiiiiik.', '.kkkkkkkkkkkkkk.',
-]], { ...MADEIRA, i: '#6a6a72', y: '#e0a82a' })
+]], { ...MADEIRA, i: '#745d50', y: '#e4b64c' })
 
 // Alquimista: bancada com balão e frasco borbulhando, prateleira de poções.
 const BANCADA_ALQ = compose([[
   '', '', '', '....kk..........', '....kk......k...', '...kppk....kbk..', '..kpPppk...kbk..', '..kppppk..kbbbk.', '...kkkk..kbbbbbk', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk', '.knk........knk.', '.knk........knk.', '.kkk........kkk.',
-]], { ...MADEIRA, p: '#a050c8', P: '#d8a0f0', b: '#5ce6e6' })
+]], { ...MADEIRA, p: '#8a5c7e', P: '#85a9b5', b: '#8aaeba' })
 const POCOES = compose([['kkkkkkkkkkkkkkkk', 'knnnnnnnnnnnnnnk', 'knddkdddkdddkdnk', 'kndkrkdkgkdkbknk', 'kndkRkdkGkdkBknk', 'kndkkkdkkkdkkknk', 'knnnnnnnnnnnnnnk', 'knnnnnnnnnnnnnnk', 'knddkdddkdddkdnk', 'kndkpkdkykdkcknk', 'kndkPkdkYkdkCknk', 'kndkkkdkkkdkkknk', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk', '................', '................']], {
-  ...MADEIRA, d: '#2a1a0a', r: '#e02a3a', R: '#ff8a8a', g: '#2fc870', G: '#aaffcc', b: '#3a7ae8', B: '#9ad0ff', p: '#a050c8', P: '#d8a0f0', y: '#ffd23b', Y: '#fff6b0', c: '#5ce6e6', C: '#c8ffff',
+  ...MADEIRA, d: '#342522', r: '#b93f3f', R: '#d76e58', g: '#a7b36b', G: '#f5edd4', b: '#51728c', B: '#84a9b5', p: '#8a5c7e', P: '#85a9b5', y: '#e5b74b', Y: '#f6db89', c: '#8aaeba', C: '#f4ebd3',
 })
 
 // Tufo de mato à Minecraft: lâminas finas de alturas diferentes abrindo em leque, escuras na base e claras na ponta.
 const MATO = compose([[
   '................', '................', '......G.........', '......G..G......', '......h..G...G..', '..G...h..h...G..', '..G...h..h..h...', '...h...h.hG.h..G',
   'G..h...gg.h.h.h.', '.h..hG.gg.hg..h.', '.h..gh.ggh.g.h.G', 'G.g.gh.ggg.G.g.h', 'h.g.Gggdgggh.gh.', '.g.ghdgddgdgg.g.', '.g.dgddddddgd.d.', '.d.dddddddddd.d.',
-]], { d: '#1f4a1a', g: '#2f7a2a', h: '#4caa34', G: '#8ae05a' })
+]], { d: '#354a2e', g: '#566d3f', h: '#7a854d', G: '#a6b26b' })
 
 // Dormitório: cama de campanha de 1,5 tile, lençol branco e cobertor vermelho. Ocupa 2 tiles ('k+') e fica centrada neles.
-const CAMA = grade([...Array(4).fill('.'.repeat(32)), '....kkkkkkkkkkkkkkkkkkkkkkkk....', '....knwwwwwkrrrrrrrrrrrrrrnk....', '....knwWWWwkrRrrrrrrrRrrrrnk....', '....knwwwwwkrrrrrrrrrrrrrrnk....', '....knwWWWwkrrrrRrrrrrrrrrnk....', '....knwwwwwkrrrrrrrrrrRrrrnk....', '....knkkkkkkrrrrrrrrrrrrrrnk....', '....knnnnnnnnnnnnnnnnnnnnnnk....', '....kkkkkkkkkkkkkkkkkkkkkkkk....', '.....kk..................kk.....'], { ...MADEIRA, w: '#f4ecd8', W: '#d8d0b8', r: '#8a1424', R: '#b0302a' })
+const CAMA = grade([...Array(4).fill('.'.repeat(32)), '....kkkkkkkkkkkkkkkkkkkkkkkk....', '....knwwwwwkrrrrrrrrrrrrrrnk....', '....knwWWWwkrRrrrrrrrRrrrrnk....', '....knwwwwwkrrrrrrrrrrrrrrnk....', '....knwWWWwkrrrrRrrrrrrrrrnk....', '....knwwwwwkrrrrrrrrrrRrrrnk....', '....knkkkkkkrrrrrrrrrrrrrrnk....', '....knnnnnnnnnnnnnnnnnnnnnnk....', '....kkkkkkkkkkkkkkkkkkkkkkkk....', '.....kk..................kk.....'], { ...MADEIRA, w: '#fdf5dc', W: '#f5ecd3', r: '#8c2430', R: '#ba3e3d' })
 // Cofre: monte de moedas de ouro.
-const OURO = compose([['', '', '', '', '', '', '', '.......k........', '......kYk.......', '.....kyYyk..k...', '....kyyYyyk.kYk.', '...kyYyyyYykyyk.', '..kyyyYyyyyyyyyk', '.kyYyyyyYyyyYyyk', 'kkkkkkkkkkkkkkkk']], { y: '#e0a82a', Y: '#fff0a0' })
+const OURO = compose([['', '', '', '', '', '', '', '.......k........', '......kYk.......', '.....kyYyk..k...', '....kyyYyyk.kYk.', '...kyYyyyYykyyk.', '..kyyyYyyyyyyyyk', '.kyYyyyyYyyyYyyk', 'kkkkkkkkkkkkkkkk']], { y: '#e4b64c', Y: '#f6da89' })
 
 // Banheiro: tina de madeira com água, latrina de madeira e bacia de metal num pé.
-const TINA = compose([['', '', '', '', '', '', '.kkkkkkkkkkkkkk.', 'kNNNNNNNNNNNNNNk', 'knbBbbbbbBbbbbnk', 'knbbbBbbbbbbBbnk', 'knbbbbbbBbbbbbnk', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk', '.kk..........kk.']], { ...MADEIRA, b: '#3a7ae8', B: '#9ad0ff' })
-const LATRINA = compose([['', '', '', '', '....kkkkkkkk....', '...knnnnnnnnk...', '...kNNNNNNNNk...', '...kkkkkkkkkk...', '..kNNNNNNNNNNk..', '..kNNkxxxxkNNk..', '..kNNkxxxxkNNk..', '..kNNNkkkkNNNk..', '..knnnnnnnnnnk..', '..kkkkkkkkkkkk..', '...kk......kk...']], { ...MADEIRA, x: '#1b1410' })
-const BACIA = compose([['', '', '', '', '', '', '...kkkkkkkkkk...', '..kiIIIIIIIIik..', '..kibBbbbbBbik..', '...kiiiiiiiik...', '.....knnnnk.....', '......knnk......', '......knnk......', '....kkknnkkk....', '....knnnnnnk....', '....kkkkkkkk....']], { ...MADEIRA, i: '#6a6a72', I: '#b8bcc4', b: '#3a7ae8', B: '#9ad0ff' })
+const TINA = compose([['', '', '', '', '', '', '.kkkkkkkkkkkkkk.', 'kNNNNNNNNNNNNNNk', 'knbBbbbbbBbbbbnk', 'knbbbBbbbbbbBbnk', 'knbbbbbbBbbbbbnk', 'knnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkk', '.kk..........kk.']], { ...MADEIRA, b: '#51728c', B: '#84a9b5' })
+const LATRINA = compose([['', '', '', '', '....kkkkkkkk....', '...knnnnnnnnk...', '...kNNNNNNNNk...', '...kkkkkkkkkk...', '..kNNNNNNNNNNk..', '..kNNkxxxxkNNk..', '..kNNkxxxxkNNk..', '..kNNNkkkkNNNk..', '..knnnnnnnnnnk..', '..kkkkkkkkkkkk..', '...kk......kk...']], { ...MADEIRA, x: '#2c1e1b' })
+const BACIA = compose([['', '', '', '', '', '', '...kkkkkkkkkk...', '..kiIIIIIIIIik..', '..kibBbbbbBbik..', '...kiiiiiiiik...', '.....knnnnk.....', '......knnk......', '......knnk......', '....kkknnkkk....', '....knnnnnnk....', '....kkkkkkkk....']], { ...MADEIRA, i: '#745d50', I: '#b29f82', b: '#51728c', B: '#84a9b5' })
 
 // Museu: estátua de pedra (a mesma do anão de ouro, em cinza) e esqueleto de anão num pedestal.
-const ESTATUA_PEDRA = tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#2a2a2e', '#5a5a62', '#8a8a92', '#c8c8d0'])
-const ESQUELETO = compose([['........', '.....kkk', '....kwww', '....kwkk', '....kwww', '.....kwk', '......kw', '...kkkkw', '..kw.kww', '..kw.kwk', '..kw.kww', '..k..kwk', '....kwww', '....kw.k', '..kkkkkk', '..knnnnn']], { w: '#e8e0d0', n: '#6a6a72' })
+const ESTATUA_PEDRA = tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#342622', '#745d4f', '#8f7c65', '#b19e81'])
+const ESQUELETO = compose([['........', '.....kkk', '....kwww', '....kwkk', '....kwww', '.....kwk', '......kw', '...kkkkw', '..kw.kww', '..kw.kwk', '..kw.kww', '..k..kwk', '....kwww', '....kw.k', '..kkkkkk', '..knnnnn']], { w: '#f4ecd3', n: '#745d50' })
 
 // Atelier: tear com fios brancos e o pano vermelho saindo, rolos de tecido vistos de ponta e roca de fiar.
-const TEAR = compose([['', '', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'kkkkkkkkkkkkkkkk', '.kn.w.w.w.w.wnk.', '.kn.w.w.w.w.wnk.', '.kn.w.w.w.w.wnk.', '.knrrrrrrrrrrnk.', '.knRrRrRrRrRrnk.', '.knrrrrrrrrrrnk.', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'kkkkkkkkkkkkkkkk', '.knk........knk.', '.kkk........kkk.']], { ...MADEIRA, w: '#f4ecd8', r: '#8a1424', R: '#b0302a' })
-const ROLOS = compose([['................', '................', '................', '................', '................', '................', '......kkk.......', '.....kbBbk......', '.....kBwBk......', '.....kbBbk......', '...kkkkkkkkk....', '..kgGgk.kyYyk...', '..kGwGk.kYwYk...', '..kgGgk.kyYyk...', '...kkk...kkk....', '................']], { b: '#3a5aa8', B: '#7a9ae8', g: '#3a8a2a', G: '#6cdc4a', y: '#e0a82a', Y: '#ffd23b', w: '#f4ecd8' })
-const ROCA = compose([['', '', '....kkkkkk......', '...knnnnnnk.....', '..kn.k..k.nk....', '..kn..kk..nk....', '..kn..kk..nk....', '..kn.k..k.nk..w.', '...knnnnnnk..ww.', '....kkkkkk..kwwk', '......kk....knnk', '......kk....knnk', '..kkkkkkkkkkkkkk', '..knnnnnnnnnnnnk', '..kkkkkkkkkkkkkk', '...kk........kk.']], { ...MADEIRA, w: '#f4ecd8' })
+const TEAR = compose([['', '', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'kkkkkkkkkkkkkkkk', '.kn.w.w.w.w.wnk.', '.kn.w.w.w.w.wnk.', '.kn.w.w.w.w.wnk.', '.knrrrrrrrrrrnk.', '.knRrRrRrRrRrnk.', '.knrrrrrrrrrrnk.', 'kkkkkkkkkkkkkkkk', 'kNNNNNNNNNNNNNNk', 'kkkkkkkkkkkkkkkk', '.knk........knk.', '.kkk........kkk.']], { ...MADEIRA, w: '#fdf5dc', r: '#8c2430', R: '#ba3e3d' })
+const ROLOS = compose([['................', '................', '................', '................', '................', '................', '......kkk.......', '.....kbBbk......', '.....kBwBk......', '.....kbBbk......', '...kkkkkkkkk....', '..kgGgk.kyYyk...', '..kGwGk.kYwYk...', '..kgGgk.kyYyk...', '...kkk...kkk....', '................']], { b: '#50718d', B: '#84a8b4', g: '#78874b', G: '#a8b46a', y: '#e4b64c', Y: '#e5b74b', w: '#fdf5dc' })
+const ROCA = compose([['', '', '....kkkkkk......', '...knnnnnnk.....', '..kn.k..k.nk....', '..kn..kk..nk....', '..kn..kk..nk....', '..kn.k..k.nk..w.', '...knnnnnnk..ww.', '....kkkkkk..kwwk', '......kk....knnk', '......kk....knnk', '..kkkkkkkkkkkkkk', '..knnnnnnnnnnnnk', '..kkkkkkkkkkkkkk', '...kk........kk.']], { ...MADEIRA, w: '#fdf5dc' })
 
 // Prisão: grade de ferro na frente das celas e um monte de palha para dormir.
 const BARRAS = ['kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.', 'kkkkkkkkkkkkkkkk', 'kiiiiiiiiiiiiiik', 'kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.', 'kiiiiiiiiiiiiiik', 'kkkkkkkkkkkkkkkk', 'kIi.kIi.kIi.kIi.', 'kIi.kIi.kIi.kIi.']
-const GRADE = compose([BARRAS], { i: '#4a4a52', I: '#8a8f99' })
+const GRADE = compose([BARRAS], { i: '#4b3832', I: '#927962' })
 // Porta da cela: a mesma grade com uma placa de latão e o buraco da chave. É nela que a chave encaixa.
-const TRANCA = compose([BARRAS, ['', '', '', '', '', '.....kkkkkkk', '.....kyYyyyk', '.....kyykyyk', '.....kykkkyk', '.....kyykyyk', '.....kyykyyk', '.....kyyyyyk', '.....kkkkkkk']], { i: '#4a4a52', I: '#8a8f99', y: '#e0a82a', Y: '#fff0a0' })
-const PALHA = compose([['', '', '', '', '', '', '', '', '', '....kkkkkkkk....', '..kkyYyyYyyYkk..', '.kyYyyyYyyyyyYk.', '.kyyyYyyyYyyyyk.', '.kYyyyyyyyYyyyk.', '..kkkkkkkkkkkk..']], { y: '#c8a050', Y: '#e8c070' })
+const TRANCA = compose([BARRAS, ['', '', '', '', '', '.....kkkkkkk', '.....kyYyyyk', '.....kyykyyk', '.....kykkkyk', '.....kyykyyk', '.....kyykyyk', '.....kyyyyyk', '.....kkkkkkk']], { i: '#4b3832', I: '#927962', y: '#e4b64c', Y: '#f6da89' })
+const PALHA = compose([['', '', '', '', '', '', '', '', '', '....kkkkkkkk....', '..kkyYyyYyyYkk..', '.kyYyyyYyyyyyYk.', '.kyyyYyyyYyyyyk.', '.kYyyyyyyyYyyyk.', '..kkkkkkkkkkkk..']], { y: '#c18d2f', Y: '#e0b34f' })
 
 // Porta do cofre fechada: batente de ferro com rebites de ouro e duas folhas com volante. Tranca a passagem.
-const PORTA_COFRE = grade(['kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', 'kIIIyIIIIyIIIIyIIIIyIIIIyIIIIIIk', 'kIkkkkkkkkkkkkkkkkkkkkkkkkkkkkIk', 'kIkiiiiiiiiiiiikkiiiiiiiiiiiikIk', 'kykiiiiiiiiiiiikkiiiiiiiiiiiikyk', 'kIkiiYiiiiiiiiikkiiiiiiiiiYiikIk', 'kIkiiiiiiiiiiiikyiiiiiiiiiiiikIk', 'kIkiiiiiiiiiiyikkiyiiiiiiiiiikIk', 'kykiiiiiiiiiiiiyyiiiiiiiiiiiikyk', 'kIkiiiiiiiiiyiykkyiyiiiiiiiiikIk', 'kIkiiiiiiiiiiiiyyiiiiiiiiiiiikIk', 'kIkiiiiiiiiiiyikkiyiiiiiiiiiikIk', 'kykiiYiiiiiiiiikyiiiiiiiiiYiikyk', 'kIkiiiiiiiiiiiikkiiiiiiiiiiiikIk', 'kIkiiiiiiiiiiiikkiiiiiiiiiiiikIk', 'kIkkkkkkkkkkkkkkkkkkkkkkkkkkkkIk'], { i: '#4a4a52', I: '#8a8f99', y: '#e0a82a', Y: '#fff0a0' })
+const PORTA_COFRE = grade(['kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', 'kIIIyIIIIyIIIIyIIIIyIIIIyIIIIIIk', 'kIkkkkkkkkkkkkkkkkkkkkkkkkkkkkIk', 'kIkiiiiiiiiiiiikkiiiiiiiiiiiikIk', 'kykiiiiiiiiiiiikkiiiiiiiiiiiikyk', 'kIkiiYiiiiiiiiikkiiiiiiiiiYiikIk', 'kIkiiiiiiiiiiiikyiiiiiiiiiiiikIk', 'kIkiiiiiiiiiiyikkiyiiiiiiiiiikIk', 'kykiiiiiiiiiiiiyyiiiiiiiiiiiikyk', 'kIkiiiiiiiiiyiykkyiyiiiiiiiiikIk', 'kIkiiiiiiiiiiiiyyiiiiiiiiiiiikIk', 'kIkiiiiiiiiiiyikkiyiiiiiiiiiikIk', 'kykiiYiiiiiiiiikyiiiiiiiiiYiikyk', 'kIkiiiiiiiiiiiikkiiiiiiiiiiiikIk', 'kIkiiiiiiiiiiiikkiiiiiiiiiiiikIk', 'kIkkkkkkkkkkkkkkkkkkkkkkkkkkkkIk'], { i: '#4b3832', I: '#927962', y: '#e4b64c', Y: '#f6da89' })
 
 // Parede cavada entre a cela do kobold e o cofre: só o buraco preto começado. A pá termina o túnel.
 const PAREDE_CAVADA = grade(['bbbbbbbbbbbbbbbb', 'bbbbbbbxbbbbbbbb', 'bbbbbxxxxbbbbbbb', 'bbbbxxxxxxxbbbbb', 'bbbxxxxxxxxxbbbb', 'bbxxxxxxxxxxxbbb', 'bbbxxxxxxxxxxxbb', 'bbxxxxxxxxxxxbbb',
   'bxxxxxxxxxxxxbbb', 'bbxxxxxxxxxxxxbb', 'bbbxxxxxxxxxxbbb', 'bbbbxxxxxxxxbbbb', 'bbbbbxxbxxxbbbbb', 'bbbbbbbbbxbbbbbb', 'bbbbbbbbbbbbbbbb', 'bbbbbbbbbbbbbbbb'],
-{ b: '#2a221d', x: '#120d0a' }) // buraco escuro, borda irregular de rocha arrancada
+{ b: '#4c3933', x: '#382926' }) // buraco escuro, borda irregular de rocha arrancada
 
 // Bolo de aniversário da Gabi: três andares de massa creme com cobertura rosa e confeitos, velas listradas. As chamas tremulam no jogo.
 export const BOLO = grade([
@@ -528,16 +528,16 @@ export const BOLO = grade([
   '..krrrrrrrrrrrrrrrrrrrrrrrrrrk..', '..krccrccrccrccrccrccrccrccrck..', '..kcccccccccccccccccccccccccck..', '..kcccccccccccccccccccccccccck..',
   '..kccccbcccbcccbcccbcccbcccbck..', '..kccYcccYcccYcccYcccYcccYccck..', '..kcccccccccccccccccccccccccck..', '.kkCCCCCCCCCCCCCCCCCCCCCCCCCCkk.',
   'kppppppppppppppppppppppppppppppk', 'kppppppppppppppppppppppppppppppk', '.kkPPPPPPPPPPPPPPPPPPPPPPPPPPkk.', '...kkkkkkkkkkkkkkkkkkkkkkkkkk...',
-], { p: '#d8d8e0', P: '#a0a0ac', c: '#f4e4c4', C: '#d0b88c', r: '#ff6ab0', Y: '#ffd23b', b: '#5cc8e6', v: '#5cc8e6', V: '#ffffff' })
+], { p: '#f4ebd2', P: '#b19d81', c: '#f3ebd2', C: '#b19d80', r: '#dc6a54', Y: '#e5b74b', b: '#8cb0bc', v: '#8cb0bc', V: '#fbf3da' })
 export const BOLO_EM: [number, number] = [52, 20]
 const VELAS = [12, 15, 18] // colunas das velas no sprite do bolo
 /** Chamas das velas do bolo, tremulando. */
 function velas(ctx: CanvasRenderingContext2D, agora: number) {
   VELAS.forEach((vx, k) => {
     const t = Math.floor(agora / 110 + k * 2) % 3
-    ctx.fillStyle = '#ff7a1a'
+    ctx.fillStyle = '#d76f58'
     ctx.fillRect(BOLO_EM[0] * T + vx, BOLO_EM[1] * T + 1, 1, 1)
-    ctx.fillStyle = t ? '#fff0a0' : '#ffd23b'
+    ctx.fillStyle = t ? '#f6da89' : '#e5b74b'
     ctx.fillRect(BOLO_EM[0] * T + vx + (t === 2 ? 1 : 0), BOLO_EM[1] * T, 1, 1)
   })
 }
@@ -545,14 +545,14 @@ function velas(ctx: CanvasRenderingContext2D, agora: number) {
 const PROP: Record<string, Grid> = {
   ...MINERIO, ...PEDRAS, '!': MICROFONE, '^': ESTATUA, B: BARRIL, U: icone('m'), C: CALDEIRAO, F: FORJA, L: icone('A'), c: icone('c'), b: icone('b'), g: icone('g'),
   f: CERCA, T: MESA, '[': mesaLonga(2), ']': mesaLonga(3), ';': CADEIRA, $: PEPITA, E: ESTANTE, N: FOGAO, I: BIGORNA, Y: ARVORE, u: ARBUSTO, l: FLORES,
-  R: compose([FUNDO, GARRAFAS], { ...VIDROS, 1: '#2fc870', 2: '#e02a3a', 3: '#e8a02a', 4: '#3a5aa8', 5: '#c070e0', 6: '#5ce6e6' }),
-  O: compose([FUNDO, GARRAFAS], { ...VIDROS, 1: '#c070e0', 2: '#ffd23b', 3: '#5a2a1a', 4: '#e02a3a', 5: '#2fc870', 6: '#f4ecd8' }),
-  A: compose([BALCAO, CANECO], { ...MADEIRA, y: '#e8a02a', f: '#fff6e0', 2: '#8a1424' }),
-  W: compose([BALCAO, TACAS], { ...MADEIRA, w: '#fff6e0', 3: '#3a5aa8', g: '#6cdc4a' }),
+  R: compose([FUNDO, GARRAFAS], { ...VIDROS, 1: '#a7b36b', 2: '#b93f3f', 3: '#e3b64c', 4: '#50718d', 5: '#895c7e', 6: '#8aaeba' }),
+  O: compose([FUNDO, GARRAFAS], { ...VIDROS, 1: '#895c7e', 2: '#e5b74b', 3: '#6e3025', 4: '#b93f3f', 5: '#a7b36b', 6: '#fdf5dc' }),
+  A: compose([BALCAO, CANECO], { ...MADEIRA, y: '#e3b64c', f: '#f8f0d7', 2: '#8c2430' }),
+  W: compose([BALCAO, TACAS], { ...MADEIRA, w: '#f8f0d7', 3: '#50718d', g: '#a8b46a' }),
   D: BONECO, S: ESPADA, H: ESCUDO, M: MARTELO, X: MACHADO, m: MONTE,
-  J: grade(barraca(), { ...BENS, a: '#e02a3a', A: '#f4ecd8', 1: '#e02a3a', 2: '#ffb02a', 3: '#6cdc4a' }), // frutas
-  K: grade(barraca(), { ...BENS, a: '#3a5aa8', A: '#f4ecd8', 1: '#c070e0', 2: '#5ce6e6', 3: '#ffd23b' }), // tecidos
-  Z: grade(barraca(), { ...BENS, a: '#3a8a2a', A: '#ffd23b', 1: '#5ce6e6', 2: '#e83a1a', 3: '#c070e0' }), // poções
+  J: grade(barraca(), { ...BENS, a: '#b93f3f', A: '#fdf5dc', 1: '#b93f3f', 2: '#e1b44e', 3: '#a8b46a' }), // frutas
+  K: grade(barraca(), { ...BENS, a: '#50718d', A: '#fdf5dc', 1: '#895c7e', 2: '#8aaeba', 3: '#e5b74b' }), // tecidos
+  Z: grade(barraca(), { ...BENS, a: '#78874b', A: '#e5b74b', 1: '#8aaeba', 2: '#d96d56', 3: '#895c7e' }), // poções
   '(': CARRINHO,
   j: LAPIDARIO, q: MOSTRUARIO, y: GEMAS, i: COLMEIA, e: AMANITA, n: PARDOS,
   '{': BANCADA_CARP, '}': TABUAS, '<': TORAS, '*': ESCRIVANINHA, '?': BAU, '>': BANCADA_ALQ, '|': POCOES, '/': MATO, k: CAMA, '"': OURO, '0': TINA, _: LATRINA, ':': BACIA, '`': ESTATUA_PEDRA, ')': ESQUELETO, á: TEAR, é: ROLOS, ó: ROCA, ò: BOLO, í: GRADE, ì: TRANCA, ú: PALHA, ç: PAREDE_CAVADA, ã: PORTEIRA, ü: PORTA_COFRE,
@@ -560,7 +560,7 @@ const PROP: Record<string, Grid> = {
 const OVELHA = compose([[
   '', '', '', '', '', '....kkkkkk......', '...kwwWwwwk.kk..', '..kwWwwwWwwkddk.', '.kwwwwwwwwwkdedk', '.kwWwwwwWwwkdddk',
   '.kwwwwwwwwwwkkk.', '..kwwWwwwwwk....', '...kkkkkkkk.....', '...kdk..kdk.....', '...kdk..kdk.....', '...kk...kk......',
-]], { w: '#f4ecd8', W: '#d8d0b8', d: '#3a2a18', e: '#f4ecd8' })
+]], { w: '#fdf5dc', W: '#f5ecd3', d: '#2d1f1b', e: '#fdf5dc' })
 const BICHO: Record<string, Grid> = { P: PORCO, G: GALINHA, h: OVELHA, Q: FORMIGA, V: CAVALO, z: COBRA }
 
 // Gente que não é anão: fala como os anões, mas não tem fase.
@@ -575,7 +575,7 @@ const DRAGAO = grade([
   '.krrrrrrrrrrrrrrrrkoorrk........', '.krrrrrrrrrrrrrrrrkooork........', '.kRrrrrrrrrrrrrrrrrkoork........', '.kRRrrrrrrrrrrrrrrrkkkrk........',
   '..kRRoooooooooooooRRrrRk........', '...kkRRkkkkkkkRRkkkRRRk.........', 'kk...kRRk....kRRk.kRRk..........', 'krk..kwkwk...kwkwkkwkwk.........',
   '.krkkkkkkkggggkkkkkkkkgggg......', '..kRRrrrrkgGgggggGggggggGgg.....', '...kkkkkkgggggGgggggGggggggg....', '........kkkkkkkkkkkkkkkkkkkkk...',
-], { r: '#c43a1a', R: '#8a1424', o: '#ffb02a', h: '#e8d8a8', w: '#f4ecd8', s: '#8a1424', S: '#5a0a14', g: '#f0c040', G: '#fff0a0' })
+], { r: '#ba3d3d', R: '#8c2430', o: '#e1b44e', h: '#ecc39f', w: '#fdf5dc', s: '#8c2430', S: '#4c211e', g: '#e4b64b', G: '#f6da89' })
 /** Ocupam s x s tiles a partir de (x, y); sprite maior que isso sobra para cima e para os lados. */
 // Orc: 1,5 tile de largura e 2 de altura, bem maior que anões e goblins. Linhas pela metade, espelhadas.
 // Kobold: lagartinho de escamas cor de ferrugem, chifres claros e olhos amarelos.
@@ -588,7 +588,7 @@ const deitado = (anao: Grid) => {
 /** Escondido debaixo do cobertor: só um tufo de cabelo aparece no travesseiro. */
 const escondido = (anao: Grid) => {
   const g = deitado(anao)
-  for (let i = 0; i < 16; i++) for (let j = 6; j < 11; j++) if (g[i][j]) g[i][j] = i === 3 || !g[i - 1]?.[j] ? '#1b1410' : (i + j) % 5 ? '#8a1424' : '#b0302a'
+  for (let i = 0; i < 16; i++) for (let j = 6; j < 11; j++) if (g[i][j]) g[i][j] = i === 3 || !g[i - 1]?.[j] ? '#2c1e1b' : (i + j) % 5 ? '#8c2430' : '#ba3e3d'
   return g
 }
 // Guarda da prisão: dorme na cama da sala da guarda, com a chave das celas do lado.
@@ -610,7 +610,7 @@ export const EXTRAS = [
 // Ferramentas, no traço do Minecraft: uma na mão por vez. Picareta quebra minério, machado derruba árvore, chave abre cela.
 const ferramenta = (rows: string[]) => {
   const topo = (16 - rows.length) >> 1
-  return grade(Array.from({ length: 16 }, (_, i) => (rows[i - topo] ?? '').padEnd(16, '.')), { a: '#a0a6b0', A: '#e8ecf0', m: '#6a461e', M: '#a06e38', y: '#f0c040', Y: '#fff0a0' })
+  return grade(Array.from({ length: 16 }, (_, i) => (rows[i - topo] ?? '').padEnd(16, '.')), { a: '#b29e81', A: '#f5ecd4', m: '#776053', M: '#8e6c21', y: '#e4b64b', Y: '#f6da89' })
 }
 export const FERRAMENTAS = [
   { s: 'picareta', nome: 'Pickaxe', x: 27, y: 14, g: ferramenta([ // forja
@@ -669,28 +669,28 @@ function piso(ctx: CanvasRenderingContext2D, qual: string, x: number, y: number,
   rect(base, 0, 0, T, T)
   if (qual === 'p') { // calçamento de pedras
     const pedras = y % 2 ? [[0, 0, 7], [8, 0, 7], [0, 8, 3], [4, 8, 7], [12, 8, 4]] : [[0, 0, 3], [4, 0, 7], [12, 0, 4], [0, 8, 7], [8, 8, 7]]
-    pedras.forEach(([sx, sy, w], k) => (rect((x + k) % 3 ? mancha : '#6a5e52', sx, sy, w, 7), rect('#7a6e62', sx, sy, w, 1)))
+    pedras.forEach(([sx, sy, w], k) => (rect((x + k) % 3 ? mancha : '#765f52', sx, sy, w, 7), rect('#8f7d65', sx, sy, w, 1)))
     // meio-fio onde o calçamento encontra grama ou o rio: pedra clara na borda e uma linha de sombra para dentro
     const grama = (nx: number, ny: number) => { if (mapa) return mapa[ny]?.[nx] === ','; const n = MAPA[ny]?.[nx]; return n === 'f' || n === '~' || (!!n && !(n in PISO) && !PAREDE.includes(n) ? chao(nx, ny) === ',' : n === ',') } // cerca sempre fica na grama; '~' é a margem do rio
     const [cima, baixo, esq, dir] = [grama(x, y - 1), grama(x, y + 1), grama(x - 1, y), grama(x + 1, y)]
-    if (cima) rect('#8a7e72', 0, 0, T, 2)
-    if (baixo) rect('#8a7e72', 0, 14, T, 2)
-    if (esq) rect('#8a7e72', 0, 0, 2, T)
-    if (dir) rect('#8a7e72', 14, 0, 2, T)
+    if (cima) rect('#8f7d66', 0, 0, T, 2)
+    if (baixo) rect('#8f7d66', 0, 14, T, 2)
+    if (esq) rect('#8f7d66', 0, 0, 2, T)
+    if (dir) rect('#8f7d66', 14, 0, 2, T)
     // sombra só entre as bordas claras: nas quinas ela não atravessa o meio-fio
     const x0 = esq ? 2 : 0, x1 = dir ? 14 : T, y0 = cima ? 2 : 0, y1 = baixo ? 14 : T
-    if (cima) rect('#1b1410', x0, 2, x1 - x0, 1)
-    if (baixo) rect('#1b1410', x0, 13, x1 - x0, 1)
-    if (esq) rect('#1b1410', 2, y0, 1, y1 - y0)
-    if (dir) rect('#1b1410', 13, y0, 1, y1 - y0)
+    if (cima) rect('#2c1e1b', x0, 2, x1 - x0, 1)
+    if (baixo) rect('#2c1e1b', x0, 13, x1 - x0, 1)
+    if (esq) rect('#2c1e1b', 2, y0, 1, y1 - y0)
+    if (dir) rect('#2c1e1b', 13, y0, 1, y1 - y0)
   } else if (qual === 's') { // lajes de pedra nas cores do chão do quartel: duas fiadas de placas desencontradas, cada placa num tom, com luz na borda de cima
     const c1 = 4 + ((x * 5 + y * 3) % 8), c2 = 4 + ((x * 3 + y * 7) % 8)
     ;[[0, 0, c1], [c1, 0, T - c1], [0, 8, c2], [c2, 8, T - c2]].forEach(([sx, sy, w], k) => {
-      rect(['#5e5652', '#665e5a', '#56504c'][(x + y + k) % 3], sx + 1, sy + 1, w - 1, 7)
-      rect('#7a706a', sx + 1, sy + 1, w - 1, 1)
+      rect(['#755d50', '#755e50', '#755e51'][(x + y + k) % 3], sx + 1, sy + 1, w - 1, 7)
+      rect('#907c65', sx + 1, sy + 1, w - 1, 1)
     })
   } else if (qual === 'x') { // chão talhado
-    rect('#7a706a', 0, 0, T, 1)
+    rect('#907c65', 0, 0, T, 1)
     rect(mancha, 0, 15, T, 1)
     rect(mancha, 15, 0, 1, T)
     if ((x + y) % 2) rect(mancha, 4, 4, 8, 1), rect(mancha, 4, 11, 8, 1), rect(mancha, 4, 4, 1, 8), rect(mancha, 11, 4, 1, 8)
@@ -698,46 +698,46 @@ function piso(ctx: CanvasRenderingContext2D, qual: string, x: number, y: number,
     for (let i = 0; i < 4; i++) rect(mancha, 0, i * 4 + 3, T, 1), rect(mancha, (i * 5 + x * 3) % 16, i * 4, 1, 3)
   } else if (qual === '=') { // ponte: tábuas atravessadas, corrimãos e contorno
     for (let i = 0; i < 4; i++) rect(mancha, i * 4 + 3, 3, 1, 10)
-    rect('#c08a4a', 0, 1, T, 1)
+    rect('#c08c2f', 0, 1, T, 1)
     rect(mancha, 0, 2, T, 1)
     rect(mancha, 0, 13, T, 2)
-    rect('#1b1410', 0, 0, T, 1)
-    rect('#1b1410', 0, 15, T, 1)
-    if (MAPA[y][x - 1] !== '=') rect('#1b1410', 0, 0, 1, T)
-    if (MAPA[y][x + 1] !== '=') rect('#1b1410', 15, 0, 1, T)
+    rect('#2c1e1b', 0, 0, T, 1)
+    rect('#2c1e1b', 0, 15, T, 1)
+    if (MAPA[y][x - 1] !== '=') rect('#2c1e1b', 0, 0, 1, T)
+    if (MAPA[y][x + 1] !== '=') rect('#2c1e1b', 15, 0, 1, T)
   } else if (qual === '-') { // ponte de pedra, nos cinzas quentes do calçamento do livre comércio: tijolos em fiadas desencontradas, parapeito só nas bordas de cima e de baixo
     for (let j = 0; j < 4; j++) {
       rect(mancha, 0, j * 4 + 3, T, 1)
       for (let i = (j % 2) * 4; i < T; i += 8) rect(mancha, i, j * 4, 1, 3)
-      rect('#7a6e62', 0, j * 4, T, 1)
+      rect('#8f7d65', 0, j * 4, T, 1)
     }
-    if (MAPA[y - 1][x] !== '-') rect('#1b1410', 0, 0, T, 1), rect('#8a7e72', 0, 1, T, 2), rect(mancha, 0, 3, T, 1)
-    if (MAPA[y + 1][x] !== '-') rect('#8a7e72', 0, 12, T, 2), rect(mancha, 0, 14, T, 1), rect('#1b1410', 0, 15, T, 1)
-    if (MAPA[y][x - 1] !== '-') rect('#1b1410', 0, 0, 1, T)
-    if (MAPA[y][x + 1] !== '-') rect('#1b1410', 15, 0, 1, T)
+    if (MAPA[y - 1][x] !== '-') rect('#2c1e1b', 0, 0, T, 1), rect('#8f7d66', 0, 1, T, 2), rect(mancha, 0, 3, T, 1)
+    if (MAPA[y + 1][x] !== '-') rect('#8f7d66', 0, 12, T, 2), rect(mancha, 0, 14, T, 1), rect('#2c1e1b', 0, 15, T, 1)
+    if (MAPA[y][x - 1] !== '-') rect('#2c1e1b', 0, 0, 1, T)
+    if (MAPA[y][x + 1] !== '-') rect('#2c1e1b', 15, 0, 1, T)
   } else if (qual === 'w') { // tábuas de madeira com ~3 tiles cada, desencontradas por fileira: um tom por tábua, veios e nós sorteados
     const h = (a: number, b: number) => ((Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0)
     const desloca = h(7, y) % 3, tabua = Math.floor((x + desloca) / 3)
-    rect(['#6a4018', '#6c421a', '#684017'][h(tabua, y) % 3], 0, 0, T, T) // mesma tábua, mesmo tom
+    rect(['#8a5b2c', '#8c5d2e', '#885b2b'][h(tabua, y) % 3], 0, 0, T, T) // mesma tábua, mesmo tom
     let semente = h(x, y)
     const sorte = (n: number) => ((semente = (Math.imul(semente, 1103515245) + 12345) >>> 0) >>> 8) % n
     for (let k = 0, n = 2 + sorte(3); k < n; k++) rect(mancha, sorte(13), 1 + sorte(13), 2 + sorte(4), 1) // veios
     if ((x + desloca) % 3 === 0) rect(mancha, 0, 0, 1, 15) // emenda: começo da tábua
-    if (sorte(9) === 0) { const nx = 3 + sorte(10), ny = 3 + sorte(9); rect('#4a2a10', nx, ny, 2, 2), rect('#7a4c22', nx, ny, 1, 1) } // nó
+    if (sorte(9) === 0) { const nx = 3 + sorte(10), ny = 3 + sorte(9); rect('#684422', nx, ny, 2, 2), rect('#9b6836', nx, ny, 1, 1) } // nó
     rect(mancha, 0, 15, T, 1) // junta entre fileiras
   } else {
     for (let k = 0; k < 6; k++) rect(mancha, (x * 7 + y * 13 + k * 5) % 15, (x * 3 + y * 11 + k * 7) % 15, 1, 1)
   }
   if (qual === '#' && !rocha(x, y + 1)) { // face da parede: blocos talhados
-    rect('#4a3c30', 0, 4, T, 12)
-    rect('#6a5a4a', 0, 4, T, 1)
+    rect('#715a4c', 0, 4, T, 12)
+    rect('#927a62', 0, 4, T, 1)
     rect(base, 0, 9, T, 1)
     rect(base, 0, 14, T, 1)
     rect(base, (x % 2) * 7 + 3, 5, 1, 4)
     rect(base, (x % 2) * 7 + 9, 10, 1, 4)
-    rect('#1b1410', 0, 15, T, 1)
+    rect('#2c1e1b', 0, 15, T, 1)
   }
-  if (qual !== '#' && rocha(x, y - 1)) rect('#00000050', 0, 0, T, 3) // sombra da parede
+  if (qual !== '#' && rocha(x, y - 1)) rect('#2e1f1c50', 0, 0, T, 3) // sombra da parede
 }
 
 /** Rio atravessando a linha de uma parede: rocha nas duas margens. Ali a água despenca. */
@@ -751,45 +751,45 @@ function agua(ctx: CanvasRenderingContext2D, x: number, y: number, agora: number
   const rect = (c: string, rx: number, ry: number, w: number, h: number) => ((ctx.fillStyle = c), ctx.fillRect(x * T + rx, y * T + ry, w, h))
   const t = agora / 120
   if (queda(x, y)) { // cachoeira: fios de água caindo rápido e espuma onde bate
-    rect('#3a7ac0', 0, 0, T, T)
+    rect('#51738c', 0, 0, T, T)
     for (let k = 0; k < 6; k++) {
       const rx = (k * 3 + x * 5) % 15, ry = (Math.floor(t * 3 + k * 7 + x * 3) % (T + 6)) - 6
-      rect('#a8e6ff', rx, ry, 1, 6)
-      rect('#2a5a9a', rx + 1, ry + 2, 1, 4)
+      rect('#8aaebb', rx, ry, 1, 6)
+      rect('#4d6e90', rx + 1, ry + 2, 1, 4)
     }
-    for (let k = 0; k < 6; k++) rect('#e8f8ff', (k * 3 + Math.floor(t) + x) % 15, 12 + ((k + Math.floor(t / 2)) % 4), 2, 1)
+    for (let k = 0; k < 6; k++) rect('#f3ead2', (k * 3 + Math.floor(t) + x) % 15, 12 + ((k + Math.floor(t / 2)) % 4), 2, 1)
     return
   }
-  rect('#2a5a9a', 0, 0, T, T)
+  rect('#4d6e90', 0, 0, T, T)
   for (let k = 0; k < 3; k++) {
     const rx = (x * 7 + k * 5) % 10, ry = Math.floor(k * 6 + t + x * 5) % T
-    rect('#5ca8e6', rx, ry, 5, 1)
-    rect('#1e4680', rx + 1, (ry + 3) % T, 4, 1)
+    rect('#83a8b4', rx, ry, 5, 1)
+    rect('#304565', rx + 1, (ry + 3) % T, 4, 1)
   }
-  if ((Math.floor(t / 4) + x + y) % 5 === 0) rect('#d8f4ff', (x * 3 + y) % 12 + 2, (y * 5) % 12 + 2, 1, 1) // brilho
+  if ((Math.floor(t / 4) + x + y) % 5 === 0) rect('#fcf3db', (x * 3 + y) % 12 + 2, (y * 5) % 12 + 2, 1, 1) // brilho
   for (const [dx, bx] of [[-1, 0], [1, 15]]) {
     if ('~=-'.includes(MAPA[y][x + dx])) continue
-    for (let ry = 0; ry < T; ry += 2) rect('#a8e6ff', bx - dx * ((Math.floor(t / 3) + ry / 2 + y) % 2), ry, 1, 2)
+    for (let ry = 0; ry < T; ry += 2) rect('#8aaebb', bx - dx * ((Math.floor(t / 3) + ry / 2 + y) % 2), ry, 1, 2)
   }
-  if (parede(x, y - 1)) rect('#00000050', 0, 0, T, 3)
-  if ('=-'.includes(MAPA[y - 1][x])) rect('#00000040', 0, 0, T, 2) // sombra da ponte
-  if (queda(x, y - 1)) for (let k = 0; k < 5; k++) rect('#d8f4ff', (k * 3 + Math.floor(t) * 5 + x) % 15, (k + Math.floor(t / 2)) % 4, 2, 1) // respingo ao pé da queda
+  if (parede(x, y - 1)) rect('#2e1f1c50', 0, 0, T, 3)
+  if ('=-'.includes(MAPA[y - 1][x])) rect('#2e1f1c40', 0, 0, T, 2) // sombra da ponte
+  if (queda(x, y - 1)) for (let k = 0; k < 5; k++) rect('#fcf3db', (k * 3 + Math.floor(t) * 5 + x) % 15, (k + Math.floor(t / 2)) % 4, 2, 1) // respingo ao pé da queda
 }
 
 /** Rio de lava da mina: escorre devagar, com crosta escura nas margens e bolhas claras que sobem. */
 function lava(ctx: CanvasRenderingContext2D, x: number, y: number, agora: number) {
   const rect = (c: string, rx: number, ry: number, w: number, h: number) => ((ctx.fillStyle = c), ctx.fillRect(x * T + rx, y * T + ry, w, h))
   const t = agora / 400
-  rect('#c43a1a', 0, 0, T, T)
+  rect('#ba3d3d', 0, 0, T, T)
   for (let k = 0; k < 3; k++) {
     const rx = (x * 7 + k * 5) % 11, ry = Math.floor(k * 6 + t + x * 5) % T
-    rect('#ff7a1a', rx, ry, 5, 2)
-    rect('#8a1408', rx + 2, (ry + 4) % T, 4, 1)
+    rect('#d76f58', rx, ry, 5, 2)
+    rect('#892733', rx + 2, (ry + 4) % T, 4, 1)
   }
-  if ((Math.floor(t * 2) + x * 3 + y) % 7 === 0) rect('#fff0a0', (x * 5 + y * 3) % 12 + 2, (y * 7 + x) % 12 + 2, 2, 2) // bolha estourando
-  for (const [dx, bx] of [[-1, 0], [1, 14]]) if (MAPA[y][x + dx] !== 'õ') rect('#3a1408', bx, 0, 2, T) // crosta na margem
-  if (MAPA[y - 1]?.[x] !== 'õ') rect('#3a1408', 0, 0, T, 2)
-  if (MAPA[y + 1]?.[x] !== 'õ') rect('#3a1408', 0, 14, T, 2)
+  if ((Math.floor(t * 2) + x * 3 + y) % 7 === 0) rect('#f6da89', (x * 5 + y * 3) % 12 + 2, (y * 7 + x) % 12 + 2, 2, 2) // bolha estourando
+  for (const [dx, bx] of [[-1, 0], [1, 14]]) if (MAPA[y][x + dx] !== 'õ') rect('#4d211e', bx, 0, 2, T) // crosta na margem
+  if (MAPA[y - 1]?.[x] !== 'õ') rect('#4d211e', 0, 0, T, 2)
+  if (MAPA[y + 1]?.[x] !== 'õ') rect('#4d211e', 0, 14, T, 2)
 }
 
 /** Árvore inteira, tronco e copa, num sprite só: assim a copa entra no Y-sort pelo pé do tronco. */
@@ -799,9 +799,9 @@ function arvore(macas = false) {
   pinta(ctx, ARVORE, 8, 20)
   pinta(ctx, COPA, 0, 0)
   if (macas) for (const [mx, my] of [[8, 6], [18, 4], [24, 10], [12, 13], [20, 15], [5, 11], [15, 9]]) { // macieira: maçãs de 2x2 com brilho
-    ctx.fillStyle = '#e02a3a'
+    ctx.fillStyle = '#b93f3f'
     ctx.fillRect(mx, my, 2, 2)
-    ctx.fillStyle = '#ffb0b8'
+    ctx.fillStyle = '#eac19d'
     ctx.fillRect(mx, my, 1, 1)
   }
   return c
@@ -840,8 +840,8 @@ const BARRACA_TAVERNA = grade([
   'kngnnnnnnnNnnnnnnnnnnNnnnnnnnnnk',
   'kgggggggggNggggggggggNgggggggggk',
   'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-  '................................',], { ...BENS, h: '#ff5a5a', H: '#fffaf0', a: '#e02a3a', A: '#f4ecd8', d: '#b01e2e', D: '#d4c8b0', l: '#b47a3a', g: '#84561f', L: '#dca060' })
-export const arteTaverna = { props: PROP, estatuaAzul: tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#0a2a4a', '#1a5aa8', '#3a8ae0', '#a8e0ff']), // ícone da fama no HUD
+  '................................',], { ...BENS, h: '#d76f59', H: '#f3ead1', a: '#b93f3f', A: '#fdf5dc', d: '#b54342', D: '#b09d80', l: '#c48050', g: '#8e6c22', L: '#c08c30' })
+export const arteTaverna = { props: PROP, estatuaAzul: tinge(dwarfSprite('Estátua', 'Metalsmith'), ['#304665', '#51738b', '#52738b', '#83a7b4']), // ícone da fama no HUD
   barraca: BARRACA_TAVERNA, orc: ORC, kobold: KOBOLD, piso, sprite, arvore, trote: TROTE, cavalo: CAVALO }
 
 /** Chão com objetos, e à parte o que entra no Y-sort com os bonecos: árvores e o que se atravessa (trigo, cogumelo, cadeira, flores). */
@@ -870,15 +870,15 @@ function desenhaMapa() {
   }))
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#ffd23b40'
+  ctx.fillStyle = '#e5b74b40'
   for (const [nome, sx, sy, px] of SALAS) (ctx.font = `${px}px VT323, monospace`), ctx.fillText(nome, sx * T + 8, sy * T + 8)
   const rio = MAPA.flatMap((linha, y) => [...linha].flatMap((ch, x) => (ch === '~' ? [[x, y]] : [])))
   const lavas = MAPA.flatMap((linha, y) => [...linha].flatMap((ch, x) => (ch === 'õ' ? [[x, y]] : [])))
   // aniversário da Gabi: varal de bandeirinhas coloridas no alto da taverna
-  ctx.fillStyle = '#1b1410'
+  ctx.fillStyle = '#2c1e1b'
   ctx.fillRect(46 * T, 17 * T + 1, 16 * T, 1)
   for (let bx = 46 * T + 2, k = 0; bx < 62 * T - 4; bx += 7, k++) {
-    ctx.fillStyle = ['#e02a3a', '#ffd23b', '#3a7ae8', '#6cdc4a', '#c070e0'][k % 5]
+    ctx.fillStyle = ['#b93f3f', '#e5b74b', '#51728c', '#a8b46a', '#895c7e'][k % 5]
     ctx.fillRect(bx, 17 * T + 2, 5, 1)
     ctx.fillRect(bx + 1, 17 * T + 3, 3, 1)
     ctx.fillRect(bx + 2, 17 * T + 4, 1, 1)
@@ -912,9 +912,9 @@ export function mapaInteiro(eu?: [number, number], coletados = new Map<string, [
   ctx.textAlign = 'center'
   for (const [nome, zx, zy] of ZONAS) {
     const sx = (zx * T + 8) * 2, sy = (zy * T + 10) * 2
-    ctx.fillStyle = '#000'
+    ctx.fillStyle = '#2e1f1c'
     ctx.fillText(nome, sx + 2, sy + 2)
-    ctx.fillStyle = '#ffd23b'
+    ctx.fillStyle = '#e5b74b'
     ctx.fillText(nome, sx, sy)
   }
   // marcadores grandes, o mapa aparece a ~1/5 do tamanho: ingredientes já coletados e, por cima, a cabeça de Henridu
@@ -975,7 +975,7 @@ export function modoLivre(palco: HTMLElement, aoVencer: (segundos: number) => vo
   const { mapa, soltos, rio, lavas, aves } = desenhaMapa()
   const peEu = pe(retrato(eu))
   const trote = TROTE.map(sprite)
-  const passos = [retrato(eu), ...PES.map((p) => [...retrato(eu).slice(0, 14), ...grade(p, { d: '#3a2a18' })])]
+  const passos = [retrato(eu), ...PES.map((p) => [...retrato(eu).slice(0, 14), ...grade(p, { d: '#2d1f1b' })])]
   const quadros = (tons?: string[]) => [0, 1, 0, 2].map((k) => sprite(tons ? tinge(passos[k], tons) : passos[k])) // parado, passo, parado, outro passo
   const img = quadros(), preto = quadros(QUEIMADO), roxo = quadros(ENVENENADO)
   const botao = palco.querySelector<HTMLButtonElement>('.interagir')!
@@ -1190,7 +1190,7 @@ export function modoLivre(palco: HTMLElement, aoVencer: (segundos: number) => vo
       cena.push([by + b.pe, () => boneco(b.img, meio((b.de[0] + (b.x - b.de[0]) * b.t) * T) - (b.esq ? b.img.width - b.w * T : 0), by, b.esq)]) // virado, a cabeça do cavalo sobra para a esquerda
     }
     const flutua = (im: HTMLCanvasElement, tx: number, ty: number) => cena.push([ty * T + T, () => { // flutua sobre a sombra, para não sumir no meio do trigo e dos cogumelos
-      ctx.fillStyle = '#00000060'
+      ctx.fillStyle = '#2e1f1c60'
       ctx.fillRect(tx * T + 4, ty * T + 13, 8, 2)
       ctx.drawImage(im, tx * T, ty * T - 4 + Math.round(Math.sin(agora / 250) * 2))
     }])
@@ -1200,7 +1200,7 @@ export function modoLivre(palco: HTMLElement, aoVencer: (segundos: number) => vo
     else if (boia.length) { // na água só a cabeça aparece; embaixo da ponte de pedra some
       if (MAPA[y][x] !== '-') cena.push([py + T, () => {
         ctx.drawImage(img[0], 0, 0, 16, 9, px, py + 5, 16, 9)
-        ctx.fillStyle = '#d8f4ff'
+        ctx.fillStyle = '#fcf3db'
         ctx.fillRect(px + 1 + (Math.floor(agora / 150) % 3), py + 14, 3, 1)
         ctx.fillRect(px + 11 - (Math.floor(agora / 150) % 3), py + 14, 3, 1)
       }])
@@ -1327,9 +1327,9 @@ export function modoLivre(palco: HTMLElement, aoVencer: (segundos: number) => vo
     ctx.textAlign = 'center'
     for (const [nome, zx, zy] of ZONAS) {
       const sx = (zx * T + 8 - cx) * 2, sy = (zy * T + 10 - cy) * 2
-      ctx.fillStyle = '#000'
+      ctx.fillStyle = '#2e1f1c'
       ctx.fillText(nome, sx + 2, sy + 2)
-      ctx.fillStyle = '#ffd23b'
+      ctx.fillStyle = '#e5b74b'
       ctx.fillText(nome, sx, sy)
     }
 

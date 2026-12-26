@@ -254,7 +254,7 @@ const pisa = (p: Ponto): Ponto => { if (salaoEm(...p)) return p; const c = areaE
 /** Uma cor mais escura (f < 1) ou mais clara (f > 1): dobra da cortina, borda da manta. */
 const tom = (cor: string, f: number) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(cor.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join('')
 /** O piso escolhido; o Carpet segue a cor dos tapetes. */
-const pisoAtual = (): Material => { const m = PISOS[s.piso], c = CORES[s.corTapete]?.cor; return c && m.tile === 'r' ? { ...m, cores: { '#b0302a': c, '#8a1424': tom(c, 0.7) } } : m }
+const pisoAtual = (): Material => { const m = PISOS[s.piso], c = CORES[s.corTapete]?.cor; return c && m.tile === 'r' ? { ...m, cores: { '#ba3e3d': c, '#8c2430': tom(c, 0.7) } } : m }
 const fundo = Object.assign(document.createElement('canvas'), { width: TOTAL, height: ALTO }) // começa em x = -ESQ, y = -FORA
 /** O que se pisa fora do salão, conforme o que foi comprado. */
 const POSTES: Ponto[] = [[92, 70], [92, 170], [92, -30], [92, 270], [92, -130], [92, 370], [92, -230]] // lampiões da rua
@@ -275,7 +275,7 @@ function pintaFundo() {
   }))
   // pátios: o mesmo piso da taverna, recortado nos terrenos; vizinhos viram um só, sem borda no meio
   const caixas = patio.map((cx) => cx.map((v, i) => v + (i % 2 ? FORA : ESQ))), mat = pisoAtual()
-  c.fillStyle = '#1b1410'
+  c.fillStyle = '#2c1e1b'
   for (const [x0, y0, x1, y1] of caixas) c.fillRect(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2)
   for (const [x0, y0, x1, y1] of caixas) {
     c.save()
@@ -312,7 +312,7 @@ function naMadeira(g: Grid, k = s.madeira) {
 }
 const gradeDe = (p: Peca) => (['mesa', 'cadeira', 'balcao', 'palco', 'rede', 'dardos', 'deposito'].includes(p.tipo) ? naMadeira(gradeBase(p)) : gradeBase(p))
 /** Cortina dos palcos na cor escolhida em Customize; undefined: cada palco fica com a sua. */
-const cortina = () => { const c = CORES[s.corPalco]?.cor; return c ? { c, C: tom(c, 0.6), e: '#fff6e0' } : undefined }
+const cortina = () => { const c = CORES[s.corPalco]?.cor; return c ? { c, C: tom(c, 0.6), e: '#f8f0d7' } : undefined }
 const pintados = new Map<string, Grid>()
 const palcoPintado = (k: Palco): Grid => { const id = `${k}${s.corPalco}`; return pintados.get(id) ?? pintados.set(id, palcoG(k, cortina())).get(id)! }
 const cordasPintadas = (): Grid => { const id = `cordas${s.corPalco}`; return naMadeira(pintados.get(id) ?? pintados.set(id, arenaG(true, cortina())).get(id)!) }
@@ -510,7 +510,7 @@ function perdeFama(motivo: string, x: number, y: number) {
   hoje.caiu += n
   s.fama -= n
   s.famaPerdida += n
-  flutua(`-${n}% ${motivo}`, x, y, '#ff5a4a')
+  flutua(`-${n}% ${motivo}`, x, y, '#db6b54')
 }
 /** Uma boa noite vira assunto: cada tipo dá fama uma vez por dia. */
 function ganhaFama(tipo: keyof typeof FAMA_BOA, motivo: string, x: number, y: number) {
@@ -518,7 +518,7 @@ function ganhaFama(tipo: keyof typeof FAMA_BOA, motivo: string, x: number, y: nu
   hoje.bons.push(tipo)
   const antes = famaAgora()
   s.fama = Math.min(100, antes + FAMA_BOA[tipo])
-  if (s.fama > antes) flutua(`+${s.fama - antes}% ${motivo}`, x, y, '#6cdc4a')
+  if (s.fama > antes) flutua(`+${s.fama - antes}% ${motivo}`, x, y, '#a8b46a')
 }
 /** Dica do tutorial: só no dia 1, cada uma uma vez. */
 /** Dica do tutorial: sem `desde`, só no dia 1; com `desde`, na primeira vez que acontecer a partir daquele dia. */
@@ -536,7 +536,7 @@ function mostraDica(agora: number) {
   ultimaDica = agora
   avisar(filaDicas.shift()!)
 }
-const flutua = (txt: string, x: number, y: number, cor = '#ffd23b') => textos.push({ txt, x, y, t: 0, cor })
+const flutua = (txt: string, x: number, y: number, cor = '#e5b74b') => textos.push({ txt, x, y, t: 0, cor })
 const gestos: Gesto[] = []
 const gesto = (tipo: TipoGesto, x: number, y: number, extra?: Partial<Gesto>) => gestos.push({ tipo, x, y, t: 0, ...extra })
 /** Joga `n` moedas (até 3), uma atrás da outra: de (x, y) até `ate`, ou para o alto. */
@@ -763,9 +763,9 @@ const SETA_VOLTA = ['.....w..........', '....w...........', '...wwwwwwww.....', 
 const ICONE_DESFAZ = ic(SETA_VOLTA), ICONE_REFAZ = ic(SETA_VOLTA.map((l) => [...l].reverse().join('')))
 const ICONE_EXPORTA = ic(['.......ww.......', '.......ww.......', '.......ww.......', '...ww..ww..ww...', '....wwwwwwww....', '.....wwwwww.....', '......wwww......', '..w....ww....w..', '..w..........w..', '..wwwwwwwwwwww..']) // seta para baixo, numa bandeja
 const ICONE_TELA = ic(['wwww....wwww', 'w..........w', 'w..........w', 'w..........w', '............', '............', 'w..........w', 'w..........w', 'w..........w', 'wwww....wwww'].map((r) => `..${r}..`))
-const ICONE_SOL = ic(['.......y........', '..y....y....y...', '...y.......y....', '.....yyyyy......', '....yyyyyyy.....', 'yy..yyyyyyy..yy.', '....yyyyyyy.....', '.....yyyyy......', '...y.......y....', '..y....y....y...', '.......y........'], { y: '#ffd23b' })
-const ICONE_NEVE = ic(['.......w........', '.....w.w.w......', '......www.......', '..w....w....w...', '...w...w...w....', 'w..www.w.www..w.', '.w...wwWww...w..', 'wwwwwwWWWwwwwww.', '.w...wwWww...w..', 'w..www.w.www..w.', '...w...w...w....', '..w....w....w...', '......www.......', '.....w.w.w......', '.......w........', '................'], { w: '#bfe0ff', W: '#ffffff' }) // floco de neve
-const ICONE_CHUVA = ic(['......kkkk......', '....kbbbbbbk....', '...kbBbbbbBbk...', '..kbbbbbbbbbbk..', '..kkkkkkkkkkkk..', '.......n........', '.......n........', '.......n........', '.....n.n........', '......n.........'], { b: '#3a6ac8', B: '#6a9aea', n: '#8a6438' })
+const ICONE_SOL = ic(['.......y........', '..y....y....y...', '...y.......y....', '.....yyyyy......', '....yyyyyyy.....', 'yy..yyyyyyy..yy.', '....yyyyyyy.....', '.....yyyyy......', '...y.......y....', '..y....y....y...', '.......y........'], { y: '#e5b74b' })
+const ICONE_NEVE = ic(['.......w........', '.....w.w.w......', '......www.......', '..w....w....w...', '...w...w...w....', 'w..www.w.www..w.', '.w...wwWww...w..', 'wwwwwwWWWwwwwww.', '.w...wwWww...w..', 'w..www.w.www..w.', '...w...w...w....', '..w....w....w...', '......www.......', '.....w.w.w......', '.......w........', '................'], { w: '#f2ead1', W: '#fbf3da' }) // floco de neve
+const ICONE_CHUVA = ic(['......kkkk......', '....kbbbbbbk....', '...kbBbbbbBbk...', '..kbbbbbbbbbbk..', '..kkkkkkkkkkkk..', '.......n........', '.......n........', '.......n........', '.....n.n........', '......n.........'], { b: '#52748b', B: '#83a7b3', n: '#8f6b21' })
 const cena = document.querySelector<HTMLElement>('#cena')!
 cena.innerHTML = `
   <canvas width="640" height="360" aria-label="Taverna"></canvas>
@@ -1030,15 +1030,15 @@ $('rapida').addEventListener('click', (e) => {
 
 /** Cor do líquido de cada bebida da alquimia: [líquido, brilho, bolha]. */
 const COR_BEBIDA: Record<string, [string, string, string]> = {
-  cerveja: ['#d8902a', '#ffc85a', '#fff0c0'], // âmbar
-  'cerveja-preta': ['#5a3018', '#8a5a30', '#c89a60'], // escura
-  suco: ['#c0304a', '#ff7088', '#ffc0cc'], // frutas vermelhas
+  cerveja: ['#bf8c30', '#e0b250', '#f2e9d1'], // âmbar
+  'cerveja-preta': ['#6f3025', '#8d6c22', '#bf8b30'], // escura
+  suco: ['#b54343', '#d66f59', '#e8bf9b'], // frutas vermelhas
 }
 /** Barra fininha da mesa de alquimia, na cor da bebida: enquanto Henridu mistura (t < 0), listras correm. */
 function barraAlquimia(x: number, topo: number, r: Receita, t: number) {
-  const L = 24, H = 3, y = topo - 6, x0 = x - L / 2, [cor, brilho, bolha] = COR_BEBIDA[r.id] ?? ['#a050c8', '#d8a0f0', '#f0d0ff']
-  rect('#1b1410', x0 - 1, y - 1, L + 2, H + 2) // contorno
-  rect('#2a2028', x0, y, L, H) // vidro vazio
+  const L = 24, H = 3, y = topo - 6, x0 = x - L / 2, [cor, brilho, bolha] = COR_BEBIDA[r.id] ?? ['#8a5c7e', '#85a9b5', '#f2e9d0']
+  rect('#2c1e1b', x0 - 1, y - 1, L + 2, H + 2) // contorno
+  rect('#382a26', x0, y, L, H) // vidro vazio
   if (t < 0) { // misturando: listras diagonais andando
     for (let k = -4; k < L; k += 4) {
       const sx = k + Math.floor(tempo / 60) % 4
@@ -1241,7 +1241,7 @@ function cuidaCerveja(a: Ajudante): Servico[] {
       const p = s.pecas[de], onde = () => [s.pecas.indexOf(p), s.pecas.indexOf(balcao)]
       lista.push({ onde: [p.x, p.y + 8], vale: () => onde().every((i) => i >= 0) && vivo[onde()[0]].guardado?.receita === r && (vivo[onde()[1]].prato?.receita ?? r) === r, faz: () => {
         const n = tiraDoDeposito(onde()[0], onde()[1])
-        if (n) som.serve(), flutua(`+${n} ${r.nome}`, balcao.x, balcao.y - 24, '#6cdc4a')
+        if (n) som.serve(), flutua(`+${n} ${r.nome}`, balcao.x, balcao.y - 24, '#a8b46a')
       } })
       continue
     }
@@ -1270,13 +1270,13 @@ function cozinha2(a: Ajudante, dt: number) {
   if ((a.trabalho += dt) < 1 / k) return // um instante arrumando os ingredientes
   const i = a.preparo!, v = vivo[i], p = s.pecas[i]
   a.preparo = undefined
-  if (estragou(v)) return (v.receita = undefined), som.limpa(), flutua('Spoiled! Thrown out', p.x, p.y - 30, '#ff9a4a')
+  if (estragou(v)) return (v.receita = undefined), som.limpa(), flutua('Spoiled! Thrown out', p.x, p.y - 30, '#dfb250')
   if (!v.espera) return
   v.receita = v.espera
   v.espera = undefined
   v.t = -PREPARO / k // cozinheiro rápido prepara mais rápido
   som.borbulha()
-  gesto('fumaca', p.x, p.y - 18, { cor: p.tipo === 'fornalha' ? '#c8b89e' : '#d8a0f0' })
+  gesto('fumaca', p.x, p.y - 18, { cor: p.tipo === 'fornalha' ? '#b9a689' : '#85a9b5' })
 }
 /** Fornecedor: repõe o balcão perto de acabar (do estoque, se tiver o prato; senão compra pronto), pede ao cozinheiro bebida e prato complexo, e leva o que ficou pronto (vinho e peixe do prédio de cima também) para o balcão. Balcão vazio: nada. */
 function fornece(a: Ajudante, dt: number) {
@@ -1323,7 +1323,7 @@ function fornece(a: Ajudante, dt: number) {
   if (e.tipo === 'lote') return pegaLote(e.sala)
   if (e.tipo === 'guardado') {
     const r = vivo[e.de]?.guardado?.receita, n = r ? tiraDoDeposito(e.de, e.b) : 0
-    if (n) som.serve(), flutua(`+${n} ${r!.nome}`, s.pecas[e.b].x, s.pecas[e.b].y - 24, '#6cdc4a')
+    if (n) som.serve(), flutua(`+${n} ${r!.nome}`, s.pecas[e.b].x, s.pecas[e.b].y - 24, '#a8b46a')
     return
   }
   if (e.tipo === 'repor') {
@@ -1336,7 +1336,7 @@ function fornece(a: Ajudante, dt: number) {
     if (pr) pr.porcoes += n
     else vivo[e.b].prato = { receita: r, porcoes: n } // ficou vazio na frente dele: põe de novo
     som.moeda()
-    flutua(`+${n} ${r.nome} (-${preco}g)`, s.pecas[e.b].x, s.pecas[e.b].y - 24, '#6cdc4a')
+    flutua(`+${n} ${r.nome} (-${preco}g)`, s.pecas[e.b].x, s.pecas[e.b].y - 24, '#a8b46a')
     return
   }
   const v = vivo[e.est], p = s.pecas[e.est]
@@ -1344,7 +1344,7 @@ function fornece(a: Ajudante, dt: number) {
     if (!v?.receita || !pronto(v) || estragou(v)) return
     const onde = guarda(v.receita, rende(e.est))
     if (!onde) return
-    flutua(`${v.receita.nome} ${onde}!`, p.x, p.y - 30, '#6cdc4a')
+    flutua(`${v.receita.nome} ${onde}!`, p.x, p.y - 30, '#a8b46a')
     v.receita = undefined
     som.serve()
     return
@@ -1353,7 +1353,7 @@ function fornece(a: Ajudante, dt: number) {
   gasta(custoEm(p.tipo, e.r))
   v.espera = e.r
   if (!temCozinheiro()) limpezas.push({ tipo: 'alquimia', peca: e.est }) // sem cozinheiro, o Henridu prepara
-  flutua(`${temCozinheiro() ? 'Cook' : 'Henridu'}, make ${e.r.nome}!`, p.x, p.y - 30, '#ffd23b')
+  flutua(`${temCozinheiro() ? 'Cook' : 'Henridu'}, make ${e.r.nome}!`, p.x, p.y - 30, '#e5b74b')
 }
 /** Fazendeiro, segurança e consertador: vai no serviço mais perto, faz e volta para o lugar de espera. */
 function atende(a: Ajudante, dt: number, lista: () => Servico[], passo: number, tempo: number) {
@@ -1429,7 +1429,7 @@ function conserta(p: Peca, preco: number) {
   s.ouro -= preco
   p.quebrado = undefined
   som.poe()
-  preco ? flutua(`-${preco}g`, p.x, p.y - 18, '#ff9a4a') : undefined
+  preco ? flutua(`-${preco}g`, p.x, p.y - 18, '#dfb250') : undefined
   gesto('brilho', p.x, p.y - 8)
 }
 /** Toma de volta 80% do que o ajudante goblin embolsou. */
@@ -1437,7 +1437,7 @@ function cobra(g: Ajudante) {
   const volta = Math.floor((g.roubado ?? 0) * 0.8)
   g.roubado = 0
   if (volta) s.ouro += volta, hoje.gorjetas += volta, som.moeda(), explode(g.x, g.y - 10, 8, OURO), moedas(g.x, g.y - 18, volta)
-  else flutua('Nothing on him', g.x, g.y - 22, '#9a8a78')
+  else flutua('Nothing on him', g.x, g.y - 22, '#8e7d66')
 }
 /** As cadeiras da mesma mesa (banco e cadeira sem mesa: só ela). */
 const daMesa = (ci: number) => { const mi = mesaDa(ci); return mi < 0 ? [ci] : indices('cadeira').filter((c) => mesaDa(c) === mi) }
@@ -1484,12 +1484,12 @@ function trabalha(a: Ajudante, dt: number) {
     const v = potes.get(alvo.pote) ?? 0, leva = Math.round(v * (tipoDe(a).rouba ?? 0))
     potes.set(alvo.pote, v - leva)
     esvaziaPote(alvo.pote)
-    if (leva) (a.roubado = (a.roubado ?? 0) + leva), flutua(`-${leva} pocketed`, a.x, a.y - 24, '#ff5a4a')
+    if (leva) (a.roubado = (a.roubado ?? 0) + leva), flutua(`-${leva} pocketed`, a.x, a.y - 24, '#db6b54')
   } else if (alvo.tipo === 'palco') {
     const v = gorjetaPalco[alvo.k] ?? 0, leva = Math.round(v * (tipoDe(a).rouba ?? 0))
     gorjetaPalco[alvo.k] = v - leva // o goblin some com a parte dele
     recolhePalco(alvo.k)
-    if (leva) (a.roubado = (a.roubado ?? 0) + leva), flutua(`-${leva} pocketed`, a.x, a.y - 24, '#ff5a4a')
+    if (leva) (a.roubado = (a.roubado ?? 0) + leva), flutua(`-${leva} pocketed`, a.x, a.y - 24, '#db6b54')
   } else if (alvo.tipo === 'mesa') {
     som.limpa()
     for (const ci of daMesa(alvo.cadeira)) { // leva tudo da mesa de uma vez, menos o que o jogador deixou para o Henridu
@@ -1501,7 +1501,7 @@ function trabalha(a: Ajudante, dt: number) {
         s.ouro += fica
         hoje.gorjetas += fica
         moedas(px, py - 6, fica)
-        if (leva) flutua(`-${leva} pocketed`, px, py - 8, '#ff5a4a'), (a.roubado = (a.roubado ?? 0) + leva), dica('goblin', 'The goblin pockets part of the tips! Click the goblin and Henridu will get most of it back.')
+        if (leva) flutua(`-${leva} pocketed`, px, py - 8, '#db6b54'), (a.roubado = (a.roubado ?? 0) + leva), dica('goblin', 'The goblin pockets part of the tips! Click the goblin and Henridu will get most of it back.')
       } else gesto('brilho', px, py - 4)
     }
   } else {
@@ -1528,24 +1528,24 @@ const acertos = () => { const f = folha(); return Object.entries(hoje.devidos).r
 // ---------------------------------------------------------------- entretenimento (dia 16): um artista em cada palco; quanto mais graça, mais os anões compram de novo
 type Artista = { id: string; palco: Palco; nome: string; tipo: string; desc: string; cache: number; graca: number | 'sorte' | 'copia'; g: () => Grid; vip?: string; licao?: Licao; forca?: number } // licao: professor, no palco de ensino; forca: lutador da arena, de 1 a 5
 const ARTISTAS: Artista[] = [
-  { id: 'fizz', palco: 'magia', nome: 'Fizzwick the Fumbler', tipo: 'Failed dwarf', desc: 'Half the tricks go wrong', cache: 6, graca: 1, g: () => dwarfSprite('Fizzwick', 'Peasant', 'feliz', { cabelo: '#8a6a3a', barba: 'curta', roupa: '#6a5a8a' }) },
-  { id: 'aldra', palco: 'magia', nome: 'Aldra Runebeard', tipo: 'Dwarf sorcerer', desc: 'Sparks and vanishing mugs', cache: 14, graca: 2, g: () => dwarfSprite('Aldra', 'Mage', 'feliz', { cabelo: '#e0e0d8', barba: 'cheia', roupa: '#3a2a8a' }) },
+  { id: 'fizz', palco: 'magia', nome: 'Fizzwick the Fumbler', tipo: 'Failed dwarf', desc: 'Half the tricks go wrong', cache: 6, graca: 1, g: () => dwarfSprite('Fizzwick', 'Peasant', 'feliz', { cabelo: '#94661c', barba: 'curta', roupa: '#8b5a7c' }) },
+  { id: 'aldra', palco: 'magia', nome: 'Aldra Runebeard', tipo: 'Dwarf sorcerer', desc: 'Sparks and vanishing mugs', cache: 14, graca: 2, g: () => dwarfSprite('Aldra', 'Mage', 'feliz', { cabelo: '#fef5dc', barba: 'cheia', roupa: '#304666' }) },
   { id: 'oakhart', palco: 'magia', nome: 'Oakhart the Druid', tipo: 'Druid', desc: 'Makes the tables bloom', cache: 22, graca: 3, g: () => DRUIDA_G },
-  { id: 'brina', palco: 'musica', nome: 'Brina Off-Key', tipo: 'Failed dwarf', desc: 'Loud, not always in tune', cache: 6, graca: 1, g: () => dwarfSprite('Brina', 'Peasant', 'feliz', { cabelo: '#c8501a', barba: 'nenhuma', longo: true, roupa: '#8a6a3a' }) },
-  { id: 'gorrim', palco: 'musica', nome: 'Gorrim Songbeard', tipo: 'Dwarf singer', desc: 'Old mining songs everyone knows', cache: 14, graca: 2, g: () => dwarfSprite('Gorrim', 'Bard', 'feliz', { cabelo: '#3a2a1a', barba: 'cheia', roupa: '#8a2a2a' }) },
+  { id: 'brina', palco: 'musica', nome: 'Brina Off-Key', tipo: 'Failed dwarf', desc: 'Loud, not always in tune', cache: 6, graca: 1, g: () => dwarfSprite('Brina', 'Peasant', 'feliz', { cabelo: '#bb3c3c', barba: 'nenhuma', longo: true, roupa: '#94661c' }) },
+  { id: 'gorrim', palco: 'musica', nome: 'Gorrim Songbeard', tipo: 'Dwarf singer', desc: 'Old mining songs everyone knows', cache: 14, graca: 2, g: () => dwarfSprite('Gorrim', 'Bard', 'feliz', { cabelo: '#382a27', barba: 'cheia', roupa: '#892732' }) },
   { id: 'scarlett', palco: 'musica', nome: 'Scarlett', tipo: 'Star (VIP)', desc: 'The whole town comes to hear her', cache: 24, graca: 3, vip: 'scarlett', g: () => rosto(ANOES.find((a) => a.id === 'scarlett')!, 'feliz') },
   { id: 'nix', palco: 'piadas', nome: 'Nix the Goblin', tipo: 'Goblin', desc: 'Some days hilarious, some days awful', cache: 5, graca: 'sorte', g: () => GOBLIN },
   { id: 'tikki', palco: 'piadas', nome: 'Tikki the Kobold', tipo: 'Kobold', desc: 'Sharp jokes, good timing', cache: 14, graca: 2, g: () => arteTaverna.kobold },
   { id: 'grumbo', palco: 'piadas', nome: 'Grumbo the Orc', tipo: 'Orc', desc: 'Huge laugh, bigger jokes', cache: 22, graca: 3, g: () => arteTaverna.orc },
-  { id: 'orsik', palco: 'ensino', nome: 'Orsik Chalkbeard', tipo: 'Manners teacher', desc: 'Guests wait 25% longer for food', cache: 14, graca: 1, licao: 'modos', g: () => dwarfSprite('Orsik', 'Scholar', 'feliz', { cabelo: '#e8e8e0', pele: '#e4b48a', barba: 'longa', cabeca: 'aba', detalhe: '#d8a83c', roupa: '#2a3a6a' }) },
-  { id: 'maela', palco: 'ensino', nome: 'Maela Ladlewise', tipo: 'Cooking teacher', desc: 'Food and drinks cook 25% faster', cache: 18, graca: 1, licao: 'cozinha', g: () => dwarfSprite('Maela', 'Cook', 'feliz', { cabelo: '#8a2a1a', pele: '#a8704a', barba: 'nenhuma', longo: true, cabeca: 'lenco', detalhe: '#c83a2a', roupa: '#f0ece0' }) },
-  { id: 'brunhild', palco: 'ensino', nome: 'Brunhild Drillhammer', tipo: 'Work teacher', desc: 'Your staff works 25% faster', cache: 22, graca: 1, licao: 'trabalho', g: () => dwarfSprite('Brunhild', 'Hammerdwarf', 'feliz', { cabelo: '#e8a83a', pele: '#f0c8a0', barba: 'nenhuma', trancas: true, roupa: '#8a3a2a' }) },
+  { id: 'orsik', palco: 'ensino', nome: 'Orsik Chalkbeard', tipo: 'Manners teacher', desc: 'Guests wait 25% longer for food', cache: 14, graca: 1, licao: 'modos', g: () => dwarfSprite('Orsik', 'Scholar', 'feliz', { cabelo: '#fef6dd', pele: '#eec4a0', barba: 'longa', cabeca: 'aba', detalhe: '#e2b54d', roupa: '#314666' }) },
+  { id: 'maela', palco: 'ensino', nome: 'Maela Ladlewise', tipo: 'Cooking teacher', desc: 'Food and drinks cook 25% faster', cache: 18, graca: 1, licao: 'cozinha', g: () => dwarfSprite('Maela', 'Cook', 'feliz', { cabelo: '#8b2430', pele: '#a86a50', barba: 'nenhuma', longo: true, cabeca: 'lenco', detalhe: '#b44343', roupa: '#f1e9d0' }) },
+  { id: 'brunhild', palco: 'ensino', nome: 'Brunhild Drillhammer', tipo: 'Work teacher', desc: 'Your staff works 25% faster', cache: 22, graca: 1, licao: 'trabalho', g: () => dwarfSprite('Brunhild', 'Hammerdwarf', 'feliz', { cabelo: '#e6b84a', pele: '#edc3a0', barba: 'nenhuma', trancas: true, roupa: '#88412b' }) },
   { id: 'pip', palco: 'arena', nome: 'Pip Underfoot', tipo: 'Halfling', desc: 'Small, cheap and stubborn', cache: 25, graca: 1, forca: 2, g: () => HALFLING_G },
-  { id: 'brokk', palco: 'arena', nome: 'Brokk Stonefist', tipo: 'Dwarf brawler', desc: 'Bare hands, hard head', cache: 30, graca: 1, forca: 3, g: () => dwarfSprite('Brokk', 'Peasant', 'neutro', { cabelo: '#c43a1a', pele: '#d8a07a', barba: 'trancas', careca: true, tapaOlho: true, roupa: '#8a5a2a' }) },
+  { id: 'brokk', palco: 'arena', nome: 'Brokk Stonefist', tipo: 'Dwarf brawler', desc: 'Bare hands, hard head', cache: 30, graca: 1, forca: 3, g: () => dwarfSprite('Brokk', 'Peasant', 'neutro', { cabelo: '#ba3d3d', pele: '#bba78a', barba: 'trancas', careca: true, tapaOlho: true, roupa: '#93661c' }) },
   { id: 'vex', palco: 'arena', nome: 'Vex Manyfaces', tipo: 'Changeling', desc: 'Turns into its rival', cache: 40, graca: 'copia', forca: 2, g: () => CHANGELING_G },
   { id: 'sable', palco: 'arena', nome: 'Sable Nineclaw', tipo: 'Tabaxi', desc: 'Lands on all fours', cache: 45, graca: 2, forca: 3, g: () => TABAXI_G },
-  { id: 'sigrun', palco: 'arena', nome: 'Sigrun Axebraid', tipo: 'Dwarf axe fighter', desc: 'Quick with an axe', cache: 50, graca: 2, forca: 4, g: () => dwarfSprite('Sigrun', 'Axedwarf', 'neutro', { cabelo: '#e8c85a', pele: '#f0c8a0', barba: 'nenhuma', trancas: true, roupa: '#2a6a8a' }) },
-  { id: 'hargrim', palco: 'arena', nome: 'Hargrim Ironwall', tipo: 'Dwarf champion', desc: 'The crowd knows every scar', cache: 60, graca: 3, forca: 3, g: () => dwarfSprite('Hargrim', 'Hammerdwarf', 'neutro', { cabelo: '#e0e0d8', pele: '#a8704a', barba: 'longa', roupa: '#8a2430' }) },
+  { id: 'sigrun', palco: 'arena', nome: 'Sigrun Axebraid', tipo: 'Dwarf axe fighter', desc: 'Quick with an axe', cache: 50, graca: 2, forca: 4, g: () => dwarfSprite('Sigrun', 'Axedwarf', 'neutro', { cabelo: '#e5b74a', pele: '#edc3a0', barba: 'nenhuma', trancas: true, roupa: '#52748a' }) },
+  { id: 'hargrim', palco: 'arena', nome: 'Hargrim Ironwall', tipo: 'Dwarf champion', desc: 'The crowd knows every scar', cache: 60, graca: 3, forca: 3, g: () => dwarfSprite('Hargrim', 'Hammerdwarf', 'neutro', { cabelo: '#fef5dc', pele: '#a86a50', barba: 'longa', roupa: '#882733' }) },
   { id: 'rhazek', palco: 'arena', nome: 'Rhazek Bronzemaw', tipo: 'Dragonborn', desc: 'Bronze scales, hot temper', cache: 65, graca: 3, forca: 4, g: () => DRACONATO_G },
   { id: 'morgath', palco: 'arena', nome: 'Morgath Ironhorn', tipo: 'Minotaur', desc: 'The strongest of them all', cache: 80, graca: 3, forca: 5, g: () => MINOTAURO_G },
 ]
@@ -1619,7 +1619,7 @@ function arena(dt: number) {
   if (perto > 0) som[houve](perto)
   if (houve === 'golpe') return
   const v = fatura('show', bolsaDaLuta(publicoDe('arena'), gracaDe(dupla[0]) + gracaDe(dupla[1])))
-  gesto('impacto', x + lado, y - 36, { cor: '#ff5a4a' })
+  gesto('impacto', x + lado, y - 36, { cor: '#db6b54' })
   if (!v) return
   const antes = gorjetaPalco.arena ?? 0
   gorjetaPalco.arena = Math.min(cabeNoPalco('arena'), antes + v)
@@ -1813,7 +1813,7 @@ function pegaLote(c: Comodo) {
   const r = produto(c)!, n = porcoesLote(c), [x, y] = passagem(c)
   if (!lotePronto(c) || !guarda(r, n)) return
   c.sala.t = 0
-  som.pronto(), explode(x, y - 20, 16, OURO, 35), flutua(`+${n} ${r.nome}`, x, y - 26, '#6cdc4a')
+  som.pronto(), explode(x, y - 20, 16, OURO, 35), flutua(`+${n} ${r.nome}`, x, y - 26, '#a8b46a')
 }
 /** O clique num terreno; no pátio nada: o que vale é o que está em cima dele. */
 function cliquePlot(k: number): (() => void) | undefined {
@@ -1834,25 +1834,25 @@ function cliquePlot(k: number): (() => void) | undefined {
 /** Henridu chegou no campo: planta, rega ou colhe, o que estiver na vez. */
 function cuidaHorta(k: number, fazendeiro = false) {
   const p = s.fazenda[k], acao = proximaAcao(p), [x0, y0, x1, y1] = caixaArea(k), x = (x0 + x1) / 2, y = (y0 + y1) / 2
-  if (acao === 'plantar') p.fase = 'seca', som.poe(), explode(x, y, 10, POEIRA, 25), flutua('Planted! Now water it', x, y - 10, '#6cdc4a')
-  else if (acao === 'regar') p.fase = 'crescendo', p.t = 0, som.limpa(), explode(x, y, 16, AGUA, 35), gesto('brilho', x, y - 8, { cor: '#5ce6e6' })
+  if (acao === 'plantar') p.fase = 'seca', som.poe(), explode(x, y, 10, POEIRA, 25), flutua('Planted! Now water it', x, y - 10, '#a8b46a')
+  else if (acao === 'regar') p.fase = 'crescendo', p.t = 0, som.limpa(), explode(x, y, 16, AGUA, 35), gesto('brilho', x, y - 8, { cor: '#8aaeba' })
   else if (acao === 'colher') {
     const r = RECEITAS.find((c) => c.id === p.cultura)!
     if (!guarda(r, COLHEITA, fazendeiro)) return // sem lugar: espera no pé
     p.ultima = p.cultura
     p.cultura = p.fase = p.t = undefined
-    som.pronto(), explode(x, y, 16, OURO, 35), flutua(`+${COLHEITA} ${r.nome}`, x, y - 10, '#6cdc4a')
+    som.pronto(), explode(x, y, 16, OURO, 35), flutua(`+${COLHEITA} ${r.nome}`, x, y - 10, '#a8b46a')
   }
 }
 function cresce(dt: number) {
   for (const c of salas) {
     const r = produto(c)
-    if (r && relogio < DIA && !lotePronto(c) && (c.sala.t += dt) >= r.tempo) som.pronto(), flutua(`${r.nome} ready!`, avisoX(c), c.chao[3] - 40, '#6cdc4a')
+    if (r && relogio < DIA && !lotePronto(c) && (c.sala.t += dt) >= r.tempo) som.pronto(), flutua(`${r.nome} ready!`, avisoX(c), c.chao[3] - 40, '#a8b46a')
   }
   for (const k of PLOTS) {
     const p = s.fazenda[k]
     if (p?.fase !== 'crescendo' || p.t! >= CRESCE) continue
-    if ((p.t! += dt) >= CRESCE) { const [x0, y0, x1] = caixaArea(k); som.pronto(), flutua('Ready to harvest!', (x0 + x1) / 2, y0 + 30, '#6cdc4a') }
+    if ((p.t! += dt) >= CRESCE) { const [x0, y0, x1] = caixaArea(k); som.pronto(), flutua('Ready to harvest!', (x0 + x1) / 2, y0 + 30, '#a8b46a') }
   }
 }
 let abaEquipe: Funcao = 'limpeza'
@@ -1987,7 +1987,7 @@ function expulsa(id: Politica) {
     c.humor = c.emote = 'bravo'
     c.emoteT = 2.5
     const dentro = naCasa(c)
-    gesto(id === 'troll' && dentro ? 'impacto' : 'bate', c.x, c.y - 14, { cor: '#ff5a4a' })
+    gesto(id === 'troll' && dentro ? 'impacto' : 'bate', c.x, c.y - 14, { cor: '#db6b54' })
     sair(c, false, false)
     if (id === 'troll' && dentro) c.furia = 3 + Math.floor(Math.random() * 3) // o orc não aceita calado: 3 a 5 móveis
   }
@@ -2235,7 +2235,7 @@ function relatorio() {
     <table class="fin-tabela"><thead><tr><th>Day</th><th>Earned</th><th>Costs</th><th>Profit</th><th>Tips</th><th>Served</th><th>Hungry</th><th>Rating</th></tr></thead><tbody>${linhas}</tbody></table>`
 }
 
-const CINZA: Record<string, string> = { '#4a2e05': '#14100e', '#e0a82a': '#403a36', '#a87418': '#302a27', '#fff0a0': '#5c5550' }
+const CINZA: Record<string, string> = { '#4c3934': '#392a27', '#e4b64c': '#523f39', '#93671d': '#392b27', '#f6da89': '#786053' }
 const ESTRELA_APAGADA: Grid = ESTRELA.map((l) => l.map((c) => c && CINZA[c])) // cor no desenho, sem filtro CSS
 const estrelaAte = (parte: number): Grid => ESTRELA.map((l, y) => l.map((c, x) => (x < l.length * parte ? c : ESTRELA_APAGADA[y][x]))) // acesa da esquerda até `parte`
 /** O que há de novo no dia que começa: clima, barraca, feriado e as dicas do que abriu. Vale ao abrir o dia e ao voltar para um save. */
@@ -2503,7 +2503,7 @@ function entraGrupo(temGosto: (a: Anao) => Receita[], recusa: (m: Margem, quem: 
   }
   hoje.chegaram += n
   for (const c of grupo) busca(c)
-  grupo[0].anuncia = () => flutua(quarto === undefined ? `Group of ${n}!` : casal ? 'A couple!' : `Family of ${n}!`, PORTA[0], PORTA[1] - 16, '#ffd23b')
+  grupo[0].anuncia = () => flutua(quarto === undefined ? `Group of ${n}!` : casal ? 'A couple!' : `Family of ${n}!`, PORTA[0], PORTA[1] - 16, '#e5b74b')
   return true
 }
 /** Um artista (ou uma luta) está em cena neste palco. */
@@ -2562,7 +2562,7 @@ function entra(de?: Passante) {
   const bolso = Math.random()
   const recusa = (m: Margem, quem?: Anao) => {
     if (bolso < topam(m, quem)) return false
-    hoje.caros++, de && flutua('Too pricey!', de.x, de.y - 18, '#ff5a4a') // sem margem teria vindo
+    hoje.caros++, de && flutua('Too pricey!', de.x, de.y - 18, '#db6b54') // sem margem teria vindo
     return true
   }
   // VIP só vem se a especial dele estiver no balcão
@@ -2680,11 +2680,11 @@ function sair(c: Cliente, servido = false, avalia = true) {
   if (c.quem.raca === 'goblin' && c.estado !== 'fila' && naCasa(c) && Math.random() < CHANCE_ROUBO) { // goblin freguês: às vezes leva uma gorjeta de outra mesa na saída
     const pote = [...potes].sort((a, b) => b[1] - a[1])[0]?.[0] // o pote mais cheio tenta mais que uma gorjeta na mesa
     const ci = indices('cadeira').find((i) => i !== c.cadeira && vivo[i].resto?.gorjeta && !vivo[i].resto!.limpar)
-    if ((pote || ci !== undefined) && ajudantes.some((a) => a.funcao === 'seguranca' && Math.random() < chanceFlagra(nivelDe(a)))) flutua('Caught! Tip saved', c.x, c.y - 22, '#6cdc4a')
-    else if (pote) flutua(`-${potes.get(pote)} tip jar robbed!`, pote.x, pote.y - 20, '#ff5a4a'), som.erro(), perdeFama('theft', pote.x, pote.y - 32), potes.delete(pote), anota('A goblin robbed the tip jar!'), dica('pote-roubado', 'A goblin robbed the tip jar! Empty it often, or hire security.')
+    if ((pote || ci !== undefined) && ajudantes.some((a) => a.funcao === 'seguranca' && Math.random() < chanceFlagra(nivelDe(a)))) flutua('Caught! Tip saved', c.x, c.y - 22, '#a8b46a')
+    else if (pote) flutua(`-${potes.get(pote)} tip jar robbed!`, pote.x, pote.y - 20, '#db6b54'), som.erro(), perdeFama('theft', pote.x, pote.y - 32), potes.delete(pote), anota('A goblin robbed the tip jar!'), dica('pote-roubado', 'A goblin robbed the tip jar! Empty it often, or hire security.')
     else if (ci !== undefined) {
       const r = vivo[ci].resto!, [px, py] = pratoEm(ci)
-      flutua(`-${r.gorjeta} tip stolen!`, px, py - 6, '#ff5a4a')
+      flutua(`-${r.gorjeta} tip stolen!`, px, py - 6, '#db6b54')
       som.erro()
       perdeFama('theft', px, py - 18)
       if (r.louca) r.gorjeta = 0
@@ -2727,8 +2727,8 @@ function segueGrupo(c: Cliente) {
 function quebra(p: Peca) {
   p.quebrado = true
   som.erro()
-  explode(p.x, p.y - 8, 16, ['#8c5a2c', '#5a3616', '#a06a36'])
-  gesto('impacto', p.x, p.y - 12, { cor: '#ff9a4a' })
+  explode(p.x, p.y - 8, 16, ['#ae7740', '#795129', '#c2874b'])
+  gesto('impacto', p.x, p.y - 12, { cor: '#dfb250' })
   refazLugares()
 }
 /** Orc expulso: para onde está e quebra o móvel inteiro mais perto, um a cada FURIA_RITMO; true enquanto ainda tem raiva. */
@@ -2788,7 +2788,7 @@ function comecaBriga(a: Cliente, b: Cliente, mesa?: Peca) {
   brigas.push({ a, b, antes: [a.estado, b.estado], t: 0, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, mesa })
   a.estado = b.estado = 'brigando'
   som.briga()
-  gesto('impacto', (a.x + b.x) / 2, (a.y + b.y) / 2 - 36, { cor: '#ff5a4a' })
+  gesto('impacto', (a.x + b.x) / 2, (a.y + b.y) / 2 - 36, { cor: '#db6b54' })
   avisarImportante('A fight broke out! Click it so Henridu can break it up.')
 }
 function separa(g: Briga) {
@@ -2971,7 +2971,7 @@ function cliente(c: Cliente, dt: number) {
       if (resto?.leve) vivo[c.cadeira].resto = undefined // afasta o prato
       else if (resto?.gorjeta) { // sentou onde ficou gorjeta: ela vai para o bolso dele
         vivo[c.cadeira].resto = undefined
-        flutua(`-${resto.gorjeta} tip taken!`, c.x, c.y - 22, '#ff5a4a')
+        flutua(`-${resto.gorjeta} tip taken!`, c.x, c.y - 22, '#db6b54')
         som.erro()
         dica('gorjeta-alheia', 'Some guests sit where a tip was left and pocket it! Have Henridu collect tips quickly.', GORJETA_ALHEIA_DESDE)
       }
@@ -3139,7 +3139,7 @@ function limpador(dt: number) {
     v.t = -PREPARO
     henridu.mistura = PREPARO
     som.borbulha()
-    gesto('fumaca', p.x, p.y - 18, { cor: p.tipo === 'fornalha' ? '#c8b89e' : '#d8a0f0' })
+    gesto('fumaca', p.x, p.y - 18, { cor: p.tipo === 'fornalha' ? '#b9a689' : '#85a9b5' })
     return
   }
   if (tarefa.tipo === 'pegada') {
@@ -3202,7 +3202,7 @@ function passo(dt: number) {
   for (const [i, v] of vivo.entries()) if (v.receita) {
     const antes = pronto(v)
     v.t = avancaFogo(v.t, dt, v.receita.tempo, ritmoFogo)
-    if (!antes && pronto(v)) som.pronto(), flutua(`${v.receita.nome} ready!`, s.pecas[i].x, s.pecas[i].y - 30, '#6cdc4a') // aviso visível: senão estraga sem ninguém ver
+    if (!antes && pronto(v)) som.pronto(), flutua(`${v.receita.nome} ready!`, s.pecas[i].x, s.pecas[i].y - 30, '#a8b46a') // aviso visível: senão estraga sem ninguém ver
   }
   for (const c of [...clientes]) cliente(c, dt)
   cresce(dt)
@@ -3444,7 +3444,7 @@ function recolhe(i: number) {
   if (!onde) return
   vivo[i].receita = undefined
   som.serve()
-  flutua(`${r.nome} ${onde}!`, s.pecas[i].x, s.pecas[i].y - 30, '#6cdc4a')
+  flutua(`${r.nome} ${onde}!`, s.pecas[i].x, s.pecas[i].y - 30, '#a8b46a')
 }
 
 const canvas = cena.querySelector('canvas')!
@@ -3792,7 +3792,7 @@ const caixaEntrada = (): Caixa => { const p = portasDaRua(); return [p[0][0] - 8
 const zonas = (): Vaga[] => [
   ...salas.flatMap((c) => c.sala.slots.map((k) => ({ nome: nomeSala(c), caixa: caixaZona(c.lado, k), abre: () => comprarSlot(c.lado, k) }))),
   ...PLOTS.filter((k) => s.fazenda[k]).map((k) => ({ nome: USOS.find(([uso]) => uso === s.fazenda[k].uso)![1], caixa: caixaArea(k), abre: () => comprarPlot(k) })),
-  ...(diaAberto() >= ENTRADA_DESDE ? [{ nome: 'Entry', caixa: caixaEntrada(), abre: melhoraEntrada, cor: '#ffd23b' }] : []),
+  ...(diaAberto() >= ENTRADA_DESDE ? [{ nome: 'Entry', caixa: caixaEntrada(), abre: melhoraEntrada, cor: '#e5b74b' }] : []),
 ]
 /** O que ainda não é seu: à venda ou, com `trava`, ainda fechado (`nome` diz até quando). */
 type Vaga = { caixa: Caixa; abre: () => void; nome: string; trava?: string; cor?: string }
@@ -3851,7 +3851,7 @@ function mudaZona(caixa: Caixa, aplica: () => void, plot = -1, quartos: number[]
   for (const c of clientes) if (c.vaga && sumiu(c.vaga)) c.vaga = c.banco = c.dardos = c.vendo = undefined, c.rota = rota([c.x, c.y], esperaEm(c) ?? [c.x, c.y], c.reto)
 }
 /** Metade esquerda do desenho (o ícone é espelhado): f folha, F o lado da folha com a argola, espaço vão. */
-const portaG = (meia: string) => ic(Array.from({ length: 10 }, (_, y) => meia.replace(/f/gi, (c) => !y || y === 9 ? 'k' : y === 2 || y === 7 ? 'g' : y === 5 && c === 'F' ? 'y' : 'b')), { k: '#1b1410', b: '#8c5a2c', g: '#5a5a62', y: '#ffd23b' })
+const portaG = (meia: string) => ic(Array.from({ length: 10 }, (_, y) => meia.replace(/f/gi, (c) => !y || y === 9 ? 'k' : y === 2 || y === 7 ? 'g' : y === 5 && c === 'F' ? 'y' : 'b')), { k: '#2c1e1b', b: '#ae7740', g: '#745d4f', y: '#e5b74b' })
 const PORTAS_G: Record<Entrada, Grid> = { dupla: portaG('....kfFk'), duas: portaG('kfFkFfk.'), grande: portaG('kfFkkFfk') }
 const AREA_DA_ENTRADA = 6 // a porta maior desce até esta área do salão
 /** Painel da entrada, pela porta da rua ou pelo Zone. Quem já tem uma maior troca pela metade; voltar à de sempre é de graça. */
@@ -4000,10 +4000,10 @@ $('desfazer').addEventListener('click', desfaz)
 $('refazer').addEventListener('click', refaz)
 
 // ---------------------------------------------------------------- faíscas: moedas, confete, poeira
-const OURO = ['#ffd23b', '#fff0a0', '#e0a82a']
-const CONFETE = ['#ff6ab0', '#5cc8e6', '#ffd23b', '#6cdc4a', '#c070e0', '#ffffff']
-const AGUA = ['#5ce6e6', '#d8f4ff', '#a8e6ff']
-const POEIRA = ['#a8977e', '#6a5a4a', '#c8b89e']
+const OURO = ['#e5b74b', '#f6da89', '#e4b64c']
+const CONFETE = ['#dc6a54', '#8cb0bc', '#e5b74b', '#a8b46a', '#895c7e', '#fbf3da']
+const AGUA = ['#8aaeba', '#fcf3db', '#8aaebb']
+const POEIRA = ['#b8a488', '#927a62', '#b9a689']
 const faiscas: { x: number; y: number; vx: number; vy: number; t: number; cor: string }[] = []
 function explode(x: number, y: number, n: number, cores: string[], forca = 45) {
   for (let k = 0; k < n; k++) faiscas.push({ x, y, vx: (Math.random() - 0.5) * forca * 2, vy: -Math.random() * forca - 15, t: Math.random() * 0.2, cor: sorteia(cores) })
@@ -4028,12 +4028,12 @@ function tabuleta() {
   if (!s.titulo) return
   ctx.font = '10px VT323, monospace'
   const w = 6 + Math.ceil(ctx.measureText(s.titulo).width), longe = fundoEm(248), x = longe ? 242 : 226, y = 21 + longe // no vão livre entre as portas dos lotes de cima
-  ctx.fillStyle = '#1b1410'
+  ctx.fillStyle = '#2c1e1b'
   ctx.fillRect(x - 1, y - 1, w + 2, 13)
   ctx.fillStyle = corDaCasa()
   ctx.fillRect(x, y, w, 11)
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#fff6e0'
+  ctx.fillStyle = '#f8f0d7'
   ctx.fillText(s.titulo, x + w / 2, y + 8)
 }
 
@@ -4048,9 +4048,9 @@ function desenha(g: Grid, x: number, y: number, espelho = false, k = 1) {
 }
 /** Pegada de lama: sola com borda escura, brilho molhado e o calcanhar separado. */
 function pe(x: number, y: number) {
-  rect('#c97a2a', x, y, 3, 3), rect('#c97a2a', x, y + 4, 3, 2) // sola e calcanhar
-  rect('#f3a348', x + 1, y, 1, 2), rect('#f3a348', x + 1, y + 4, 1, 1) // miolo mais claro
-  rect('#ffd08a', x, y, 1, 1) // brilho da lama molhada
+  rect('#c38050', x, y, 3, 3), rect('#c38050', x, y + 4, 3, 2) // sola e calcanhar
+  rect('#e3b54c', x + 1, y, 1, 2), rect('#e3b54c', x + 1, y + 4, 1, 1) // miolo mais claro
+  rect('#f5d987', x, y, 1, 1) // brilho da lama molhada
 }
 function rect(c: string, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = c
@@ -4062,7 +4062,7 @@ function texto(txt: string, x: number, y: number, cor: string) {
   const e = letra()
   ctx.font = `${10 * e}px VT323, monospace`
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#1b1410'
+  ctx.fillStyle = '#2c1e1b'
   ctx.fillText(txt, x + e, y + e)
   ctx.fillStyle = cor
   ctx.fillText(txt, x, y)
@@ -4070,7 +4070,7 @@ function texto(txt: string, x: number, y: number, cor: string) {
 /** Selo com as porções de cada prato, nos balcões e nos estoques, no tamanho da letra. No balcão triplo fica em cima do seu prato; com o zoom afastado a letra cresce, e o selo que cobriria outro sobe. */
 function selosBalcao(fundo: Fila) {
   const e = letra(), postos: Caixa[] = []
-  const selo = (base: number, n: string, x: number, y: number, w: number) => fundo.aviso(base, () => (rect('#1b1410', x, y, w, 8 * e), rect('#b0302a', x + e, y + e, w - 2 * e, 6 * e), texto(n, x + w / 2, y + 6.5 * e, '#fff0a0')))
+  const selo = (base: number, n: string, x: number, y: number, w: number) => fundo.aviso(base, () => (rect('#2c1e1b', x, y, w, 8 * e), rect('#ba3e3d', x + e, y + e, w - 2 * e, 6 * e), texto(n, x + w / 2, y + 6.5 * e, '#f6da89')))
   const comPrato = indices('balcao').filter((b) => vivo[b].prato).sort((a, b) => Number(!!s.pecas[a].k) - Number(!!s.pecas[b].k) || s.pecas[a].x - s.pecas[b].x) // os balcões simples primeiro: o selo deles não sai do lugar
   for (const b of comPrato) {
     const p = s.pecas[b], n = String(vivo[b].prato!.porcoes), w = (n.length * 4 + 3) * e, x = p.k ? p.x - w / 2 : p.x + 3
@@ -4090,9 +4090,9 @@ function tituloDoModo(txt: string, cor: string) {
   const e = letra(), x = Math.round(cam.x + W / 2), y = Math.round(cam.y + H * ALTURA_TITULO + 4 * e)
   ctx.font = `${10 * e}px VT323, monospace`
   const w = Math.ceil(ctx.measureText(txt).width / 2) * 2 + 12 * e, l = x - w / 2, t = y - 9 * e, h = 13 * e
-  rect('#0c0806', l - e, t - e, w + 2 * e, h + 2 * e)
-  rect('#6a5a4a', l, t, w, h)
-  rect('#261d18', l + e, t + e, w - 2 * e, h - 2 * e)
+  rect('#392b28', l - e, t - e, w + 2 * e, h + 2 * e)
+  rect('#927a62', l, t, w, h)
+  rect('#3a2b28', l + e, t + e, w - 2 * e, h - 2 * e)
   texto(txt, x, y, cor)
 }
 /** Balão branco com o ícone do prato. */
@@ -4136,18 +4136,18 @@ function pequena(g: Grid): Grid {
   return m
 }
 function balao(g: Grid, x: number, y: number) {
-  rect('#1b1410', x - 8, y - 13, 16, 13)
-  rect('#f4ecd8', x - 7, y - 12, 14, 11)
-  rect('#f4ecd8', x - 1, y, 2, 2)
+  rect('#2c1e1b', x - 8, y - 13, 16, 13)
+  rect('#fdf5dc', x - 7, y - 12, 14, 11)
+  rect('#fdf5dc', x - 1, y, 2, 2)
   desenha(pequena(g), x, y - 2)
 }
 
 /** Sombra de pixel: elipse em três linhas. */
 function sombra(x: number, y: number, w: number) {
   w = Math.max(6, Math.round(w))
-  rect('#00000030', x - w / 2 + 2, y - 2, w - 4, 1)
-  rect('#00000038', x - w / 2, y - 1, w, 2)
-  rect('#00000030', x - w / 2 + 2, y + 1, w - 4, 1)
+  rect('#2e1f1c30', x - w / 2 + 2, y - 2, w - 4, 1)
+  rect('#2e1f1c38', x - w / 2, y - 1, w, 2)
+  rect('#2e1f1c30', x - w / 2 + 2, y + 1, w - 4, 1)
 }
 /** Passinho de 2 quadros: andando, o corpo sobe 1 px a cada passo. `fase` desencontra os anões. */
 const passinho = (a: Ator, fase: number) => (a.rota.length && Math.floor(tempo / 110 + fase) % 2 ? 1 : 0)
@@ -4169,10 +4169,10 @@ function lanternas(h: number) {
   LANTERNAS.forEach((x, k) => {
     const acesa = acende(h) && aberta(x, 40) // lanterna sobre área trancada fica apagada
     const y = fundoEm(x)
-    rect('#1b1410', x - 1, y + 16, 2, 3) // gancho
-    rect('#1b1410', x - 4, y + 19, 8, 9)
-    rect(acesa ? (Math.floor(tempo / 140 + k) % 3 ? corLuz() ?? '#ffd23b' : '#fff0a0') : '#5a4e44', x - 3, y + 20, 6, 7)
-    rect('#3d322a', x - 4, y + 28, 8, 1)
+    rect('#2c1e1b', x - 1, y + 16, 2, 3) // gancho
+    rect('#2c1e1b', x - 4, y + 19, 8, 9)
+    rect(acesa ? (Math.floor(tempo / 140 + k) % 3 ? corLuz() ?? '#e5b74b' : '#f6da89') : '#765e51', x - 3, y + 20, 6, 7)
+    rect('#70594c', x - 4, y + 28, 8, 1)
   })
 }
 function luzes(h: number) {
@@ -4274,7 +4274,7 @@ function escuridao(h: number) {
   }
   // a luz enche só as áreas liberadas do salão (e a parede acima delas); trancadas e rua continuam escuras
   nctx.globalAlpha = 0.85
-  enche(nctx, '#000')
+  enche(nctx, '#2e1f1c')
   nctx.globalAlpha = 1
   LANTERNAS.forEach((x, k) => { if (aberta(x, 40)) furo(x, fundoEm(x) + 30, 34 + chama(k)) }) // foco menor
   POSTES.forEach(([x, y], k) => furo(x, y - 18, 44 + chama(k + 4)))
@@ -4294,7 +4294,7 @@ function escuridao(h: number) {
   ctx.restore()
   if (corLuz()) return // a luz colorida entra no lugar do tom de lanterna
   ctx.globalAlpha = escuro * 0.12
-  enche(ctx, '#ff963c') // áreas acesas: luz quente de lanterna
+  enche(ctx, '#dfb150') // áreas acesas: luz quente de lanterna
   ctx.globalAlpha = 1
   for (const [x, y] of luzPalcos()) { // luz de ribalta: sai do palco grande e se espalha na plateia
     const g = ctx.createRadialGradient(x, y, 0, x, y, 84)
@@ -4307,8 +4307,8 @@ function escuridao(h: number) {
   LANTERNAS.forEach((x, k) => {
     if (!aberta(x, 40)) return
     const y = fundoEm(x) + 24, g = ctx.createRadialGradient(x, y, 0, x, y, 16 + chama(k))
-    g.addColorStop(0, '#ffb04a28')
-    g.addColorStop(1, '#ffb04a00')
+    g.addColorStop(0, '#dfb15128')
+    g.addColorStop(1, '#dfb15100')
     ctx.fillStyle = g
     ctx.fillRect(x - 30, y - 24, 60, 54)
   })
@@ -4414,8 +4414,8 @@ function colheMaca(k: number, fazendeiro = false) {
   colhidas.add(k)
   const [x, y] = ARVORES[k]
   som.poe()
-  explode(x, y - 24, 10, ['#e02a3a', '#ffb0b8', '#4a9a3a'], 30)
-  flutua(`+${MACAS_POR_ARVORE} apples`, x, y - 34, '#6cdc4a')
+  explode(x, y - 24, 10, ['#b93f3f', '#eac19d', '#7a844d'], 30)
+  flutua(`+${MACAS_POR_ARVORE} apples`, x, y - 34, '#a8b46a')
 }
 const CANTEIROS = ([...[ORLA, PONTAS].flatMap((g) => g.filter((_, k) => k % 3 === 0)).map((p, k) => [k % 2 ? 'u' : 'l', p]),
   ['u', [696, -112]], ['l', [660, -70]], ['l', [694, -8]], ['u', [666, 22]], ['u', [706, 92]], ['l', [660, 122]], ['u', [664, 178]], ['l', [698, 200]], ['u', [672, 280]], ['l', [704, 312]], // à direita da fazenda
@@ -4454,12 +4454,12 @@ function rua(dt: number) {
 }
 /** Quadro-negro na porta: os pratos que estão no balcão agora. */
 function quadroNegro([x, y]: Ponto) {
-  rect('#6a4018', x - 11, y - 5, 2, 5) // mais largo: cabem 3 pratos por linha
-  rect('#6a4018', x + 9, y - 5, 2, 5)
-  rect('#1b1410', x - 13, y - 20, 26, 16)
-  rect('#2a3a2a', x - 12, y - 19, 24, 14)
+  rect('#8a5b2c', x - 11, y - 5, 2, 5) // mais largo: cabem 3 pratos por linha
+  rect('#8a5b2c', x + 9, y - 5, 2, 5)
+  rect('#2c1e1b', x - 13, y - 20, 26, 16)
+  rect('#523f3a', x - 12, y - 19, 24, 14)
   const pratos = [...new Set(vivo.flatMap((v) => (v.prato ? [v.prato.receita] : [])))].slice(0, 6)
-  if (!pratos.length) rect('#e8e0d0', x - 6, y - 12, 12, 1)
+  if (!pratos.length) rect('#f4ecd3', x - 6, y - 12, 12, 1)
   pratos.forEach((r, k) => desenha(pequena(icone(r.icone)), x - 7 + (k % 3) * 7, y - 12 + Math.floor(k / 3) * 6))
 }
 /** Portas da rua: cada uma abre quando alguém chega perto, com sininho. Aberta, sobram só o batente e as duas folhas viradas para dentro. */
@@ -4469,38 +4469,38 @@ function porta() {
     const meio = (y0 + y1) / 2, perto = clientes.some((c) => Math.abs(c.x - PORTA[0]) < 22 && Math.abs(c.y - meio) < (y1 - y0) / 2 + 6)
     if (perto && !portaAberta[n]) som.sino()
     portaAberta[n] = perto
-    rect('#3d322a', 160, y0 - 3, 16, 3) // batente de cima, mais grosso; o de baixo foi tirado
+    rect('#70594c', 160, y0 - 3, 16, 3) // batente de cima, mais grosso; o de baixo foi tirado
     if (todas.length > 1) { // plaquinha: seta verde na de entrar, vermelha na de sair
-      const cor = n ? '#ff8a7a' : '#8ce06a', y = y0 - 11
-      rect('#1b1410', 161, y - 1, 14, 8), rect('#5a3a20', 162, y, 12, 6)
+      const cor = n ? '#d67059' : '#a6b26c', y = y0 - 11
+      rect('#2c1e1b', 161, y - 1, 14, 8), rect('#533f3a', 162, y, 12, 6)
       rect(cor, 164, y + 2, 8, 2)
       for (let k = 0; k < 2; k++) rect(cor, n ? 165 + k : 170 - k, y + 1 - k, 1, 4 + k * 2)
     }
     if (perto) { // aberta para dentro: as duas folhas giram na dobradiça, uma para cada lado do vão
       for (const y of [y0, y1 - 3]) {
-        rect('#1b1410', 176, y - 1, 14, 5) // contorno
+        rect('#2c1e1b', 176, y - 1, 14, 5) // contorno
         rect(MADEIRA.n, 177, y, 12, 3) // a folha vista de lado
         rect(MADEIRA.N, 177, y, 12, 1) // luz em cima
-        for (const fx of [180, 186]) rect('#5a5a62', fx, y, 1, 3) // cintas de ferro
-        rect('#1b1410', 175, y, 2, 2) // dobradiça
+        for (const fx of [180, 186]) rect('#745d4f', fx, y, 1, 3) // cintas de ferro
+        rect('#2c1e1b', 175, y, 2, 2) // dobradiça
       }
       return
     }
     for (let y = y0; y < y1; y += 16) { // cada folha: moldura, tábuas com veio, duas cintas de ferro com rebites
-      rect('#1b1410', 160, y, 16, 16)
+      rect('#2c1e1b', 160, y, 16, 16)
       rect(MADEIRA.n, 161, y + 1, 14, 14)
       for (const x of [164, 168, 172]) rect(MADEIRA.d, x, y + 1, 1, 14)
       rect(MADEIRA.N, 161, y + 1, 14, 1)
       for (const fy of [y + 3, y + 11]) {
-        rect('#2e2e34', 161, fy, 14, 2)
-        rect('#5a5a62', 161, fy, 14, 1)
-        rect('#1b1410', 162, fy + 1, 1, 1), rect('#1b1410', 173, fy + 1, 1, 1)
+        rect('#3a2c28', 161, fy, 14, 2)
+        rect('#745d4f', 161, fy, 14, 1)
+        rect('#2c1e1b', 162, fy + 1, 1, 1), rect('#2c1e1b', 173, fy + 1, 1, 1)
       }
     }
     for (let y = y0 + 16; y < y1; y += 32) { // cada par: fresta e argolas
-      rect('#1b1410', 160, y - 1, 16, 2)
-      rect('#ffd23b', 167, y - 4, 2, 2), rect('#ffd23b', 167, y + 2, 2, 2)
-      rect('#a87418', 167, y - 3, 2, 1), rect('#a87418', 167, y + 3, 2, 1)
+      rect('#2c1e1b', 160, y - 1, 16, 2)
+      rect('#e5b74b', 167, y - 4, 2, 2), rect('#e5b74b', 167, y + 2, 2, 2)
+      rect('#93671d', 167, y - 3, 2, 1), rect('#93671d', 167, y + 3, 2, 1)
     }
   })
 }
@@ -4542,7 +4542,7 @@ function fumaca() {
     if (!acesa || !naTela([x - 8, y - 48, x + 24, y])) return
     for (let k = 0; k < 6; k++) {
       const t = (tempo / 3600 + k / 6 + n * 0.13) % 1, l = 3 + Math.round(t * 7) // sobe, abre, vai com o vento e some
-      rect('#d8d4cc' + Math.round((1 - t) * 170).toString(16).padStart(2, '0'), x - l / 2 + Math.sin(tempo / 700 + k * 2 + n) * 2 + t * t * 16, y + 4 - l / 2 - t * 42, l, l)
+      rect('#f1e8d0' + Math.round((1 - t) * 170).toString(16).padStart(2, '0'), x - l / 2 + Math.sin(tempo / 700 + k * 2 + n) * 2 + t * t * 16, y + 4 - l / 2 - t * 42, l, l)
     }
   })
 }
@@ -4552,8 +4552,8 @@ function vagalumes(h: number) {
   caindo(450, (k) => [k * 0.7549 * TOTAL + Math.sin(tempo / 1500 + k) * 16 + TOTAL, k * 0.5698 * ALTO + Math.cos(tempo / 1900 + k * 2.3) * 11 + ALTO], (x, y, k) => {
     const brilho = Math.sin(tempo / 420 + k * 1.9) * forca
     if (brilho < 0.15) return
-    rect('#d8ff6a' + Math.round(brilho * 60).toString(16).padStart(2, '0'), x - 1, y - 1, 3, 3)
-    rect('#f4ffb0', x, y, 1, 1)
+    rect('#f3d786' + Math.round(brilho * 60).toString(16).padStart(2, '0'), x - 1, y - 1, 3, 3)
+    rect('#f3d785', x, y, 1, 1)
   })
 }
 const POUSOS = ARVORES.filter((_, k) => k % 2 === 0).map(([x, y], k): Ponto => [x + 9 + (k % 3) * 4, y + 5])
@@ -4562,15 +4562,15 @@ const susto: (number | undefined)[] = []
 function passarinhos(h: number) {
   if (s.chuva || s.neve) return
   const gente = [henridu, ...ajudantes, ...clientes, ...passantes]
-  const asas = (x: number, y: number, k: number) => { const cima = Math.floor(tempo / 110 + k) % 2; rect('#2a2430', x - 1, y, 3, 1), rect('#4a4450', x - 3, y - (cima ? 1 : -1), 2, 1), rect('#4a4450', x + 2, y - (cima ? 1 : -1), 2, 1) }
+  const asas = (x: number, y: number, k: number) => { const cima = Math.floor(tempo / 110 + k) % 2; rect('#3a2c29', x - 1, y, 3, 1), rect('#53403a', x - 3, y - (cima ? 1 : -1), 2, 1), rect('#53403a', x + 2, y - (cima ? 1 : -1), 2, 1) }
   POUSOS.forEach(([x, y], k) => {
     if (h > 9.5 + (k % 5) * 0.4 || !naTela([x, y - 60, x + 70, y]) || !ceuAberto(x, y)) return // vão embora aos poucos
     if (susto[k] === undefined && gente.some((g) => Math.hypot(g.x - x, g.y - y) < 22)) susto[k] = tempo
     const voo = susto[k] === undefined ? undefined : tempo - susto[k]!
     if (voo !== undefined) return voo > 20000 ? void (susto[k] = undefined) : voo < 2000 ? asas(Math.round(x + voo * 0.035), Math.round(y - voo * 0.03), k) : undefined
     const passo = Math.floor(tempo / 220 + k * 3) % 11, pulo = passo === 0 ? 1 : 0, bica = passo > 6 && passo % 2 // cisca, para e dá um pulinho
-    rect('#5a4a40', x - 2, y - 3 - pulo, 4, 2), rect(k % 2 ? '#d8703a' : '#5a8ac8', x, y - 2 - pulo, 2, 1) // corpo e peito
-    rect('#5a4a40', x + 1, y - (bica ? 3 : 5) - pulo, 2, 2), rect('#f0b030', x + 3, y - (bica ? 2 : 4) - pulo, 1, 1) // cabeça e bico
+    rect('#786153', x - 2, y - 3 - pulo, 4, 2), rect(k % 2 ? '#d6705a' : '#53748a', x, y - 2 - pulo, 2, 1) // corpo e peito
+    rect('#786153', x + 1, y - (bica ? 3 : 5) - pulo, 2, 2), rect('#deb151', x + 3, y - (bica ? 2 : 4) - pulo, 1, 1) // cabeça e bico
   })
   for (let k = 0; k < 9; k++) {
     const bando = Math.floor(k / 3), lugar = k % 3, x = Math.floor((tempo * 0.045 + bando * 610) % (TOTAL + 60)) - ESQ - 30 - lugar * 7, y = Math.round(-150 + bando * 210 + Math.sin(tempo / 900 + bando) * 6 + (lugar === 2 ? 6 : lugar * -6))
@@ -4581,10 +4581,10 @@ function chuvaNoChao() {
   if (!s.chuva) return
   POCAS.forEach(([x, y], k) => {
     if (construido(x, y)) return
-    rect('#3a5a7a90', x - 6, y - 1, 12, 3)
-    rect('#6a9aca80', x - 4, y - 2, 8, 1)
+    rect('#53758a90', x - 6, y - 1, 12, 3)
+    rect('#82a7b380', x - 4, y - 2, 8, 1)
     const t = (tempo / 500 + k * 0.37) % 1 // respingo abrindo
-    rect('#c8e0ff', x - 1 - Math.round(t * 4), y, 1, 1), rect('#c8e0ff', x + Math.round(t * 4), y, 1, 1)
+    rect('#f1e8cf', x - 1 - Math.round(t * 4), y, 1, 1), rect('#f1e8cf', x + Math.round(t * 4), y, 1, 1)
   })
 }
 /** Neve lá fora: chão esbranquiçado e flocos caindo devagar, balançando. */
@@ -4595,38 +4595,38 @@ function neveNoChao() {
 function neveNoAr() {
   if (!s.neve) return
   pintaFora('rgba(200,215,240,.12)')
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = '#fbf3da'
   caindo(1690, (k) => [k * 0.7549 * TOTAL + Math.sin(tempo / 900 + k) * 6 + TOTAL, k * 0.5698 * ALTO + tempo * 0.02], (x, y, k) => ctx.fillRect(x, y, k % 3 ? 1 : 2, k % 3 ? 1 : 2))
 }
 function chuvaNoAr() {
   if (!s.chuva) return
   pintaFora('rgba(30,40,70,.18)')
-  ctx.fillStyle = '#a8c8ffa0'
+  ctx.fillStyle = '#82a6b3a0'
   caindo(1930, (k) => [k * 0.7549 * TOTAL + tempo * 0.02, k * 0.5698 * ALTO + tempo * 0.3], (x, y) => ctx.fillRect(x, y, 1, 4))
 }
-function poste(x: number, y: number, acesa: boolean, cor = '#ffd23b') {
-  rect('#1b1410', x - 1, y - 20, 3, 20)
-  rect('#1b1410', x - 4, y - 26, 9, 7)
-  rect(acesa ? cor : '#5a4e44', x - 3, y - 25, 7, 5)
+function poste(x: number, y: number, acesa: boolean, cor = '#e5b74b') {
+  rect('#2c1e1b', x - 1, y - 20, 3, 20)
+  rect('#2c1e1b', x - 4, y - 26, 9, 7)
+  rect(acesa ? cor : '#765e51', x - 3, y - 25, 7, 5)
 }
 
 /** Balão de humor: coração servido, raiva saindo com fome, ampulheta esperando demais. */
 const EMOTES: Record<Emote, [string, string[]]> = {
-  amor: ['#e02a3a', ['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...']],
-  bravo: ['#e02a3a', ['r..r..r', '.r.r.r.', '..rrr..', 'rrr.rrr', '..rrr..', '.r.r.r.']],
-  sozinho: ['#e02a3a', ['.rrrrr.', 'r.p.rrr', 'rpppr.r', 'r.rp.pr', 'rrr.ppr', '.rrrrr.']], // proibido grupo: gente (p) cortada pela faixa
-  joinha: ['#3a9a3a', ['...r...', '..rr...', 'rrrrrr.', 'rrrrrrr', 'rrrrrr.', 'rrrrr..']], // gostou (nota boa, não ótima)
-  meh: ['#c8902a', ['.rrrrr.', 'rr.r.rr', 'rrrrrrr', 'r.....r', 'rrrrrrr', '.rrrrr.']], // mais ou menos: boca reta
-  ruim: ['#8a3a2a', ['rrrrr..', 'rrrrrr.', 'rrrrrrr', 'rrrrrr.', '..rr...', '...r...']], // não gostou: joinha para baixo
-  lotado: ['#e02a3a', ['p.p.p.p', 'ppppppp', 'ppppppp', '.......', 'rrrrrrr', '.......']], // gente demais: multidão riscada
-  espera: ['#c8502a', ['rrrrrrr', '.r...r.', '..r.r..', '..r.r..', '.r.r.r.', 'rrrrrrr']], // ampulheta: a paciência está acabando
+  amor: ['#b93f3f', ['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...']],
+  bravo: ['#b93f3f', ['r..r..r', '.r.r.r.', '..rrr..', 'rrr.rrr', '..rrr..', '.r.r.r.']],
+  sozinho: ['#b93f3f', ['.rrrrr.', 'r.p.rrr', 'rpppr.r', 'r.rp.pr', 'rrr.ppr', '.rrrrr.']], // proibido grupo: gente (p) cortada pela faixa
+  joinha: ['#79854d', ['...r...', '..rr...', 'rrrrrr.', 'rrrrrrr', 'rrrrrr.', 'rrrrr..']], // gostou (nota boa, não ótima)
+  meh: ['#bf8b31', ['.rrrrr.', 'rr.r.rr', 'rrrrrrr', 'r.....r', 'rrrrrrr', '.rrrrr.']], // mais ou menos: boca reta
+  ruim: ['#88412b', ['rrrrr..', 'rrrrrr.', 'rrrrrrr', 'rrrrrr.', '..rr...', '...r...']], // não gostou: joinha para baixo
+  lotado: ['#b93f3f', ['p.p.p.p', 'ppppppp', 'ppppppp', '.......', 'rrrrrrr', '.......']], // gente demais: multidão riscada
+  espera: ['#b44443', ['rrrrrrr', '.r...r.', '..r.r..', '..r.r..', '.r.r.r.', 'rrrrrrr']], // ampulheta: a paciência está acabando
 }
 function emote(e: Emote, x: number, base: number) {
   const [cor, linhas] = EMOTES[e]
-  rect('#1b1410', x - 6, base - 10, 13, 10)
-  rect('#f4ecd8', x - 5, base - 9, 11, 8)
-  rect('#f4ecd8', x - 1, base - 1, 2, 2)
-  linhas.forEach((l, y) => [...l].forEach((ch, k) => ch !== '.' && rect(ch === 'p' ? '#3d322a' : cor, x - 3 + k, base - 8 + y, 1, 1)))
+  rect('#2c1e1b', x - 6, base - 10, 13, 10)
+  rect('#fdf5dc', x - 5, base - 9, 11, 8)
+  rect('#fdf5dc', x - 1, base - 1, 2, 2)
+  linhas.forEach((l, y) => [...l].forEach((ch, k) => ch !== '.' && rect(ch === 'p' ? '#70594c' : cor, x - 3 + k, base - 8 + y, 1, 1)))
 }
 
 /** Sprites largados nos terrenos de cacareco. */
@@ -4641,51 +4641,51 @@ function terreno(k: number) {
   if (!p) {
     if (k >= 15) return // terreno novo: fica o cenário, só com o preço por cima (avisosFazenda)
     if (abandonado(k) === 'podre') {
-      sulcos('#4a3c28', '#5a4a32', '#33281a')
+      sulcos('#53403b', '#786154', '#3b2c29')
       for (let n = 0; n < 9; n++) {
         const x = x0 + 12 + (n % 3) * 20, y = y0 + 17 + Math.floor(n / 3) * 24, v = (n * 7 + k) % 4
-        if (v === 0) rect('#1b1410', x - 6, y - 8, 12, 9), rect('#8a6a24', x - 5, y - 7, 10, 7), rect('#5a4618', x - 2, y - 7, 1, 7), rect('#5a4618', x + 2, y - 7, 1, 7), rect('#2e2810', x - 1, y - 5, 4, 4), rect('#a8b05a', x - 5, y - 7, 3, 2), rect('#5a6a2a', x - 1, y - 10, 2, 3) // abóbora mofada
+        if (v === 0) rect('#2c1e1b', x - 6, y - 8, 12, 9), rect('#8d6d22', x - 5, y - 7, 10, 7), rect('#354b2e', x - 2, y - 7, 1, 7), rect('#354b2e', x + 2, y - 7, 1, 7), rect('#3b2d29', x - 1, y - 5, 4, 4), rect('#a5b26c', x - 5, y - 7, 3, 2), rect('#566e3f', x - 1, y - 10, 2, 3) // abóbora mofada
         else if (v !== 3) { // pé seco, tombado
-          rect('#1b1410', x - 1, y - 12, 3, 13), rect('#8a7440', x, y - 11, 1, 12)
-          rect('#9a8448', x + 1, y - 12, 5, 2), rect('#7a6434', x + 5, y - 10, 2, 5), rect('#9a8448', x - 5, y - 8, 4, 2), rect('#7a6434', x - 6, y - 6, 2, 4)
-        } else rect('#2e2416', x - 5, y - 2, 10, 3), rect('#7a6434', x - 4, y - 2, 6, 1), rect('#7a6434', x + 1, y - 1, 4, 1) // caído no chão
+          rect('#2c1e1b', x - 1, y - 12, 3, 13), rect('#92681d', x, y - 11, 1, 12)
+          rect('#8e7e66', x + 1, y - 12, 5, 2), rect('#8d6d23', x + 5, y - 10, 2, 5), rect('#8e7e66', x - 5, y - 8, 4, 2), rect('#8d6d23', x - 6, y - 6, 2, 4)
+        } else rect('#3b2d2a', x - 5, y - 2, 10, 3), rect('#8d6d23', x - 4, y - 2, 6, 1), rect('#8d6d23', x + 1, y - 1, 4, 1) // caído no chão
       }
-      for (let n = 0; n < 3; n++) rect('#1b1410', x0 + 32 + Math.sin(tempo / 400 + n * 2 + k) * 20, y0 + 40 + Math.cos(tempo / 300 + n * 3) * 26, 1, 1) // moscas
+      for (let n = 0; n < 3; n++) rect('#2c1e1b', x0 + 32 + Math.sin(tempo / 400 + n * 2 + k) * 20, y0 + 40 + Math.cos(tempo / 300 + n * 3) * 26, 1, 1) // moscas
     } else {
-      rect('#5a4e38', x0, y0, w, h)
-      for (let n = 0; n < 14; n++) rect(n % 2 ? '#4a4030' : '#6a5c44', x0 + 3 + ((n * 23 + k * 5) % (w - 8)), y0 + 4 + ((n * 37 + k * 11) % (h - 8)), 4, 2)
+      rect('#796154', x0, y0, w, h)
+      for (let n = 0; n < 14; n++) rect(n % 2 ? '#54403b' : '#796254', x0 + 3 + ((n * 23 + k * 5) % (w - 8)), y0 + 4 + ((n * 37 + k * 11) % (h - 8)), 4, 2)
       const lixo = (g: Grid, x: number, y: number) => { sombra(x0 + x, y0 + y, 14); desenha(g, x0 + x, y0 + y) }
       lixo(LIXO.balcao, 18, 24), lixo(LIXO.barril, 46, 30), lixo(LIXO.mesa, 42, 53), lixo(LIXO.cadeira, 16, 48), lixo(LIXO.barrilEmPe, 20, 74)
-      rect('#1b1410', x0 + 38, y0 + 62, 18, 5), rect('#6a5c48', x0 + 39, y0 + 63, 16, 3), rect('#1b1410', x0 + 42, y0 + 68, 16, 5), rect('#5a4e3c', x0 + 43, y0 + 69, 14, 3) // tábuas soltas
+      rect('#2c1e1b', x0 + 38, y0 + 62, 18, 5), rect('#796255', x0 + 39, y0 + 63, 16, 3), rect('#2c1e1b', x0 + 42, y0 + 68, 16, 5), rect('#7a6255', x0 + 43, y0 + 69, 14, 3) // tábuas soltas
     }
-    for (let x = x0; x < x1; x += 10) if ((x * 3 + k * 7) % 5) rect('#1b1410', x, y0 - 3, 4, 8), rect('#6a5a44', x + 1, y0 - 2, 2, 6) // cerca quebrada
-    rect('#6a5a44', x0 + 2, y0, 22, 1), rect('#6a5a44', x0 + 36, y0 + 1, 18, 1)
+    for (let x = x0; x < x1; x += 10) if ((x * 3 + k * 7) % 5) rect('#2c1e1b', x, y0 - 3, 4, 8), rect('#7a6355', x + 1, y0 - 2, 2, 6) // cerca quebrada
+    rect('#7a6355', x0 + 2, y0, 22, 1), rect('#7a6355', x0 + 36, y0 + 1, 18, 1)
     return
   }
   if (p.uso === 'patio') return // o piso já está no fundo (pintaFundo)
   if (p.uso === 'palco') {
-    rect('#6a5e52', x0, y0, w, h)
-    for (let y = y0; y < y1; y += 8) for (let x = x0 + ((y / 8) & 1 ? 0 : 6); x < x1; x += 12) rect('#7a6e62', x, y, Math.min(10, x1 - x), 6)
+    rect('#765f52', x0, y0, w, h)
+    for (let y = y0; y < y1; y += 8) for (let x = x0 + ((y / 8) & 1 ? 0 : 6); x < x1; x += 12) rect('#8f7d65', x, y, Math.min(10, x1 - x), 6)
     const y = y1 - 24 // pé do tablado (posPalco)
-    rect('#1b1410', x0 + 1, y - 46, w - 2, 50)
-    for (let x = x0 + 2; x < x1 - 2; x += 4) rect(cortina()?.c ?? '#8a1a3a', x, y - 41, 3, 30), rect(cortina()?.C ?? '#5a1026', x + 3, y - 41, 1, 30)
-    rect('#d8a83c', x0 + 2, y - 45, w - 4, 2)
-    for (let x = x0 + 4; x < x1 - 4; x += 6) rect('#d8a83c', x, y - 43, 4, 2), rect('#fff0a0', x + 1, y - 44, 2, 2) // luzinhas na borda, sempre acesas
-    rect('#a06a36', x0 + 2, y - 11, w - 4, 6), rect('#7a4c22', x0 + 2, y - 5, w - 4, 7), rect('#5a3616', x0 + 2, y + 2, w - 4, 1)
+    rect('#2c1e1b', x0 + 1, y - 46, w - 2, 50)
+    for (let x = x0 + 2; x < x1 - 2; x += 4) rect(cortina()?.c ?? '#882833', x, y - 41, 3, 30), rect(cortina()?.C ?? '#4d221e', x + 3, y - 41, 1, 30)
+    rect('#e2b54d', x0 + 2, y - 45, w - 4, 2)
+    for (let x = x0 + 4; x < x1 - 4; x += 6) rect('#e2b54d', x, y - 43, 4, 2), rect('#f6da89', x + 1, y - 44, 2, 2) // luzinhas na borda, sempre acesas
+    rect('#c2874b', x0 + 2, y - 11, w - 4, 6), rect('#9b6836', x0 + 2, y - 5, w - 4, 7), rect('#795129', x0 + 2, y + 2, w - 4, 1)
     return
   }
   // horta: canteiro com moldura de madeira, três camalhões e nove pés
   const molhada = p.fase === 'crescendo'
-  const [terra, claro, brilho, fundo] = molhada ? ['#4a2e18', '#5e3e22', '#7a5636', '#2e1c0e'] : ['#6a4626', '#835a35', '#9c7148', '#4e331a']
+  const [terra, claro, brilho, fundo] = molhada ? ['#4e3b36', '#54413b', '#7a6356', '#3c2d2a'] : ['#7b6356', '#7b6456', '#a66c51', '#54413c']
   rect(terra, x0, y0, w, h)
   for (let n = 0; n < 16; n++) rect(n % 2 ? fundo : claro, x0 + 4 + ((n * 23 + k * 5) % (w - 9)), y0 + 5 + ((n * 37 + k * 11) % (h - 10)), n % 3 ? 1 : 2, 1) // torrões
   for (let y = y0 + 12; y < y1 - 10; y += 24) {
     rect(fundo, x0 + 4, y + 2, w - 8, 9), rect(claro, x0 + 4, y + 1, w - 8, 7), rect(brilho, x0 + 5, y + 1, w - 10, 1)
     for (let x = x0 + 7; x < x1 - 6; x += 7) rect(fundo, x, y + 5 + (x % 2), 2, 1), rect(brilho, x + 3, y + 3, 1, 1)
   }
-  rect('#1b1410', x0, y0, w, 3), rect('#1b1410', x0, y1 - 4, w, 4), rect('#1b1410', x0, y0, 3, h), rect('#1b1410', x1 - 3, y0, 3, h) // moldura
-  rect('#a06a36', x0 + 1, y0 + 1, w - 2, 1), rect('#8c5a2c', x0 + 1, y1 - 3, w - 2, 2), rect('#8c5a2c', x0 + 1, y0 + 1, 1, h - 2), rect('#8c5a2c', x1 - 2, y0 + 1, 1, h - 2)
-  for (const x of [x0, x1 - 4]) for (const y of [y0 - 1, y1 - 6]) rect('#1b1410', x, y, 4, 6), rect('#b87c42', x + 1, y + 1, 2, 4)
+  rect('#2c1e1b', x0, y0, w, 3), rect('#2c1e1b', x0, y1 - 4, w, 4), rect('#2c1e1b', x0, y0, 3, h), rect('#2c1e1b', x1 - 3, y0, 3, h) // moldura
+  rect('#c2874b', x0 + 1, y0 + 1, w - 2, 1), rect('#ae7740', x0 + 1, y1 - 3, w - 2, 2), rect('#ae7740', x0 + 1, y0 + 1, 1, h - 2), rect('#ae7740', x1 - 2, y0 + 1, 1, h - 2)
+  for (const x of [x0, x1 - 4]) for (const y of [y0 - 1, y1 - 6]) rect('#2c1e1b', x, y, 4, 6), rect('#c38150', x + 1, y + 1, 2, 4)
   if (!p.cultura) return
   if (p.fase === 'plantar') { for (let n = 0; n < 9; n++) rect(fundo, x0 + 10 + (n % 3) * 20, y0 + 14 + Math.floor(n / 3) * 24, 5, 3); return } // covas abertas
   const f = molhada ? Math.min(1, (p.t ?? 0) / CRESCE) : 0
@@ -4693,30 +4693,30 @@ function terreno(k: number) {
 }
 /** Um pé da horta, da semente (f = 0) ao ponto de colher (f = 1): cada cultura cresce do seu jeito. (x, y): onde sai da terra. */
 function peDaHorta(cultura: string, x: number, y: number, f: number, n: number) {
-  const K = '#1b1410', V = '#2a6a2a', C = '#4a9a3a', L = '#7ac858', pronto = f >= 1, vento = Math.round(Math.sin(tempo / 700 + n * 0.9))
-  if (f <= 0) return rect('#33200f', x - 4, y - 3, 9, 3), rect('#e8d4a0', x - 3, y - 3, 1, 1), rect('#e8d4a0', x, y - 2, 1, 1), rect('#e8d4a0', x + 3, y - 3, 1, 1) // sementes
+  const K = '#2c1e1b', V = '#566e40', C = '#7a844d', L = '#a5b16c', pronto = f >= 1, vento = Math.round(Math.sin(tempo / 700 + n * 0.9))
+  if (f <= 0) return rect('#3c2e2a', x - 4, y - 3, 9, 3), rect('#e8be9b', x - 3, y - 3, 1, 1), rect('#e8be9b', x, y - 2, 1, 1), rect('#e8be9b', x + 3, y - 3, 1, 1) // sementes
   if (cultura === 'cogumelo') { // cogumelos: um grande e dois pequenos, abrindo o chapéu
     for (const [dx, dy, t] of [[-6, 0, 0.6], [4, 1, 0.5], [0, 0, 1]]) {
       const alto = Math.max(1, Math.round(6 * f * t)), aba = Math.max(1, Math.round(5 * f * t))
-      rect(K, x + dx - 2, y + dy - alto - 1, 4, alto + 2), rect('#f0e4cc', x + dx - 1, y + dy - alto, 2, alto + 1)
+      rect(K, x + dx - 2, y + dy - alto - 1, 4, alto + 2), rect('#f0e8cf', x + dx - 1, y + dy - alto, 2, alto + 1)
       if (f < 0.25) continue
       rect(K, x + dx - aba - 1, y + dy - alto - 3, aba * 2 + 2, 4), rect(K, x + dx - aba, y + dy - alto - 5, aba * 2, 6)
-      rect('#a8683a', x + dx - aba, y + dy - alto - 2, aba * 2, 2), rect('#c88a50', x + dx - aba + 1, y + dy - alto - 4, aba * 2 - 2, 3), rect('#ecc08a', x + dx - aba + 1, y + dy - alto - 4, Math.max(1, aba - 1), 1)
+      rect('#a66c52', x + dx - aba, y + dy - alto - 2, aba * 2, 2), rect('#c38151', x + dx - aba + 1, y + dy - alto - 4, aba * 2 - 2, 3), rect('#e8be9a', x + dx - aba + 1, y + dy - alto - 4, Math.max(1, aba - 1), 1)
     }
     return
   }
   if (f < 0.3) return rect(K, x - 1, y - 5, 3, 6), rect(C, x, y - 4, 1, 4), rect(L, x - 3, y - 6, 3, 2), rect(L, x + 1, y - 6, 3, 2) // broto de duas folhas
   if (cultura === 'pao-cevada') { // cevada: touceira que balança no vento e doura
-    const alto = Math.round(4 + f * 9), cana = pronto ? '#c8962e' : f > 0.7 ? '#a0a03a' : C
+    const alto = Math.round(4 + f * 9), cana = pronto ? '#be8b31' : f > 0.7 ? '#a5b16d' : C
     for (const [i, dx] of [-7, -4, -1, 2, 5].entries()) {
       const a = alto - (i % 2) * 2, v = vento * (i % 2 ? 1 : f > 0.6 ? 1 : 0)
       rect(i % 2 ? V : cana, x + dx, y - a, 1, a), rect(cana, x + dx + 1, y - Math.round(a / 2), 2, 1)
-      if (f > 0.6) rect(pronto ? '#8a5a18' : V, x + dx - 1 + v, y - a - 5, 3, 6), rect(pronto ? '#f0c04a' : '#b8c050', x + dx + v, y - a - 5, 1, 5), rect(pronto ? '#ffe89a' : L, x + dx - 1 + v, y - a - 3, 1, 1), rect(pronto ? '#ffe89a' : L, x + dx + 1 + v, y - a - 4, 1, 1)
+      if (f > 0.6) rect(pronto ? '#8c6d23' : V, x + dx - 1 + v, y - a - 5, 3, 6), rect(pronto ? '#deb051' : '#a4b16d', x + dx + v, y - a - 5, 1, 5), rect(pronto ? '#f2d785' : L, x + dx - 1 + v, y - a - 3, 1, 1), rect(pronto ? '#f2d785' : L, x + dx + 1 + v, y - a - 4, 1, 1)
     }
     return
   }
   const maca = cultura === 'maca-crua', r = Math.round(3 + f * 4), topo = maca ? y - 5 - Math.round(f * 3) : y - 1 // macieirinha tem tronco; as frutas vermelhas são uma moita
-  if (maca) rect(K, x - 2, topo - 1, 4, y - topo + 2), rect('#7a4c22', x - 1, topo - 1, 2, y - topo + 1)
+  if (maca) rect(K, x - 2, topo - 1, 4, y - topo + 2), rect('#9b6836', x - 1, topo - 1, 2, y - topo + 1)
   rect(K, x - r - 1, topo - r - 2, r * 2 + 2, r + 1), rect(K, x - r + 1, topo - r - 4, r * 2 - 2, r + 5) // copa redonda, luz de cima à esquerda
   rect(V, x - r, topo - r - 1, r * 2, r - 1), rect(V, x - r + 2, topo - r - 3, r * 2 - 4, r + 3)
   rect(C, x - r + 1, topo - r - 1, r * 2 - 3, r - 2), rect(C, x - r + 2, topo - r - 3, r * 2 - 5, 3)
@@ -4724,71 +4724,71 @@ function peDaHorta(cultura: string, x: number, y: number, f: number, n: number) 
   if (f < 0.55) return
   const frutas: Ponto[] = maca ? [[-5, -6], [1, -8], [3, -4], [-2, -3]] : [[-6, -5], [-2, -8], [3, -7], [4, -4], [-3, -3], [1, -4]]
   for (const [dx, dy] of frutas) {
-    if (f < 0.75) rect('#ffffff', x + dx, topo + dy, 2, 1), rect('#ffd23b', x + dx, topo + dy + 1, 1, 1) // flor
-    else rect(pronto ? (maca ? '#e02a3a' : '#c02a6a') : maca ? '#b8c84a' : '#c87a9a', x + dx, topo + dy, maca ? 3 : 2, maca ? 3 : 2), rect(pronto ? '#ffb0b8' : '#e8f0b0', x + dx, topo + dy, 1, 1)
+    if (f < 0.75) rect('#fbf3da', x + dx, topo + dy, 2, 1), rect('#e5b74b', x + dx, topo + dy + 1, 1, 1) // flor
+    else rect(pronto ? (maca ? '#b93f3f' : '#b44444') : maca ? '#a4b06d' : '#d5705a', x + dx, topo + dy, maca ? 3 : 2, maca ? 3 : 2), rect(pronto ? '#eac19d' : '#f2d685', x + dx, topo + dy, 1, 1)
   }
 }
 /** Avisos por cima dos terrenos (acima da luz da noite): preço, pedido de água, progresso e ponto de colheita. */
 function avisosFazenda(fundo: Fila) {
-  if (!s.estrada && diaAberto() >= ESTRADA_DESDE) { const cor = s.ouro >= PRECO_ESTRADA ? '#ffd23b' : '#8a7a6a'; texto('Road', MEIO_ESTRADA, 105 - 8 * letra(), cor), texto(`${PRECO_ESTRADA}g`, MEIO_ESTRADA, 107, cor) }
+  if (!s.estrada && diaAberto() >= ESTRADA_DESDE) { const cor = s.ouro >= PRECO_ESTRADA ? '#e5b74b' : '#917b64'; texto('Road', MEIO_ESTRADA, 105 - 8 * letra(), cor), texto(`${PRECO_ESTRADA}g`, MEIO_ESTRADA, 107, cor) }
   for (const k of PLOTS) {
     const [x0, y0, x1, y1] = caixaArea(k), p = s.fazenda[k], x = (x0 + x1) / 2, y = (y0 + y1) / 2
-    if (!p) { if (diaAberto() >= plotDesde(k)) { const preco = precoPlot('horta', Object.keys(s.fazenda).length); texto(`${preco}g`, x, y + 3, s.ouro >= preco ? '#ffd23b' : '#8a7a6a') } continue }
+    if (!p) { if (diaAberto() >= plotDesde(k)) { const preco = precoPlot('horta', Object.keys(s.fazenda).length); texto(`${preco}g`, x, y + 3, s.ouro >= preco ? '#e5b74b' : '#917b64') } continue }
     if (p.uso !== 'horta') continue
     fundo.aviso(y1, () => {
     const acao = proximaAcao(p), pula = Math.round(Math.sin(tempo / 200) * 1.5)
     if (acao === 'escolher') balao(BROTO_G, x, y + pula)
     else if (acao === 'regar') balao(GOTA_G, x, y + pula)
     else if (acao === 'colher') balao(icone(RECEITAS.find((r) => r.id === p.cultura)!.icone), x, y + pula)
-    else if (acao === 'esperar') rect('#1b1410', x - 13, y - 3, 26, 5), rect('#6cdc4a', x - 12, y - 2, Math.round((24 * (p.t ?? 0)) / CRESCE), 3)
+    else if (acao === 'esperar') rect('#2c1e1b', x - 13, y - 3, 26, 5), rect('#a8b46a', x - 12, y - 2, Math.round((24 * (p.t ?? 0)) / CRESCE), 3)
     })
   }
 }
 /** Vinícola, na escala dos móveis (nada passa de 24 px). Cada lote: tinas que enchem com a produção e a prensa no fundo, parreira e barris no meio, mesa de engarrafar e uvas na frente. */
 function vinicola({ lado, chao, sala: { slots } }: Comodo, cheio: number) {
-  const K = '#1b1410', M = '#8c5a2c', E = '#5a3616', C = '#a87440', ferro = '#5a5a64', sombra = (x: number, y: number, w: number) => rect('#00000030', x + 1, y - 1, w, 2)
-  const cacho = (x: number, y: number) => { rect('#5a2478', x, y, 4, 3), rect('#5a2478', x + 1, y + 3, 2, 1), rect('#9a5ac0', x, y, 2, 1), rect('#7a3a9a', x + 2, y + 1, 1, 1) }
-  const garrafa = (x: number, y: number, cor: string) => { rect(cor, x, y - 5, 3, 5), rect(cor, x + 1, y - 7, 1, 2), rect('#f4ecd8', x, y - 3, 3, 1) }
+  const K = '#2c1e1b', M = '#ae7740', E = '#795129', C = '#a56c52', ferro = '#7b6457', sombra = (x: number, y: number, w: number) => rect('#2e1f1c30', x + 1, y - 1, w, 2)
+  const cacho = (x: number, y: number) => { rect('#60385b', x, y, 4, 3), rect('#60385b', x + 1, y + 3, 2, 1), rect('#895d7e', x, y, 2, 1), rect('#895d7f', x + 2, y + 1, 1, 1) }
+  const garrafa = (x: number, y: number, cor: string) => { rect(cor, x, y - 5, 3, 5), rect(cor, x + 1, y - 7, 1, 2), rect('#fdf5dc', x, y - 3, 3, 1) }
   /** Tina aberta, vista de cima e de frente, com o vinho subindo. `y` é o pé. */
   const tina = (x: number, y: number, n: number) => {
     sombra(x, y + 1, 16)
     rect(K, x + 1, y - 17, 14, 17), rect(K, x, y - 15, 16, 13)
-    for (let i = 0; i < 7; i++) rect(i % 2 ? M : '#7a4c22', x + 1 + i * 2, y - 9, 2, i && i < 6 ? 8 : 7)
+    for (let i = 0; i < 7; i++) rect(i % 2 ? M : '#9b6836', x + 1 + i * 2, y - 9, 2, i && i < 6 ? 8 : 7)
     rect(ferro, x + 1, y - 7, 14, 1), rect(ferro, x + 1, y - 3, 14, 1)
-    rect(C, x + 2, y - 16, 12, 8), rect(C, x + 1, y - 15, 14, 6), rect('#2a0c18', x + 3, y - 15, 10, 6), rect('#2a0c18', x + 2, y - 14, 12, 4)
+    rect(C, x + 2, y - 16, 12, 8), rect(C, x + 1, y - 15, 14, 6), rect('#3c2e2b', x + 3, y - 15, 10, 6), rect('#3c2e2b', x + 2, y - 14, 12, 4)
     const a = Math.round(5 * cheio)
-    if (a) rect('#9a1c3c', x + 3, y - 9 - a, 10, a), rect('#c03a5c', x + 3, y - 9 - a, 10, 1)
-    for (let i = 0; i < 3 && a > 1; i++) { const v = (tempo / 1300 + i * 0.37 + n * 0.3) % 1; rect(v > 0.75 ? '#f4c0cc' : '#e05a78', x + 4 + ((i * 4 + n) % 8), y - 10 - Math.round(v * (a - 1)), 1, 1) } // bolhas
-    rect('#d8a83c', x + 7, y - 5, 2, 2) // torneira
+    if (a) rect('#892632', x + 3, y - 9 - a, 10, a), rect('#b34444', x + 3, y - 9 - a, 10, 1)
+    for (let i = 0; i < 3 && a > 1; i++) { const v = (tempo / 1300 + i * 0.37 + n * 0.3) % 1; rect(v > 0.75 ? '#e7be9a' : '#d86d57', x + 4 + ((i * 4 + n) % 8), y - 10 - Math.round(v * (a - 1)), 1, 1) } // bolhas
+    rect('#e2b54d', x + 7, y - 5, 2, 2) // torneira
   }
   const prensa = (x: number, y: number) => {
     const aperta = Math.round((Math.sin(tempo / 700) + 1) * 1.5)
     sombra(x, y + 1, 16)
     rect(K, x, y - 20, 3, 20), rect(K, x + 13, y - 20, 3, 20), rect(M, x + 1, y - 19, 1, 18), rect(M, x + 14, y - 19, 1, 18)
     rect(K, x, y - 22, 16, 4), rect(C, x + 1, y - 21, 14, 2)
-    rect('#9a9aa4', x + 7, y - 18, 2, 4 + aperta), rect(K, x + 3, y - 14 + aperta, 10, 3), rect(C, x + 4, y - 13 + aperta, 8, 1), rect('#5a2478', x + 4, y - 11 + aperta, 8, 3)
+    rect('#b09c80', x + 7, y - 18, 2, 4 + aperta), rect(K, x + 3, y - 14 + aperta, 10, 3), rect(C, x + 4, y - 13 + aperta, 8, 1), rect('#60385b', x + 4, y - 11 + aperta, 8, 3)
     rect(K, x + 3, y - 9, 10, 9)
     for (let i = 0; i < 4; i++) rect(i % 2 ? M : C, x + 4 + i * 2, y - 8, 2, 7)
     rect(ferro, x + 4, y - 5, 8, 1)
-    rect(K, x + 17, y - 6, 7, 6), rect('#7a7a84', x + 18, y - 5, 5, 4), rect('#9a1c3c', x + 18, y - 5, 5, 1) // balde
-    if (Math.floor(tempo / 200) % 3) rect('#c03a5c', x + 15, y - 3, 2, 1)
+    rect(K, x + 17, y - 6, 7, 6), rect('#8e7e67', x + 18, y - 5, 5, 4), rect('#892632', x + 18, y - 5, 5, 1) // balde
+    if (Math.floor(tempo / 200) % 3) rect('#b34444', x + 15, y - 3, 2, 1)
   }
   const parreira = (x: number, y: number) => {
-    rect(K, x - 1, y - 4, 38, 5), rect('#4a2e18', x, y - 3, 36, 3), rect('#5a3a20', x, y - 3, 36, 1)
+    rect(K, x - 1, y - 4, 38, 5), rect('#4e3b36', x, y - 3, 36, 3), rect('#533f3a', x, y - 3, 36, 1)
     for (const px of [1, 17, 33]) rect(K, x + px - 1, y - 15, 4, 13), rect(M, x + px, y - 14, 2, 11)
-    for (let i = 0; i < 9; i++) rect(i % 3 ? '#3a8a2a' : '#2a6a1e', x + i * 4, y - 14 + ((i * 5) % 3), 5, 4), rect('#6cdc4a', x + 1 + i * 4, y - 13 + ((i * 5) % 3), 1, 1)
+    for (let i = 0; i < 9; i++) rect(i % 3 ? '#78874b' : '#576e40', x + i * 4, y - 14 + ((i * 5) % 3), 5, 4), rect('#a8b46a', x + 1 + i * 4, y - 13 + ((i * 5) % 3), 1, 1)
     for (let i = 0; i < 4; i++) cacho(x + 5 + i * 8, y - 10 + (i % 2))
   }
-  const deitado = (x: number, y: number) => { rect(K, x + 1, y - 11, 10, 11), rect(K, x, y - 10, 12, 9), rect(M, x + 2, y - 10, 8, 9), rect(M, x + 1, y - 9, 10, 7), rect(ferro, x + 2, y - 10, 8, 1), rect(ferro, x + 2, y - 2, 8, 1), rect(C, x + 3, y - 8, 3, 1), rect(E, x + 4, y - 7, 1, 5), rect(E, x + 7, y - 7, 1, 5), rect('#d8a83c', x + 5, y - 4, 2, 2) }
+  const deitado = (x: number, y: number) => { rect(K, x + 1, y - 11, 10, 11), rect(K, x, y - 10, 12, 9), rect(M, x + 2, y - 10, 8, 9), rect(M, x + 1, y - 9, 10, 7), rect(ferro, x + 2, y - 10, 8, 1), rect(ferro, x + 2, y - 2, 8, 1), rect(C, x + 3, y - 8, 3, 1), rect(E, x + 4, y - 7, 1, 5), rect(E, x + 7, y - 7, 1, 5), rect('#e2b54d', x + 5, y - 4, 2, 2) }
   const pilha = (x: number, y: number) => { sombra(x, y + 1, 24), deitado(x + 6, y - 9), deitado(x, y), deitado(x + 12, y) }
   for (const k of slots) {
     const o = (SLOTS[k] + 1) * 16, w = (SLOTS[k + 1] - SLOTS[k] - 1) * 16, troca = k % 2
     // parede do fundo: prateleira de garrafas e cachos pendurados
     const p = o + (troca ? w - 46 : 8), v = o + (troca ? 10 : w - 36)
-    if (paredeLivre(lado, p, 38)) rect(K, p - 1, -97, 40, 13), rect('#3d2814', p, -96, 38, 11), rect(M, p, -86, 38, 1)
-    for (let n = 0; n < 9 && paredeLivre(lado, p, 38); n++) garrafa(p + 1 + n * 4, -87, ['#2a5a3a', '#6a1430', '#2a5a3a', '#7a6420'][(n + k) % 4])
+    if (paredeLivre(lado, p, 38)) rect(K, p - 1, -97, 40, 13), rect('#3d2e2b', p, -96, 38, 11), rect(M, p, -86, 38, 1)
+    for (let n = 0; n < 9 && paredeLivre(lado, p, 38); n++) garrafa(p + 1 + n * 4, -87, ['#354b2f', '#6f3125', '#354b2f', '#8c6e23'][(n + k) % 4])
     if (paredeLivre(lado, v, 26)) rect(K, v, -96, 26, 3), rect(C, v + 1, -95, 24, 1)
-    for (let n = 0; n < 3 && paredeLivre(lado, v, 26); n++) rect('#3a8a2a', v + 3 + n * 8, -94, 4, 2), cacho(v + 3 + n * 8, -92)
+    for (let n = 0; n < 3 && paredeLivre(lado, v, 26); n++) rect('#78874b', v + 3 + n * 8, -94, 4, 2), cacho(v + 3 + n * 8, -92)
     // fundo
     for (let n = 0; n < 3; n++) tina(o + (troca ? 36 : 6) + n * 19, -54, n)
     prensa(o + (troca ? 6 : 68), -54)
@@ -4797,7 +4797,7 @@ function vinicola({ lado, chao, sala: { slots } }: Comodo, cheio: number) {
     pilha(o + (troca ? 10 : 58), -28)
     // frente, com a porta livre no meio
     sombra(o + 6, -5, 16), desenha(naMadeira(MESA_G), o + 14, -5)
-    for (let n = 0; n < 3; n++) garrafa(o + 8 + n * 4, -12, n % 2 ? '#6a1430' : '#2a5a3a')
+    for (let n = 0; n < 3; n++) garrafa(o + 8 + n * 4, -12, n % 2 ? '#6f3125' : '#354b2f')
     const u = o + w - (w > 96 ? 36 : 14)
     rect(K, u - 1, -13, 11, 8), rect(M, u, -12, 9, 6), rect(E, u, -9, 9, 1), cacho(u, -14), cacho(u + 4, -15) // caixote de uvas
     if (w > 96) for (const y of lado === 'oeste' ? [-34, -8] : [-54, -28]) sombra(o + w - 13, y + 1, 11), desenha(props.B, o + w - 8, y)
@@ -4808,58 +4808,58 @@ function vinicola({ lado, chao, sala: { slots } }: Comodo, cheio: number) {
 const paredeLivre = (lado: Lado, x: number, w: number) => !salas.some((o) => FRENTE[o.lado] === lado && o.sala.portas.some((k) => PORTA_SLOT[k] * 16 < x + w && PORTA_SLOT[k] * 16 + 32 > x))
 /** Viveiro: tanque de pedra com fundo de areia, algas, vitórias-régias e bica; em volta, redes, varas, balde e caixas de peixe no gelo. */
 function viveiro({ lado, chao: [x0, , x1], sala: { slots, portas } }: Comodo, cheio: number) {
-  const K = '#1b1410', M = '#8c5a2c', E = '#5a3616', C = '#a87440', tem = (k: number) => slots.includes(k)
+  const K = '#2c1e1b', M = '#ae7740', E = '#795129', C = '#a56c52', tem = (k: number) => slots.includes(k)
   ctx.translate(32, 0) // os números daqui contam os lotes a partir de x = 96, 208 e 320
   // parede do fundo: rede com boias, peixe de troféu e varas
   if (tem(1) && paredeLivre(lado, 254, 44)) {
   rect(E, 222, -95, 44, 2)
-  for (let n = 0; n < 11; n++) rect('#c8b890', 223 + n * 4, -93, 1, 9 - Math.abs(n - 5)), n < 10 && rect('#a89870', 224 + n * 4, -91 + (n % 2) * 3, 3, 1)
-  for (const x of [226, 242, 258]) rect(K, x - 1, -94, 5, 5), rect('#d84a3a', x, -93, 3, 3), rect('#f4ecd8', x, -92, 3, 1)
+  for (let n = 0; n < 11; n++) rect('#b4a084', 223 + n * 4, -93, 1, 9 - Math.abs(n - 5)), n < 10 && rect('#b09c7f', 224 + n * 4, -91 + (n % 2) * 3, 3, 1)
+  for (const x of [226, 242, 258]) rect(K, x - 1, -94, 5, 5), rect('#b34544', x, -93, 3, 3), rect('#fdf5dc', x, -92, 3, 1)
   }
   if (tem(1)) {
-  rect(K, 279, -96, 24, 14), rect(M, 280, -95, 22, 12), rect('#3d2814', 282, -93, 18, 8)
-  rect('#6a9ab8', 286, -91, 10, 4), rect('#a8d0e0', 286, -89, 9, 2), rect('#4a7a98', 296, -92, 3, 6), rect(K, 287, -90, 1, 1)
+  rect(K, 279, -96, 24, 14), rect(M, 280, -95, 22, 12), rect('#3d2e2b', 282, -93, 18, 8)
+  rect('#82a6b2', 286, -91, 10, 4), rect('#81a6b2', 286, -89, 9, 2), rect('#537589', 296, -92, 3, 6), rect(K, 287, -90, 1, 1)
   }
-  if (tem(2) && paredeLivre(lado, 378, 24)) for (const x of [346, 354, 362]) rect(C, x, -96, 1, 17), rect(K, x - 1, -84, 3, 5), rect('#dce8f0', x + 1, -96, 3, 1), rect('#dce8f0', x + 3, -95, 1, 6)
+  if (tem(2) && paredeLivre(lado, 378, 24)) for (const x of [346, 354, 362]) rect(C, x, -96, 1, 17), rect(K, x - 1, -84, 3, 5), rect('#f7eed6', x + 1, -96, 3, 1), rect('#f7eed6', x + 3, -95, 1, 6)
   for (const x of [...(tem(0) ? [104, 152] : []), ...(tem(2) ? [384] : [])].filter((x) => paredeLivre(lado, x + 32, 32))) { // prateleira com potes de ração
     rect(K, x, -95, 32, 14), rect(M, x + 1, -94, 30, 12), rect(E, x + 1, -88, 30, 1)
-    for (let n = 0; n < 4; n++) for (const y of [-93, -87]) rect(['#c8902a', '#5a9a3a', '#b0302a', '#d8ccb4'][(n + (y & 2)) % 4], x + 3 + n * 7, y, 5, 4), rect('#f4ecd8', x + 3 + n * 7, y, 5, 1)
+    for (let n = 0; n < 4; n++) for (const y of [-93, -87]) rect(['#bf8b31', '#7a844e', '#ba3e3d', '#af9c7f'][(n + (y & 2)) % 4], x + 3 + n * 7, y, 5, 4), rect('#fdf5dc', x + 3 + n * 7, y, 5, 1)
   }
   /** Um tanque a partir de x = `l`, com `w` de largura. */
   const tanque = (l: number, w: number, plantas: Ponto[]) => {
     // borda de pedra, de cantos arredondados
-    rect('#00000038', l + 1, -19, w - 2, 3)
+    rect('#2e1f1c38', l + 1, -19, w - 2, 3)
     rect(K, l + 3, -72, w - 6, 54), rect(K, l, -69, w, 48)
-    rect('#6e6e78', l + 4, -71, w - 8, 52), rect('#6e6e78', l + 1, -68, w - 2, 46)
-    for (let x = l + 4; x < l + w - 7; x += 13) ((c, d) => (rect('#8e8e98', x, -71, c, 4), rect('#a8a8b2', x, -71, c, 1), rect('#8e8e98', x + 2, -25, d, 3), rect('#a8a8b2', x + 2, -25, d, 1), rect('#54545e', x + 2, -22, d, 2)))(Math.min(11, l + w - 4 - x), Math.min(11, l + w - 6 - x)) // a última pedra é cortada na beira
-    for (let y = -65; y < -28; y += 9) rect('#8e8e98', l + 2, y, 4, 7), rect('#8e8e98', l + w - 6, y, 4, 7), rect('#a8a8b2', l + 2, y, 4, 1), rect('#a8a8b2', l + w - 6, y, 4, 1)
+    rect('#7c6457', l + 4, -71, w - 8, 52), rect('#7c6457', l + 1, -68, w - 2, 46)
+    for (let x = l + 4; x < l + w - 7; x += 13) ((c, d) => (rect('#8d7e67', x, -71, c, 4), rect('#af9b7f', x, -71, c, 1), rect('#8d7e67', x + 2, -25, d, 3), rect('#af9b7f', x + 2, -25, d, 1), rect('#7c6557', x + 2, -22, d, 2)))(Math.min(11, l + w - 4 - x), Math.min(11, l + w - 6 - x)) // a última pedra é cortada na beira
+    for (let y = -65; y < -28; y += 9) rect('#8d7e67', l + 2, y, 4, 7), rect('#8d7e67', l + w - 6, y, 4, 7), rect('#af9b7f', l + 2, y, 4, 1), rect('#af9b7f', l + w - 6, y, 4, 1)
     // água: escura no fundo de cima, clareando até a areia da beira
     rect(K, l + 7, -66, w - 14, 40)
-    rect('#1e5482', l + 8, -65, w - 16, 38), rect('#26669a', l + 8, -56, w - 16, 29), rect('#2f7aae', l + 8, -46, w - 16, 19), rect('#3d8cba', l + 8, -36, w - 16, 9)
-    rect('#143e64', l + 8, -65, w - 16, 2) // sombra da borda
-    for (let x = l + 8; x < l + w - 8; x += 6) rect('#7a9a8a', x, -29 - ((x * 7) % 3), Math.min(6, l + w - 8 - x), 2 + ((x * 7) % 3)), rect('#a8b088', x + (x % 4), -28, 2, 1) // areia
-    for (let n = 0; n < Math.round(w / 24); n++) rect(n % 2 ? '#5a6a78' : '#74848e', l + 15 + ((n * 47) % (w - 32)), -31 + (n % 2), 4 + (n % 3), 3), rect('#9aaab2', l + 15 + ((n * 47) % (w - 32)), -31 + (n % 2), 2, 1) // seixos
+    rect('#314766', l + 8, -65, w - 16, 38), rect('#547589', l + 8, -56, w - 16, 29), rect('#547689', l + 8, -46, w - 16, 19), rect('#547688', l + 8, -36, w - 16, 9)
+    rect('#314767', l + 8, -65, w - 16, 2) // sombra da borda
+    for (let x = l + 8; x < l + w - 8; x += 6) rect('#8d7f67', x, -29 - ((x * 7) % 3), Math.min(6, l + w - 8 - x), 2 + ((x * 7) % 3)), rect('#af9b7e', x + (x % 4), -28, 2, 1) // areia
+    for (let n = 0; n < Math.round(w / 24); n++) rect(n % 2 ? '#557688' : '#8d7f68', l + 15 + ((n * 47) % (w - 32)), -31 + (n % 2), 4 + (n % 3), 3), rect('#ae9b7e', l + 15 + ((n * 47) % (w - 32)), -31 + (n % 2), 2, 1) // seixos
     for (let n = 0; n < Math.round(w / 18); n++) { // algas balançando
       const x = l + 13 + ((n * 61) % (w - 26)), alto = 6 + (n % 3) * 3
-      for (let j = 0; j < alto; j += 2) rect(j > alto - 4 ? '#5ab86a' : '#2e7a4e', x + Math.round(Math.sin(tempo / 800 + n + j * 0.4) * (j / 6)), -30 - j, 2, 2)
+      for (let j = 0; j < alto; j += 2) rect(j > alto - 4 ? '#a4b06e' : '#576f40', x + Math.round(Math.sin(tempo / 800 + n + j * 0.4) * (j / 6)), -30 - j, 2, 2)
     }
     // peixes: aparecem conforme o lote cresce, com a sombra no fundo
-    const CORES_PEIXE = [['#f0903a', '#ffd08a', '#c05a1a'], ['#e8f0f4', '#ffffff', '#e05a3a'], ['#e8c83a', '#fff0a0', '#b08a1a'], ['#8ac8e0', '#d8f4ff', '#4a86a8']]
+    const CORES_PEIXE = [['#be8a31', '#f5d987', '#a45e39'], ['#f7eed5', '#fbf3da', '#d5715a'], ['#deb052', '#f6da89', '#be8a32'], ['#81a5b2', '#fcf3db', '#557788']]
     for (let n = 0; n < Math.ceil(cheio * Math.round(w / 15)); n++) {
       const v = tempo / (2200 + n * 170) + n * 1.7, x = l + w / 2 + Math.sin(v) * (w / 2 - 21 - (n % 4) * 9), y = -58 + (n % 7) * 4 + Math.sin(v * 2.3) * 1.5
       const d = Math.cos(v) < 0 ? -1 : 1, [cor, luz, nada] = CORES_PEIXE[n % 4], rabo = Math.floor(tempo / 160 + n) % 2
       const px = (c: string, a: number, dy: number, w: number, h: number) => rect(c, Math.round(x) + (d > 0 ? a : -a - w), Math.round(y) + dy, w, h) // a: distância para a frente do peixe
-      rect('#0c2c4a50', Math.round(x) - 4, Math.round(y) + 6, 8, 2)
+      rect('#32476750', Math.round(x) - 4, Math.round(y) + 6, 8, 2)
       px(nada, -7, rabo ? -1 : 0, 2, 2), px(nada, -7, rabo ? 2 : 3, 2, 2), px(nada, -5, 1, 1, 2) // rabo em V
       px(nada, -1, -1, 3, 1), px(cor, -4, 0, 8, 4), px(cor, 4, 1, 1, 2), px(luz, -3, 3, 6, 1), px(nada, -1, 1, 1, 2), px(K, 2, 1, 1, 1)
     }
-    for (let n = 0; n < Math.round(w / 27); n++) { const v = (tempo / 2600 + n * 0.29) % 1; rect('#c8ecff', l + 19 + ((n * 53) % (w - 38)) + Math.round(Math.sin(v * 9 + n)), -32 - Math.round(v * 30), v > 0.6 ? 2 : 1, v > 0.6 ? 2 : 1) } // bolhas
-    for (let n = 0; n < Math.round(w / 15); n++) { const v = Math.sin(tempo / 900 + n * 1.9); if (v > -0.2) rect('#8accec', l + 13 + ((n * 43) % (w - 32)) + Math.round(v * 3), -62 + ((n * 17) % 28), 4 + Math.round(v * 4), 1) } // brilho na superfície
+    for (let n = 0; n < Math.round(w / 27); n++) { const v = (tempo / 2600 + n * 0.29) % 1; rect('#f0e7cf', l + 19 + ((n * 53) % (w - 38)) + Math.round(Math.sin(v * 9 + n)), -32 - Math.round(v * 30), v > 0.6 ? 2 : 1, v > 0.6 ? 2 : 1) } // bolhas
+    for (let n = 0; n < Math.round(w / 15); n++) { const v = Math.sin(tempo / 900 + n * 1.9); if (v > -0.2) rect('#81a5b1', l + 13 + ((n * 43) % (w - 32)) + Math.round(v * 3), -62 + ((n * 17) % 28), 4 + Math.round(v * 4), 1) } // brilho na superfície
     // vitórias-régias
     for (const [n, [x, y]] of plantas.entries()) {
       const b = Math.round(Math.sin(tempo / 1100 + n * 2))
-      rect('#143e64', x - 5 + b, y + 1, 12, 4), rect('#2a7a3a', x - 6 + b, y - 1, 12, 4), rect('#2a7a3a', x - 4 + b, y - 2, 8, 6), rect('#5ab84a', x - 4 + b, y - 1, 7, 2), rect('#2f7aae', x + 2 + b, y + 1, 4, 1)
-      if (n % 2 === 0) rect('#e87aa8', x - 2 + b, y - 4, 5, 3), rect('#ffc8dc', x - 1 + b, y - 5, 3, 2), rect('#ffd23b', x + b, y - 3, 1, 1)
+      rect('#314767', x - 5 + b, y + 1, 12, 4), rect('#536b3c', x - 6 + b, y - 1, 12, 4), rect('#536b3c', x - 4 + b, y - 2, 8, 6), rect('#a3b06e', x - 4 + b, y - 1, 7, 2), rect('#547689', x + 2 + b, y + 1, 4, 1)
+      if (n % 2 === 0) rect('#d5715b', x - 2 + b, y - 4, 5, 3), rect('#e7bd9a', x - 1 + b, y - 5, 3, 2), rect('#e5b74b', x + b, y - 3, 1, 1)
     }
   }
   const l = x0 - 32 + 4, folga = lado === 'oeste' ? 14 : 0, w = x1 - x0 - 8 - folga, bica = (PORTA_SLOT[portas[0]] + 1) * 16 - 32 + (portas[0] ? 28 : -28) - folga // folga: a passagem em frente à porta da rua; um tanque só, do tamanho da sala; a bica ao lado da porta, longe do aviso de pronto
@@ -4867,20 +4867,20 @@ function viveiro({ lado, chao: [x0, , x1], sala: { slots, portas } }: Comodo, ch
   // bica de pedra: a água cai e abre anéis
   ctx.save()
   ctx.translate(bica - 340, 0)
-  rect(K, 332, -78, 16, 12), rect('#8e8e98', 333, -77, 14, 9), rect('#a8a8b2', 333, -77, 14, 1), rect(K, 337, -73, 6, 5)
-  rect('#8accec', 338, -71, 4, 13), rect('#d8f4ff', 338 + (Math.floor(tempo / 90) % 4), -71 + (Math.floor(tempo / 60) % 9), 1, 4)
+  rect(K, 332, -78, 16, 12), rect('#8d7e67', 333, -77, 14, 9), rect('#af9b7f', 333, -77, 14, 1), rect(K, 337, -73, 6, 5)
+  rect('#81a5b1', 338, -71, 4, 13), rect('#fcf3db', 338 + (Math.floor(tempo / 90) % 4), -71 + (Math.floor(tempo / 60) % 9), 1, 4)
   const anel = (tempo / 700) % 1
-  rect('#d8f4ff', 336, -59, 8, 1), rect('#8accec', 340 - Math.round(4 + anel * 6), -57, 3, 1), rect('#8accec', 338 + Math.round(4 + anel * 6), -57, 3, 1)
+  rect('#fcf3db', 336, -59, 8, 1), rect('#81a5b1', 340 - Math.round(4 + anel * 6), -57, 3, 1), rect('#81a5b1', 338 + Math.round(4 + anel * 6), -57, 3, 1)
   ctx.restore()
   // chão da frente: caixas de peixe no gelo, balde e puçá, com a frente das portas livre
   for (const x of [...(tem(0) ? [98, 122] : []), ...(tem(1) ? [212, 278] : [])]) {
-    rect(K, x, -15, 24, 13), rect(M, x + 1, -9, 22, 6), rect(C, x + 1, -9, 22, 1), rect(E, x + 1, -6, 22, 1), rect('#dceef8', x + 1, -14, 22, 5), rect('#ffffff', x + 3, -14, 5, 2), rect('#a8cce0', x + 12, -11, 7, 1)
-    for (let n = 0; n < 3; n++) rect(n % 2 ? '#8ac8e0' : '#f0903a', x + 3 + n * 7, -13 + (n % 2), 5, 3), rect(n % 2 ? '#4a86a8' : '#c05a1a', x + 8 + n * 7 - (n === 2 ? 1 : 0), -13 + (n % 2), 1, 3), rect(K, x + 4 + n * 7, -12 + (n % 2), 1, 1)
+    rect(K, x, -15, 24, 13), rect(M, x + 1, -9, 22, 6), rect(C, x + 1, -9, 22, 1), rect(E, x + 1, -6, 22, 1), rect('#f0e7ce', x + 1, -14, 22, 5), rect('#fbf3da', x + 3, -14, 5, 2), rect('#80a5b1', x + 12, -11, 7, 1)
+    for (let n = 0; n < 3; n++) rect(n % 2 ? '#81a5b2' : '#be8a31', x + 3 + n * 7, -13 + (n % 2), 5, 3), rect(n % 2 ? '#557788' : '#a45e39', x + 8 + n * 7 - (n === 2 ? 1 : 0), -13 + (n % 2), 1, 3), rect(K, x + 4 + n * 7, -12 + (n % 2), 1, 1)
   }
   if (!tem(2)) return
-  rect(K, 330, -14, 14, 12), rect('#7a7a84', 331, -13, 12, 10), rect('#a8a8b4', 332, -13, 3, 9), rect('#3d8cba', 332, -13, 10, 3), rect('#8accec', 333, -13, 4, 1) // balde
-  rect(C, 386, -6, 26, 1), rect(E, 386, -5, 26, 1), rect(K, 409, -12, 14, 11), rect('#c8b890', 410, -11, 12, 9) // puçá
-  for (let n = 0; n < 3; n++) rect('#7a6a48', 412 + n * 4, -11, 1, 9), rect('#7a6a48', 410, -9 + n * 3, 12, 1)
+  rect(K, 330, -14, 14, 12), rect('#8e7e67', 331, -13, 12, 10), rect('#ae9a7e', 332, -13, 3, 9), rect('#547688', 332, -13, 10, 3), rect('#81a5b1', 333, -13, 4, 1) // balde
+  rect(C, 386, -6, 26, 1), rect(E, 386, -5, 26, 1), rect(K, 409, -12, 14, 11), rect('#b4a084', 410, -11, 12, 9) // puçá
+  for (let n = 0; n < 3; n++) rect('#8c7f68', 412 + n * 4, -11, 1, 9), rect('#8c7f68', 410, -9 + n * 3, 12, 1)
 }
 /** O recheio da sala, por cima do piso do fundo. Antes da compra o lote é só cenário, com o preço em cima (avisosAnexo). */
 function anexo(c: Comodo) {
@@ -4900,22 +4900,22 @@ function anexo(c: Comodo) {
 }
 function quartos({ uso, quartos: lista, chao }: Comodo) {
   const casais = uso === 'casais' // quartos: corredor em y 208, camas de y 226 a 304
-  const K = '#1b1410', corT = CORES[s.corTapete]?.cor, tapete = corT ?? (casais ? '#8a2c48' : '#4c7460'), borda = corT ? tom(corT, 0.6) : (casais ? '#6a1c34' : '#3a5a4a')
+  const K = '#2c1e1b', corT = CORES[s.corTapete]?.cor, tapete = corT ?? (casais ? '#882834' : '#576f41'), borda = corT ? tom(corT, 0.6) : (casais ? '#6f3126' : '#364b2f')
   for (const k of lista) {
     const x = quartoX(k), folga = estreito(k) ? 4 : 0
-    if (k % QUARTOS === 0 && x + folga > chao[0]) rect(K, x + folga - 18, 222, 20, 82), rect('#6a5040', x + folga - 17, 223, 18, 81), rect('#8a6a54', x + folga - 17, 223, 18, 2) // entre dois lotes juntos sobra um tile: divisória grossa
+    if (k % QUARTOS === 0 && x + folga > chao[0]) rect(K, x + folga - 18, 222, 20, 82), rect('#7c6558', x + folga - 17, 223, 18, 81), rect('#8c8068', x + folga - 17, 223, 18, 2) // entre dois lotes juntos sobra um tile: divisória grossa
     rect(borda, x + 6, 238, 44, 58), rect(tapete, x + 8, 240, 40, 54), rect(tom(tapete, 1.3), x + 10, 242, 36, 1), rect(tom(tapete, 1.3), x + 10, 291, 36, 1) // tapete na cor escolhida, com friso e franja
-    for (let n = 0; n < 11; n++) rect('#d8c8a0', x + 7 + n * 4, 296, 2, 2)
-    if (k % QUARTOS) rect(K, x + folga - 2, 224, 4, 80), rect('#6a5040', x + folga - 1, 225, 2, 79)
-    rect(K, x, 222, 18, 5), rect('#6a5040', x, 223, 17, 3), rect(K, x + 38, 222, 18, 5), rect('#6a5040', x + 39, 223, 17, 3) // parede com o vão da porta
+    for (let n = 0; n < 11; n++) rect('#e7bd99', x + 7 + n * 4, 296, 2, 2)
+    if (k % QUARTOS) rect(K, x + folga - 2, 224, 4, 80), rect('#7c6558', x + folga - 1, 225, 2, 79)
+    rect(K, x, 222, 18, 5), rect('#7c6558', x, 223, 17, 3), rect(K, x + 38, 222, 18, 5), rect('#7c6558', x + 39, 223, 17, 3) // parede com o vão da porta
     const vela = (vx: number, vy: number) => { // criado-mudo com vela
-      rect('#00000030', vx - 4, vy + 6, 10, 2), rect(K, vx - 4, vy - 2, 9, 9), rect('#a06a36', vx - 3, vy - 1, 7, 3), rect('#7a4c22', vx - 3, vy + 2, 7, 4), rect('#d8a83c', vx, vy + 3, 1, 1)
-      rect('#f4ecd8', vx, vy - 5, 2, 4), rect(Math.floor(tempo / 160 + k + vy) % 2 ? '#ffd23b' : '#ff9a3a', vx, vy - 8, 2, 3), rect('#fff6e0', vx, vy - 6, 1, 1)
+      rect('#2e1f1c30', vx - 4, vy + 6, 10, 2), rect(K, vx - 4, vy - 2, 9, 9), rect('#c2874b', vx - 3, vy - 1, 7, 3), rect('#9b6836', vx - 3, vy + 2, 7, 4), rect('#e2b54d', vx, vy + 3, 1, 1)
+      rect('#fdf5dc', vx, vy - 5, 2, 4), rect(Math.floor(tempo / 160 + k + vy) % 2 ? '#e5b74b' : '#ddb052', vx, vy - 8, 2, 3), rect('#f8f0d7', vx, vy - 6, 1, 1)
     }
     for (const [cx, cy, w] of camas(k)) cama(cx, cy - quartoY(k), w)
     if (casais) {
       vela(x + 6 + folga, 284), vela(x + 49 - folga, 284)
-      for (const [n, [px, py]] of ([[16, 281], [22, 288], [30, 283], [37, 287], [41, 279], [26, 294]] as Ponto[]).entries()) rect(n % 2 ? '#e87aa8' : '#d83a5a', x + px, py, 2, 1), rect('#ffb0c8', x + px, py, 1, 1) // pétalas no tapete
+      for (const [n, [px, py]] of ([[16, 281], [22, 288], [30, 283], [37, 287], [41, 279], [26, 294]] as Ponto[]).entries()) rect(n % 2 ? '#d5715b' : '#b34545', x + px, py, 2, 1), rect('#e6bd99', x + px, py, 1, 1) // pétalas no tapete
     } else vela(x + 28, 243), vela(x + 28, 277)
   }
 }
@@ -4923,21 +4923,21 @@ function quartos({ uso, quartos: lista, chao }: Comodo) {
 const camas = (k: number): [number, number, number][] => { const x = quartoX(k), y = quartoY(k), f = estreito(k) ? 1 : 0; return doQuarto(k).uso === 'casais' ? [[x + 28, y + 258, 32]] : [[x + 14 + f, y + 252, 16], [x + 42 - f, y + 252, 16], [x + 14 + f, y + 286, 16], [x + 42 - f, y + 286, 16]] } // quarto estreito: 1 px para dentro, senão a parede corta a cabeceira
 /** Cama sem a coberta: sombra, cabeceira torneada, colchão e um travesseiro por pessoa. */
 function cama(cx: number, cy: number, w: number) {
-  const K = '#1b1410', l = cx - w / 2
-  rect('#00000038', l - 2, cy + 15, w + 5, 3)
+  const K = '#2c1e1b', l = cx - w / 2
+  rect('#2e1f1c38', l - 2, cy + 15, w + 5, 3)
   rect(K, l - 2, cy - 17, w + 4, 33), rect(K, l + 2, cy - 19, w - 4, 4) // contorno, com a cabeceira em arco
-  rect('#8c5a2c', l - 1, cy - 16, w + 2, 6), rect('#8c5a2c', l + 3, cy - 18, w - 6, 3), rect('#c08a4c', l + 3, cy - 18, w - 6, 1), rect('#5a3616', l + 2, cy - 14, w - 4, 1)
-  for (const x of [l - 2, l + w - 1]) rect(K, x - 1, cy - 20, 5, 5), rect('#d8a83c', x, cy - 19, 3, 3), rect('#fff0a0', x, cy - 19, 1, 1) // bolas douradas
-  rect('#d8ccb4', l, cy - 11, w, 24), rect('#f4ecd8', l, cy - 11, w, 22) // lençol
+  rect('#ae7740', l - 1, cy - 16, w + 2, 6), rect('#ae7740', l + 3, cy - 18, w - 6, 3), rect('#bd8a32', l + 3, cy - 18, w - 6, 1), rect('#795129', l + 2, cy - 14, w - 4, 1)
+  for (const x of [l - 2, l + w - 1]) rect(K, x - 1, cy - 20, 5, 5), rect('#e2b54d', x, cy - 19, 3, 3), rect('#f6da89', x, cy - 19, 1, 1) // bolas douradas
+  rect('#af9c7f', l, cy - 11, w, 24), rect('#fdf5dc', l, cy - 11, w, 22) // lençol
   const n = w > 20 ? 2 : 1, tw = w / n - 3
-  for (let i = 0; i < n; i++) { const x = l + 1.5 + i * (w / n); rect('#b8a888', x, cy - 10, tw, 7), rect('#ffffff', x, cy - 11, tw, 6), rect('#dcd0b8', x + 2, cy - 7, tw - 4, 1) }
+  for (let i = 0; i < n; i++) { const x = l + 1.5 + i * (w / n); rect('#baa689', x, cy - 10, tw, 7), rect('#fbf3da', x, cy - 11, tw, 6), rect('#efe7ce', x + 2, cy - 7, tw - 4, 1) }
   coberta(cx, cy, w)
-  rect(K, l - 2, cy + 11, w + 4, 5), rect('#8c5a2c', l - 1, cy + 12, w + 2, 3), rect('#c08a4c', l - 1, cy + 12, w + 2, 1) // peseira
+  rect(K, l - 2, cy + 11, w + 4, 5), rect('#ae7740', l - 1, cy + 12, w + 2, 3), rect('#bd8a32', l - 1, cy + 12, w + 2, 1) // peseira
 }
 /** A coberta de retalhos na cor do uniforme, com o lençol dobrado por cima. Desenhada de novo sobre quem está deitado. */
 function coberta(cx: number, cy: number, w: number) {
   const l = cx - w / 2, manta = (CORES[s.corCama] ?? CORES[0]).cor, clara = tom(manta, 1.35), escura = tom(manta, 0.72)
-  rect(manta, l, cy - 2, w, 13), rect('#fff6e0', l, cy - 4, w, 3), rect('#c8bc9c', l, cy - 1, w, 1) // dobra do lençol
+  rect(manta, l, cy - 2, w, 13), rect('#f8f0d7', l, cy - 4, w, 3), rect('#ae9a7d', l, cy - 1, w, 1) // dobra do lençol
   for (let y = 0; y < 3; y++) for (let x = 0; x < w / 4; x++) if ((x + y) % 2) rect(clara, l + x * 4, cy + y * 4, 4, y < 2 ? 4 : 3), rect(manta, l + x * 4 + 1, cy + y * 4 + 1, 2, 2)
   rect(escura, l, cy, 1, 11), rect(escura, l + w - 1, cy, 1, 11)
 }
@@ -4946,7 +4946,7 @@ const avisoX = (c: Comodo) => (c.lado === 'oeste' ? -80 : (PORTA_SLOT[c.sala.por
 function avisosAnexo(fundo: Fila) {
   for (const { lado, caixa: [x0, y0, x1, y1] } of slotsAVenda()) {
     const preco = Math.min(...ANEXOS.filter((a) => a.lado === lado).map((a) => a.preco))
-    texto(`${preco}g`, lado === 'oeste' ? -40 : (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= preco ? '#ffd23b' : '#8a7a6a')
+    texto(`${preco}g`, lado === 'oeste' ? -40 : (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= preco ? '#e5b74b' : '#917b64')
   }
   for (const c of salas) {
     const r = produto(c)
@@ -4954,22 +4954,22 @@ function avisosAnexo(fundo: Fila) {
     const x = avisoX(c), y = c.chao[3]
     fundo.aviso(y, () => {
     if (lotePronto(c)) balao(icone(r.icone), x, y - 66 + Math.round(Math.sin(tempo / 200) * 1.5))
-    else rect('#1b1410', x - 13, y - 83, 26, 5), rect('#6cdc4a', x - 12, y - 82, Math.round(24 * c.sala.t / r.tempo), 3)
+    else rect('#2c1e1b', x - 13, y - 83, 26, 5), rect('#a8b46a', x - 12, y - 82, Math.round(24 * c.sala.t / r.tempo), 3)
     })
   }
 }
 /** Área ainda não comprada: chão escurecido com hachura diagonal; do dia da expansão em diante mostra o preço. */
 function areaTrancada(k: number) {
   const [x0, y0, x1, y1] = caixaArea(k).map(Math.round)
-  rect('#120d0bd8', x0, y0, x1 - x0, y1 - y0)
-  ctx.strokeStyle = '#2a221d'
+  rect('#2e201dd8', x0, y0, x1 - x0, y1 - y0)
+  ctx.strokeStyle = '#4c3933'
   for (let d = 0; d < x1 - x0 + y1 - y0; d += 8) {
     ctx.beginPath()
     ctx.moveTo(x0 + Math.max(0, d - (y1 - y0)), y0 + Math.min(d, y1 - y0))
     ctx.lineTo(x0 + Math.min(d, x1 - x0), y0 + Math.max(0, d - (x1 - x0)))
     ctx.stroke()
   }
-  if (diaAberto() >= EXPANSAO_DESDE) texto(`${precoProxArea()}g`, (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= precoProxArea() ? '#ffd23b' : '#8a7a6a')
+  if (diaAberto() >= EXPANSAO_DESDE) texto(`${precoProxArea()}g`, (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= precoProxArea() ? '#e5b74b' : '#917b64')
 }
 
 /** Nuvem de poeira da briga, com pés, estrelas e quanto tempo falta para dar errado. */
@@ -4977,28 +4977,28 @@ function nuvem(g: Briga) {
   const n = Math.floor(tempo / 120)
   for (let k = 0; k < 11; k++) {
     const a = (k / 11) * Math.PI * 2 + n * 0.4, r = 14 + ((n + k) % 3) * 2, x = g.x + Math.cos(a) * 17, y = g.y - 14 + Math.sin(a) * 10
-    ctx.fillStyle = k % 2 ? '#d8ccb4' : '#b8a888'
+    ctx.fillStyle = k % 2 ? '#af9c7f' : '#baa689'
     ctx.fillRect(Math.round(x - r / 2), Math.round(y - r / 2) + 3, r, r - 6) // cruz de dois retângulos: canto arredondado
     ctx.fillRect(Math.round(x - r / 2) + 3, Math.round(y - r / 2), r - 6, r)
   }
-  rect('#f4ecd8', g.x - 17, g.y - 20, 34, 13), rect('#f4ecd8', g.x - 13, g.y - 24, 26, 21)
+  rect('#fdf5dc', g.x - 17, g.y - 20, 34, 13), rect('#fdf5dc', g.x - 13, g.y - 24, 26, 21)
   desenha(rosto(g.a.quem, 'bravo', g.a.traje), g.x - 8 + (n % 2) * 2, g.y - 5 - (n % 3) * 2)
   desenha(rosto(g.b.quem, 'bravo', g.b.traje), g.x + 8 - (n % 2) * 2, g.y - 5 - ((n + 1) % 3) * 2, true)
   for (let k = 0; k < 4; k++) { // estrelas voando em volta
     const a = (k / 4) * Math.PI * 2 - n * 0.5, x = g.x + Math.cos(a) * 27, y = g.y - 16 + Math.sin(a) * 17
-    rect('#ffd23b', x - 2, y, 5, 1), rect('#ffd23b', x, y - 2, 1, 5), rect('#ffd23b', x - 1, y - 1, 3, 3)
+    rect('#e5b74b', x - 2, y, 5, 1), rect('#e5b74b', x, y - 2, 1, 5), rect('#e5b74b', x - 1, y - 1, 3, 3)
   }
 }
 /** Quanto falta para a briga dar errado. */
 function barraBriga(g: Briga) {
-  rect('#1b1410', g.x - 17, g.y - 45, 34, 6)
-  rect('#ff5a4a', g.x - 16, g.y - 44, Math.max(1, Math.round(32 * (1 - g.t / BRIGA_TEMPO))), 4)
+  rect('#2c1e1b', g.x - 17, g.y - 45, 34, 6)
+  rect('#db6b54', g.x - 16, g.y - 44, Math.max(1, Math.round(32 * (1 - g.t / BRIGA_TEMPO))), 4)
 }
 /** Braseiro na mão ou escolhido: mostra até onde o calor chega e quais assentos ele esquenta. */
 function alcance() {
   const p = s.pecas[arrasto?.i ?? escolhida ?? -1]
   if (p?.k !== 'braseiro' && p?.tipo !== 'pote') return
-  const pote = p.tipo === 'pote', cor = pote ? '#ffd23b' : '#ff8a2a'
+  const pote = p.tipo === 'pote', cor = pote ? '#e5b74b' : '#c77d4d'
   ctx.fillStyle = cor + '20'
   ctx.strokeStyle = cor
   ctx.beginPath()
@@ -5035,7 +5035,7 @@ function guiasDeMesa() {
   }
   ctx.save()
   ctx.globalAlpha = 0.5
-  ctx.strokeStyle = '#5ce6e6'
+  ctx.strokeStyle = '#8aaeba'
   ctx.setLineDash([4, 2])
   ctx.beginPath()
   if (coluna.length) ctx.moveTo(mx + 0.5, Math.min(y0, ...coluna.map((c) => c[1])) - 6), ctx.lineTo(mx + 0.5, Math.max(y1, ...coluna.map((c) => c[3])) + 6)
@@ -5044,8 +5044,8 @@ function guiasDeMesa() {
   for (const [eixo, q, antes, depois] of [['x', 'y', -18, 5], ['y', 'x', -14, 12]] as const) { // antes e depois: de que lado da mesa vai cada régua
     const linha = outras.map((j) => s.pecas[j]).filter((o) => Math.abs(o[q] - p[q]) <= 8)
     for (const { vizinho, igual } of espacos(p[eixo], linha.map((o) => o[eixo]))) {
-      const base = linha.find((o) => o[eixo] === vizinho)![q], certo = igual?.alvo === p[eixo], cor = certo ? '#6cdc4a' : '#ffd23b'
-      regua(eixo, vizinho, p[eixo], base + depois, certo ? cor : '#5ce6e6')
+      const base = linha.find((o) => o[eixo] === vizinho)![q], certo = igual?.alvo === p[eixo], cor = certo ? '#a8b46a' : '#e5b74b'
+      regua(eixo, vizinho, p[eixo], base + depois, certo ? cor : '#8aaeba')
       if (!igual) continue
       const la: Ponto = eixo === 'x' ? [igual.alvo, base] : [base, igual.alvo]
       if (!certo && !caberia(la)) continue
@@ -5133,7 +5133,7 @@ function pinta(seg: number, h: number) {
   for (const k of PLOTS) if (naTela(caixaArea(k))) terreno(k)
   for (const c of salas) if (naTela(c.caixa)) anexo(c)
   for (const p of s.pecas) if (p.tipo === 'tapete') desenha(gradeDe(p), p.x, p.y) // no chão, embaixo de tudo
-  for (const [x, y] of sujeira) rect('#6a4a1a', x - 5, y - 2, 10, 4), rect('#8a6a2a', x - 3, y - 3, 6, 2), rect('#a88a4a', x - 1, y - 2, 2, 1)
+  for (const [x, y] of sujeira) rect('#725b4d', x - 5, y - 2, 10, 4), rect('#92681e', x - 3, y - 3, 6, 2), rect('#c38f2d', x - 1, y - 2, 2, 1)
   for (const [x, y] of pegadas) pe(x - 4, y - 2), pe(x + 1, y - 6) // pé esquerdo e direito, um passo à frente
   chuvaNoChao()
   neveNoChao()
@@ -5141,7 +5141,7 @@ function pinta(seg: number, h: number) {
   porta()
   lanternas(h)
   tabuleta()
-  for (const [x, y] of chamines()) rect('#1b1410', x - 6, y + 1, 12, 11), rect('#6a6a72', x - 5, y + 2, 10, 9), rect('#8a8a94', x - 5, y + 2, 10, 2), rect('#1b1410', x - 3, y + 5, 6, 4)
+  for (const [x, y] of chamines()) rect('#2c1e1b', x - 6, y + 1, 12, 11), rect('#745d50', x - 5, y + 2, 10, 9), rect('#8c8069', x - 5, y + 2, 10, 2), rect('#2c1e1b', x - 3, y + 5, 6, 4)
   if (h < 11.5) passarinhos(h)
   // sombras: tudo que está no chão
   s.pecas.forEach((p, i) => { if (rasa(p) || p.tipo === 'mesa' || p.tipo === 'cadeira' || p.tipo === 'balcao') return; const [x0, , x1] = caixaDe(i); sombra((x0 + x1) / 2, p.y, (x1 - x0) * 0.9) })
@@ -5200,7 +5200,7 @@ function pinta(seg: number, h: number) {
       if (senta && ehLeitura(c.cadeira) && c.estado === 'comendo') desenha(LIVRO_G, c.x, c.y - 2 - pulo)
       if (c.dardos && c.estado === 'esperando' && !c.rota.length) { // o dardo sai da mão e chega no alvo
         const voo = ((tempo + c.x * 90) % 1800) / 350
-        if (voo < 1) rect('#ffd23b', Math.round(c.x + (c.dardos.x - c.x) * voo), Math.round(c.y - 12 + (c.dardos.y - c.y - 4) * voo), 1, 3)
+        if (voo < 1) rect('#e5b74b', Math.round(c.x + (c.dardos.x - c.x) * voo), Math.round(c.y - 12 + (c.dardos.y - c.y - 4) * voo), 1, 3)
       }
     })
   }
@@ -5233,10 +5233,10 @@ function pinta(seg: number, h: number) {
     const topo = caixaDe(i)[1] - 2
     objs.objeto(baseDe(i), CAMADA.emCima, () => { // pronto em cima do fogão/barril/mesa de alquimia
       const pula = estragou(v) ? 0 : Math.round(Math.sin(tempo / 150) * 2)
-      rect(estragou(v) ? '#4a3c30' : '#f4ecd8', p.x - 9, topo - 18 + pula, 18, 16)
+      rect(estragou(v) ? '#715a4c' : '#fdf5dc', p.x - 9, topo - 18 + pula, 18, 16)
       const g = recorte(icone(r.icone))
       desenha(estragou(v) ? apagada(g, 1, 0.6) : g, p.x, topo - 3 + pula)
-      if (!estragou(v)) rect('#ffd23b', p.x - 9, topo - 19 + pula, 18, 1)
+      if (!estragou(v)) rect('#e5b74b', p.x - 9, topo - 19 + pula, 18, 1)
     })
   })
   for (const ci of indices('cadeira')) {
@@ -5246,7 +5246,7 @@ function pinta(seg: number, h: number) {
     objs.objeto(baseDe(mi < 0 ? ci : mi), CAMADA.gorjeta, () => {
       const bob = Math.round(Math.sin(tempo / 200 + x) * 1.5)
       desenha(recorte(resto.vip ? icone('d') : MOEDAS), x + 1, y - 1 + bob)
-      if (resto.vip && Math.floor(tempo / 200) % 3 === 0) rect('#ffffff', x + 5, y - 11 + bob, 1, 1)
+      if (resto.vip && Math.floor(tempo / 200) % 3 === 0) rect('#fbf3da', x + 5, y - 11 + bob, 1, 1)
     })
   }
   objs.mundo()
@@ -5259,7 +5259,7 @@ function pinta(seg: number, h: number) {
   for (const g of brigas) objs.aviso(baseBriga(g), () => barraBriga(g))
   avisosAnexo(objs)
   avisosFazenda(objs)
-  for (const [p, v] of potes) objs.aviso(baseDe(s.pecas.indexOf(p)), () => texto(v >= POTE_MAX ? 'Full' : `${v}g`, p.x, p.y - 15, '#ffd23b'))
+  for (const [p, v] of potes) objs.aviso(baseDe(s.pecas.indexOf(p)), () => texto(v >= POTE_MAX ? 'Full' : `${v}g`, p.x, p.y - 15, '#e5b74b'))
 
   const mapaInteiro = W >= ZOOMS.at(-1)![0] // de tão longe, os números e os emotes só tapam a taverna
   if (!mapaInteiro) selosBalcao(objs)
@@ -5271,8 +5271,8 @@ function pinta(seg: number, h: number) {
     if ((p.tipo === 'forno' || p.tipo === 'fornalha') && !pronto(v) && v.t >= 0) { // fogo aceso
       objs.aviso(baseDe(i), () => {
       const luz = ctx.createRadialGradient(p.x, p.y - 10, 0, p.x, p.y - 10, 22)
-      luz.addColorStop(0, '#ff8a2a' + ['36', '48', '40', '30'][Math.floor(tempo / 125) % 4])
-      luz.addColorStop(1, '#ff8a2a00')
+      luz.addColorStop(0, '#c77d4d' + ['36', '48', '40', '30'][Math.floor(tempo / 125) % 4])
+      luz.addColorStop(1, '#c77d4d00')
       ctx.fillStyle = luz
       ctx.fillRect(p.x - 22, p.y - 32, 44, 44)
       })
@@ -5280,20 +5280,20 @@ function pinta(seg: number, h: number) {
     if (pronto(v)) return
     if (p.tipo === 'alquimia' || p.tipo === 'cervejaria') return objs.aviso(baseDe(i), () => barraAlquimia(p.x, topo, r, v.t))
     objs.aviso(baseDe(i), () => {
-      rect('#1b1410', p.x - 11, topo - 5, 22, 5)
-      rect('#6cdc4a', p.x - 10, topo - 4, Math.round(20 * Math.max(0, v.t / r.tempo)), 3)
+      rect('#2c1e1b', p.x - 11, topo - 5, 22, 5)
+      rect('#a8b46a', p.x - 10, topo - 4, Math.round(20 * Math.max(0, v.t / r.tempo)), 3)
     })
   })
   if (pisca(250)) for (const tarefa of [henridu.tarefa, ...limpezas]) { // mancha e pegada na fila do Henridu piscam como a mesa
     if (tarefa?.tipo === 'acorda' && tarefa.quem.estado === 'dormindo') { // dorminhoco na fila: contorno em volta do corpo, 3 px mais baixo (debruçado)
       const { quem, traje, humor, x, y, rede } = tarefa.quem, [x0, y0, x1, y1] = contorno(rosto(quem, humor, traje))
-      ctx.strokeStyle = '#5ce6e6'
+      ctx.strokeStyle = '#8aaeba'
       if (tarefa.quem.deitado) { const [a, b, d, e] = caixaDe(s.pecas.indexOf(rede!)); ctx.strokeRect(a - 1.5, b - 1.5, d - a + 3, e - b + 3) }
       else ctx.strokeRect(Math.round(x) + x0 - 1.5, Math.round(y) + (rede ? 0 : 3) + y0 - 1.5, x1 - x0 + 3, y1 - y0 + 3)
     }
     if (tarefa?.tipo !== 'mancha' && tarefa?.tipo !== 'pegada') continue
     const [x, y] = tarefa.ponto
-    ctx.strokeStyle = '#5ce6e6'
+    ctx.strokeStyle = '#8aaeba'
     if (tarefa.tipo === 'mancha') ctx.strokeRect(x - 7.5, y - 5.5, 15, 9) // mancha: x-5..x+5, y-3..y+2
     else ctx.strokeRect(x - 6.5, y - 8.5, 13, 15) // pegadas: x-4..x+4, y-6..y+4
   }
@@ -5301,14 +5301,14 @@ function pinta(seg: number, h: number) {
     const resto = vivo[ci].resto
     if (!resto) continue
     const [x, y] = pratoEm(ci)
-    if (resto.limpar && pisca(250)) ctx.strokeStyle = '#5ce6e6', ctx.strokeRect(x - 6.5, y - 9.5, 14, 13) // na fila do Henridu
+    if (resto.limpar && pisca(250)) ctx.strokeStyle = '#8aaeba', ctx.strokeRect(x - 6.5, y - 9.5, 14, 13) // na fila do Henridu
   }
   for (const c of clientes) objs.aviso(c.estado === 'brigando' ? c.y : baseDoCliente(c), () => {
     const alto = aMais(c.quem) // tudo sobe junto com a cabeça
-    if (c.pedido) rect('#ffd23b', c.x - 2, c.y - 17 - alto, 5, 1), rect('#ffd23b', c.x - 2, c.y - 19 - alto, 1, 2), rect('#ffd23b', c.x, c.y - 19 - alto, 1, 2), rect('#ffd23b', c.x + 2, c.y - 19 - alto, 1, 2) // coroa na cabeça
+    if (c.pedido) rect('#e5b74b', c.x - 2, c.y - 17 - alto, 5, 1), rect('#e5b74b', c.x - 2, c.y - 19 - alto, 1, 2), rect('#e5b74b', c.x, c.y - 19 - alto, 1, 2), rect('#e5b74b', c.x + 2, c.y - 19 - alto, 1, 2) // coroa na cabeça
     if (c.estado === 'brigando') return
     if (c.estado === 'quarto' && doQuarto(c.quarto!).uso === 'casais') return
-    if (c.estado === 'dormindo' || c.estado === 'quarto') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - (c.estado === 'dormindo' && !c.deitado ? alto : 0) - Math.floor(tempo / 250) % 3, '#9ad0ff')
+    if (c.estado === 'dormindo' || c.estado === 'quarto') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - (c.estado === 'dormindo' && !c.deitado ? alto : 0) - Math.floor(tempo / 250) % 3, '#84a9b5')
     const limite = c.estado === 'fila' ? PACIENCIA_FILA : c.pedido ? PACIENCIA_VIP : PACIENCIA
     const espera = (c.estado === 'esperando' || c.estado === 'fila') && !c.rota.length
     const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera && !c.vendo ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera
@@ -5317,8 +5317,8 @@ function pinta(seg: number, h: number) {
     const resta = 1 - c.t / limite
     // de baixo para cima, sem encostar: coroa, paciência, balão do pedido
     if (!c.vendo) { // entretido não mostra a barra de espera
-      rect('#1b1410', c.x - 7, c.y - 25 - alto, 14, 4)
-      rect(resta > 0.5 ? '#6cdc4a' : resta > 0.25 ? '#ffd23b' : '#ff5a4a', c.x - 6, c.y - 24 - alto, Math.max(1, Math.round(12 * resta)), 2)
+      rect('#2c1e1b', c.x - 7, c.y - 25 - alto, 14, 4)
+      rect(resta > 0.5 ? '#a8b46a' : resta > 0.25 ? '#e5b74b' : '#db6b54', c.x - 6, c.y - 24 - alto, Math.max(1, Math.round(12 * resta)), 2)
     }
     if (c.pedido) balao(icone(c.pedido.icone), c.x, c.y - 29 - alto)
   })
@@ -5336,7 +5336,7 @@ function pinta(seg: number, h: number) {
   ctx.restore()
   if (colocando && pisca(300)) { // modo colocar: balcões vazios piscando em dourado
     ctx.lineWidth = 1
-    ctx.strokeStyle = '#ffd23b'
+    ctx.strokeStyle = '#e5b74b'
     for (const b of balcoesVazios()) { const [x0, y0, x1, y1] = caixaBalcao(b); ctx.strokeRect(x0 - 1.5, y0 - 1.5, x1 - x0 + 3, y1 - y0 + 3) }
   }
   if (arrumando) {
@@ -5345,23 +5345,23 @@ function pinta(seg: number, h: number) {
     s.pecas.forEach((p, i) => {
       if (p.k === 'vaga') return
       const [x0, y0, x1, y1] = caixaDe(i), levada = arrasto?.grupo?.find((l) => l.i === i), solto = !!levada || arrasto?.i === i
-      ctx.strokeStyle = solto ? (arrasto!.ok ? '#6cdc4a' : levada && !levada.erro ? '#ff5a4a80' : '#ff5a4a') : i === escolhida || pegas.includes(i) ? '#ffffff' : presa(i) ? '#ff5a4a60' : '#5aa8ffc0' // azul é a cor do modo arrumar
+      ctx.strokeStyle = solto ? (arrasto!.ok ? '#a8b46a' : levada && !levada.erro ? '#db6b5480' : '#db6b54') : i === escolhida || pegas.includes(i) ? '#fbf3da' : presa(i) ? '#db6b5460' : '#89aebac0' // azul é a cor do modo arrumar
       ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1)
     })
     if (area) {
       const [x0, y0, x1, y1] = area.map(Math.round)
-      ctx.fillStyle = '#5aa8ff30', ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
-      ctx.strokeStyle = '#ffffff', ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0)
+      ctx.fillStyle = '#89aeba30', ctx.fillRect(x0, y0, x1 - x0, y1 - y0)
+      ctx.strokeStyle = '#fbf3da', ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0)
     }
     guiasDeMesa()
     alcance()
     for (const a of ajudantes) { // ajudantes contratados também se arrastam: mesmo contorno (verde enquanto segura)
-      ctx.strokeStyle = puxado?.a === a ? '#6cdc4a' : '#5aa8ffc0'
+      ctx.strokeStyle = puxado?.a === a ? '#a8b46a' : '#89aebac0'
       ctx.strokeRect(Math.round(a.x) - 7.5, Math.round(a.y) - 16.5, 15, 18)
     }
     // cadeira sem mesa do lado não recebe ninguém
-    for (const ci of indices('cadeira')) if (mesaDa(ci) < 0 && !semMesa(s.pecas[ci])) texto('?', s.pecas[ci].x, s.pecas[ci].y - 12, '#ff5a4a')
-    tituloDoModo(pegas.length > 1 ? `Arrange: ${pegas.length} selected` : 'Arrange: drag anything', '#5aa8ff') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
+    for (const ci of indices('cadeira')) if (mesaDa(ci) < 0 && !semMesa(s.pecas[ci])) texto('?', s.pecas[ci].x, s.pecas[ci].y - 12, '#db6b54')
+    tituloDoModo(pegas.length > 1 ? `Arrange: ${pegas.length} selected` : 'Arrange: drag anything', '#89aeba') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
   }
   if (vendendo) { // modo vender: contorno em tudo que dá para vender, o preço em cima da peça sob o cursor
     ctx.lineWidth = 1
@@ -5369,38 +5369,38 @@ function pinta(seg: number, h: number) {
     s.pecas.forEach((p, i) => {
       if (p.k === 'vaga') return
       const [x0, y0, x1, y1] = caixaDe(i), emUso = presa(i) || !!vivo[i].prato || !!vivo[i].guardado || !!vivo[i].receita
-      ctx.strokeStyle = emUso ? '#ff5a4a40' : i === sob ? '#6cdc4a' : '#6cdc4a80' // verde é a cor do modo vender (azul é do arrumar)
+      ctx.strokeStyle = emUso ? '#db6b5440' : i === sob ? '#a8b46a' : '#a8b46a80' // verde é a cor do modo vender (azul é do arrumar)
       ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1)
-      if (i === sob) texto(emUso ? 'In use' : `+${reembolso(p)}g`, (x0 + x1) / 2, y0 - 3, emUso ? '#ff5a4a' : '#6cdc4a')
+      if (i === sob) texto(emUso ? 'In use' : `+${reembolso(p)}g`, (x0 + x1) / 2, y0 - 3, emUso ? '#db6b54' : '#a8b46a')
     })
-    tituloDoModo('Sell: click a piece for half its price', '#6cdc4a')
+    tituloDoModo('Sell: click a piece for half its price', '#a8b46a')
   }
   if (zonando) { // modo zona: cada sala e terreno com o nome do que é; borda amarela no que está à venda (o preço já está lá), cinza no que ainda não abriu
     ctx.lineWidth = 1
     for (const { nome, trava, caixa: c } of vagas()) {
-      const [x0, y0, x1, y1] = c, cor = trava ? '#c0c0c8' : '#ffd23b'
-      if (trava) ctx.fillStyle = '#120d0b60', ctx.fillRect(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4)
-      ctx.strokeStyle = !trava && ultimoPonto && dentro(ultimoPonto, c) ? '#ffffff' : cor
+      const [x0, y0, x1, y1] = c, cor = trava ? '#ad9a7d' : '#e5b74b'
+      if (trava) ctx.fillStyle = '#2e201d60', ctx.fillRect(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4)
+      ctx.strokeStyle = !trava && ultimoPonto && dentro(ultimoPonto, c) ? '#fbf3da' : cor
       ctx.strokeRect(x0 + 2.5, y0 + 2.5, x1 - x0 - 5, y1 - y0 - 5)
       if (nome) texto(nome, (x0 + x1) / 2, (y0 + y1) / 2 + 3, cor)
     }
     const sob = ultimoPonto && zonaEm(ultimoPonto)?.caixa.join()
-    for (const { nome, caixa: [x0, y0, x1, y1], cor = '#5ce6e6' } of zonas()) {
+    for (const { nome, caixa: [x0, y0, x1, y1], cor = '#8aaeba' } of zonas()) {
       const nela = sob === [x0, y0, x1, y1].join()
       ctx.fillStyle = cor + (nela ? '50' : '20')
       ctx.fillRect(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4)
-      ctx.strokeStyle = nela ? '#ffffff' : cor
+      ctx.strokeStyle = nela ? '#fbf3da' : cor
       ctx.strokeRect(x0 + 2.5, y0 + 2.5, x1 - x0 - 5, y1 - y0 - 5)
-      texto(nome, (x0 + x1) / 2, (y0 + y1) / 2 + 3, nela ? '#ffffff' : cor)
+      texto(nome, (x0 + x1) / 2, (y0 + y1) / 2 + 3, nela ? '#fbf3da' : cor)
     }
-    tituloDoModo('Zone: click to change or to buy', '#ffd23b')
+    tituloDoModo('Zone: click to change or to buy', '#e5b74b')
   }
   for (const f of faiscas) (f.t += seg), (f.vy += 160 * seg), (f.x += f.vx * seg), (f.y += f.vy * seg), rect(f.cor, f.x, f.y, f.t < 0.3 ? 2 : 1, 1)
   faiscas.splice(0, faiscas.length, ...faiscas.filter((f) => f.t < 0.9))
   for (const g of gestos) desenhaGesto(rect, g)
   for (const t of textos) texto(t.txt, t.x, t.y - t.t * 14, t.cor)
-  if (cam.x > 40 && s.dia <= 2 && !fimDoDia) texto('◄ A', cam.x + 12, cam.y + 58, '#f4ecd8') // acima da porta
-  if (!aberto() && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + H - 4, '#ffd23b')
+  if (cam.x > 40 && s.dia <= 2 && !fimDoDia) texto('◄ A', cam.x + 12, cam.y + 58, '#fdf5dc') // acima da porta
+  if (!aberto() && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + H - 4, '#e5b74b')
 }
 
 const controles = cena.querySelectorAll<HTMLButtonElement>('[data-speed]')

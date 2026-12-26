@@ -6,8 +6,8 @@ export type Grid = (string | null)[][]
 type Pal = Record<string, string>
 type Layer = string[]
 
-const OUT = '#1b1410'
-const BASE: Pal = { k: OUT, w: '#f4ecd8', e: '#ff3b2f', E: '#ffe14a', y: '#e8d8a8', x: '#0d0a08' }
+const OUT = '#2c1e1b'
+const BASE: Pal = { k: OUT, w: '#fdf5dc', e: '#db6a54', E: '#f7db89', y: '#ecc39f', x: '#332522' }
 
 function expand(rows: Layer): string[] {
   return rows.map((r) => (r.length === 8 ? r + [...r].reverse().join('') : r.padEnd(16, '.')))
@@ -69,11 +69,11 @@ function rng(seed: number) {
 
 // ---------------------------------------------------------------- anões (do cliente, + expressões)
 
-const BEARD = ['#c43a1a', '#e8a83a', '#5a3a1a', '#2a1a0a', '#bfbfbf', '#f0f0e8', '#8a4a1a']
-const SKIN = ['#f0c8a0', '#d8a07a', '#a8704a', '#7a4a2a']
+const BEARD = ['#ba3d3d', '#e6b84a', '#4a3732', '#342522', '#b5a285', '#fef5dd', '#89402a']
+const SKIN = ['#edc3a0', '#bba78a', '#a86a50', '#8a402a']
 /** Cor da roupa de cada ofício, para quem não tem uma própria. */
 export const CLOTH: Record<string, string> = {
-  Miner: '#7a6a5a', Brewer: '#b0302a', Farmer: '#5a8a2a', Metalsmith: '#4a4a52', Hammerdwarf: '#7a7f8a', Axedwarf: '#7a7f8a',
+  Miner: '#6e574a', Brewer: '#ba3e3d', Farmer: '#768849', Metalsmith: '#4b3832', Hammerdwarf: '#937962', Axedwarf: '#937962',
 }
 const MILITARY = new Set(['Hammerdwarf', 'Axedwarf'])
 const TOOL: Record<string, Layer> = {
@@ -217,9 +217,9 @@ export function dwarfSprite(name: string, profession: string, expr: Expressao = 
   const beard = v.cabelo ?? pick(BEARD)
   const skin = v.pele ?? pick(SKIN)
   const pal: Pal = {
-    h: shade(beard, 0.85), b: beard, B: shade(beard, 0.7), s: expr === 'bravo' ? '#d8604a' : skin, S: v.pele ? shade(v.pele, 0.8) : '#c08a6a',
-    e: expr === 'bravo' ? '#ff3b2f' : '#1b1410', c: v.roupa ?? CLOTH[profession] ?? '#7a6a5a', l: '#3a2a18', d: v.humano ? '#5a4a34' : '#3a2a18', D: '#3a2a18',
-    m: '#9aa0aa', M: '#d8dce4', C: v.detalhe ?? '#d8dce4',
+    h: shade(beard, 0.85), b: beard, B: shade(beard, 0.7), s: expr === 'bravo' ? '#da6c56' : skin, S: v.pele ? shade(v.pele, 0.8) : '#c67e4e',
+    e: expr === 'bravo' ? '#db6a54' : '#2c1e1b', c: v.roupa ?? CLOTH[profession] ?? '#6e574a', l: '#2d1f1b', d: v.humano ? '#745c4f' : '#2d1f1b', D: '#2d1f1b',
+    m: '#b5a185', M: '#f9f0d7', C: v.detalhe ?? '#f9f0d7',
   }
   const pano = (l: Layer): Layer => (v.listras ? l.map((linha, y) => (y % 2 ? linha.replaceAll('c', 'C') : linha)) : l) // listras só no pano, nunca na barba
   const cabeca = v.humano ? estreita : (l: Layer) => l
@@ -245,18 +245,18 @@ export function dwarfSprite(name: string, profession: string, expr: Expressao = 
   layers.push(EXPRESSAO[expr])
   if (v.oculos) layers.push(OCULOS)
   if (v.tapaOlho) layers.push(TAPA_OLHO)
-  return compose(layers, { ...pal, w: '#c8ccd4', y: '#f0d070', n: '#9c6a2f', o: '#d8dce4' }, v.humano ? 24 : 16)
+  return compose(layers, { ...pal, w: '#b5a184', y: '#f5d988', n: '#91691e', o: '#f9f0d7' }, v.humano ? 24 : 16)
 }
 
 // ---------------------------------------------------------------- balcão: ingredientes e ações
 
 const ICONES: Record<string, Grid> = {
   // Bolo de mel: camadas de massa e creme rosa, cereja em cima, num prato
-  L: compose([['........', '.......r', '......kr', '.....kww', '...kkwww', '..kwwwww', '..kwWwww', '..kppppp', '..kccccc', '..kccccc', '..kwwwww', '..kppppp', '..kccccc', '..kkkkkk', '.kdddddd', '..kkkkkk']], { w: '#fff6e0', W: '#ffffff', p: '#ff8ab0', c: '#e8b060', r: '#e0283a', d: '#c8c0b0' }),
+  L: compose([['........', '.......r', '......kr', '.....kww', '...kkwww', '..kwwwww', '..kwWwww', '..kppppp', '..kccccc', '..kccccc', '..kwwwww', '..kppppp', '..kccccc', '..kkkkkk', '.kdddddd', '..kkkkkk']], { w: '#f8f0d7', W: '#fbf3da', p: '#d96c56', c: '#e2b44d', r: '#b74040', d: '#b4a184' }),
   // Macarrão com cogumelo: tigela azul com massa amarela e molho
-  N: compose([['........', '........', '.....y.y', '....yyry', '...yrrry', '..yyrryy', '.kyyyyyy', '.kyyyyyy', 'kbbbbbbb', 'kBbbbbbb', '.kbbbbbb', '..kbbbbb', '...kkkkk', '........', '........', '........']], { y: '#f0d060', r: '#c83a1a', b: '#4a7ab0', B: '#8ab0e0' }),
+  N: compose([['........', '........', '.....y.y', '....yyry', '...yrrry', '..yyrryy', '.kyyyyyy', '.kyyyyyy', 'kbbbbbbb', 'kBbbbbbb', '.kbbbbbb', '..kbbbbb', '...kkkkk', '........', '........', '........']], { y: '#f8dc8a', r: '#b84040', b: '#4f708e', B: '#88acb8' }),
   // Javali assado: peça dourada com os ossos para fora, num prato
-  Q: compose([['........', '........', '........', '..ww....', '.wwkkkkk', '..kmmmmm', '.kmMmmmm', '.kmmmmmm', '.kmmmmMm', '.kmmmmmm', '..kmmmmm', '...kkkkk', '.kdddddd', '..kkkkkk', '........', '........']], { m: '#8a4a1a', M: '#c0783a', w: '#f4ecd8', d: '#c8c0b0' }),
+  Q: compose([['........', '........', '........', '..ww....', '.wwkkkkk', '..kmmmmm', '.kmMmmmm', '.kmmmmmm', '.kmmmmMm', '.kmmmmmm', '..kmmmmm', '...kkkkk', '.kdddddd', '..kkkkkk', '........', '........']], { m: '#89402a', M: '#c57e4e', w: '#fdf5dc', d: '#b4a184' }),
   // Bactris: fruto de palmeira, laranja e espinhoso
   t: compose([[
     '..g....g',
@@ -275,7 +275,7 @@ const ICONES: Record<string, Grid> = {
     '...kkrrr',
     '.....kkk',
     '........',
-  ]], { g: '#3a8a2a', G: '#6cdc4a', o: '#f08a2a', O: '#ffd08a', r: '#b84a1a' }),
+  ]], { g: '#78874b', G: '#a8b46a', o: '#c57f4e', O: '#f5d987', r: '#a65c37' }),
   // Bagas: três frutinhas vermelhas
   b: compose([[
     '.......g',
@@ -294,7 +294,7 @@ const ICONES: Record<string, Grid> = {
     '........',
     '........',
     '........',
-  ]], { g: '#3a8a2a', r: '#e02a3a', R: '#8a1424' }),
+  ]], { g: '#78874b', r: '#b93f3f', R: '#8c2430' }),
   // Cogumelo luminoso
   g: compose([[
     '........',
@@ -313,7 +313,7 @@ const ICONES: Record<string, Grid> = {
     '...kkkkk',
     '........',
     '........',
-  ]], { c: '#2fb8c8', C: '#aaffff' }),
+  ]], { c: '#87acb8', C: '#f8efd7' }),
   // Cevada negra: espiga escura
   c: compose([[
     '.......k',
@@ -332,7 +332,7 @@ const ICONES: Record<string, Grid> = {
     '.......g',
     '.......g',
     '........',
-  ]], { n: '#5a3a2a', N: '#9a6a3a', g: '#8a7a3a' }),
+  ]], { n: '#503d37', N: '#90691f', g: '#906a1f' }),
   // Mel: pote com mel escorrendo
   m: compose([[
     '........',
@@ -351,7 +351,7 @@ const ICONES: Record<string, Grid> = {
     '..kkkkkk',
     '........',
     '........',
-  ]], { y: '#ffc23a', b: '#9c6a2f', B: '#d8a060' }),
+  ]], { y: '#e2b44e', b: '#91691e', B: '#c28e2d' }),
   // Cerveja: caneca de vidro com cerveja âmbar e espuma transbordando
   B: compose([[
     '................',
@@ -370,7 +370,7 @@ const ICONES: Record<string, Grid> = {
     '..kkkkkkkkkk....',
     '................',
     '................',
-  ]], { w: '#f4ecd8', W: '#ffffff', y: '#e8a02a', Y: '#ffd23b', o: '#b0701a' }),
+  ]], { w: '#fdf5dc', W: '#fbf3da', y: '#e3b64c', Y: '#e5b74b', o: '#906a20' }),
   // Mexer: colher de ferro girando
   M: compose([[
     '............kk..',
@@ -389,7 +389,7 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
     '................',
-  ]], { i: '#8a8f99', I: '#d8dce4', w: '#c8b890' }),
+  ]], { i: '#927962', I: '#f9f0d7', w: '#b4a084' }),
   // Aquecer: chama da forja
   A: compose([[
     '........',
@@ -408,7 +408,7 @@ const ICONES: Record<string, Grid> = {
     '....kkrr',
     '......kk',
     '........',
-  ]], { r: '#e83a1a', y: '#ffb02a', w: '#fff0a0' }),
+  ]], { r: '#d96d56', y: '#e1b44e', w: '#f6da89' }),
   // Fermentar: barril (14 px de largura)
   F: compose([[
     '........',
@@ -427,7 +427,7 @@ const ICONES: Record<string, Grid> = {
     '...knnnn',
     '....kkkk',
     '........',
-  ]], { n: '#7a4a22', N: '#a86a32', i: '#5a5a62' }),
+  ]], { n: '#9b6636', N: '#a76b50', i: '#745d4f' }),
   // Violeta do cofre: flor roxa
   r: compose([[
     '................',
@@ -446,7 +446,7 @@ const ICONES: Record<string, Grid> = {
     '..kgGk.kgkkGgk..',
     '...kggkkgkggk...',
     '....kkkgggkkk...',
-  ]], { p: '#9a4ad8', P: '#d8a0ff', y: '#ffd23b', Y: '#fff6b0', g: '#2f7a3a', G: '#6cdc4a' }),
+  ]], { p: '#8b5b7d', P: '#87abb8', y: '#e5b74b', Y: '#f6db89', g: '#51693a', G: '#a8b46a' }),
   // Noz: pequena, chapéu xadrez e casca marrom
   z: compose([[
     '................',
@@ -465,7 +465,7 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
     '................',
-  ]], { c: '#7a5a2a', C: '#a8803a', n: '#a8682a', N: '#d8a060', B: '#7a4418' }),
+  ]], { c: '#8f6a20', C: '#c28e2e', n: '#8f6b20', N: '#c28e2d', B: '#89412a' }),
   // Maçã: vermelha com folhinha
   a: compose([[
     '................',
@@ -484,7 +484,7 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
     '................',
-  ]], { r: '#e02a3a', R: '#a01424', W: '#ffb0b8', g: '#6cdc4a' }),
+  ]], { r: '#b93f3f', R: '#8a2631', W: '#eac19d', g: '#a8b46a' }),
   // Amanita: chapéu vermelho de pintas brancas
   e: compose([[
     '................',
@@ -503,7 +503,7 @@ const ICONES: Record<string, Grid> = {
     '....kwwwwwwk....',
     '....kkkkkkkk....',
     '................',
-  ]], { r: '#d8281a', w: '#f4ecd8', W: '#ffffff' }),
+  ]], { r: '#bb3d3c', w: '#fdf5dc', W: '#fbf3da' }),
   // Carvão: pedra preta do veio da mina
   k: compose([[
     '................',
@@ -522,7 +522,7 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
     '................',
-  ]], { c: '#2a2a2e', C: '#6a6a72' }),
+  ]], { c: '#342622', C: '#745d50' }),
   // Ovo das galinhas, pequeno
   o: compose([[
     '................',
@@ -541,7 +541,7 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
     '................',
-  ]], { w: '#f4ecd8', W: '#ffffff', e: '#c8b898' }),
+  ]], { w: '#fdf5dc', W: '#fbf3da', e: '#b4a083' }),
   // Lírio-estrela: flor rara azul com brilhos
   R: compose([[
     '..s.........s...',
@@ -560,7 +560,7 @@ const ICONES: Record<string, Grid> = {
     '..kgGk.kgkkGgk..',
     '...kggkkgkggk...',
     '....kkkgggkkk...',
-  ]], { p: '#3ac8e6', P: '#d8fbff', y: '#ffffff', Y: '#fff6b0', g: '#2f7a3a', G: '#6cdc4a', s: '#fff6b0' }),
+  ]], { p: '#87abb7', P: '#f8efd6', y: '#fbf3da', Y: '#f6db89', g: '#51693a', G: '#a8b46a', s: '#f6db89' }),
   // Diamante: gema azul lapidada, escondida num barril
   d: compose([[
     '................',
@@ -579,7 +579,7 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
     '................',
-  ]], { A: '#5ce6e6', W: '#e8ffff', c: '#2a9ab0' }),
+  ]], { A: '#8aaeba', W: '#f7efd6', c: '#86abb7' }),
   // Pera: a grade da maçã em verde-amarelo
   P: compose([[
     '................',
@@ -598,7 +598,7 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
     '................',
-  ]], { r: '#b8d84a', R: '#7a9a2a', W: '#f0ffb0', g: '#3a8a2a' }),
+  ]], { r: '#a7b36a', R: '#78864b', W: '#f4d987', g: '#78874b' }),
   // Cerveja preta: a caneca com cerveja escura e espuma creme
   S: compose([[
     '................',
@@ -617,7 +617,7 @@ const ICONES: Record<string, Grid> = {
     '..kkkkkkkkkk....',
     '................',
     '................',
-  ]], { w: '#e8d8b0', W: '#fff6e0', y: '#4a2a1a', Y: '#7a4a2a', o: '#2a1810' }),
+  ]], { w: '#eac09d', W: '#f8f0d7', y: '#4b201d', Y: '#8a402a', o: '#342623' }),
   // Suco de bagas: a caneca roxa, sem espuma de cerveja
   J: compose([[
     '................',
@@ -636,7 +636,7 @@ const ICONES: Record<string, Grid> = {
     '..kkkkkkkkkk....',
     '................',
     '................',
-  ]], { w: '#e070b0', W: '#ffb0e0', y: '#a02a6a', Y: '#d04a8a', o: '#6a1440' }),
+  ]], { w: '#d96d57', W: '#eac09c', y: '#8a2632', Y: '#b74140', o: '#5e365a' }),
   // Vinho: taça de pé alto
   V: compose([[
     '................',
@@ -655,7 +655,7 @@ const ICONES: Record<string, Grid> = {
     '.....kwwwwk.....',
     '.....kkkkkk.....',
     '................',
-  ]], { w: '#dce8f0', r: '#9a1c3c', R: '#e05a78', o: '#5a0c20' }),
+  ]], { w: '#f7eed6', r: '#892632', R: '#d86d57', o: '#4c201d' }),
   // Peixe: azul, de lado, olho e rabo
   X: compose([[
     '................',
@@ -674,9 +674,9 @@ const ICONES: Record<string, Grid> = {
     '................',
     '................',
     '................',
-  ]], { b: '#4a90c0', B: '#8accf0', w: '#e8f0f4', o: '#2a6090' }),
+  ]], { b: '#4f718e', B: '#86aab7', w: '#f7eed5', o: '#4f718d' }),
 }
-const ASSADA: Record<string, string> = { '#e02a3a': '#a8481e', '#a01424': '#5e2410', '#ffb0b8': '#f0a860', '#6cdc4a': '#5a4a1e' }
+const ASSADA: Record<string, string> = { '#b93f3f': '#a65c38', '#8a2631': '#6e2f24', '#eac19d': '#e1b34e', '#a8b46a': '#34492d' }
 ICONES.T = ICONES.a.map((l) => l.map((c) => (c && ASSADA[c]) ?? c)) // Maçã assada: a maçã, tostada
 export const icone = (s: string) => ICONES[s]
 /** Cadeado: argola de ferro e corpo de latão com o buraco da chave. */
@@ -697,7 +697,7 @@ export const CADEADO = compose([[
   '.kkkkkkk',
   '........',
   '........',
-]], { k: '#1b1410', i: '#8a8f99', I: '#d8dce4', y: '#e0a82a', Y: '#fff0a0' })
+]], { k: '#2c1e1b', i: '#927962', I: '#f9f0d7', y: '#e4b64c', Y: '#f6da89' })
 /** Estrela de ouro (ícone da experiência), nas cores da antiga estátua de ouro. */
 export const ESTRELA = compose([[
   '........',
@@ -716,7 +716,7 @@ export const ESTRELA = compose([[
   '.kyYkk..',
   '.kkk....',
   '........',
-]], { k: '#4a2e05', y: '#e0a82a', Y: '#a87418', w: '#fff0a0' })
+]], { k: '#4c3934', y: '#e4b64c', Y: '#93671d', w: '#f6da89' })
 
 /** Modo avançado: dois martelos cruzados (a metade direita é o espelho da esquerda). */
 export const MARTELOS = compose([[
@@ -736,7 +736,7 @@ export const MARTELOS = compose([[
   '.krrk...',
   '.krk....',
   '..k.....',
-]], { k: '#1b1410', w: '#ffffff', g: '#c0c8d0', G: '#7a8490', r: '#d8402a', y: '#ffd23b', Y: '#b0701a' })
+]], { k: '#2c1e1b', w: '#fbf3da', g: '#b3a083', G: '#907c64', r: '#b74141', y: '#e5b74b', Y: '#906a20' })
 
 export const BARRIL = ICONES.F
 
@@ -759,7 +759,7 @@ export const PEPITA = compose([[
   '.....kkkkkk.....',
   '................',
   '................',
-]], { y: '#f0c040', Y: '#fff0a0', o: '#a87418' })
+]], { y: '#e4b64b', Y: '#f6da89', o: '#93671d' })
 
 /** Gorjeta na mesa e no palco: a mesma pepita do ouro, redesenhada em tamanho menor. */
 export const MOEDAS = compose([[
@@ -771,4 +771,4 @@ export const MOEDAS = compose([[
   '....kyoyyyyk....',
   '.....kyyoook....',
   '......kkkkk.....',
-]], { y: '#f0c040', Y: '#fff0a0', o: '#a87418' })
+]], { y: '#e4b64b', Y: '#f6da89', o: '#93671d' })

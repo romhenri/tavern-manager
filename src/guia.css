@@ -3,8 +3,8 @@
 html:has(.pagina-guia) {
   min-height: 100%;
   background:
-    radial-gradient(ellipse 120% 60% at 50% -10%, #3a2414 0%, transparent 60%) fixed no-repeat,
-    radial-gradient(#ffffff08 1px, transparent 1.5px) 0 0 / 12px 12px fixed,
+    radial-gradient(ellipse 120% 60% at 50% -10%, #2f211e 0%, transparent 60%) fixed no-repeat,
+    radial-gradient(#fbf3da08 1px, transparent 1.5px) 0 0 / 12px 12px fixed,
     var(--bg);
 }
 html:has(.pagina-guia), body.pagina-guia { height: auto; }
@@ -20,32 +20,32 @@ body.pagina-guia { overflow: auto; background: transparent; font-size: 20px; lin
 .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 8px 0 12px; }
 .marca { display: flex; align-items: center; gap: 16px; }
 .marca .sobre { color: var(--muted); font-size: .9em; }
-.marca h1 { font-family: var(--title); font-size: clamp(18px, 4.4vw, 32px); color: var(--gold); text-shadow: 3px 3px 0 #000, 0 0 18px #ff8a2a55; line-height: 1.3; }
+.marca h1 { font-family: var(--title); font-size: clamp(18px, 4.4vw, 32px); color: var(--gold); text-shadow: 3px 3px 0 #2e1f1c, 0 0 18px #c77d4d55; line-height: 1.3; }
 .marca .lema { color: var(--ink); }
 .topo .btn { font-family: var(--title); font-size: 12px; padding: 10px 18px; }
 
 /* divisor de dia: régua tracejada com o dia no meio */
 .divisor { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
-.divisor::before, .divisor::after { content: ''; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #6a5a4a 0 6px, transparent 6px 10px); }
-.divisor span { font-family: var(--font); font-size: 22px; color: var(--muted); padding: 6px 12px; background: #1b1410;
-  box-shadow: 0 -2px 0 #4a3c30, 0 2px 0 #000, -2px 0 0 #4a3c30, 2px 0 0 #000; }
+.divisor::before, .divisor::after { content: ''; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #927a62 0 6px, transparent 6px 10px); }
+.divisor span { font-family: var(--font); font-size: 22px; color: var(--muted); padding: 6px 12px; background: #2c1e1b;
+  box-shadow: 0 -2px 0 #715a4c, 0 2px 0 #2e1f1c, -2px 0 0 #715a4c, 2px 0 0 #2e1f1c; }
 
 /* dia 1 */
 .passos { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }
 .passos li::marker { color: var(--gold); }
 .nota { color: var(--muted); }
 kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; text-align: center; font: inherit; color: var(--gold);
-  background: #1b1410; box-shadow: 0 -2px 0 #4a3c30, 0 2px 0 #000, -2px 0 0 #4a3c30, 2px 0 0 #000; }
+  background: #2c1e1b; box-shadow: 0 -2px 0 #715a4c, 0 2px 0 #2e1f1c, -2px 0 0 #715a4c, 2px 0 0 #2e1f1c; }
 
 /* receitas do dia */
 .receitas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
-.receita { display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: #1b1410; box-shadow: inset 0 0 0 2px #3d322a; }
+.receita { display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: #2c1e1b; box-shadow: inset 0 0 0 2px #70594c; }
 .receita span { display: block; color: var(--muted); }
 
 /* cartões */
 .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
-.cartao { display: flex; gap: 10px; align-items: flex-start; padding: 10px; background: #1b1410; box-shadow: inset 0 0 0 2px #3d322a; }
-.cartao .grande { font-size: 32px; line-height: 36px; width: 36px; text-align: center; color: #5ce6e6; flex: none; }
+.cartao { display: flex; gap: 10px; align-items: flex-start; padding: 10px; background: #2c1e1b; box-shadow: inset 0 0 0 2px #70594c; }
+.cartao .grande { font-size: 32px; line-height: 36px; width: 36px; text-align: center; color: #8aaeba; flex: none; }
 .vips { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .vips > span { display: flex; gap: 4px; }
 .vips p { flex: 1; min-width: 220px; }
@@ -63,7 +63,7 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; text-align: cente
 .ciclo > div { flex: 1; min-width: 0; text-align: center; }
 .ciclo > div > svg, .ciclo .grupo { display: flex; justify-content: center; margin: 0 auto 6px; height: 40px; }
 .ciclo .grupo svg { margin: 0 -8px; }
-.ciclo span { display: block; padding: 10px 6px; color: var(--ink); background: #1b1410; box-shadow: inset 0 0 0 2px #3d322a; }
+.ciclo span { display: block; padding: 10px 6px; color: var(--ink); background: #2c1e1b; box-shadow: inset 0 0 0 2px #70594c; }
 .ciclo p { margin-top: 6px; color: var(--muted); font-size: .85em; }
 .ciclo i { font-style: normal; color: var(--muted); font-size: 1.4em; padding-top: 8px; }
 @media (max-width: 560px) { .ciclo { flex-direction: column; align-items: stretch; } .ciclo i { transform: rotate(90deg); padding: 0; text-align: center; } }
@@ -71,17 +71,17 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; text-align: cente
 
 /* wiki secreta: um anão por linha com o prato favorito */
 .fregueses { display: grid; gap: 6px; }
-.fregues { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: #1b1410; box-shadow: inset 0 0 0 2px #3d322a; }
+.fregues { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: #2c1e1b; box-shadow: inset 0 0 0 2px #70594c; }
 .fregues b { flex: 1; color: var(--ink) !important; }
 .fregues span { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-.ciclo .chuva { color: #5ce6e6; font-weight: normal; font-size: 28px; line-height: 40px; margin-left: 6px; }
+.ciclo .chuva { color: #8aaeba; font-weight: normal; font-size: 28px; line-height: 40px; margin-left: 6px; }
 /* dica ilustrada (dia 3): um quadro com o sprite e o texto ao lado, em vez do passo a passo com setas */
 .ilustrada { display: flex; align-items: center; gap: 16px; }
-.ilustrada .quadro { position: relative; display: grid; place-items: center; width: 96px; height: 96px; flex: none; background: #1b1410; box-shadow: inset 0 0 0 2px #3d322a; }
+.ilustrada .quadro { position: relative; display: grid; place-items: center; width: 96px; height: 96px; flex: none; background: #2c1e1b; box-shadow: inset 0 0 0 2px #70594c; }
 .ilustrada .cursor { position: absolute; left: 50px; top: 46px; } /* ponta do ponteiro em cima da mancha */
 .ilustrada .fama { display: flex; align-items: center; gap: 6px; color: var(--red); margin-top: .6em; }
 /* dica em fórmula (dia 4): sprites ligados por + = →, numa faixa só */
-.formula { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; padding: 12px; background: #1b1410; box-shadow: inset 0 0 0 2px #3d322a; }
+.formula { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; padding: 12px; background: #2c1e1b; box-shadow: inset 0 0 0 2px #70594c; }
 .formula figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
 .formula figcaption { color: var(--muted); font-size: .85em; }
 .formula > b { color: var(--muted) !important; font-size: 1.6em; }
@@ -89,10 +89,10 @@ kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; text-align: cente
 .formula .riscado::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 3px; background: var(--red); transform: rotate(-35deg); }
 .formula + .nota { margin-top: .6em; }
 
-.icone-chuva { color: #5ce6e6; font-size: 1.4em; line-height: 1; vertical-align: middle; }
+.icone-chuva { color: #8aaeba; font-size: 1.4em; line-height: 1; vertical-align: middle; }
 
 .grupos-mesas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
-.grupo-mesa { display: grid; justify-items: center; gap: 6px; padding: 10px; background: #1b1410; box-shadow: inset 0 0 0 2px #3d322a; }
+.grupo-mesa { display: grid; justify-items: center; gap: 6px; padding: 10px; background: #2c1e1b; box-shadow: inset 0 0 0 2px #70594c; }
 .grupo-mesa strong { color: var(--gold); font-weight: normal; }
 .grupo-mesa > div { display: flex; align-items: center; }
 .grupos-mesas + .nota { margin-top: .6em; }
@@ -113,4 +113,4 @@ body.wiki { font-size: 16px; }
 @media (max-width: 560px) { .wiki .fregues > span:last-child { grid-column: auto; } }
 /* cartão de dia: sem sprite, os pratos começam na coluna do texto */
 .wiki .fregues:not(:has(> svg)) > span:nth-of-type(odd) { grid-column: 2; }
-.area-trancada { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto; background: repeating-linear-gradient(45deg, #120d0b 0 5px, #2a221d 5px 7px); box-shadow: inset 0 0 0 2px #3d322a; }
+.area-trancada { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto; background: repeating-linear-gradient(45deg, #2e201d 0 5px, #4c3933 5px 7px); box-shadow: inset 0 0 0 2px #70594c; }

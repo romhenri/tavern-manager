@@ -10,7 +10,7 @@ import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sp
 
 const { props, barraca } = arteTaverna
 /** O balão "proibido grupo" do jogo, em tamanho de ícone. */
-const SOZINHO_G = compose([['................', '...kkkkkkkkkk...', '..kwwwwwwwwwwk..', '..kwwrrrrrwwwk..', '..kwrwpwrrrwwk..', '..kwrpppwrwrwk..', '..kwrwrwpwprwk..', '..kwrrrwppprwk..', '..kwwrrrrrwwwk..', '..kwwwwwwwwwwk..', '...kkkkwkkkkk...', '.......kk.......', '................', '................', '................', '................']], { w: '#f4ecd8', r: '#e02a3a', p: '#3d322a' })
+const SOZINHO_G = compose([['................', '...kkkkkkkkkk...', '..kwwwwwwwwwwk..', '..kwwrrrrrwwwk..', '..kwrwpwrrrwwk..', '..kwrpppwrwrwk..', '..kwrwrwpwprwk..', '..kwrrrwppprwk..', '..kwwrrrrrwwwk..', '..kwwwwwwwwwwk..', '...kkkkwkkkkk...', '.......kk.......', '................', '................', '................', '................']], { w: '#fdf5dc', r: '#b93f3f', p: '#70594c' })
 const TAPETE_G = tapeteG()
 const henridu = dwarfSprite(HENRIDU.nome, HENRIDU.oficio, 'feliz', HENRIDU.visual)
 /** Os dois primeiros fregueses de um prato, pela mesma regra do jogo. */

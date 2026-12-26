@@ -284,27 +284,27 @@ export const escolheEstilo = (atuais: Estilo[], id: Estilo, dia: number): Estilo
   atuais.includes(id) ? atuais.filter((e) => e !== id) : [...atuais, id].slice(dia >= DOIS_ESTILOS_DESDE ? -2 : -1)
 /** Materiais: cada troca custa `preco`, até para voltar ao original. `cores` troca as cores originais do desenho; o primeiro de cada lista é o de sempre. `tile`: desenha outro piso. */
 export type Material = { nome: string; preco: number; cores: Record<string, string>; tile?: string }
-const tabuas = (a: string, b: string, c: string, veio: string, no: string, luz: string) => ({ '#6a4018': a, '#6c421a': b, '#684017': c, '#543214': veio, '#4a2a10': no, '#7a4c22': luz })
-const blocos = (base: string, mancha: string, face: string, luz: string) => ({ '#2a221d': base, '#3d322a': mancha, '#4a3c30': face, '#6a5a4a': luz })
-const madeira = (d: string, n: string, N: string, L: string) => ({ '#5a3616': d, '#7a4c22': n, '#8c5a2c': N, '#a06a36': L, '#5a3418': d, '#7a4a22': n, '#a8703a': L })
-const lajes = (a: string, b: string, c: string, luz: string, junta: string) => ({ '#5e5652': a, '#665e5a': b, '#56504c': c, '#7a706a': luz, '#3e3834': junta })
+const tabuas = (a: string, b: string, c: string, veio: string, no: string, luz: string) => ({ '#8a5b2c': a, '#8c5d2e': b, '#885b2b': c, '#734c27': veio, '#684422': no, '#9b6836': luz })
+const blocos = (base: string, mancha: string, face: string, luz: string) => ({ '#4c3933': base, '#70594c': mancha, '#715a4c': face, '#927a62': luz })
+const madeira = (d: string, n: string, N: string, L: string) => ({ '#795129': d, '#9b6836': n, '#ae7740': N, '#c2874b': L, '#794f2b': d, '#9b6636': n, '#cb8e4f': L })
+const lajes = (a: string, b: string, c: string, luz: string, junta: string) => ({ '#755d50': a, '#755e50': b, '#755e51': c, '#907c65': luz, '#503c37': junta })
 export const PISOS: Material[] = [
-  { nome: 'Oak', preco: 100, cores: {} }, { nome: 'Walnut', preco: 200, cores: tabuas('#40281a', '#432a1c', '#3d2618', '#301c12', '#26150c', '#54382a') },
-  { nome: 'Birch', preco: 200, cores: tabuas('#a07c50', '#a48054', '#9c784c', '#86643c', '#74522e', '#b8946a') }, { nome: 'Cherry', preco: 250, cores: tabuas('#6e2e20', '#723224', '#6a2c1e', '#542014', '#44180e', '#8a4632') },
+  { nome: 'Oak', preco: 100, cores: {} }, { nome: 'Walnut', preco: 200, cores: tabuas('#4d3523', '#503725', '#4a3321', '#3e291b', '#342215', '#604432') },
+  { nome: 'Birch', preco: 200, cores: tabuas('#a88557', '#ab885b', '#a48154', '#8f6e44', '#7e5d37', '#be9b70') }, { nome: 'Cherry', preco: 250, cores: tabuas('#793c29', '#7d402d', '#753a27', '#602f1e', '#512718', '#93533b') },
   { nome: 'Stone', preco: 300, cores: {}, tile: 's' }, { nome: 'Carved', preco: 450, cores: {}, tile: 'x' },
-  { nome: 'Marble', preco: 600, cores: lajes('#a8a4a0', '#b0aca8', '#a09c98', '#c4c0bc', '#7c7874'), tile: 's' }, { nome: 'Carpet', preco: 800, cores: { '#b0302a': '#a02030' }, tile: 'r' },
+  { nome: 'Marble', preco: 600, cores: lajes('#b0aaa1', '#b7b2a8', '#a8a39a', '#cac4bb', '#868178'), tile: 's' }, { nome: 'Carpet', preco: 800, cores: { '#ba3e3d': '#a83639' }, tile: 'r' },
 ]
 export const PAREDES: Material[] = [
-  { nome: 'Stone', preco: 100, cores: {} }, { nome: 'Brick', preco: 200, cores: blocos('#341713', '#48211a', '#7a3a2c', '#9a5442') },
-  { nome: 'Timber', preco: 200, cores: blocos('#2c1a0e', '#402812', '#66421f', '#8a6034') }, { nome: 'Slate', preco: 250, cores: blocos('#1c222e', '#2a3240', '#434f60', '#64748a') },
-  { nome: 'Sand', preco: 250, cores: blocos('#4a3a22', '#5c4a2e', '#9a7e50', '#bca070') }, { nome: 'Mossy', preco: 300, cores: blocos('#1a2618', '#263622', '#40583a', '#628052') },
-  { nome: 'Obsidian', preco: 500, cores: blocos('#120e1a', '#1e1830', '#30264a', '#54447c') }, { nome: 'Marble', preco: 600, cores: blocos('#5c5854', '#6c6864', '#a8a4a0', '#d0ccc8') },
+  { nome: 'Stone', preco: 100, cores: {} }, { nome: 'Brick', preco: 200, cores: blocos('#42251c', '#552f23', '#844735', '#a2604a') },
+  { nome: 'Timber', preco: 200, cores: blocos('#3a2717', '#4d351c', '#714e29', '#936a3d') }, { nome: 'Slate', preco: 250, cores: blocos('#2b2f36', '#393f47', '#515a65', '#707d8c') },
+  { nome: 'Sand', preco: 250, cores: blocos('#57462b', '#685536', '#a28657', '#c2a675') }, { nome: 'Mossy', preco: 300, cores: blocos('#293321', '#35422a', '#4f6242', '#6f8859') },
+  { nome: 'Obsidian', preco: 500, cores: blocos('#201b23', '#2c2638', '#3d3451', '#60517f') }, { nome: 'Marble', preco: 600, cores: blocos('#68635a', '#777269', '#b0aaa1', '#d5cfc6') },
 ]
 export const MADEIRAS: Material[] = [
-  { nome: 'Oak', preco: 100, cores: {} }, { nome: 'Walnut', preco: 200, cores: madeira('#2c1a10', '#432a1c', '#523626', '#6a4a36') },
-  { nome: 'Birch', preco: 200, cores: madeira('#8a6a42', '#b08c5e', '#c4a070', '#dcbc8c') }, { nome: 'Cherry', preco: 250, cores: madeira('#4a1a14', '#6e2a20', '#843629', '#a34c3a') },
-  { nome: 'Ash', preco: 300, cores: madeira('#4a4a48', '#6a6a66', '#7c7c78', '#9a9a94') }, { nome: 'Ebony', preco: 350, cores: madeira('#14100e', '#221c1a', '#2e2624', '#463c38') },
-  { nome: 'Painted', preco: 400, cores: madeira('#1c4448', '#2a6468', '#34787c', '#4c9a9c') }, { nome: 'Gilded', preco: 900, cores: madeira('#7a5414', '#b0801e', '#cc9a2c', '#f0c850') },
+  { nome: 'Oak', preco: 100, cores: {} }, { nome: 'Walnut', preco: 200, cores: madeira('#3a2719', '#503725', '#5e422e', '#75553e') },
+  { nome: 'Birch', preco: 200, cores: madeira('#93744a', '#b79464', '#c9a675', '#e0c18f') }, { nome: 'Cherry', preco: 250, cores: madeira('#57291d', '#793929', '#8e4432', '#aa5942') },
+  { nome: 'Ash', preco: 300, cores: madeira('#57554f', '#75746b', '#86857c', '#a3a196') }, { nome: 'Ebony', preco: 350, cores: madeira('#221d17', '#302923', '#3c332c', '#53483f') },
+  { nome: 'Painted', preco: 400, cores: madeira('#2f504f', '#3f6e6d', '#49817f', '#60a19d') }, { nome: 'Gilded', preco: 900, cores: madeira('#845f22', '#b6892f', '#d0a13c', '#f2cc5c') },
 ]
 export type Estilo = 'bar' | 'restaurante' | 'entretenimento' | 'apostas' | 'culturas'
 /** Com subtítulo, esta parte das chegadas é escolhida só entre o público dele (com dois, metade para cada); o resto vem como sempre. */
@@ -316,8 +316,8 @@ export const atrai = (e: Estilo, estrangeiro: boolean, publico: Publico) =>
   e === 'culturas' ? estrangeiro : e === 'restaurante' ? publico === 'food' : e === 'entretenimento' ? false : publico === 'alcool'
 /** Cores do uniforme do Henridu e da equipe (a primeira é a de sempre) e dos palcos. `luz`: a versão viva, para as lanternas (a do carvão é luz branca). */
 export const CORES = [
-  { nome: 'Blue', cor: '#3a6a8a', luz: '#4aa8ff' }, { nome: 'Red', cor: '#a83232', luz: '#ff4a3a' }, { nome: 'Green', cor: '#3a7a3a', luz: '#5aff6a' }, { nome: 'Purple', cor: '#6a3f8f', luz: '#b060ff' },
-  { nome: 'Gold', cor: '#c09028', luz: '#ffc83a' }, { nome: 'Teal', cor: '#2a8f88', luz: '#3affe8' }, { nome: 'Pink', cor: '#c85a8a', luz: '#ff70c0' }, { nome: 'Charcoal', cor: '#3c3c48', luz: '#ffffff' },
+  { nome: 'Blue', cor: '#4c748c', luz: '#4aa8ff' }, { nome: 'Red', cor: '#af443b', luz: '#ff4a3a' }, { nome: 'Green', cor: '#4d8242', luz: '#5aff6a' }, { nome: 'Purple', cor: '#744e91', luz: '#b060ff' },
+  { nome: 'Gold', cor: '#c59838', luz: '#ffc83a' }, { nome: 'Teal', cor: '#46968a', luz: '#3affe8' }, { nome: 'Pink', cor: '#cd688d', luz: '#ff70c0' }, { nome: 'Charcoal', cor: '#4a484f', luz: '#ffffff' },
 ] as const
 /** O que cada proibição traz no lugar. Sem álcool: famílias, ou seja, mais grupos. Sem plateia: quem come aproveita o show e dá mais gorjeta.
  * Sem goblins (nem furtos), todo anão dá 50% a mais de gorjeta; sem elfos, todo anão compra 2 porções. Orc e kobold já compensam sozinhos (nada quebra, mesa livre antes). */
@@ -431,9 +431,9 @@ export type Tipo = (typeof MOVEIS)[number]['tipo'] | 'decor'
 
 /** Placa na frente da taverna: quanto mais bonita, mais fama. */
 export const PLACAS = [
-  { nome: 'Wooden board', fama: 0, preco: 0, cor: '#9c6a2f' },
-  { nome: 'Painted sign', fama: 5, preco: 100, cor: '#b0302a' },
-  { nome: 'Golden sign', fama: 12, preco: 300, cor: '#ffd23b' },
+  { nome: 'Wooden board', fama: 0, preco: 0, cor: '#91691e' },
+  { nome: 'Painted sign', fama: 5, preco: 100, cor: '#ba3e3d' },
+  { nome: 'Golden sign', fama: 12, preco: 300, cor: '#e5b74b' },
 ]
 
 /** Quem passa na calçada entra com chance igual à fama: 40% de fama, 40% dos passantes entram. */
