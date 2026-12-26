@@ -2975,7 +2975,6 @@ function cliente(c: Cliente, dt: number) {
       if (resto?.leve) vivo[c.cadeira].resto = undefined // afasta o prato
       else if (resto?.gorjeta) { // sentou onde ficou gorjeta: ela vai para o bolso dele
         vivo[c.cadeira].resto = undefined
-        flutua(`-${resto.gorjeta} tip taken!`, c.x, c.y - 22, '#db6b54')
         som.erro()
         dica('gorjeta-alheia', 'Some guests sit where a tip was left and pocket it! Have Henridu collect tips quickly.', GORJETA_ALHEIA_DESDE)
       }
