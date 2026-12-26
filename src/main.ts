@@ -364,6 +364,7 @@ type Cliente = {
   furia?: number; furiaT?: number // orc expulso: quantos móveis ainda vai quebrar
   quarto?: number // quarto reservado no anexo de baixo
   palco?: LugarPalco; incomodo?: boolean // palco: veio só pelo show; incomodo: não gostou de quem viu no salão
+  anuncia?: () => void // grito de chegada (grupo, VIP), dado só quando entra na taverna; no grupo fica com o primeiro
   rodada?: number; comeu?: Receita; guardada?: number; porcoes?: number; lama?: number; marcas?: number; emote?: Emote; emoteT?: number; vaga?: Ponto // posição reservada enquanto espera
 }
 type Prato = { receita: Receita; porcoes: number }
@@ -2312,7 +2313,7 @@ function entraGrupo(temGosto: (a: Anao) => Receita[], recusa: (m: Margem, quem: 
   }
   hoje.chegaram += n
   for (const c of grupo) busca(c)
-  flutua(quarto === undefined ? `Group of ${n}!` : casal ? 'A couple!' : `Family of ${n}!`, PORTA[0], PORTA[1] - 16, '#ffd23b')
+  grupo[0].anuncia = () => flutua(quarto === undefined ? `Group of ${n}!` : casal ? 'A couple!' : `Family of ${n}!`, PORTA[0], PORTA[1] - 16, '#ffd23b')
   return true
 }
 /** Vem só pelo show: fica em pé perto de um palco, não consome e deixa moedas nele. */
@@ -2389,7 +2390,7 @@ function entra(de?: Passante) {
   if (ci >= 0) vivo[ci].cliente = c
   clientes.push(c)
   busca(c)
-  if (pedido) avisar(`VIP! ${quem.nome} wants ${pedido.nome}: pays double, tips triple`), flutua('VIP!', PORTA[0], PORTA[1] - 16), som.fanfarra(), explode(PORTA[0], PORTA[1], 16, OURO)
+  if (pedido) c.anuncia = () => { avisar(`VIP! ${quem.nome} wants ${pedido.nome}: pays double, tips triple`), flutua('VIP!', PORTA[0], PORTA[1] - 16), som.fanfarra(), explode(PORTA[0], PORTA[1], 16, OURO) }
   return true
 }
 
@@ -2640,8 +2641,16 @@ const cheia = (c: Cliente) => lotado(clientes.filter((o) => o !== c && !['saindo
 const naFila = () => clientes.filter((c) => c.estado === 'fila')
 /** Lugar de cada um dentro do quarto: família nas camas, casal lado a lado. */
 const noQuarto = (c: Cliente): Ponto => { const n = c.grupo?.indexOf(c) ?? 0, x = quartoX(c.quarto!); return doQuarto(c.quarto!).uso === 'casais' ? [x + 21 + n * 14, 262 + quartoY(c.quarto!)] : [x + 14 + (n % 2) * 28, (n < 2 ? 256 : 290) + quartoY(c.quarto!)] }
+/** O primeiro a passar pela porta (ou a entrar no salão do outro lado da rua) grita a chegada, uma vez só. */
+function anunciaChegada(c: Cliente) {
+  const dono = c.grupo?.[0] ?? c
+  if (!dono.anuncia || c.estado === 'saindo' || (c.x < PORTA[0] && !salaoEm(c.x, c.y))) return
+  dono.anuncia()
+  dono.anuncia = undefined
+}
 function cliente(c: Cliente, dt: number) {
   if (enfurecido(c, dt)) return
+  anunciaChegada(c)
   if (c.estado === 'quarto') {
     const sala = doQuarto(c.quarto!), uso = sala.uso as Hospeda
     if (relogio >= DIA && uso === 'hospedagem') return void clientes.splice(clientes.indexOf(c), 1) // a família dorme ali; amanhã já foi
