@@ -2507,7 +2507,7 @@ function entraGrupo(temGosto: (a: Anao) => Receita[], recusa: (m: Margem, quem: 
   }
   hoje.chegaram += n
   for (const c of grupo) busca(c)
-  grupo[0].anuncia = () => gesto('grupo', PORTA[0], PORTA[1] - 16, { n })
+  grupo[0].anuncia = () => gesto('grupo', 0, -19 - aMais(grupo[0].quem), { n, segue: grupo[0] })
   return true
 }
 /** Um artista (ou uma luta) está em cena neste palco. */
