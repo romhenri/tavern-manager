@@ -12,7 +12,7 @@ import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, ty
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
   FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, deCevada, comCevada, camposDeCevada, descontoCevada, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, CRESCE, type Uso, type Plot,
-  ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
+  ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, chanceAtrair, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, FOME_POR_PONTO, PLATEIA_CHEIA, FAMA_BOA, quedaFama, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
@@ -365,7 +365,7 @@ type Cliente = {
   t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; pacienciaGasta?: number; sujeiraMax?: number; opcoes?: number; variedade?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number; sono?: number; brigas?: number // sono: gorjeta que deixa ao acordar; brigas: quantas viu sem ninguém separar // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
   furia?: number; furiaT?: number // orc expulso: quantos móveis ainda vai quebrar
   quarto?: number // quarto reservado no anexo de baixo
-  palco?: LugarPalco; vendo?: { l: LugarPalco; em: Ponto }; pagouShow?: boolean; viu?: number; incomodo?: boolean // palco: veio só pelo show; incomodo: não gostou de quem viu no salão
+  palco?: LugarPalco; vendo?: { l: LugarPalco; em: Ponto }; pagouShow?: boolean; viu?: number; curiosidade?: number; incomodo?: boolean // palco: veio só pelo show; incomodo: não gostou de quem viu no salão
   anuncia?: () => void // grito de chegada (grupo, VIP), dado só quando entra na taverna; no grupo fica com o primeiro
   rodada?: number; comeu?: Receita; guardada?: number; porcoes?: number; lama?: number; marcas?: number; emote?: Emote; emoteT?: number; vaga?: Ponto // posição reservada enquanto espera
 }
@@ -2478,11 +2478,14 @@ function vagaNoShow(l: LugarPalco, quem: Anao, eu?: Cliente): Ponto | undefined 
   const tampa = ([x, y]: Ponto) => altura > 16 && y - altura < py - 6 && cenas.some((e) => e.l === l && Math.abs(px + e.dx - x) < 12) // alto (humano, elfo, orc) bem na frente cobriria o artista: fica de lado ou na fila de trás
   return pontos.find((p) => !tampa(p) && (k >= 0 || (aberta(...p) && !colado(p))) && !clientes.some((c) => c !== eu && c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
 }
+/** A melhor graça em cena neste palco. */
+const gracaEm = (l: LugarPalco) => Math.max(0, ...emCena().filter((e) => e.l === l).map((e) => gracaDe(e.a)))
 /** O entretenimento atrai quem espera: reserva um lugar na frente de um palco em cena, se houver. Depois de fechar, não. */
 function vaiAoShow(c: Cliente): Ponto | undefined {
   if (relogio >= DIA) return
+  c.curiosidade ??= Math.random() // sorteada uma vez: quem não se interessou pelo show não muda de ideia a cada quadro
   for (const { l } of emCena().sort(() => Math.random() - 0.5)) {
-    const vaga = temShow(l) ? vagaNoShow(l, c.quem, c) : undefined
+    const vaga = temShow(l) && c.curiosidade < chanceAtrair(gracaEm(l)) ? vagaNoShow(l, c.quem, c) : undefined
     if (vaga) return (c.vendo = { l, em: posPalco(l)! }), (c.vaga = vaga)
   }
 }
@@ -2971,7 +2974,7 @@ function cliente(c: Cliente, dt: number) {
   const vendo = c.estado === 'esperando' && c.vendo && !c.rota.length && relogio < DIA ? c.vendo : undefined // assistindo: não se importa de esperar
   if (vendo && !c.pagouShow && vendo.l !== 'arena' && (c.viu = (c.viu ?? 0) + dt) >= TEMPO_SHOW / 2) { // viu o bastante: deixa moedas no palco (na arena paga-se por nocaute)
     c.pagouShow = true
-    gorjetaPalco[vendo.l] = Math.min(cabeNoPalco(vendo.l), (gorjetaPalco[vendo.l] ?? 0) + moedasDoShow(Math.max(0, ...emCena().filter((e) => e.l === vendo.l).map((e) => gracaDe(e.a)))))
+    gorjetaPalco[vendo.l] = Math.min(cabeNoPalco(vendo.l), (gorjetaPalco[vendo.l] ?? 0) + moedasDoShow(gracaEm(vendo.l)))
     flutua('+tip!', vendo.em[0], vendo.em[1] - 26, '#ffd23b')
   }
   const gasto = vendo ? 0 : (c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : c.dardos && !c.rota.length ? dt / PACIENCIA_DARDOS : dt) / (c.estado === 'esperando' ? aula('modos') : 1) // no banco, no alvo e com aula de modos a paciência dura mais
@@ -5254,8 +5257,10 @@ function pinta(seg: number, h: number) {
     if (!espera) continue
     const resta = 1 - c.t / limite
     // de baixo para cima, sem encostar: coroa, paciência, balão do pedido
-    rect('#1b1410', c.x - 7, c.y - 25 - alto, 14, 4)
-    rect(resta > 0.5 ? '#6cdc4a' : resta > 0.25 ? '#ffd23b' : '#ff5a4a', c.x - 6, c.y - 24 - alto, Math.max(1, Math.round(12 * resta)), 2)
+    if (!c.vendo) { // entretido não mostra a barra de espera
+      rect('#1b1410', c.x - 7, c.y - 25 - alto, 14, 4)
+      rect(resta > 0.5 ? '#6cdc4a' : resta > 0.25 ? '#ffd23b' : '#ff5a4a', c.x - 6, c.y - 24 - alto, Math.max(1, Math.round(12 * resta)), 2)
+    }
     if (c.pedido) balao(icone(c.pedido.icone), c.x, c.y - 29 - alto)
   }
   if (colocando && pisca(300)) { // modo colocar: balcões vazios piscando em dourado

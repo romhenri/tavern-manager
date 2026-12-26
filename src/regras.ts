@@ -335,6 +335,8 @@ export const PACIENCIA_FILA = 30
 export const CHANCE_PLATEIA = 0.2
 export const TEMPO_SHOW = 25
 export const moedasDoShow = (graca: number, sorte = Math.random()) => 2 + graca * 2 + Math.floor(sorte * 3)
+/** Chance de quem espera ir assistir: quanto melhor o artista, mais atrai, mas nunca todos. */
+export const chanceAtrair = (graca: number) => Math.min(0.9, 0.3 + 0.2 * graca)
 /** Quanto tempo de mesa cada público usa: goblin come correndo, kobold fica enrolando depois de comer. */
 export const tempoMesa = (raca: Raca | undefined, base: number) => base * (raca === 'goblin' ? 0.5 : raca === 'kobold' ? 2.5 : 1)
 /** Goblin freguês que leva uma gorjeta alheia na saída; troll que quebra a cadeira ou a mesa com o peso. */
