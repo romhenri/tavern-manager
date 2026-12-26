@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 import { ANOES, CHAPEUS, deFora } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
@@ -151,7 +151,7 @@ test('políticas: cada proibição traz algo no lugar, só para quem ela agrada'
   expect(bonusPolitica(['goblin', 'elfo'], false, false)).toEqual({ porcoes: 1, gorjeta: 1 })
   expect(bonusPolitica(['show'], false, true).gorjeta).toBeGreaterThan(1)
   expect(bonusPolitica(['show'], false, false).gorjeta).toBe(1)
-  expect(novidades(FILA_PORTA_DESDE, 20)).toEqual(['fila'])
+  expect(novidades(FILA_PORTA_DESDE, 20)).toEqual(['fila', 'rede'])
 })
 test('públicos: goblin libera a mesa antes, kobold enrola, o resto igual', () => {
   expect(tempoMesa('goblin', 10)).toBeLessThan(10)
@@ -227,7 +227,7 @@ test('dia 22: mais uma linha em cima, uma embaixo e duas colunas à direita, sem
   for (const k of linhas) { const [x0, y0, x1, y1] = caixaArea(k); expect(areaEm((x0 + x1) / 2, (y0 + y1) / 2)).toBe(k) }
   expect(novidades(LINHAS_DESDE, 20)).toEqual(['linhas'])
   expect(novidades(22, 20)).toContain('maisPlots')
-  expect(novidades(23, 20)).toEqual(['estrada'])
+  expect(novidades(23, 20)).toEqual(['estrada', 'canto'])
 })
 test('braseiro: na neve só vale pelos assentos em volta; a lareira vale por todos', () => {
   const perto = { tipo: 'cadeira', x: 20, y: 0 }, longe = { tipo: 'cadeira', x: 300, y: 0 }, fogo = { tipo: 'decor', k: 'braseiro', x: 0, y: 0 }
@@ -383,6 +383,31 @@ test('grupo sentado junto deixa gorjeta 1,5x', () => {
   const g = { ...refeicao, dia: GRUPOS_DESDE, preco: 10, fama: 75 }
   expect(gorjeta({ ...g, grupo: true })).toBe(Math.round(gorjeta(g) * 1.5))
 })
+test('mesa comprida: grupo dá 1,5x em cima do bônus de grupo; sozinho não muda nada', () => {
+  const g = { ...refeicao, dia: LONGA_DESDE, preco: 40, fama: 75 }
+  expect(gorjeta({ ...g, grupo: true, longa: true })).toBe(Math.round(gorjeta(g) * 1.5 * 1.5))
+  expect(gorjeta({ ...g, longa: true })).toBe(gorjeta(g))
+})
+test('mesa comprida: 6 lugares, e se liga a uma mesa encostada em qualquer ponta', () => {
+  const m = { k: 'longa', x: 100, y: 100 }, em = (x: number, y: number) => Number.isFinite(encosta(m, { x, y }))
+  expect([em(78, 104), em(122, 104), em(92, 90), em(108, 90), em(92, 118), em(108, 118), em(100, 118)]).toEqual(Array(7).fill(true))
+  expect([em(70, 104), em(130, 104), em(100, 104), em(78, 118)]).toEqual([false, false, false, false])
+  const nos = (x: number) => [...tampos(m).map(([a, b], n) => ({ id: n, x: a, y: b })), { id: 9, x, y: 100 }]
+  expect(mesasConectadas(nos(124), 0).sort()).toEqual([0, 1, 9])
+  expect(mesasConectadas(nos(76), 1).sort()).toEqual([0, 1, 9])
+  expect(mesasConectadas(nos(140), 0).sort()).toEqual([0, 1])
+})
+test('canto de bar: senta na frente e do lado de fora, que troca de lado quando virado', () => {
+  const em = (espelho: boolean, x: number, y: number) => Number.isFinite(encosta({ k: 'canto', x: 100, y: 100, espelho }, { x, y }))
+  expect([em(false, 100, 118), em(false, 114, 96), em(false, 114, 84), em(false, 86, 96), em(false, 100, 90)]).toEqual([true, true, true, false, false])
+  expect([em(true, 100, 118), em(true, 86, 96), em(true, 86, 84), em(true, 114, 96)]).toEqual([true, true, true, false])
+  expect(Number.isFinite(encosta({ k: 'bar', x: 100, y: 100 }, { x: 114, y: 96 }))).toBe(false)
+})
+test('móveis novos abrem depois do problema que resolvem', () => {
+  expect(LONGA_DESDE).toBeGreaterThan(GRUPOS_DESDE)
+  expect(REDE_DESDE).toBeGreaterThan(SONO_DESDE)
+  expect(CANTO_DESDE).toBeGreaterThan(SOZINHO_DESDE)
+})
 test('caminho reto: anda em L (só horizontal e vertical, uma curva só)', () => {
   const pts = caminhoReto(() => true, 10, 10, [4, 4], [60, 52])
   const todos = [[4, 4], ...pts]
@@ -502,7 +527,7 @@ test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica 
   expect(novidades(14, 20)).toEqual(['grupos3', 'equipe', 'neve', 'lareira'])
   expect(novidades(15, 20)).toEqual(['decor', 'coleta'])
   expect(novidades(16, 20)).toEqual(['grupos4', 'palcos', 'estoque'])
-  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas', 'cozinheiro'], ['dorminhocos', 'fazenda', 'fazendeiro'], ['apostas', 'seguranca']])
+  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas', 'cozinheiro', 'longa'], ['dorminhocos', 'fazenda', 'fazendeiro'], ['apostas', 'seguranca']])
   expect(novidades(20, 20)).toEqual(['conserto', 'politicas', 'forasteiros'])
   expect(novidades(TAPETE_DESDE, 20)).toEqual(['tapete'])
   expect(TAPETE_DESDE).toBeGreaterThan(CHUVA_DESDE) // primeiro a chuva, depois o que segura a lama
