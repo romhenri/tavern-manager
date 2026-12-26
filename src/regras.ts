@@ -687,6 +687,9 @@ export const PRECO_BAR = 14
 export const TRIPLO_DESDE = 26
 export const PRECO_TRIPLO = 90
 /** Mesa comprida: 2 tiles de largura, os mesmos 6 lugares de duas mesas coladas. Os grupos preferem ela e dão mais gorjeta (BONUS_LONGA). */
+/** Mesa com duas cadeiras numa compra só (o 5º móvel a abrir): custa o mesmo que as três peças separadas. */
+export const CONJUNTO_DESDE = 15
+export const PRECO_CONJUNTO = 40
 export const LONGA_DESDE = 17
 export const PRECO_LONGA = 35
 /** Poltrona de leitura: lugar sem mesa, só para quem veio ficar sozinho, com comida ou bebida. */
@@ -721,13 +724,13 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto', 'cervejaria', 'deposito', 'dardos', 'leitura', 'arena'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto', 'cervejaria', 'deposito', 'dardos', 'leitura', 'arena', 'conjunto'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 /** No modo avançado as ferramentas e os painéis já estão todos abertos no dia 1: só isto, o público e os problemas, ainda chega com os dias. */
 export const CHEGA_COM_O_DIA: readonly Novidade[] = ['grupos', 'grupos3', 'grupos4', 'neve', 'brigas', 'dorminhocos', 'forasteiros', 'fila']
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
-    arena: ARENA_DESDE, areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
+    arena: ARENA_DESDE, conjunto: CONJUNTO_DESDE, areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
     decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: TAPETE_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE, cervejaria: CERVEJARIA_DESDE, deposito: DEPOSITO_DESDE, dardos: DARDOS_DESDE, leitura: LEITURA_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)

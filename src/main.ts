@@ -7,7 +7,7 @@ import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deU
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica } from './audio.ts'
-import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
+import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
@@ -16,7 +16,7 @@ import {
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
-  POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, REDE_DESDE, DARDOS_DESDE, PACIENCIA_DARDOS, lugaresDardos, LEITURA_DESDE, PRECO_LEITURA, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, ARENA_DESDE, novaLuta, passoLuta, bolsaDaLuta, PLATEIA_ARENA, cabeNoPalco, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
+  POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, CONJUNTO_DESDE, PRECO_CONJUNTO, REDE_DESDE, DARDOS_DESDE, PACIENCIA_DARDOS, lugaresDardos, LEITURA_DESDE, PRECO_LEITURA, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, ARENA_DESDE, novaLuta, passoLuta, bolsaDaLuta, PLATEIA_ARENA, cabeNoPalco, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
@@ -316,7 +316,7 @@ const palcoPintado = (k: Palco): Grid => { const id = `${k}${s.corPalco}`; retur
 const cordasPintadas = (): Grid => { const id = `cordas${s.corPalco}`; return naMadeira(pintados.get(id) ?? pintados.set(id, arenaG(true, cortina())).get(id)!) }
 const gradeTapete = (): Grid => { const c = CORES[s.corTapete]?.cor, id = `tapete${s.corTapete}`; return pintados.get(id) ?? pintados.set(id, c ? tapeteG(c, tom(c, 0.6), tom(c, 0.87), tom(c, 1.3)) : tapeteG()).get(id)! }
 const SEM_DESENHO: Grid = [[null]]
-const gradeBase = (p: Peca): Grid => (p.tipo === 'tapete' ? gradeTapete() : p.k === 'vaga' ? SEM_DESENHO : p.k === 'triplo' ? BALCAO_TRIPLO_G : p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.k === 'leitura' ? LEITURA_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? palcoPintado(p.k as Palco) : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'longa' ? MESA_LONGA_G : p.tipo === 'mesa' && p.k === 'canto' ? cantoG(temBar(p, p.espelho ? 16 : -16)) : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
+const gradeBase = (p: Peca): Grid => (p.tipo === 'tapete' ? gradeTapete() : p.k === 'vaga' ? SEM_DESENHO : p.k === 'triplo' ? BALCAO_TRIPLO_G : p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.k === 'leitura' ? LEITURA_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? palcoPintado(p.k as Palco) : p.k === 'conjunto' ? CONJUNTO_G : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'longa' ? MESA_LONGA_G : p.tipo === 'mesa' && p.k === 'canto' ? cantoG(temBar(p, p.espelho ? 16 : -16)) : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
 /** Outro bar colado deste lado (mesma altura, 16 px ao lado), ou um canto de bar com o lado aberto virado para cá. */
 const temBar = (p: Peca, dx: number) => s.pecas.some((o) => (o.k === 'bar' || (o.k === 'canto' && !!o.espelho === dx < 0)) && o.y === p.y && o.x === p.x + dx)
 /** Balcão de bar: uma mesa fina que não recebe cadeira por trás. O canto também conta. */
@@ -647,7 +647,7 @@ function porQueNao(i: number, pos: Ponto): string | undefined {
 function cabe(i: number, pos: Ponto) { return porQueNao(i, pos) === undefined }
 /** Nome de uma peça para mensagens (sem o "(1 dish)" do balcão). */
 function nomePeca(p: Peca) {
-  const nome = p.tipo === 'decor' ? DECOR.find((d) => d.k === p.k)!.nome : p.k === 'bar' ? 'Bar' : p.k === 'longa' ? 'Long table' : p.k === 'canto' ? 'Corner bar' : p.k === 'triplo' ? 'Triple counter' : p.tipo === 'palco' ? PALCOS.find((pl) => pl.k === p.k)!.nome : p.k === 'banco' ? 'Drinking bench' : p.k === 'leitura' ? 'Reading chair' : MOVEIS.find((m) => m.tipo === p.tipo)!.nome
+  const nome = p.tipo === 'decor' ? DECOR.find((d) => d.k === p.k)!.nome : p.k === 'bar' ? 'Bar' : p.k === 'longa' ? 'Long table' : p.k === 'conjunto' ? 'Table set' : p.k === 'canto' ? 'Corner bar' : p.k === 'triplo' ? 'Triple counter' : p.tipo === 'palco' ? PALCOS.find((pl) => pl.k === p.k)!.nome : p.k === 'banco' ? 'Drinking bench' : p.k === 'leitura' ? 'Reading chair' : MOVEIS.find((m) => m.tipo === p.tipo)!.nome
   return nome.replace(/ \(.*\)$/, '')
 }
 /** Pontos em volta das mesas onde uma cadeira encosta, um grupo por lado (bar: só na frente), do melhor para o pior: centrada, depois mais colada e por fim um pouco para o lado, que é o que cabe rente à parede. */
@@ -889,16 +889,16 @@ type ItemMovel = { id: string; nome: string; peca: Peca }
 const NOVIDADE: Record<Novidade, [string, Grid]> = {
   areas: ['New areas', ESTRELA], grupos: ['Groups (2)', ESTRELA], grupos3: ['Groups (2-3)', ESTRELA], grupos4: ['Groups (2-4)', ESTRELA], banco: ['Drinking bench', BANCO_G], equipe: ['Staff: Cleaner', ESTRELA],
   neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Staff: Cook', ESTRELA], coleta: ['Staff: Collector', ESTRELA], fazendeiro: ['Staff: Farmer', ESTRELA], seguranca: ['Staff: Security', ESTRELA], conserto: ['Staff: Repairs', ESTRELA], financas: ['Finances', ESTRELA], politicas: ['Policies', ESTRELA], fila: ['A line at the door', ESTRELA], estilo: ['Name and subtitle', ESTRELA], uniforme: ['Staff uniform', ESTRELA], chapeus: ['Staff hats', CHAPEUS[0].g], cor: ['Tavern colors', ESTRELA], materiais: ['Floor, walls and furniture', ESTRELA], anexos: ['Tavern expansions', ESTRELA], predio: ['Houses for sale', ESTRELA], entrada: ['Bigger main entry', ESTRELA], fileira: ['A second row of rooms', ESTRELA], linhas: ['Even more farm plots', ESTRELA], taxas: ['Taxes: set your prices', PEPITA], varios: ['Several helpers per job', ESTRELA], regras: ['House rules: tips', ESTRELA], doisEstilos: ['A second subtitle', ESTRELA],
-  palcos: ['Stages', PALCO_G.musica], arena: ['Arena', PALCO_G.arena], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], maisPlots: ['More farm plots', ESTRELA], estrada: ['East road', ESTRELA], festas: ['Parties', FESTA_G.baloes], inventario: ['Inventory', BAU_G], encomendas: ['Food orders', BAU_G], tapete: ['Rug', tapeteG()], deposito: ['Food storage', DEPOSITO_G], pote: ['Tip jar', POTES_G[3]], triplo: ['Triple counter', BALCAO_TRIPLO_G], longa: ['Long table', MESA_LONGA_G], rede: ['Hammock', REDE_G], dardos: ['Dart board', DARDOS_G], leitura: ['Reading chair', LEITURA_G], canto: ['Corner bar', cantoG()], cervejaria: ['Brewing vat', CERVEJARIA_G], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA],
+  palcos: ['Stages', PALCO_G.musica], arena: ['Arena', PALCO_G.arena], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], maisPlots: ['More farm plots', ESTRELA], estrada: ['East road', ESTRELA], festas: ['Parties', FESTA_G.baloes], inventario: ['Inventory', BAU_G], encomendas: ['Food orders', BAU_G], tapete: ['Rug', tapeteG()], deposito: ['Food storage', DEPOSITO_G], pote: ['Tip jar', POTES_G[3]], triplo: ['Triple counter', BALCAO_TRIPLO_G], longa: ['Long table', MESA_LONGA_G], rede: ['Hammock', REDE_G], dardos: ['Dart board', DARDOS_G], leitura: ['Reading chair', LEITURA_G], canto: ['Corner bar', cantoG()], cervejaria: ['Brewing vat', CERVEJARIA_G], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA], conjunto: ['Table set', CONJUNTO_G],
 }
 const ITENS_ABA: Record<AbaMovel, ItemMovel[]> = {
-  moveis: [{ id: 'mesa', nome: 'Table', peca: { tipo: 'mesa', x: 0, y: 0 } }, { id: 'bar', nome: 'Bar', peca: { tipo: 'mesa', k: 'bar', x: 0, y: 0 } }, { id: 'cadeira', nome: 'Chair', peca: { tipo: 'cadeira', x: 0, y: 0 } }, { id: 'banco', nome: 'Drinking bench', peca: { tipo: 'cadeira', k: 'banco', x: 0, y: 0 } }, { id: 'longa', nome: 'Long table', peca: { tipo: 'mesa', k: 'longa', x: 0, y: 0 } }, { id: 'canto', nome: 'Corner bar', peca: { tipo: 'mesa', k: 'canto', x: 0, y: 0 } }],
+  moveis: [{ id: 'mesa', nome: 'Table', peca: { tipo: 'mesa', x: 0, y: 0 } }, { id: 'bar', nome: 'Bar', peca: { tipo: 'mesa', k: 'bar', x: 0, y: 0 } }, { id: 'cadeira', nome: 'Chair', peca: { tipo: 'cadeira', x: 0, y: 0 } }, { id: 'banco', nome: 'Drinking bench', peca: { tipo: 'cadeira', k: 'banco', x: 0, y: 0 } }, { id: 'conjunto', nome: 'Table set', peca: { tipo: 'mesa', k: 'conjunto', x: 0, y: 0 } }, { id: 'longa', nome: 'Long table', peca: { tipo: 'mesa', k: 'longa', x: 0, y: 0 } }, { id: 'canto', nome: 'Corner bar', peca: { tipo: 'mesa', k: 'canto', x: 0, y: 0 } }],
   oficina: [{ id: 'balcao', nome: 'Counter', peca: { tipo: 'balcao', x: 0, y: 0 } }, { id: 'triplo', nome: 'Triple counter', peca: { tipo: 'balcao', k: 'triplo', x: 0, y: 0 } }, { id: 'alquimia', nome: 'Alchemy table', peca: { tipo: 'alquimia', x: 0, y: 0 } }, { id: 'fornalha', nome: 'Furnace', peca: { tipo: 'fornalha', x: 0, y: 0 } }, { id: 'cervejaria', nome: 'Brewing vat', peca: { tipo: 'cervejaria', x: 0, y: 0 } }],
   utilidades: [{ id: 'pote', nome: 'Tip jar', peca: { tipo: 'pote', x: 0, y: 0 } }, { id: 'tapete', nome: 'Rug', peca: { tipo: 'tapete', x: 0, y: 0 } }, { id: 'lareira', nome: 'Fireplace', peca: { tipo: 'lareira', x: 0, y: 0 } }, { id: 'deposito', nome: 'Food storage', peca: { tipo: 'deposito', x: 0, y: 0 } }],
   atividades: [{ id: 'dardos', nome: 'Dart board', peca: { tipo: 'dardos', x: 0, y: 0 } }, { id: 'leitura', nome: 'Reading chair', peca: { tipo: 'cadeira', k: 'leitura', x: 0, y: 0 } }, { id: 'apostas', nome: 'Gambling table', peca: { tipo: 'mesa', k: 'apostas', x: 0, y: 0 } }, { id: 'rede', nome: 'Hammock', peca: { tipo: 'rede', x: 0, y: 0 } }],
 }
 /** Dia em que cada item abre; quem não está aqui vende desde o começo. */
-const ABRE: Record<string, number | undefined> = { alquimia: ALQUIMIA_DESDE, fornalha: FORNALHA_DESDE, cervejaria: CERVEJARIA_DESDE, lareira: NEVE_DESDE, banco: BANCO_DESDE, apostas: APOSTAS_DESDE, tapete: TAPETE_DESDE, triplo: TRIPLO_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, dardos: DARDOS_DESDE, leitura: LEITURA_DESDE, canto: CANTO_DESDE, deposito: DEPOSITO_DESDE }
+const ABRE: Record<string, number | undefined> = { alquimia: ALQUIMIA_DESDE, fornalha: FORNALHA_DESDE, cervejaria: CERVEJARIA_DESDE, lareira: NEVE_DESDE, banco: BANCO_DESDE, apostas: APOSTAS_DESDE, tapete: TAPETE_DESDE, triplo: TRIPLO_DESDE, pote: POTE_DESDE, conjunto: CONJUNTO_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, dardos: DARDOS_DESDE, leitura: LEITURA_DESDE, canto: CANTO_DESDE, deposito: DEPOSITO_DESDE }
 const ehAbaMovel = (aba: Aba): aba is AbaMovel => aba in ITENS_ABA
 /** Itens da aba com preço de agora (o bar tem preço fixo, mais barato que a mesa). */
 const itensDa = (aba: AbaMovel) => ITENS_ABA[aba].map((it) => {
@@ -3477,6 +3477,16 @@ function larga() {
   s.casas[chaveCasa(a)] = p
   som.poe(), avisar(`${a.quem.nome.split(' ')[0]} will wait here`)
 }
+/** O conjunto pago vira uma mesa e duas cadeiras comuns: cada uma se move, quebra e se vende sozinha. */
+function separaConjunto(p: Peca): Peca[] {
+  const pago = (tipo: 'mesa' | 'cadeira') => MOVEIS.find((m) => m.tipo === tipo)!.base
+  const cadeiras = [-14, 14].map((dx): Peca => ({ tipo: 'cadeira', x: p.x + dx, y: p.y, pago: pago('cadeira') }))
+  delete p.k
+  p.y -= 4
+  p.pago = pago('mesa')
+  for (const c of cadeiras) s.pecas.push(c), vivo.push(novoVivo())
+  return [p, ...cadeiras]
+}
 /** Termina o arrasto (mouse ou teclado): se não cabe, volta para onde estava. */
 function solta() {
   if (!arrasto) return
@@ -3489,7 +3499,7 @@ function solta() {
     s.ouro -= preco
     p.pago = preco
     if (p.k === 'triplo') for (const _ of [1, 2]) s.pecas.push({ tipo: 'balcao', k: 'vaga', x: p.x, y: p.y }), vivo.push(novoVivo())
-    fez('compra', [p])
+    fez('compra', p.k === 'conjunto' ? separaConjunto(p) : [p])
     naMao.delete(p)
     botoes() // já é sua: Cancel vira Sell
     som.moeda()
@@ -3532,6 +3542,7 @@ function precoDe(p: Peca) {
   if (p.tipo === 'decor') return DECOR.find((d) => d.k === p.k)!.preco
   if (p.k === 'bar') return PRECO_BAR
   if (p.k === 'longa') return PRECO_LONGA
+  if (p.k === 'conjunto') return PRECO_CONJUNTO
   if (p.k === 'canto') return PRECO_CANTO
   if (p.k === 'apostas') return PRECO_APOSTAS
   if (p.k === 'leitura') return PRECO_LEITURA

@@ -124,6 +124,14 @@ export const DEPOSITO_G = pintaMadeira([
 ], { Y: '#b8903c', x: '#2a1a12', s: '#4a2e18' })
 /** Cadeira vista de cima: assento quadrado, encosto escuro à esquerda (olha para a direita; espelha quando a mesa fica à esquerda). */
 export const CADEIRA_G = compose([['................', '................', '................', '...kkkkkkkkkk...', '...kdkLLLLLLk...', '...kdkNNNNNNk...', '...kdkNnNNNNk...', '...kdkNNNNNNk...', '...kdkNNNNnNk...', '...kdkNNNNNNk...', '...kdknnnnnnk...', '...kkkkkkkkkk...', '...kdk....kdk...', '...kkk....kkk...', '................', '................']], MADEIRA)
+/** Mesa já com as duas cadeiras, como fica no cursor e na loja: o pé é o das cadeiras, 4 px abaixo do da mesa, 14 px para cada lado. */
+export const CONJUNTO_G: typeof MESA_G = (() => {
+  const h = Math.max(CADEIRA_G.length, MESA_G.length + 4)
+  const g: typeof MESA_G = Array.from({ length: h }, () => Array(44).fill(null))
+  const poe = (peca: typeof MESA_G, x: number, pe: number) => peca.forEach((l, y) => l.forEach((c, k) => { if (c) g[pe - peca.length + y][x + k] = c }))
+  poe(CADEIRA_G, 0, h), poe(CADEIRA_G.map((l) => [...l].reverse()), 28, h), poe(MESA_G, 14, h - 4)
+  return g
+})()
 /** Mesa redonda vista de cima, com o pé central aparecendo embaixo. */
 export const MESA_REDONDA_G = compose([['................', '.....kkkkkk.....', '...kkLLLLLLkk...', '..kLLNNNNNNNNk..', '.kLNNNNnNNNNNNk.', '.kNNNNNNNNNNNNk.', 'kLNNNNNNNNNnNNNk', 'kNNNnNNNNNNNNNNk', 'kNNNNNNNNNNNNNNk', 'kNNNNNNNNnNNNNNk', '.kNNNNNNNNNNNNk.', '.kdNNNNNNNNNNdk.', '..kddNNNNNNddk..', '...kkddddddkk...', '.....kkkkkk.....', '.......kk.......']], MADEIRA)
 /** Prato vazio de cerâmica com migalhas. */

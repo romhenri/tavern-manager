@@ -549,7 +549,7 @@ test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica 
   expect(novidades(10, 20)).toEqual(['areas'])
   expect(novidades(12, 20)).toEqual(['grupos', 'banco'])
   expect(novidades(14, 20)).toEqual(['grupos3', 'equipe', 'neve', 'lareira'])
-  expect(novidades(15, 20)).toEqual(['decor', 'coleta', 'leitura'])
+  expect(novidades(15, 20)).toEqual(['decor', 'coleta', 'leitura', 'conjunto'])
   expect(novidades(16, 20)).toEqual(['grupos4', 'palcos', 'estoque'])
   expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas', 'cozinheiro', 'longa'], ['dorminhocos', 'fazenda', 'fazendeiro'], ['apostas', 'seguranca', 'cervejaria', 'deposito']])
   expect(novidades(20, 20)).toEqual(['conserto', 'politicas', 'forasteiros'])
