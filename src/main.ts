@@ -1999,7 +1999,7 @@ function inventario() {
       return `<button class="btn inv-slot" data-a="colhe-${k}" ${indo || !cabe ? 'disabled' : ''}>${svg(icone(r.icone), 32)}<b>${n}</b><span>${r.nome}</span><span class="muted">${indo ? 'On the way' : cabe ? onde : 'No free counter'}</span></button>`
     }).join('')}</div>` : '<p class="muted small">Nothing is ready right now.</p>'}`
   }
-  const encomendas = () => `<p class="muted small">Click an order to hand over the servings from your counters${diaAberto() >= DEPOSITO_DESDE ? ' and storage' : ''}. Furnace dishes, alchemy drinks, wine and fish pay the most. They last until closing time, and ${MAX_ENCOMENDAS} new ones come every morning.</p>
+  const encomendas = () => `<p class="muted small">Deliver before closing time. New orders come every morning.</p>
     ${s.encomendas.length ? `<div class="lista uma-coluna">${s.encomendas.map((e, k) => {
       const r = pratoDe(e.id), tem = porcoesDe(r), ok = tem >= e.n
       acoes[`entrega-${k}`] = () => (entrega(e), inventario())
