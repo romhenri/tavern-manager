@@ -4279,9 +4279,9 @@ function velasDeMesa(): { i: number; x: number; y: number }[] {
   })
 }
 function velaDeMesa(x: number, y: number, k: number) {
-  rect('#1b1410', x - 2, y - 1, 5, 2), rect('#d8a83c', x - 1, y - 1, 3, 1) // pires
-  rect('#f4ecd8', x - 1, y - 4, 2, 3)
-  rect(Math.floor(tempo / 160 + k) % 3 ? '#ffd23b' : '#ff9a3a', x - 1, y - 7, 2, 3), rect('#fff6e0', x - 1, y - 5, 1, 1)
+  rect('#1b1410', x - 1, y - 1, 3, 1) // pires
+  rect('#f4ecd8', x, y - 3, 1, 2)
+  rect(Math.floor(tempo / 160 + k) % 3 ? '#ffd23b' : '#ff9a3a', x, y - 5, 1, 2)
 }
 /** As fontes de chama: meio, alcance da poça de luz e força. A lareira manda; as velas fazem poças pequenas. */
 function chamas(): [x: number, y: number, r: number, forca: number][] {
