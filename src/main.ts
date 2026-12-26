@@ -5161,8 +5161,8 @@ function olhosEmBrasa(g: Grid, x: number, y: number, espelho: boolean) {
   const olhos = g.flatMap((linha, j) => linha.flatMap((c, i): Ponto[] => c === OLHO_MINOTAURO ? [[l + (espelho ? w - 1 - i : i), t + j]] : []))
   const pulso = 1 + Math.sin(tempo / 220) * 0.12
   for (const [px, py] of olhos) {
-    const r = 5 * pulso, luz = ctx.createRadialGradient(px + 0.5, py + 0.5, 0, px + 0.5, py + 0.5, r)
-    luz.addColorStop(0, `${OLHO_MINOTAURO}60`)
+    const r = 3 * pulso, luz = ctx.createRadialGradient(px + 0.5, py + 0.5, 0, px + 0.5, py + 0.5, r)
+    luz.addColorStop(0, `${OLHO_MINOTAURO}38`)
     luz.addColorStop(1, `${OLHO_MINOTAURO}00`)
     ctx.fillStyle = luz
     ctx.fillRect(px + 0.5 - r, py + 0.5 - r, r * 2, r * 2)
