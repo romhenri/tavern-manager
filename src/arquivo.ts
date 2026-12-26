@@ -77,7 +77,7 @@ const forma = (c: Conhecidos): Record<string, Confere> => ({
   sobras: campos({ fogo: lista(tupla(inteiro(0, 5000), id, numero)), mesas: lista(tupla(inteiro(0, 5000), inteiro(0, 2), numero, sim, sim)), palcos: mapa((k) => PALCOS.some((p) => p.k === k) || PLOTS.some((n) => `g${n}` === k), numero) }),
   balcao: lista(tupla(inteiro(0, 5000), id, numero)), bares: (v) => sim(v) || numero(v),
   equipe: mapa((f) => Object.hasOwn(FUNCAO_DESDE, f), (v) => id(v) || lista(id, 50)(v)), // save antigo: um id só por função
-  casas: mapa(id, ponto), artistas: mapa((k) => PALCOS.some((p) => p.k === k), id),
+  casas: mapa(id, ponto), artistas: mapa((k) => PALCOS.some((p) => p.k === k), id), lutadores: lista((v) => typeof v === 'string' && c.artista(v), 2),
   historico: lista(campos({ ...Object.fromEntries(['dia', 'vendas', 'gorjetas', 'custos', 'salarios', 'lucro', 'servidos', 'bravos', 'vips', 'fama'].map((k) => [k, numero])), nota: (v) => v === null || numero(v), avaliados: talvez(numero), taxas: talvez(margens(campos({ margem: numero, n: numero, g: numero }))) }), DIA_MAX),
 })
 

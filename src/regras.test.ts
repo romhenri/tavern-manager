@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { DARDOS_DESDE, lugaresDardos, FILA_DESDE, LEITURA_DESDE, efeitoLicao, avancaFogo, LICAO, lugarDaProducao, MAX_DEPOSITO, DEPOSITO_DESDE, FAZENDA_DESDE as FAZENDA, camposDeCevada, comCevada, luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { novaLuta, passoLuta, bolsaDaLuta, DESCANSO_LUTA, ARENA_DESDE, DARDOS_DESDE, lugaresDardos, FILA_DESDE, LEITURA_DESDE, efeitoLicao, avancaFogo, LICAO, lugarDaProducao, MAX_DEPOSITO, DEPOSITO_DESDE, FAZENDA_DESDE as FAZENDA, camposDeCevada, comCevada, luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { HALFLING_G, TABAXI_G, CHANGELING_G, DRACONATO_G, MINOTAURO_G } from './lutadores.ts'
 import { ANOES, CHAPEUS, deFora, trajeLivre, trajesDe, vestido } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
@@ -242,7 +243,7 @@ test('dia 22: mais uma linha em cima, uma embaixo e duas colunas à direita, sem
   for (const k of linhas) { const [x0, y0, x1, y1] = caixaArea(k); expect(areaEm((x0 + x1) / 2, (y0 + y1) / 2)).toBe(k) }
   expect(novidades(LINHAS_DESDE, 20)).toEqual(['linhas'])
   expect(novidades(22, 20)).toContain('maisPlots')
-  expect(novidades(23, 20)).toEqual(['estrada', 'canto'])
+  expect(novidades(23, 20)).toEqual(['estrada', 'canto', 'arena'])
 })
 test('braseiro: na neve só vale pelos assentos em volta; a lareira vale por todos', () => {
   const perto = { tipo: 'cadeira', x: 20, y: 0 }, longe = { tipo: 'cadeira', x: 300, y: 0 }, fogo = { tipo: 'decor', k: 'braseiro', x: 0, y: 0 }
@@ -813,4 +814,28 @@ test('humano tem 1,5 tile de altura em qualquer roupa e expressão; anão contin
   const [elena, borin] = ['elena', 'hidromel'].map((id) => ANOES.find((a) => a.id === id)!)
   for (let t = 0; t < trajesDe(elena); t++) for (const h of ['neutro', 'feliz', 'bravo', 'dormindo'] as const) expect([vestido(elena, h, t).length, vestido(elena, h, t)[0].length]).toEqual([24, 16])
   expect(vestido(borin, 'neutro').length).toBe(16)
+})
+test('arena: abre no dia 23, a luta sempre acaba, o mais forte ganha mais e outra luta começa', () => {
+  expect(novidades(ARENA_DESDE, 20)).toContain('arena')
+  const vitorias = [0, 0]
+  for (let k = 0; k < 400; k++) {
+    const l = novaLuta()
+    let t = 0
+    while (l.ganhou === undefined && t < 60) passoLuta(l, 0.1, [5, 2]), t += 0.1
+    expect(t).toBeLessThan(30)
+    vitorias[l.ganhou!]++
+    expect(l.vida[l.ganhou! ? 0 : 1]).toBe(0)
+    expect(passoLuta(l, DESCANSO_LUTA + 0.1, [5, 2])).toBe('recomeca')
+    expect([l.vida, l.ganhou, l.n]).toEqual([[1, 1], undefined, 1])
+  }
+  expect(vitorias[0]).toBeGreaterThan(vitorias[1])
+  expect(vitorias[1]).toBeGreaterThan(0)
+})
+test('arena: sem público não há moedas, e lutador melhor ou plateia maior paga mais', () => {
+  expect(bolsaDaLuta(0, 6)).toBe(0)
+  expect(bolsaDaLuta(10, 6)).toBeGreaterThan(bolsaDaLuta(10, 3))
+  expect(bolsaDaLuta(10, 6)).toBeGreaterThan(bolsaDaLuta(4, 6))
+})
+test('lutadores: draconato com 1,5 tile, minotauro com 2, halfling mais baixo que um anão', () => {
+  expect([HALFLING_G, TABAXI_G, CHANGELING_G, DRACONATO_G, MINOTAURO_G].map((g) => g.length)).toEqual([13, 21, 24, 24, 32])
 })

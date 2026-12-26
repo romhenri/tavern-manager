@@ -170,15 +170,16 @@ export const ZONA_G = mono('#ffd23b', ['####...####', '####...####', '##.......#
 export const CURSOR_G = compose([['k...............', 'kk..............', 'kwk.............', 'kwwk............', 'kwwwk...........', 'kwwwwk..........', 'kwwwwwk.........', 'kwwwwwwk........', 'kwwwwkkkk.......', 'kwkwwk..........', 'kk.kwwk.........', 'k..kwwk.........', '....kwwk........', '....kwwk........', '.....kk.........', '................']], { w: '#f4ecd8' })
 
 /** Palco 48x18 (3 tiles): cortina com emblema (estrela, nota, máscara ou livro) e tablado de madeira na frente. */
-const EMBLEMAS: Record<Palco, string[]> = {
+const EMBLEMAS: Record<Exclude<Palco, 'arena'>, string[]> = {
   magia: ['..e...', '..e...', 'eeeee.', '.eee..', '.e.e..', '......'],
   musica: ['...ee.', '...e.e', '...e..', '.eee..', 'eeee..', '.ee...'],
   piadas: ['.eeee.', 'e.ee.e', 'eeeeee', 'e....e', '.eeee.', '......'],
   ensino: ['ee...ee', 'eee.eee', 'eee.eee', 'eee.eee', 'eee.eee', '..eee..'],
 }
-const COR_PALCO = { magia: { c: '#5a2a8a', C: '#3a1a5a', e: '#ffd23b' }, musica: { c: '#a8202a', C: '#6a1018', e: '#f4ecd8' }, piadas: { c: '#2a7a3a', C: '#1a4a24', e: '#ffd23b' }, ensino: { c: '#2a5a9a', C: '#1a3a6a', e: '#f4ecd8' } }
+const COR_PALCO = { magia: { c: '#5a2a8a', C: '#3a1a5a', e: '#ffd23b' }, musica: { c: '#a8202a', C: '#6a1018', e: '#f4ecd8' }, piadas: { c: '#2a7a3a', C: '#1a4a24', e: '#ffd23b' }, ensino: { c: '#2a5a9a', C: '#1a3a6a', e: '#f4ecd8' }, arena: { c: '#a8202a', C: '#6a1018', e: '#ffd23b' } }
 /** `cor`: cortina na cor escolhida pelo jogador, no lugar da cor própria do palco. */
-export function palcoG(k: Palco, cor?: { c: string; C: string; e: string }) {
+export function palcoG(k: Palco, cor?: { c: string; C: string; e: string }): Grid {
+  if (k === 'arena') return arenaG(false, cor)
   const L = 46 // largura de dentro, sem o contorno (par)
   const cortina = (y: number) => 'k' + Array.from({ length: L }, (_, x) => { const em = EMBLEMAS[k][y - 4]?.[x - (L / 2 - 3)]; return em === 'e' ? 'e' : x % 4 === 1 ? 'C' : 'c' }).join('') + 'k'
   const linhas = ['.' + 'k'.repeat(L) + '.', 'k' + 'Y'.repeat(L) + 'k', 'k' + 'yY'.repeat(L / 2) + 'k', ...Array.from({ length: 9 }, (_, i) => cortina(i + 3)),
@@ -186,7 +187,23 @@ export function palcoG(k: Palco, cor?: { c: string; C: string; e: string }) {
   const pal: Record<string, string> = { k: '#1b1410', ...MADEIRA, Y: '#d8a83c', y: '#8a6020', ...(cor ?? COR_PALCO[k]) }
   return linhas.map((r) => [...r].map((c) => (c === '.' ? null : pal[c])))
 }
-export const PALCO_G = { magia: palcoG('magia'), musica: palcoG('musica'), piadas: palcoG('piadas'), ensino: palcoG('ensino') }
+/** Arena, 64 x 42: chão de areia num estrado de madeira, quatro postes e duas cordas em volta. `soFrente`: só os postes e as cordas da frente, que passam por cima dos lutadores. */
+export function arenaG(soFrente: boolean, cor: { c: string; C: string; e: string } = COR_PALCO.arena): Grid {
+  const L = 64, A = 42, g: Grid = Array.from({ length: A }, () => Array(L).fill(null)), K = '#1b1410'
+  const pinta = (x: number, y: number, w: number, h: number, c: string) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = c }
+  const corda = (y: number) => (pinta(4, y, L - 8, 1, cor.c), pinta(4, y + 1, L - 8, 1, cor.C))
+  const poste = (x: number, y: number) => (pinta(x, y, 5, 15, K), pinta(x + 1, y + 1, 3, 13, MADEIRA.N), pinta(x + 1, y + 1, 1, 13, MADEIRA.L), pinta(x + 1, y + 1, 3, 2, cor.e))
+  if (!soFrente) {
+    pinta(1, 9, L - 2, A - 9, K), pinta(0, 10, L, A - 11, K)
+    pinta(1, 10, L - 2, 25, MADEIRA.L), pinta(3, 12, L - 6, 22, '#c8a468') // beirada e areia
+    for (let y = 13; y < 33; y++) for (let x = 4; x < L - 4; x++) { const n = (x * 7 + y * 13 + ((x * y) % 11)) % 29; if (n === 0) g[y][x] = '#a8844c'; else if (n === 9) g[y][x] = '#e0c088' }
+    for (let x = 1; x < L - 1; x++) for (let y = 35; y < A - 1; y++) g[y][x] = y === 35 ? MADEIRA.d : x % 8 === 0 ? MADEIRA.d : y === 39 ? cor.C : y > 36 && y < 40 ? cor.c : MADEIRA.n // saia do estrado, com uma faixa
+    corda(3), corda(7), poste(0, 0), poste(L - 5, 0)
+    for (const x of [1, L - 3]) for (const y of [3, 7]) for (let j = y + 12; j < y + 24; j++) g[j][x] = cor.C, g[j][x + 1] = cor.c // cordas dos lados
+  } else corda(25), corda(30), poste(0, 22), poste(L - 5, 22)
+  return g
+}
+export const PALCO_G = { magia: palcoG('magia'), musica: palcoG('musica'), piadas: palcoG('piadas'), ensino: palcoG('ensino'), arena: palcoG('arena') }
 
 /** Druida: alto e magro (26 px, mais que um anão), pele verde, coroa de folhas, manto mágico estrelado e cajado com orbe. */
 const DRUIDA_LINHAS = ['......kkk.....k.', '.....klllk...kok', '....kllLllk..kok', '...klllllllk..k.', '...kgggggggk..w.', '...kgegggegk..w.', '...kgggggggk..w.', '....kgGGGgk...w.', '....kkgggkk...w.', '...kRRkkkRRk..w.', '..kRrrrsrrrRk.w.', '..kRrrrrrrrRkgw.', '.kgkrrsrrrrkkkw.', '.kgkrrrrrsrk..w.', '.kkkrrrrrrrk..w.', '...kYYYYYYYk..w.', '...krrrrrsrk..w.', '...krsrrrrrk..w.', '..krrrrrrrrrk.w.', '..krrrrsrrrrk.w.', '..krrrrrrrrrk.w.', '.krrsrrrrrrrrkw.', '.krrrrrrrrrsrkw.', '.kRRRRRRRRRRRkw.', '..kkkkkkkkkkk.w.', '...kGGk.kGGk..k.']

@@ -336,13 +336,46 @@ export const CHANCE_TROLL_QUEBRA = 0.25
 export const implicante = (id: string) => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 3 === 0
 /** Do dia ENTRETENIMENTO_DESDE dá para construir palcos (um de cada) e contratar um artista para cada um. */
 export const ENTRETENIMENTO_DESDE = 16
-export type Palco = 'magia' | 'musica' | 'piadas' | 'ensino'
-export const PALCOS: { k: Palco; nome: string; preco: number }[] = [
+export type Palco = 'magia' | 'musica' | 'piadas' | 'ensino' | 'arena'
+/** Arena: do dia ARENA_DESDE, junto com a estrada, quando a plateia já vem à taverna. */
+export const ARENA_DESDE = 23
+export const PALCOS: { k: Palco; nome: string; preco: number; dia?: number }[] = [ // dia: quando não abre com os outros
   { k: 'magia', nome: 'Magic stage', preco: 60 },
   { k: 'musica', nome: 'Music stage', preco: 70 },
   { k: 'piadas', nome: 'Comedy stage', preco: 50 },
   { k: 'ensino', nome: 'Teaching stage', preco: 80 },
+  { k: 'arena', nome: 'Arena', preco: 300, dia: ARENA_DESDE },
 ]
+/** Luta: `vida` dos dois (0 a 1), `vez` de quem golpeou por último, `golpe` segundos desde então; com `ganhou`, a pausa até a próxima. */
+export type Luta = { vida: [number, number]; vez: 0 | 1; golpe: number; t: number; n: number; ganhou?: 0 | 1 }
+export const novaLuta = (n = 0): Luta => ({ vida: [1, 1], vez: 0, golpe: 0, t: 0, n })
+export const GOLPE_CADA = 0.9
+export const DESCANSO_LUTA = 5
+/** Avança a luta. Quem tem mais força acerta mais vezes e mais forte, mas qualquer um pode ganhar. Devolve o que aconteceu neste passo. */
+export function passoLuta(l: Luta, dt: number, forca: [number, number], sorte = Math.random): 'golpe' | 'nocaute' | 'recomeca' | undefined {
+  l.t += dt
+  l.golpe += dt
+  if (l.ganhou !== undefined) {
+    if (l.golpe < DESCANSO_LUTA) return
+    Object.assign(l, novaLuta(l.n + 1), { ganhou: undefined })
+    return 'recomeca'
+  }
+  if (l.golpe < GOLPE_CADA) return
+  l.golpe = 0
+  l.vez = sorte() < forca[0] / (forca[0] + forca[1]) ? 0 : 1
+  const outro = l.vez ? 0 : 1
+  l.vida[outro] = Math.max(0, l.vida[outro] - (0.1 + 0.02 * forca[l.vez] + 0.06 * sorte()))
+  if (l.vida[outro] > 0) return 'golpe'
+  l.ganhou = l.vez
+  return 'nocaute'
+}
+/** Moedas que chovem na arena a cada nocaute: cada um que assiste paga pela graça dos dois lutadores somada. */
+export const PUBLICO_ARENA = 12
+export const bolsaDaLuta = (publico: number, graca: number) => Math.round(Math.min(PUBLICO_ARENA, publico) * graca * 0.35)
+/** Com luta, chega um curioso a mais a cada tantos segundos, além da freguesia de sempre. */
+export const PLATEIA_ARENA = 7
+/** Quantas moedas cabem no tablado antes de alguém recolher. */
+export const cabeNoPalco = (l: string) => (l === 'arena' ? 150 : 40)
 /** Lições do palco de ensino, uma por professor: a comida fica pronta antes, a equipe trabalha mais rápido, o freguês espera mais. */
 export type Licao = 'cozinha' | 'trabalho' | 'modos'
 export const LICAO: Record<Licao, number> = { cozinha: 1.25, trabalho: 1.25, modos: 1.25 }
@@ -688,13 +721,13 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto', 'cervejaria', 'deposito', 'dardos', 'leitura'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto', 'cervejaria', 'deposito', 'dardos', 'leitura', 'arena'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 /** No modo avançado as ferramentas e os painéis já estão todos abertos no dia 1: só isto, o público e os problemas, ainda chega com os dias. */
 export const CHEGA_COM_O_DIA: readonly Novidade[] = ['grupos', 'grupos3', 'grupos4', 'neve', 'brigas', 'dorminhocos', 'forasteiros', 'fila']
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
-    areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
+    arena: ARENA_DESDE, areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
     decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: TAPETE_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE, cervejaria: CERVEJARIA_DESDE, deposito: DEPOSITO_DESDE, dardos: DARDOS_DESDE, leitura: LEITURA_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)

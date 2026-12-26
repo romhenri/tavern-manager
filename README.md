@@ -95,7 +95,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 20 | Goblins, orcs and other outsiders as guests, a repair helper, and policies to choose who gets in |
 | 21 | A line at the door when the tavern is full, and the hammock for sleepy guests |
 | 22 | A name for your tavern, a subtitle that brings in the guests you want, 14 more farm plots, the inventory and a view of the whole map |
-| 23 | The east road, for guests who come for the show, and the corner bar |
+| 23 | The east road, for guests who come for the show, the corner bar, and the arena: hire two of five fighters and a crowd comes to watch and tip |
 | 24 | Uniforms for your staff, a bigger front door, and parties |
 | 25 | Christmas, and hats for your staff |
 | 26 | Colors for your stages, carpets, beds and lights, and the triple counter |
