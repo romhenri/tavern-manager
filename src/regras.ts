@@ -337,8 +337,8 @@ export const implicante = (id: string) => [...id].reduce((n, c) => (n * 31 + c.c
 /** Do dia ENTRETENIMENTO_DESDE dá para construir palcos (um de cada) e contratar um artista para cada um. */
 export const ENTRETENIMENTO_DESDE = 16
 export type Palco = 'magia' | 'musica' | 'piadas' | 'ensino' | 'arena'
-/** Arena: do dia ARENA_DESDE, junto com a estrada, quando a plateia já vem à taverna. */
-export const ARENA_DESDE = 23
+/** Arena: do dia ARENA_DESDE, o primeiro depois dos palcos em que nada mais abre. */
+export const ARENA_DESDE = 33
 export const PALCOS: { k: Palco; nome: string; preco: number; dia?: number }[] = [ // dia: quando não abre com os outros
   { k: 'magia', nome: 'Magic stage', preco: 60 },
   { k: 'musica', nome: 'Music stage', preco: 70 },

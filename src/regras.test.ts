@@ -243,7 +243,7 @@ test('dia 22: mais uma linha em cima, uma embaixo e duas colunas à direita, sem
   for (const k of linhas) { const [x0, y0, x1, y1] = caixaArea(k); expect(areaEm((x0 + x1) / 2, (y0 + y1) / 2)).toBe(k) }
   expect(novidades(LINHAS_DESDE, 20)).toEqual(['linhas'])
   expect(novidades(22, 20)).toContain('maisPlots')
-  expect(novidades(23, 20)).toEqual(['estrada', 'canto', 'arena'])
+  expect(novidades(23, 20)).toEqual(['estrada', 'canto'])
 })
 test('braseiro: na neve só vale pelos assentos em volta; a lareira vale por todos', () => {
   const perto = { tipo: 'cadeira', x: 20, y: 0 }, longe = { tipo: 'cadeira', x: 300, y: 0 }, fogo = { tipo: 'decor', k: 'braseiro', x: 0, y: 0 }
@@ -815,8 +815,9 @@ test('humano tem 1,5 tile de altura em qualquer roupa e expressão; anão contin
   for (let t = 0; t < trajesDe(elena); t++) for (const h of ['neutro', 'feliz', 'bravo', 'dormindo'] as const) expect([vestido(elena, h, t).length, vestido(elena, h, t)[0].length]).toEqual([24, 16])
   expect(vestido(borin, 'neutro').length).toBe(16)
 })
-test('arena: abre no dia 23, a luta sempre acaba, o mais forte ganha mais e outra luta começa', () => {
-  expect(novidades(ARENA_DESDE, 20)).toContain('arena')
+test('arena: abre num dia sem mais nada novo, a luta sempre acaba, o mais forte ganha mais e outra luta começa', () => {
+  expect(novidades(ARENA_DESDE, 20)).toEqual(['arena'])
+  expect(RECEITAS.some((r) => r.dia === ARENA_DESDE)).toBe(false)
   const vitorias = [0, 0]
   for (let k = 0; k < 400; k++) {
     const l = novaLuta()

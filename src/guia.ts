@@ -5,7 +5,7 @@ import { CHANGELING_G, DRACONATO_G, MINOTAURO_G } from './lutadores.ts'
 import { ANOES, SO_AJUDANTES, HENRIDU, CHAPEUS, comChapeu, spriteDe, type Anao } from './anoes.ts'
 import { DEPOSITO_G, POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, CERVEJARIA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, DARDOS_G, LEITURA_G, cantoG } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { PALCOS, DEPOSITO_DESDE, MAX_DEPOSITO, PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { PALCOS, ARENA_DESDE, DEPOSITO_DESDE, MAX_DEPOSITO, PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -332,15 +332,6 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${svg(cantoG(), 40)}<span>Turn the corner</span><p>New in the Shop, Furniture, for ${PRECO_CANTO}g. Put it at the end of a Bar. Flip it to turn the other way.</p></div><i>→</i>
       <div>${svg(CADEIRA_G, 40)}<span>Three seats</span><p>One in front and two on the outer side. Guests who want to be alone like them as much as any bar seat.</p></div>
-    </div>
-    <h2 class="painel-titulo">The arena</h2>
-    <div class="ciclo">
-      <div>${svg(PALCO_G.arena, 56)}<span>Build it</span><p>New in the Shop, Entertainment, for ${PALCOS.find((p) => p.k === 'arena')!.preco}g. It takes up a lot of floor: leave room in front for the crowd.</p></div><i>→</i>
-      <div><em class="grupo">${svg(DRACONATO_G, 40)}${svg(MINOTAURO_G, 48)}</em><span>Hire two fighters</span><p>A halfling, a changeling, a tabaxi, a dragonborn, a minotaur or one of three dwarves. The best ones cost more each day, and one alone does not fight.</p></div><i>→</i>
-      <div>${svg(PEPITA, 40)}<span>Knockout!</span><p>A crowd comes just to watch and throws coins after every fight. The more people watching and the better the fighters, the more it pays.</p></div>
-    </div>
-    <div class="ciclo">
-      <div>${svg(CHANGELING_G, 40)}<span>The changeling's trick</span><p>The changeling turns into its rival. It costs less than the big fighters and fights as well as whoever is on the other side.</p></div>
     </div>`,
   [UNIFORME_DESDE]: `<h2 class="painel-titulo">Employees</h2>
     <div class="ciclo">
@@ -419,6 +410,14 @@ const DIAS: Record<string, string> = {
     </div>
     <p class="nota">Three plots on each side, bought one by one. The Zone button changes one later for half the price of a new one: what was there is lost, and the furniture has to go first if its floor goes away. A door needs the hall area next to it unlocked. Couples only come if you serve alcohol. More of them come while a show is on. Keep a counter free for the wine or the fish: a supplier brings each batch to it without a click.</p>
     <p class="nota">Next to a plot with the same use you can expand it (one bigger room, one bigger batch) or build a new one with its own door. An empty room has walls and a door. Expanding the main room takes the wall down, and the tavern itself gets bigger.</p>`,
+  [ARENA_DESDE]: `<h2 class="painel-titulo">The arena</h2>
+    <div class="ciclo">
+      <div>${svg(PALCO_G.arena, 56)}<span>Build it</span><p>New in the Shop, Entertainment, for ${PALCOS.find((p) => p.k === 'arena')!.preco}g. It takes up a lot of floor: leave room in front for the crowd.</p></div><i>→</i>
+      <div><em class="grupo">${svg(DRACONATO_G, 40)}${svg(MINOTAURO_G, 48)}</em><span>Hire two fighters</span><p>A halfling, a changeling, a tabaxi, a dragonborn, a minotaur or one of three dwarves. The best ones cost more each day, and one alone does not fight.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Knockout!</span><p>A crowd comes just to watch and throws coins after every fight. The more people watching and the better the fighters, the more it pays.</p></div>
+    </div>
+    <div class="ciclo">
+      <div>${svg(CHANGELING_G, 40)}<span>The changeling's trick</span><p>The changeling turns into its rival. It costs less than the big fighters and fights as well as whoever is on the other side.</p></div></div>`,
   [FILEIRA_DESDE]: `<h2 class="painel-titulo">A second row of rooms</h2>
     <p class="nota">Three more plots above and three more below, right behind the ones you already have, with the same uses and prices. A plot goes on sale once you own the one in front of it.</p>
     <p class="nota">Wine, fish and guest rooms work behind anything. An empty room needs an empty room or the main room in front, so people can walk to its door. The main room only grows from the main room: use the Zone button to turn an empty room into it.</p>`,

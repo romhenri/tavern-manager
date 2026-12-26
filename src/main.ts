@@ -1556,7 +1556,7 @@ function plateia(dt: number) {
     flutua('+tip!', x + dx + (Math.random() * 16 - 8), y - 26, '#ffd23b'), explode(x + dx, y - 10, 4, OURO, 20)
   }
 }
-// ---------------------------------------------------------------- arena (dia 23): dois lutadores, uma luta atrás da outra. A plateia vem só por ela e paga a cada nocaute
+// ---------------------------------------------------------------- arena (dia 33): dois lutadores, uma luta atrás da outra. A plateia vem só por ela e paga a cada nocaute
 let luta = novaLuta(), curiosos = 0
 function arena(dt: number) {
   if (!temLuta()) return void ((luta = novaLuta()), (curiosos = 0))
