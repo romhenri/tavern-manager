@@ -1558,6 +1558,8 @@ function arena(dt: number) {
   if (!houve || houve === 'recomeca') return
   const lado = luta.vez ? -14 : 14 // quem apanhou está do outro lado
   explode(x + lado, y - 24, houve === 'golpe' ? 5 : 16, OURO, 30)
+  const perto = menu.hidden ? 1 - Math.hypot(x - cam.x - W / 2, y - cam.y - H / 2) / 260 : 0 // longe da câmera, não se ouve
+  if (perto > 0) som[houve](perto)
   if (houve === 'golpe') return
   const v = fatura('show', bolsaDaLuta(publicoDe('arena'), gracaDe(dupla[0]) + gracaDe(dupla[1])))
   flutua('K.O.!', x + lado, y - 40, '#ff5a4a')
@@ -2705,7 +2707,7 @@ function termina(c: Cliente, valor: number, limpo = false) {
 function comecaBriga(a: Cliente, b: Cliente, mesa?: Peca) {
   brigas.push({ a, b, antes: [a.estado, b.estado], t: 0, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, mesa })
   a.estado = b.estado = 'brigando'
-  som.bravo()
+  som.briga()
   flutua('Fight!', (a.x + b.x) / 2, (a.y + b.y) / 2 - 46, '#ff5a4a')
   avisar('A fight broke out! Click it so Henridu can break it up.')
 }

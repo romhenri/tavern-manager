@@ -33,10 +33,10 @@ function tom(freq: number, dur: number, tipo: OscillatorType = 'square', vol = 0
 }
 
 /** Ruído branco passando por um filtro: chiado de frigideira, vassoura. */
-function ruido(dur: number, de: number, ate: number, vol = 0.05, tipo: BiquadFilterType = 'bandpass') {
+function ruido(dur: number, de: number, ate: number, vol = 0.05, tipo: BiquadFilterType = 'bandpass', quando = 0) {
   const c = contexto()
   if (!c) return
-  const t = c.currentTime, b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0)
+  const t = c.currentTime + quando, b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0)
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
   const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain()
   src.buffer = b
@@ -51,7 +51,14 @@ function ruido(dur: number, de: number, ate: number, vol = 0.05, tipo: BiquadFil
 
 const arpejo = (notas: number[], passo: number, tipo: OscillatorType, vol: number) => notas.forEach((f, i) => tom(f, passo * 1.6, tipo, vol, i * passo))
 
+/** Soco abafado: um baque grave e o estalo do pano. O tom muda um pouco a cada vez, para não cansar. */
+const soco = (vol: number, quando = 0) => (tom(170 + Math.random() * 50, 0.13, 'triangle', 0.14 * vol, quando, 60), ruido(0.05, 1100, 300, 0.12 * vol, 'lowpass', quando))
+
 export const som = {
+  briga: () => (soco(0.7), soco(0.5, 0.14), soco(0.8, 0.33)),
+  /** Arena: `perto` (0 a 1) é o quanto a câmera está perto dela. O nocaute leva um sininho e o público. */
+  golpe: (perto: number) => soco(0.35 * perto),
+  nocaute: (perto: number) => (soco(0.7 * perto), tom(1047, 0.5, 'triangle', 0.025 * perto, 0.12), tom(1047, 0.6, 'triangle', 0.025 * perto, 0.34), ruido(0.9, 700, 450, 0.05 * perto, 'bandpass', 0.15)),
   moeda: () => (tom(988, 0.06), tom(1319, 0.14, 'square', 0.06, 0.06)),
   diamante: () => arpejo([1047, 1319, 1568, 2093, 2637], 0.05, 'triangle', 0.07),
   fanfarra: () => arpejo([523, 659, 784, 1047, 784, 1047], 0.09, 'square', 0.045),
