@@ -4987,7 +4987,7 @@ const disfarce = (g: Grid): Grid => virados.get(g) ?? virados.set(g, g.map((l) =
 const caidos = new Map<Grid, Grid>()
 /** Nocauteado: o corpo inteiro de lado, com os pés para a direita. */
 const tombado = (g: Grid): Grid => caidos.get(g) ?? caidos.set(g, recorte(g)[0].map((_, x) => recorte(g).map((l) => l[x])).reverse()).get(g)!
-/** Os lutadores entre as cordas de trás (na peça) e as da frente (aqui), com a vida de cada um em cima. */
+/** Os lutadores entre as cordas de trás (na peça) e as da frente (aqui). */
 function pintaArena(objs: [number, () => void][]) {
   const onde = posPalco('arena')
   if (!onde) return
@@ -5000,9 +5000,6 @@ function pintaArena(objs: [number, () => void][]) {
     const dx = luta.vez === n ? -lado * 7 * investida : lado * 3 * investida // um avança, o outro recua
     const pulo = venceu ? Math.abs(Math.round(Math.sin(tempo / 130) * 4)) : brigam && !bate ? Math.abs(Math.round(Math.sin(tempo / 150 + n * 1.5))) : 0
     desenha(g, Math.round(x + lado * 15 + dx), chao - pulo, n > 0)
-    if (!brigam || venceu) return
-    const topo = chao - g.length - 6
-    rect('#1b1410', x + lado * 15 - 9, topo, 18, 4), rect(luta.vida[n] > 0.35 ? '#6cdc4a' : '#ff5a4a', x + lado * 15 - 8, topo + 1, Math.max(1, Math.round(16 * luta.vida[n])), 2)
   }]))
   objs.push([y + 0.08, () => desenha(cordasPintadas(), x, y)])
   if (gorjetaPalco.arena) objs.push([y + 0.09, () => desenha(recorte(MOEDAS), x, y - 2)])
