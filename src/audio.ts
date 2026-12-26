@@ -52,28 +52,85 @@ function ruido(dur: number, de: number, ate: number, vol = 0.05, tipo: BiquadFil
 
 const arpejo = (notas: number[], passo: number, tipo: OscillatorType, vol: number) => notas.forEach((f, i) => tom(f, passo * 1.6, tipo, vol, i * passo))
 
-/** Soco abafado: um baque grave e o estalo do pano. O tom muda um pouco a cada vez, para não cansar. */
-const soco = (vol: number, quando = 0) => (tom(170 + Math.random() * 50, 0.13, 'triangle', 0.14 * vol, quando, 60), ruido(0.05, 1100, 300, 0.12 * vol, 'lowpass', quando))
+// Variações: os efeitos que se repetem muito têm algumas versões; nunca sai a mesma duas vezes seguidas.
+const ultima: Record<string, number> = {}
+function sorteia<T>(chave: string, opcoes: T[]): T {
+  const antes = ultima[chave]
+  let i = Math.floor(Math.random() * (antes === undefined ? opcoes.length : opcoes.length - 1))
+  if (antes !== undefined && i >= antes) i++
+  return opcoes[(ultima[chave] = i)]
+}
+/** Desafina de leve (até 3% para cada lado). */
+const leve = () => 0.97 + Math.random() * 0.06
+/** Duas ou três notas em sequência, todas desafinadas juntas para o intervalo não mudar. */
+const notas = (freqs: number[], passo: number, dur: number, tipo: OscillatorType, vol: number) => {
+  const k = leve()
+  freqs.forEach((f, i) => tom(f * k, i === freqs.length - 1 ? dur * 2 : dur, tipo, vol, i * passo))
+}
+
+/** Pancadas: soco abafado, tapa estalado ou baque de madeira. O tom muda a cada vez. */
+const PANCADAS: ((vol: number, quando: number) => void)[] = [
+  (vol, q) => (tom(170 + Math.random() * 50, 0.13, 'triangle', 0.14 * vol, q, 60), ruido(0.05, 1100, 300, 0.12 * vol, 'lowpass', q)),
+  (vol, q) => (tom(230 + Math.random() * 60, 0.07, 'triangle', 0.09 * vol, q, 90), ruido(0.07, 2400, 900, 0.11 * vol, 'bandpass', q)),
+  (vol, q) => (tom(110 + Math.random() * 30, 0.18, 'triangle', 0.15 * vol, q, 45), ruido(0.03, 700, 200, 0.14 * vol, 'lowpass', q)),
+]
+const soco = (vol: number, quando = 0) => sorteia('soco', PANCADAS)(vol, quando)
 
 export const som = {
-  briga: () => (soco(0.7), soco(0.5, 0.14), soco(0.8, 0.33)),
+  briga: () => sorteia('briga', [[0, 0.14, 0.33], [0, 0.22, 0.34], [0, 0.11, 0.21, 0.42]]).forEach((q) => soco(0.55 + Math.random() * 0.25, q)),
   /** Arena: `perto` (0 a 1) é o quanto a câmera está perto dela. O nocaute leva um sininho e o público. */
   golpe: (perto: number) => soco(0.35 * perto),
   nocaute: (perto: number) => (soco(0.7 * perto), tom(1047, 0.5, 'triangle', 0.025 * perto, 0.12), tom(1047, 0.6, 'triangle', 0.025 * perto, 0.34), ruido(0.9, 700, 450, 0.05 * perto, 'bandpass', 0.15)),
-  moeda: () => (tom(988, 0.06), tom(1319, 0.14, 'square', 0.06, 0.06)),
+  moeda: () => sorteia('moeda', [
+    () => notas([988, 1319], 0.06, 0.07, 'square', 0.06),
+    () => notas([1047, 1397], 0.05, 0.065, 'square', 0.055),
+    () => notas([880, 1175], 0.07, 0.07, 'square', 0.06),
+    () => notas([1319, 1175, 1568], 0.045, 0.055, 'square', 0.045),
+  ])(),
   diamante: () => arpejo([1047, 1319, 1568, 2093, 2637], 0.05, 'triangle', 0.07),
   fanfarra: () => arpejo([523, 659, 784, 1047, 784, 1047], 0.09, 'square', 0.045),
-  pronto: () => (tom(1568, 0.08, 'triangle', 0.08), tom(2093, 0.18, 'triangle', 0.08, 0.08)),
-  serve: () => tom(660, 0.07, 'triangle', 0.07),
-  pago: () => tom(1319, 0.05, 'square', 0.03),
-  bravo: () => tom(160, 0.35, 'sawtooth', 0.05, 0, 70),
-  limpa: () => ruido(0.25, 3000, 600, 0.08),
-  chiado: () => ruido(0.6, 5000, 2500, 0.04, 'highpass'),
-  borbulha: () => [0, 0.08, 0.16].forEach((q) => tom(300 + Math.random() * 200, 0.06, 'sine', 0.08, q, 600)),
-  poe: () => tom(180, 0.09, 'triangle', 0.14, 0, 70),
+  pronto: () => sorteia('pronto', [
+    () => notas([1568, 2093], 0.08, 0.09, 'triangle', 0.08),
+    () => notas([1760, 2349], 0.07, 0.09, 'triangle', 0.075),
+    () => notas([1319, 1568, 2093], 0.06, 0.07, 'triangle', 0.07),
+    () => notas([2093, 1760, 2637], 0.07, 0.07, 'triangle', 0.06),
+  ])(),
+  serve: () => sorteia('serve', [
+    () => tom(660 * leve(), 0.07, 'triangle', 0.07),
+    () => tom(587 * leve(), 0.09, 'triangle', 0.07, 0, 700),
+    () => notas([784, 698], 0.035, 0.035, 'triangle', 0.06),
+    () => (tom(523 * leve(), 0.08, 'triangle', 0.07), ruido(0.03, 2500, 1200, 0.05)),
+  ])(),
+  pago: () => sorteia('pago', [1319, 1175, 1397, 1568].map((f) => () => tom(f * leve(), 0.05, 'square', 0.03)))(),
+  bravo: () => sorteia('bravo', [
+    () => tom(160 * leve(), 0.35, 'sawtooth', 0.05, 0, 70),
+    () => (tom(190 * leve(), 0.16, 'sawtooth', 0.05, 0, 120), tom(150 * leve(), 0.25, 'sawtooth', 0.05, 0.18, 70)),
+    () => tom(120 * leve(), 0.3, 'sawtooth', 0.05, 0, 170),
+  ])(),
+  limpa: () => sorteia('limpa', [
+    () => ruido(0.25, 3000 * leve(), 600, 0.08),
+    () => ruido(0.22, 900, 2800 * leve(), 0.075),
+    () => (ruido(0.13, 2600 * leve(), 900, 0.075), ruido(0.15, 2000 * leve(), 600, 0.075, 'bandpass', 0.15)),
+  ])(),
+  chiado: () => sorteia('chiado', [
+    () => ruido(0.6, 5000 * leve(), 2500, 0.04, 'highpass'),
+    () => ruido(0.45, 3500 * leve(), 6000, 0.035, 'highpass'),
+    () => (ruido(0.2, 6000 * leve(), 3500, 0.045, 'highpass'), ruido(0.4, 4500 * leve(), 2200, 0.04, 'highpass', 0.22)),
+  ])(),
+  borbulha: () => sorteia('borbulha', [[0, 0.08, 0.16], [0, 0.11, 0.17, 0.27], [0, 0.13]]).forEach((q) => tom(260 + Math.random() * 260, 0.06, 'sine', 0.08, q, 520 + Math.random() * 200)),
+  poe: () => sorteia('poe', [
+    () => tom(180 * leve(), 0.09, 'triangle', 0.14, 0, 70),
+    () => (tom(140 * leve(), 0.11, 'triangle', 0.15, 0, 60), ruido(0.03, 900, 300, 0.07, 'lowpass')),
+    () => (tom(240 * leve(), 0.06, 'triangle', 0.12, 0, 110), ruido(0.02, 2000, 900, 0.04)),
+    () => (tom(170 * leve(), 0.05, 'triangle', 0.11, 0, 90), tom(130 * leve(), 0.08, 'triangle', 0.12, 0.055, 60)),
+  ])(),
   vende: () => (tom(1319, 0.06), tom(988, 0.06, 'square', 0.06, 0.06), tom(784, 0.12, 'square', 0.06, 0.12)),
   erro: () => tom(220, 0.12, 'square', 0.04, 0, 180),
-  sino: () => (tom(2093, 0.5, 'triangle', 0.05), tom(2637, 0.6, 'triangle', 0.04, 0.07)),
+  sino: () => sorteia('sino', [
+    () => (tom(2093, 0.5, 'triangle', 0.05), tom(2637, 0.6, 'triangle', 0.04, 0.07)),
+    () => (tom(2349, 0.45, 'triangle', 0.045), tom(1976, 0.6, 'triangle', 0.045, 0.09)),
+    () => (tom(1976, 0.5, 'triangle', 0.05), tom(2637, 0.3, 'triangle', 0.035, 0.06), tom(2349, 0.55, 'triangle', 0.035, 0.14)),
+  ])(),
 }
 
 // ---------------------------------------------------------------- música: as peças ficam em musicas.ts; cada clima tem seu rodízio e cada peça toca 2 vezes
