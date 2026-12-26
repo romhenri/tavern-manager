@@ -4931,7 +4931,7 @@ function pinta(seg: number, h: number) {
   avisosFazenda()
   for (const [p, v] of potes) texto(v >= POTE_MAX ? 'Full' : `${v}g`, p.x, p.y - 15, '#ffd23b')
 
-  selosBalcao()
+  if (W < ZOOMS.at(-1)![0]) selosBalcao() // no mapa inteiro os números só tapam a taverna
   s.pecas.forEach((p, i) => {
     const v = vivo[i]
     const r = v.receita
