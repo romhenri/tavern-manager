@@ -1,7 +1,7 @@
 /** Gestos curtos no lugar de falas e números flutuantes: moeda jogada, caneca batida, aceno, brilho. */
-export type TipoGesto = 'moeda' | 'bate' | 'brinde' | 'aceno' | 'susto' | 'impacto' | 'brilho' | 'fumaca' | 'riso' | 'livro'
-export type Gesto = { tipo: TipoGesto; x: number; y: number; t: number; ate?: [number, number]; cor?: string }
-export const DURA_GESTO: Record<TipoGesto, number> = { moeda: 0.8, bate: 0.9, brinde: 0.9, aceno: 0.8, susto: 0.8, impacto: 0.5, brilho: 0.7, fumaca: 1, riso: 0.8, livro: 1.2 }
+export type TipoGesto = 'moeda' | 'bate' | 'brinde' | 'aceno' | 'susto' | 'impacto' | 'brilho' | 'fumaca' | 'riso' | 'livro' | 'grupo'
+export type Gesto = { tipo: TipoGesto; x: number; y: number; t: number; ate?: [number, number]; cor?: string; n?: number }
+export const DURA_GESTO: Record<TipoGesto, number> = { moeda: 0.8, bate: 0.9, brinde: 0.9, aceno: 0.8, susto: 0.8, impacto: 0.5, brilho: 0.7, fumaca: 1, riso: 0.8, livro: 1.2, grupo: 2 }
 
 type Ret = (cor: string, x: number, y: number, w: number, h: number) => void
 const SOMBRA = '#2c1e1b'
@@ -9,6 +9,21 @@ const SOMBRA = '#2c1e1b'
 /** Onde está a moeda no instante `f` (0 a 1): sai de (x, y), faz um arco e cai em `ate` (sem ele, cai onde saiu). */
 export function arco(x: number, y: number, f: number, ate: [number, number] = [x, y]): [number, number] {
   return [x + (ate[0] - x) * f, y + (ate[1] - y) * f - Math.sin(Math.PI * f) * 14]
+}
+
+// k contorno, h elmo, s pele, e olho, b barba
+const ANAO = ['..kkkkk..', '.khhhhhk.', 'khhhhhhhk', 'kssssssk.', 'ksessesk.', 'kbsssssbk', 'kbbbbbbbk', '.kbbbbbk.', '..kbbbk..']
+const TINTA: Record<string, string> = { k: SOMBRA, h: '#8aaeba', s: '#ecc29f', e: SOMBRA, b: '#c2874b' }
+const DIGITOS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111']
+
+/** Balão de chegada: cabeça de anão e quantos são. */
+function chegada(rect: Ret, x: number, y: number, n: number) {
+  const num = String(n), w = 14 + num.length * 4, e = x - (w >> 1)
+  rect(SOMBRA, e, y - 13, w, 13)
+  rect('#fdf5dc', e + 1, y - 12, w - 2, 11)
+  rect('#fdf5dc', x - 1, y - 1, 2, 2)
+  ANAO.forEach((l, j) => [...l].forEach((ch, i) => ch !== '.' && rect(TINTA[ch], e + 2 + i, y - 11 + j, 1, 1)))
+  ;[...num].forEach((d, k) => [...DIGITOS[+d]].forEach((v, i) => v === '1' && rect(SOMBRA, e + 12 + k * 4 + (i % 3), y - 9 + Math.floor(i / 3), 1, 1)))
 }
 
 function caneca(rect: Ret, x: number, y: number) {
@@ -23,7 +38,8 @@ function caneca(rect: Ret, x: number, y: number) {
 export function desenhaGesto(rect: Ret, g: Gesto) {
   if (g.t < 0) return
   const f = Math.min(1, g.t / DURA_GESTO[g.tipo]), x = Math.round(g.x), y = Math.round(g.y), passo = Math.floor(g.t * 10)
-  if (g.tipo === 'moeda') {
+  if (g.tipo === 'grupo') chegada(rect, x, y - (passo < 2 ? passo : 2), g.n ?? 2) // dá um pulinho ao surgir
+  else if (g.tipo === 'moeda') {
     const [mx, my] = arco(g.x, g.y, f, g.ate).map(Math.round), w = [5, 3, 1, 3][passo % 4], e = mx - (w >> 1) // gira
     rect(SOMBRA, e - 1, my - 1, w + 2, 7)
     rect('#e4b64c', e, my, w, 5)

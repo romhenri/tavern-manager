@@ -2506,7 +2506,7 @@ function entraGrupo(temGosto: (a: Anao) => Receita[], recusa: (m: Margem, quem: 
   }
   hoje.chegaram += n
   for (const c of grupo) busca(c)
-  grupo[0].anuncia = () => flutua(quarto === undefined ? `Group of ${n}!` : casal ? 'A couple!' : `Family of ${n}!`, PORTA[0], PORTA[1] - 16, '#e5b74b')
+  grupo[0].anuncia = () => gesto('grupo', PORTA[0], PORTA[1] - 16, { n })
   return true
 }
 /** Um artista (ou uma luta) está em cena neste palco. */
