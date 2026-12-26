@@ -1,4 +1,5 @@
 // Sons sintetizados na hora (WebAudio), nada de arquivo: bipes de 8 bits e ruído filtrado.
+import { MENU, RODIZIO, type Clima } from './musicas.ts'
 let ac: AudioContext | undefined
 let canalMusica: GainNode | undefined
 export const audio = { mudo: false, musica: true, volEfeitos: 1, volMusica: 1 } // volumes de 0 a 1
@@ -75,39 +76,24 @@ export const som = {
   sino: () => (tom(2093, 0.5, 'triangle', 0.05), tom(2637, 0.6, 'triangle', 0.04, 0.07)),
 }
 
-// ---------------------------------------------------------------- música: 4 peças em lá menor, cada uma com seu ritmo, tocadas 2 vezes e em rodízio
-const NOTA: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
-const hz = (n: string) => { const m = /^([A-G])(#?)(\d)$/.exec(n)!; return 440 * 2 ** ((NOTA[m[1]] + (m[2] ? 1 : 0) + (Number(m[3]) + 1) * 12 - 69) / 12) }
-/** 'A4:2' dura 2 passos; '-' é pausa de 1 passo. */
-const frase = (s: string) => s.split(' ').map((x): [string, number] => { const [n, d] = x.split(':'); return [n, Number(d ?? 1)] })
-type Parte = { notas: [string, number][]; passo: number; baixo: string[]; cada: number; onda: OscillatorType; vol: number }
-const PARTES: Parte[] = [
-  { // giga 6/8: saltitante, o baixo a cada 3 colcheias
-    notas: frase('A4 C5 E5 A5 G5 E5 D5 B4 G4 B4 D5 G5 F5 E5 C5 A4 C5 F5 E5 D5 B4 G#4 B4 E5 A5 E5 C5 A4 C5 E5 F5 D5 A4 D5 F5 A5 G#5 E5 B4 D5 C5 B4 A4 E4 A4 A4 - -'),
-    passo: 0.2, baixo: 'A2 E2 G2 D2 F2 C3 E2 B2 A2 E2 D2 A2 E2 B2 A2 A2'.split(' '), cada: 3, onda: 'square', vol: 0.009 },
-  { // reel 4/4: corrido, colcheias retas e um pouco mais rápido
-    notas: frase('E5 A4 A4 E5 D5 B4 G4 B4 D5 G4 G4 D5 C5 A4 E4 A4 C5 E5 A5 G5 E5 D5 C5 B4 C5 A4 B4 G4 A4:2 - -'),
-    passo: 0.16, baixo: 'A2 G2 C3 A2 A2 G2 E2 A2'.split(' '), cada: 4, onda: 'square', vol: 0.009 },
-  { // valsa lenta 3/4: notas longas, voz mais suave
-    notas: frase('A4:2 C5 E5:2 D5 C5:2 B4 A4:3 G4:2 B4 D5:2 C5 B4:2 G#4 E4:3'),
-    passo: 0.3, baixo: 'A2 A2 F2 E2 G2 G2 E2 E2'.split(' '), cada: 3, onda: 'triangle', vol: 0.02 },
-  { // marcha 2/4: ritmo pontuado (longa-curta)
-    notas: frase('A4:3 A4 C5:3 E5 D5:2 C5:2 B4:4 G4:3 G4 B4:3 D5 C5:2 B4:2 A4:4'),
-    passo: 0.14, baixo: 'A2 E2 A2 E2 G2 D2 A2 E2'.split(' '), cada: 4, onda: 'square', vol: 0.009 },
-]
-/** Menu principal: valsa lenta em dó, em tom maior e sem nota curta, mais calma que as do jogo. */
-const MENU: Parte = {
-  notas: frase('C5:2 E5 G5:2 E5 A4:2 C5 E5:3 F4:2 A4 C5:2 A4 G4:3 B4:3 C5:2 G4 E5:2 D5 C5:2 A4 G4:3 F4:2 A4 D5:2 B4 C5:6'),
-  passo: 0.36, baixo: 'C3 C3 A2 A2 F2 F2 G2 G2 C3 C3 A2 A2 F2 G2 C3 C3'.split(' '), cada: 3, onda: 'triangle', vol: 0.02 }
+// ---------------------------------------------------------------- música: as peças ficam em musicas.ts; cada clima tem seu rodízio e cada peça toca 2 vezes
 const VEZES = 2 // cada peça toca 2 vezes antes de passar para a próxima
+const hz = (n: string) => { const m = /^([A-G])(#?)(\d)$/.exec(n)!; return 440 * 2 ** ((NOTA[m[1]] + (m[2] ? 1 : 0) + (Number(m[3]) + 1) * 12 - 69) / 12) }
+const NOTA: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
-let parte = 0, nota = 0, pos = 0, vez = 0, proxima = 0, timer: number | undefined
+let nota = 0, pos = 0, vez = 0, proxima = 0, timer: number | undefined
+let clima: Clima = 'dia', querClima: Clima = 'dia'
+const parte: Record<Clima, number> = { dia: 0, noite: 0, festa: 0 } // onde cada rodízio parou
 export const musica = { pausada: false }
 let noMenu = false
 /** Entra ou sai da música do menu principal, sempre do começo da peça. */
 export function trocaMusica(menu: boolean) {
   if (noMenu !== menu) (noMenu = menu), (nota = pos = vez = 0)
   atualizarMusica()
+}
+/** Dia, noite ou festa: a troca espera a passada que está tocando terminar, para não cortar a frase. */
+export function climaMusica(c: Clima) {
+  querClima = c
 }
 export function atualizarMusica() {
   if (canalMusica) canalMusica.gain.setValueAtTime(audio.musica && !musica.pausada ? audio.volMusica : 0, ac!.currentTime)
@@ -118,7 +104,12 @@ function agenda() {
   if (!c || document.hidden || !audio.musica || musica.pausada) return
   if (proxima < c.currentTime) proxima = c.currentTime + 0.05
   while (proxima < c.currentTime + 0.12) {
-    const P = noMenu ? MENU : PARTES[parte], [n, dura] = P.notas[nota]
+    if (!noMenu && !nota && clima !== querClima) {
+      if (vez) parte[clima]++ // na volta, segue para a próxima em vez de repetir a mesma
+      clima = querClima
+      vez = 0
+    }
+    const lista = RODIZIO[clima], P = noMenu ? MENU : lista[parte[clima] % lista.length], [n, dura] = P.notas[nota]
     if (n !== '-') tom(hz(n), P.passo * dura * 0.9, P.onda, P.vol, 0, undefined, proxima)
     for (let k = pos; k < pos + dura; k++) if (k % P.cada === 0) tom(hz(P.baixo[(k / P.cada) % P.baixo.length]), P.passo * P.cada * 0.87, 'triangle', 0.03, 0, undefined, proxima + (k - pos) * P.passo)
     pos += dura
@@ -126,7 +117,7 @@ function agenda() {
     if (++nota < P.notas.length) continue
     nota = pos = 0
     if (noMenu) continue // repete enquanto o menu estiver aberto
-    if (++vez >= VEZES) (vez = 0), (parte = (parte + 1) % PARTES.length)
+    if (++vez >= VEZES) (vez = 0), parte[clima]++
   }
 }
 /** Liga a música (precisa de um gesto do jogador antes, regra do navegador). */

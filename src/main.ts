@@ -6,7 +6,7 @@ import { HALFLING_G, TABAXI_G, CHANGELING_G, DRACONATO_G, MINOTAURO_G } from './
 import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deUniforme, CHAPEUS, comChapeu, ehGoblin, spriteDe, trajeLivre, vestido, type Anao } from './anoes.ts'
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
-import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica } from './audio.ts'
+import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica, climaMusica } from './audio.ts'
 import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
@@ -4984,6 +4984,7 @@ let tempo = 0, anterior = 0, velocidade = 1, ultimoSom = 0
 const pisca = (ms: number) => !velocidade || Math.floor(tempo / ms) % 2 === 1
 /** A conversa cresce com a casa cheia; o fogo se ouve com a câmera perto de uma lareira ou braseiro. */
 function somDeFundo() {
+  climaMusica(hoje.festa ? 'festa' : hora(relogio) >= ACENDE ? 'noite' : 'dia')
   const perto = s.pecas.filter((p) => p.tipo === 'lareira' || p.k === 'braseiro').map((p) => 1 - Math.hypot(p.x - cam.x - W / 2, p.y - cam.y - H / 2) / 260)
   ambiente({ gente: fimDoDia || !menu.hidden ? 0 : Math.min(1, clientes.filter((c) => c.x > 160 && c.estado !== 'quarto').length / 35), chuva: s.chuva ? 1 : 0, fogo: Math.max(0, ...perto) })
 }
