@@ -36,12 +36,9 @@
 #cena [hidden] { display: none; }
 @keyframes dica { 50% { box-shadow: 0 0 0 3px var(--gold); } }
 .modal .abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3em; overflow: visible; flex: none; } /* sem overflow: com a loja de altura fixa, o .abas com scroll encolhia a altura 0 */
-/* 7 funções: duas linhas de 4 */
-.modal .abas.abas-equipe { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); }
-/* loja: 7 abas em duas linhas, 4 em cima e 3 embaixo */
-.modal .abas.abas-loja { grid-auto-flow: row; grid-template-columns: repeat(12, 1fr); }
-.modal .abas-loja .btn { grid-column: span 3; }
-.modal .abas-loja .btn:nth-child(n + 5) { grid-column: span 4; }
+/* funcionários e loja: duas linhas de 4, todas do mesmo tamanho; o que sobra na segunda fica vazio */
+.modal .abas:is(.abas-equipe, .abas-loja) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.modal .abas-loja .btn { padding-inline: .2em; } /* "Entertainment" cabe no celular sem alargar a coluna */
 .modal .abas-equipe .btn { position: relative; }
 .modal .abas-equipe .pontos { position: absolute; right: .35em; top: 0; bottom: 0; display: grid; align-content: center; gap: .12em; } /* um ponto verde por contratado, empilhados */
 .modal .abas-equipe .pontos i { width: .25em; height: .25em; background: var(--green); }
