@@ -2,9 +2,9 @@
 import './style.css'
 import './guia.css'
 import { ANOES, SO_AJUDANTES, HENRIDU, CHAPEUS, comChapeu, spriteDe, type Anao } from './anoes.ts'
-import { POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, cantoG } from './arte.ts'
+import { POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, CERVEJARIA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, cantoG } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -253,7 +253,14 @@ const DIAS: Record<string, string> = {
       <div>${svg(PEPITA, 40)}<span>Order in the house</span><p>Security runs to break up fights, wakes a sleeper when a waiting guest needs the seat, and gets back most of what a goblin on your staff pockets.</p></div><i>→</i>
       <div>${ajudante('grumbo')}<span>Grumbo</span><p>The most expensive, and the best: with him at work, no fight even starts.</p></div>
     </div>
-    <p class="nota">From day 20, security also catches goblin guests trying to steal tips.</p>`,
+    <p class="nota">From day 20, security also catches goblin guests trying to steal tips.</p>
+    <h2 class="painel-titulo">The brewing vat</h2>
+    <div class="ciclo">
+      <div>${svg(CERVEJARIA_G, 40)}<span>Brew your own beer</span><p>New in the Shop, Workshop. It makes Ale and Dwarven stout, ${LOTE_CERVEJARIA} batches at a time.</p></div><i>→</i>
+      <div>${svg(icone('c'), 40)}<span>Grow barley</span><p>While a field of barley grows on the farm, Ale and Dwarven stout cost ${DESCONTO_CEVADA * 100}% less, brewed or bought ready.</p></div><i>→</i>
+      <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('S'), 32)}</em><span>Two fields, half price</span><p>Each field counts, up to ${DESCONTO_CEVADA * CEVADA_MAX * 100}% off. The discount starts when the field is watered and ends at the harvest.</p></div>
+    </div>
+    <p class="nota">Henridu or the cook prepares it, like the Alchemy table. With a vat, the supplier orders ale from it instead of buying it ready.</p>`,
   [FUNCAO_DESDE.conserto]: `<h2 class="painel-titulo">Repairs</h2>
     <div class="ciclo">
       <div>${svg(CADEIRA_G, 40)}<span>Broken furniture</span><p>Someone on repairs fixes what fights break, at the usual price, with no clicks.</p></div><i>→</i>

@@ -187,6 +187,32 @@ function fornalhaG(e: EstadoFornalha) {
 export const FORNALHA_ESTADOS = { vazia: fornalhaG('vazia'), cozinhando: fornalhaG('cozinhando'), pronta: fornalhaG('pronta') }
 export const FORNALHA_G = FORNALHA_ESTADOS.vazia
 
+/** Tina de cerveja (dia 19): vista de cima e de frente, aduelas de madeira clara, aros de cobre e torneira. A boca mostra o que tem dentro: vazia, cerveja clara ou escura, com espuma. */
+type EstadoCervejaria = 'vazia' | 'clara' | 'escura'
+const LIQUIDO: Record<EstadoCervejaria, [string, string]> = { vazia: ['#2a1a12', '#3a2418'], clara: ['#e09a30', '#fff4d8'], escura: ['#5a3018', '#e0c090'] } // [líquido, espuma]
+function cervejariaG(e: EstadoCervejaria): Grid {
+  const K = '#1b1410', [liquido, espuma] = LIQUIDO[e]
+  const elipse = (x: number, y: number, rx: number, ry: number, cy: number) => ((x - 11.5) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+  const g: Grid = Array.from({ length: 26 }, (_, y) => Array.from({ length: 24 }, (_, x) => {
+    if (elipse(x, y, 9.2, 3.2, 5)) return !elipse(x + (y % 2), y, 7.4, 2.1, 5.2) || [[8, 5], [9, 5], [14, 6], [13, 4]].some(([a, b]) => a === x && b === y) ? espuma : liquido // espuma na beirada e umas bolhas no meio
+    if (elipse(x, y, 10.2, 4.3, 5)) return K // beirada de dentro
+    if (elipse(x, y, 11.2, 5.4, 5)) return y < 5 ? '#c8945a' : '#dcaa6c' // borda da tina
+    const fundo = 20 + 5 * Math.sqrt(Math.max(0, 1 - ((x - 11.5) / 12) ** 2)) // a base é curva, como a boca
+    if (y < 5 || y > fundo) return null
+    if (x === 0 || x === 23 || y > fundo - 1) return K
+    const curva = Math.round(3 * Math.sqrt(Math.max(0, 1 - ((x - 11.5) / 12) ** 2)))
+    if ([10, 17].includes(y - curva)) return x < 7 ? '#f0a070' : '#c8683a' // aros de cobre
+    if ([11, 18].includes(y - curva)) return '#7a3a20'
+    if (x % 4 === 3) return '#7a5228' // emenda das aduelas
+    return x < 6 ? '#c8945a' : x > 17 ? '#94683a' : '#b07e48'
+  }))
+  const torneira = ['.kkkk.', 'kyYyyk', '.kyyk.', '.kyk..', '..k...'], cor: Record<string, string> = { k: K, y: '#e0a82a', Y: '#fff0a0' }
+  torneira.forEach((l, y) => [...l].forEach((c, x) => { if (c !== '.') g[y + 16][x + 9] = cor[c] }))
+  return g
+}
+export const CERVEJARIA_ESTADOS = { vazia: cervejariaG('vazia'), clara: cervejariaG('clara'), escura: cervejariaG('escura') }
+export const CERVEJARIA_G = CERVEJARIA_ESTADOS.clara
+
 /** Lareira (dia 14): tijolo vermelho, velas na cornija de madeira, boca larga em arco com lenha e fogo alto. O fogão (livre.ts) é de ferro com panela: os dois não podem se confundir. */
 const LAREIRA_LINHAS = ['.......y........y.......', '.......Y........Y.......', '......kck......kck......', '......kck......kck......', 'kkkkkkkkkkkkkkkkkkkkkkkk', 'kWWWWWWWWWWWWWWWWWWWWWWk', 'kwwwwwWwwwwwwwwwwWwwwwwk', '.kkkkkkkkkkkkkkkkkkkkkk.', '.kBBBmBBBBBmBBBBBmBBBBk.', '.kbbbmkkkddddddkkkbbbbk.', '.kbbbmkkddddddddkkbbbbk.', '.kmmmmkddddddddddkmmmmk.', '.kmBBBkddddddodddkBBmBk.', '.kmbbbkddddoddoddkbbmbk.', '.kmbbbkdddooddoddkbbmbk.', '.kmmmmkdddoyodoodkmmmmk.', '.kBBBmkdoddoyooodkBBBBk.', '.kbbbmkdoodoyyoodkbbbbk.', '.kbbbmkdooyyyyyookbbbbk.', '.kmmmmkdoyyYYyyookmmmmk.', '.kmBBBkoyyYYYYyyokBBmBk.', '.kmbbbkoyyYYwYYyokbbmbk.', '.kmbbbknNoYYYYonNkbbmbk.', '.kmmmmkNnnNnnNnnNkmmmmk.', 'kppppppppppppppppppppppk', 'kkkkkkkkkkkkkkkkkkkkkkkk']
 const COR_LAREIRA: Record<string, string> = { k: '#1b1410', B: '#b8583c', b: '#a04830', m: '#642a20', W: '#c88a4a', w: '#9c6a2f', p: '#8a7a6a', c: '#f4ecd8', d: '#2a1a12', o: '#c83a1a', y: '#ff8a2a', Y: '#ffd23b', e: '#fff0a0', n: '#6a4018', N: '#8a5a2a' }

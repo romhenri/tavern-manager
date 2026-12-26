@@ -2,7 +2,7 @@
 import './style.css'
 import './guia.css'
 import { ANOES, spriteDe } from './anoes.ts'
-import { ALQUIMIA_DESDE, BARRACA_DESDE, ESPECIAIS, RECEITAS, daAlquimia, VIPS, VIP_DESDE, gostos, precoPronto, publicoDaReceita } from './regras.ts'
+import { ALQUIMIA_DESDE, CERVEJARIA_DESDE, BARRACA_DESDE, ESPECIAIS, RECEITAS, daAlquimia, VIPS, VIP_DESDE, gostos, precoPronto, publicoDaReceita } from './regras.ts'
 import { dwarfSprite, icone, svg } from './sprites.ts'
 
 const comuns = ANOES.filter((a) => !VIPS.includes(a.id))
@@ -19,7 +19,7 @@ document.querySelector<HTMLElement>('#guia')!.innerHTML = `
     }).join('')}</div>
   </section>
   <section class="painel"><h2 class="painel-titulo">Foods and drinks by day</h2>
-    <p>The day each dish or drink unlocks in the shop. From day ${ALQUIMIA_DESDE}, the ones marked Alchemy are only brewed at an Alchemy table. The ones marked Furnace are only cooked at a Furnace.</p>
+    <p>The day each dish or drink unlocks in the shop. From day ${ALQUIMIA_DESDE}, the ones marked Alchemy are only brewed at an Alchemy table. The ones marked Furnace are only cooked at a Furnace. From day ${CERVEJARIA_DESDE}, a Brewing vat makes Ale and Dwarven stout too.</p>
     <div class="fregueses">${[...new Set(porDia.map((r) => r.dia))].map((dia) => `<div class="fregues"><b>Day ${dia}</b>${porDia.filter((r) => r.dia === dia).map((r) =>
       `<span>${svg(icone(r.icone), 24)} ${r.nome}${publicoDaReceita(r) === 'alcool' ? ' <span class="tipo-publico">Alcohol</span>' : ''}${daAlquimia(r) ? ' <span class="tipo-publico">Alchemy</span>' : ''}${r.fornalha ? ' <span class="tipo-publico">Furnace</span>' : ''}</span>`).join('')}</div>`).join('')}</div>
   </section>
