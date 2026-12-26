@@ -83,7 +83,6 @@
 #cena .cena-rodape .btn { pointer-events: auto; }
 #cena .cena-rodape > .linha { flex: none; } /* quem quebra linha é a dica, nunca os botões */
 #cena .cena-rodape .btn { white-space: nowrap; }
-#cena .cena-topo .painel::before, #cena .cena-topo .painel::after { display: none; } /* sem rebites nas caixas do topo */
 #cena .cena-recursos { padding: .25em .5em; } /* caixas do canto esquerdo mais justas */
 #cena #loja svg { filter: none; } #cena #loja svg rect { fill: #71594c; } /* banca em silhueta marrom-dourada, mais suave que preto */
 /* rótulo dos recursos ao passar o mouse, no mesmo estilo da hora */
@@ -91,19 +90,17 @@
 #cena .cena-recursos span::after { content: attr(data-rotulo); position: absolute; top: 140%; left: 0; padding: .1em .4em; white-space: nowrap;
   color: var(--ink); background: #2c1e1b; box-shadow: 0 0 0 2px #70594c; opacity: 0; pointer-events: none; z-index: 2; }
 #cena .cena-recursos span:hover::after { opacity: 1; }
-/* botão do guia: círculo em degraus de pixel, com borda e a mesma sombra da barra */
+/* botão do guia: círculo em degraus de pixel, com borda igual à da barra */
 #cena .guia-btn { position: relative; isolation: isolate; display: grid; place-items: center; width: 1.8em; height: 1.8em;
-  text-decoration: none; color: var(--ink); filter: drop-shadow(0 2px 0 #2e1f1c) drop-shadow(0 2px 3px #2e1f1c44); }
+  text-decoration: none; color: var(--ink); }
 #cena .guia-btn::before, #cena .guia-btn::after { content: ''; position: absolute; z-index: -1; clip-path: polygon(37.5% 0, 62.5% 0, 62.5% 6.25%, 75% 6.25%, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 93.75% 25%, 93.75% 37.5%, 100% 37.5%, 100% 62.5%, 93.75% 62.5%, 93.75% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 93.75%, 62.5% 93.75%, 62.5% 100%, 37.5% 100%, 37.5% 93.75%, 25% 93.75%, 25% 87.5%, 12.5% 87.5%, 12.5% 75%, 6.25% 75%, 6.25% 62.5%, 0 62.5%, 0 37.5%, 6.25% 37.5%, 6.25% 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5%, 25% 6.25%, 37.5% 6.25%); }
 #cena .guia-btn::before { inset: 0; background: #927a62; } /* borda */
-#cena .guia-btn::after { inset: 2px; background: linear-gradient(var(--stone), #2e201c); } /* miolo, igual à barra */
-#cena .guia-btn:hover { filter: brightness(1.2) drop-shadow(0 2px 0 #2e1f1c) drop-shadow(0 2px 3px #2e1f1c44); }
+#cena .guia-btn::after { inset: 2px; background: var(--bg); } /* miolo, igual à barra */
+#cena .guia-btn:hover { filter: brightness(1.2); }
 #cena .cena-falas { display: flex; align-items: flex-end; gap: .5em; max-width: 50%; } /* Henridu e a fala: no máximo até o meio da tela; o texto quebra linha */
 .modal .avisos { margin: 0; padding: 0; list-style: none; display: grid; gap: .3em; max-height: 60cqh; overflow: auto; }
 .modal .avisos li { display: grid; grid-template-columns: 4.5em 1fr auto; align-items: center; gap: .6em; padding: .3em .5em; background: #2c1e1b; box-shadow: inset 0 0 0 1px #70594c; }
 .modal .avisos .btn { min-height: 0; padding: 0 .4em; }
-/* sombras da interface mais leves: mantém o chanfro de pixel, tira o borrão grande */
-#cena .painel { box-shadow: 0 -2px 0 0 var(--stone-hi), 0 2px 0 0 #2e1f1c, -2px 0 0 0 var(--stone-hi), 2px 0 0 0 #2e1f1c, 0 2px 4px #2e1f1c44; }
 #cena .cena-ficha { transition: opacity .4s; } #cena .cena-ficha.oculto { opacity: 0; pointer-events: none; } /* aviso some depois de 6 s */
 /* celular em pé: o jogo é 16:9, pede para deitar a tela */
 .girar-celular { display: none; }
@@ -254,7 +251,7 @@
 .modal .fin-cartao .dia-valor { font-size: .9em; }
 .modal .fin-tabela td { color: #b9a689; }
 #cena .guia-btn.trancado { opacity: .4; } /* painel ainda trancado: aparece, mas apagado */
-.btn-descarta { color: #ebc29e; --edge: #b93f3e; --edge-lo: #4b1f1c; } /* joga comida fora: borda e texto vermelhos */
+.btn-descarta { color: #ebc29e; --edge: #b93f3e; } /* joga comida fora: borda e texto vermelhos */
 .btn-descarta:hover { background: #6c2e22; color: #fbf3da; }
 /* comidas aceitas numa festa: caixa funda (não é botão); as que já estão no balcão ficam acesas */
 .festa-comida { margin: .6em 0; padding: .7em .8em .8em; background: rgba(0, 0, 0, .28); border-left: 3px solid var(--muted); }

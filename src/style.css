@@ -57,30 +57,25 @@ button { font: inherit; color: inherit; }
 
 /* ---------------------------------------------------------------- primitivos */
 .btn {
-  --edge: #927a62; --edge-lo: #2e1f1c;
+  --edge: #806a57;
   display: inline-flex; align-items: center; gap: 4px; justify-content: center;
   padding: 2px 10px; border: 0; cursor: pointer; color: var(--ink);
-  background: linear-gradient(#715a4c, #30211e);
-  box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge-lo), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge-lo);
+  background: #46342f;
+  box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge);
   margin: 2px;
 }
 .btn:hover { filter: brightness(1.2); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; transform: none; }
-.btn-gold { background: linear-gradient(#e4b64c, #93671d); color: #30221e; --edge: #f6da88; --edge-lo: #4c3934; }
+.btn-gold { background: #e5b74b; color: #30221e; --edge: #2e1f1c; }
 
 .painel {
   position: relative; padding: 14px;
-  background: linear-gradient(var(--stone), #2e201c);
-  box-shadow: 0 -2px 0 0 var(--stone-hi), 0 2px 0 0 #2e1f1c, -2px 0 0 0 var(--stone-hi), 2px 0 0 0 #2e1f1c, 0 8px 18px #2e1f1c88;
+  background: var(--bg);
+  box-shadow: 0 -2px 0 0 #927a62, 0 2px 0 0 #927a62, -2px 0 0 0 #927a62, 2px 0 0 0 #927a62;
 }
-.painel::before, .painel::after { /* rebites */
-  content: ''; position: absolute; top: 4px; width: 4px; height: 4px; background: #927a62; box-shadow: 1px 1px 0 #2e1f1c;
-}
-.painel::before { left: 4px; }
-.painel::after { right: 4px; }
 .painel-titulo { margin-bottom: 10px; font-size: 1.2em; color: var(--gold); display: flex; align-items: center; gap: 8px; }
-.painel-titulo::after { content: ''; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #715a4c 0 4px, transparent 4px 6px); }
+.painel-titulo::after { content: ''; flex: 1; height: 2px; background: var(--stone); }
 
 /* ---------------------------------------------------------------- título e ajuda */
 .tela-titulo, .tela-ajuda { display: grid; place-items: center; }
@@ -99,7 +94,7 @@ button { font: inherit; color: inherit; }
 .abas .painel-titulo { margin: 2px 0 6px; }
 .aba { justify-content: flex-start; padding: 1px 6px; text-align: left; line-height: 1; }
 .aba span { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.aba.ativa { background: linear-gradient(#715a4d, #4d3934); color: var(--gold); }
+.aba.ativa { background: var(--stone); color: var(--gold); }
 .abas .btn-gold, .lista-fases > .btn-gold { position: sticky; top: 0; z-index: 1; } /* Voltar sempre à mão */
 .lista-fases > .btn-gold { top: -14px; } /* encosta na borda do painel, sem deixar a lista aparecer acima */
 .pagina { display: grid; grid-template-rows: auto 1fr; gap: 8px; overflow-y: auto; }
@@ -203,13 +198,13 @@ button { font: inherit; color: inherit; }
 .simbolo span { font-size: 12px; white-space: nowrap; }
 .simbolo span { display: flex; align-items: baseline; gap: 3px; }
 .simbolo kbd { font: 18px/1 var(--font); color: var(--gold); }
-.acoes .simbolo { background: linear-gradient(#4e3b35, #312320); --edge: #4e708f; }
+.acoes .simbolo { background: #3f2e2a; --edge: #4e708f; }
 
 .cortina { position: absolute; inset: 0; display: grid; place-items: center; background: #2e1f1caa; animation: entra .2s; }
 .lista-fases { display: grid; gap: 2px; min-width: 320px; max-height: 340px; overflow-y: auto; }
 .fase { justify-content: flex-start; gap: 8px; }
 .fase small { margin-left: auto; }
-.fase.ativa { background: linear-gradient(#715a4d, #4d3934); color: var(--gold); }
+.fase.ativa { background: var(--stone); color: var(--gold); }
 .resumo { display: grid; gap: 6px; justify-items: center; text-align: center; min-width: 300px; }
 
 /* ---------------------------------------------------------------- animações */
@@ -243,7 +238,7 @@ button { font: inherit; color: inherit; }
 .tela-livre .balao.visivel { opacity: 1; translate: 0 0; }
 .interagir { position: absolute; right: 10px; bottom: 10px; width: 26px; height: 26px; margin: 0; padding: 0; font-size: 18px; font-weight: bold; opacity: .7; transition: opacity .2s, filter .2s; }
 .interagir:not(.aceso), .interagir:not(.aceso):hover { filter: grayscale(1) brightness(.7); box-shadow: none; cursor: default; } /* sempre na tela, apagado sem ter o que fazer */
-.interagir.aceso { opacity: 1; background: linear-gradient(#e4b64c, #93671d); color: #30221e; --edge: #f6da88; --edge-lo: #4c3934; animation: acende 1s steps(2) infinite; }
+.interagir.aceso { opacity: 1; background: #e5b74b; color: #30221e; --edge: #2e1f1c; animation: acende 1s steps(2) infinite; }
 @keyframes acende { 50% { filter: brightness(1.25) drop-shadow(0 0 4px var(--gold)); } }
 .mao { position: absolute; right: 44px; bottom: 10px; width: 26px; height: 26px; display: grid; place-items: center; background: #2c1e1b99; box-shadow: 0 0 0 2px #2e1f1c, inset 0 0 0 1px #927a62; pointer-events: none; } /* ferramenta na mão, na mesma linha do E */
 .tela-livre .balao b { color: #8c2430; font-weight: normal; }
