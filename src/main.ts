@@ -2,7 +2,7 @@
 import './style.css'
 import './cena.css'
 import './jogo.css'
-import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deUniforme, CHAPEUS, comChapeu, ehGoblin, spriteDe, type Anao } from './anoes.ts'
+import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deUniforme, CHAPEUS, comChapeu, ehGoblin, spriteDe, trajeLivre, vestido, type Anao } from './anoes.ts'
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica } from './audio.ts'
@@ -359,7 +359,7 @@ const caixaBalcao = (b: number): Caixa => { const p = s.pecas[b]; return p.k ? [
 
 // ---------------------------------------------------------------- estado vivo de cada peça (mesmo índice de s.pecas)
 type Cliente = {
-  quem: Anao; rede?: Peca; deitado?: boolean; x: number; y: number; rota: Ponto[]; estado: 'indo' | 'buscando' | 'levando' | 'esperando' | 'comendo' | 'dormindo' | 'brigando' | 'assistindo' | 'fila' | 'subindo' | 'quarto' | 'saindo' // subindo: a caminho do quarto
+  quem: Anao; traje: number; rede?: Peca; deitado?: boolean; x: number; y: number; rota: Ponto[]; estado: 'indo' | 'buscando' | 'levando' | 'esperando' | 'comendo' | 'dormindo' | 'brigando' | 'assistindo' | 'fila' | 'subindo' | 'quarto' | 'saindo' // subindo: a caminho do quarto
   t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; pacienciaGasta?: number; sujeiraMax?: number; opcoes?: number; variedade?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number; sono?: number; brigas?: number // sono: gorjeta que deixa ao acordar; brigas: quantas viu sem ninguém separar // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
   furia?: number; furiaT?: number // orc expulso: quantos móveis ainda vai quebrar
   quarto?: number // quarto reservado no anexo de baixo
@@ -2289,6 +2289,11 @@ function assentosJuntos(n: number, publico: Publico): number[] | undefined {
     if (vagas.length >= n) return vagas.slice(0, n)
   }
 }
+/** Roupa para quem está chegando: diferente da de todo mundo igual a ele, no salão, na rua, na equipe e no palco. */
+const veste = (a: Anao) => trajeLivre(a, [
+  ...[...clientes, ...passantes].flatMap((o) => (o.quem === a ? [o.traje] : [])),
+  ...(contratado(a.id) || artistasNoPalco().some((x) => x.vip === a.id) ? [0] : []),
+]) ?? 0
 /** Grupo de 2 até maxGrupo(dia) fregueses do mesmo público (comida ou álcool), cada um com o seu prato favorito. */
 function entraGrupo(temGosto: (a: Anao) => Receita[], recusa: (m: Margem, quem: Anao) => boolean, quarto?: number) {
   const casal = quarto !== undefined && doQuarto(quarto).uso === 'casais' // casal bebe, família come
@@ -2302,7 +2307,7 @@ function entraGrupo(temGosto: (a: Anao) => Receita[], recusa: (m: Margem, quem: 
   const [ox, oy] = sorteia(pontasRua()), grupo: Cliente[] = [], reto = Math.random() < 2 / 3 // o grupo anda do mesmo jeito
   for (const quem of fas.slice(0, n)) {
     const quer = sorteia(temGosto(quem).filter((r) => publicoDaReceita(r) === publico))
-    const c: Cliente = { quem, x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: lugares?.[grupo.length] ?? -1, publico, humor: 'neutro', quer, grupo, quarto, reto, rastro: grupo.length ? undefined : [], marcas: Math.random() < 0.25 ? 0 : 2 }
+    const c: Cliente = { quem, traje: veste(quem), x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: lugares?.[grupo.length] ?? -1, publico, humor: 'neutro', quer, grupo, quarto, reto, rastro: grupo.length ? undefined : [], marcas: Math.random() < 0.25 ? 0 : 2 }
     const espera = esperaEm(c)
     if (!espera) { // sem lugar para todos esperarem: o grupo nem entra
       for (const o of grupo) clientes.splice(clientes.indexOf(o), 1), o.cadeira >= 0 && (vivo[o.cadeira].cliente = undefined)
@@ -2332,7 +2337,7 @@ function entraPlateia() {
   const tampa = ([x, y]: Ponto) => altura > 16 && y - altura < py - 6 && cenas.some((e) => e.l === l && Math.abs(px + e.dx - x) < 12) // alto (elfo, orc) bem na frente cobriria o artista: fica de lado ou na fila de trás
   const vaga = pontos.find((p) => !tampa(p) && (k >= 0 || (aberta(...p) && !colado(p))) && !clientes.some((c) => c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
   if (!vaga) return false
-  const [x, y] = sorteia(pontasDe(true)), c: Cliente = { quem, x, y, rota: [], estado: 'assistindo', t: 0, espera: 0, cadeira: -1, publico: 'food', humor: 'feliz', palco: l, vaga, reto: Math.random() < 2 / 3 }
+  const [x, y] = sorteia(pontasDe(true)), c: Cliente = { quem, traje: veste(quem), x, y, rota: [], estado: 'assistindo', t: 0, espera: 0, cadeira: -1, publico: 'food', humor: 'feliz', palco: l, vaga, reto: Math.random() < 2 / 3 }
   c.rota = rota([x, y], vaga, c.reto)
   hoje.chegaram++
   clientes.push(c)
@@ -2385,7 +2390,7 @@ function entra(de?: Passante) {
   const ci = lugares.length ? sorteia(lugares) : -1
   hoje.chegaram++
   const [ox, oy] = de ? [de.x, de.y] : sorteia(pontasRua())
-  const c: Cliente = { quem, x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: ci, publico, humor: 'neutro', pedido, quer, sozinho, emote: sozinho ? 'sozinho' : undefined, emoteT: sozinho ? 2.5 : undefined, reto: Math.random() < 2 / 3, marcas: Math.random() < 0.25 ? 0 : 2 } // só 1 em 4 entra com lama, e deixa no máximo 2 marcas
+  const c: Cliente = { quem, traje: de?.traje ?? veste(quem), x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: ci, publico, humor: 'neutro', pedido, quer, sozinho, emote: sozinho ? 'sozinho' : undefined, emoteT: sozinho ? 2.5 : undefined, reto: Math.random() < 2 / 3, marcas: Math.random() < 0.25 ? 0 : 2 } // só 1 em 4 entra com lama, e deixa no máximo 2 marcas
   const espera = esperaEm(c)
   if (!espera) { hoje.chegaram--; return false }
   c.rota = rota([ox, oy], espera, c.reto)
@@ -3731,7 +3736,7 @@ function explode(x: number, y: number, n: number, cores: string[], forca = 45) {
 const ALTURA_TITULO = matchMedia('(pointer: coarse)').matches ? 0.19 : 0.13 // título dos modos, logo abaixo da barra do topo (mais alta no toque)
 const ctx = canvas.getContext('2d')!
 const rostos = new Map<string, Grid>()
-const rosto = (a: Anao, h: Expressao) => rostos.get(a.id + h) ?? rostos.set(a.id + h, spriteDe(a, h)).get(a.id + h)!
+const rosto = (a: Anao, h: Expressao, traje = 0) => { const id = a.id + h + traje; return rostos.get(id) ?? rostos.set(id, vestido(a, h, traje)).get(id)! }
 const uniforme = (a: Anao) => { const id = `${a.id}-cor${s.cor}-${s.chapeu}`; return rostos.get(id) ?? rostos.set(id, vestir(a)).get(id)! }
 /** Henridu e equipe na cor da taverna e com o chapéu escolhido; -1 (Default): sem uniforme, cada um com a própria roupa. */
 function vestir(a: Anao, chapeu = s.chapeu): Grid { return comChapeu(s.cor < 0 ? spriteDe(a) : deUniforme(a, CORES[s.cor].cor), chapeu) }
@@ -4137,7 +4142,7 @@ const BANCA: Ponto = [110, 88] // barraca da especial
 const QUADRO: Ponto = [146, 90] // cardápio da porta
 const POCAS = ([[40, 30], [70, 150], [124, 116], [20, 176], [60, 80], [96, 136], [44, -40], [150, -50], [240, -70], [380, -24], [66, 240], [160, 232], [290, 270], [420, 262], [524, 76], [520, 206]] as Ponto[]).filter((p) => !naFazenda(p))
 const naCaixa = ([x, y]: Ponto, [px, py]: Ponto, w = 10, h = 26) => x >= px - w && x <= px + w && y >= py - h && y <= py
-type Passante = Ator & { quem: Anao; viu?: boolean }
+type Passante = Ator & { quem: Anao; traje: number; viu?: boolean }
 const passantes: Passante[] = []
 let proximoPassante = 2
 function rua(dt: number) {
@@ -4148,7 +4153,8 @@ function rua(dt: number) {
     const noBalcao = vivo.flatMap((v) => (v.prato ? [v.prato.receita] : []))
     const comFavorito = COMUNS.filter((a) => gostosDe(a).some((r) => noBalcao.includes(r))), outros = comFavorito.filter(deFora)
     const fas = s.estilos.includes('culturas') && outros.length && Math.random() < FOCO / s.estilos.length ? outros : comFavorito
-    passantes.push({ quem: sorteia(fas.length ? fas : (s.dia >= VIP_DESDE ? ANOES : COMUNS).filter((a) => !deFora(a) || s.dia >= GOBLIN_CLIENTE_DESDE)), x, y: de[1], rota: [[x, ate[1]]] })
+    const quem = sorteia(fas.length ? fas : (s.dia >= VIP_DESDE ? ANOES : COMUNS).filter((a) => !deFora(a) || s.dia >= GOBLIN_CLIENTE_DESDE))
+    passantes.push({ quem, traje: veste(quem), x, y: de[1], rota: [[x, ate[1]]] })
   }
   for (const p of [...passantes]) {
     if (!p.viu && Math.abs(p.y - PORTA[1]) < 3) { // passou na frente da porta: lê o cardápio
@@ -4689,8 +4695,8 @@ function nuvem(g: Briga) {
     ctx.fillRect(Math.round(x - r / 2) + 3, Math.round(y - r / 2), r - 6, r)
   }
   rect('#f4ecd8', g.x - 17, g.y - 20, 34, 13), rect('#f4ecd8', g.x - 13, g.y - 24, 26, 21)
-  desenha(rosto(g.a.quem, 'bravo'), g.x - 8 + (n % 2) * 2, g.y - 5 - (n % 3) * 2)
-  desenha(rosto(g.b.quem, 'bravo'), g.x + 8 - (n % 2) * 2, g.y - 5 - ((n + 1) % 3) * 2, true)
+  desenha(rosto(g.a.quem, 'bravo', g.a.traje), g.x - 8 + (n % 2) * 2, g.y - 5 - (n % 3) * 2)
+  desenha(rosto(g.b.quem, 'bravo', g.b.traje), g.x + 8 - (n % 2) * 2, g.y - 5 - ((n + 1) % 3) * 2, true)
   for (let k = 0; k < 4; k++) { // estrelas voando em volta
     const a = (k / 4) * Math.PI * 2 - n * 0.5, x = g.x + Math.cos(a) * 27, y = g.y - 16 + Math.sin(a) * 17
     rect('#ffd23b', x - 2, y, 5, 1), rect('#ffd23b', x, y - 2, 1, 5), rect('#ffd23b', x - 1, y - 1, 3, 3)
@@ -4852,7 +4858,7 @@ function pinta(seg: number, h: number) {
     if (c.estado === 'brigando') continue // está dentro da nuvem
     if (c.deitado) { // na rede: de lado, com a beirada do pano por cima
       const { x, y } = c.rede!
-      objs.push([y + 0.1, () => (desenha(deitadoG(rosto(c.quem, c.humor)), x - 1, y - 7), desenha(naMadeira(REDE_FRENTE_G), x, y))])
+      objs.push([y + 0.1, () => (desenha(deitadoG(rosto(c.quem, c.humor, c.traje)), x - 1, y - 7), desenha(naMadeira(REDE_FRENTE_G), x, y))])
       continue
     }
     const senta = sentou(c) && !c.rota.length, mi = senta ? mesaDa(c.cadeira) : -1
@@ -4865,7 +4871,7 @@ function pinta(seg: number, h: number) {
     const banco = c.banco !== undefined && !c.rota.length ? s.pecas[c.banco].y + 0.5 : c.y // sentado no banco: na frente da cadeira
     const profundidade = Math.max(c.y, banco, ...moveisSobrepostos, senta ? s.pecas[c.cadeira].y + 0.5 : c.y)
     objs.push([profundidade, () => {
-      desenha(rosto(c.quem, c.humor), c.x, c.y - pulo, esq)
+      desenha(rosto(c.quem, c.humor, c.traje), c.x, c.y - pulo, esq)
       if (c.estado === 'levando') desenha(pequena(icone(c.prato!.icone)), c.x + (esq ? -5 : 5), c.y - 10 - pulo) // prato na mão
     }])
   }
@@ -4888,7 +4894,7 @@ function pinta(seg: number, h: number) {
     if (!hoje.barraca) balao(icone(especial.icone), BANCA[0], BANCA[1] - 34 + Math.round(Math.sin(tempo / 300))) // esgotou: sem balão
   }])
   objs.push([QUADRO[1], () => quadroNegro(QUADRO)])
-  for (const p of passantes) objs.push([p.y, () => desenha(rosto(p.quem, 'neutro'), p.x, p.y - passinho(p, p.x), p.rota[0]?.[1] < p.y)])
+  for (const p of passantes) objs.push([p.y, () => desenha(rosto(p.quem, 'neutro', p.traje), p.x, p.y - passinho(p, p.x), p.rota[0]?.[1] < p.y)])
   // comida, bebida e gorjeta são coisas do mundo: ficam embaixo da luz/sombra da noite
   s.pecas.forEach((p, i) => {
     const v = vivo[i], r = v.receita
@@ -4945,7 +4951,7 @@ function pinta(seg: number, h: number) {
   })
   if (pisca(250)) for (const tarefa of [henridu.tarefa, ...limpezas]) { // mancha e pegada na fila do Henridu piscam como a mesa
     if (tarefa?.tipo === 'acorda' && tarefa.quem.estado === 'dormindo') { // dorminhoco na fila: contorno em volta do corpo, 3 px mais baixo (debruçado)
-      const { quem, humor, x, y, rede } = tarefa.quem, [x0, y0, x1, y1] = contorno(rosto(quem, humor))
+      const { quem, traje, humor, x, y, rede } = tarefa.quem, [x0, y0, x1, y1] = contorno(rosto(quem, humor, traje))
       ctx.strokeStyle = '#5ce6e6'
       if (tarefa.quem.deitado) { const [a, b, d, e] = caixaDe(s.pecas.indexOf(rede!)); ctx.strokeRect(a - 1.5, b - 1.5, d - a + 3, e - b + 3) }
       else ctx.strokeRect(Math.round(x) + x0 - 1.5, Math.round(y) + (rede ? 0 : 3) + y0 - 1.5, x1 - x0 + 3, y1 - y0 + 3)

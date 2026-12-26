@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
-import { ANOES, CHAPEUS, deFora } from './anoes.ts'
+import { ANOES, CHAPEUS, deFora, trajeLivre, trajesDe, vestido } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
   expect(fama({ decor: 10, variedade: 2, sat: 10, sujeira: 0 })).toBe(28)
@@ -168,6 +168,21 @@ test('implicantes: perto de 1 em 3, sempre os mesmos, e a visita perde 1 ponto',
   const visita = { servido: true, paciencia: 0, sujeira: 0, opcoes: 2, dia: 20 }
   expect(exp(visita) - exp({ ...visita, incomodo: true })).toBe(1)
   expect(exp(visita) - exp({ ...visita, acompanhado: true })).toBe(0.5) // queria ficar sozinho e sentou em mesa
+})
+test('guarda-roupa: cada roupa de cada freguês é diferente das outras dele', () => {
+  for (const a of ANOES) {
+    const n = trajesDe(a), vistas = new Set(Array.from({ length: n }, (_, t) => JSON.stringify(vestido(a, 'neutro', t))))
+    expect(n, a.nome).toBeGreaterThanOrEqual(20)
+    expect(vistas.size, a.nome).toBe(n)
+  }
+})
+test('guarda-roupa: iguais no salão nunca repetem roupa, e só acaba depois de usar todas', () => {
+  for (const a of ANOES) {
+    const emUso: number[] = []
+    for (let k = trajesDe(a); k > 0; k--) emUso.push(trajeLivre(a, emUso)!)
+    expect(new Set(emUso).size, a.nome).toBe(trajesDe(a))
+    expect(trajeLivre(a, emUso)).toBeUndefined()
+  }
 })
 test('plateia: show melhor deixa mais moedas', () => {
   expect(moedasDoShow(3, 0)).toBeGreaterThan(moedasDoShow(1, 0.99))

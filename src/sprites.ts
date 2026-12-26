@@ -71,7 +71,8 @@ function rng(seed: number) {
 
 const BEARD = ['#c43a1a', '#e8a83a', '#5a3a1a', '#2a1a0a', '#bfbfbf', '#f0f0e8', '#8a4a1a']
 const SKIN = ['#f0c8a0', '#d8a07a', '#a8704a', '#7a4a2a']
-const CLOTH: Record<string, string> = {
+/** Cor da roupa de cada ofício, para quem não tem uma própria. */
+export const CLOTH: Record<string, string> = {
   Miner: '#7a6a5a', Brewer: '#b0302a', Farmer: '#5a8a2a', Metalsmith: '#4a4a52', Hammerdwarf: '#7a7f8a', Axedwarf: '#7a7f8a',
 }
 const MILITARY = new Set(['Hammerdwarf', 'Axedwarf'])
@@ -133,17 +134,40 @@ const BIGODE: Layer = top(['', '', '', '', '', '', '', '.....bbb', '.......b', '
 const CABELO_LONGO: Layer = top(['', '', '', '.khhhhhh', 'khh.....', 'khh.....', 'khh.....', 'khh.....', 'kh......', 'kh......', 'kh......', '.k......'])
 const CACHOS: Layer = top(['...k.k.k', '..khkhkh', '.khhhhhh'])
 const FRANJA: Layer = top(['', '', '', '', '..khhhhh'])
+const TRANCAS: Layer = top(['', '', '', '', '', '', '', '..kBbbbb', '.kcBbbbb', 'kscBbkbb', 'kscckbbk', 'ksccckbk', '.kklckok', '...kckbk']) // barba em duas tranças, com argolas
+const LONGA: Layer = top([...Array(12).fill(''), '.kkkBbbb', '...kBbbb', '...kkBbb', '..kddkkk']) // barba até os pés
+const CARECA: Layer = top(['', '....kkkk', '...kssss', '..ksssss', '..ksssss'])
+const COQUE: Layer = top(['......kh', '....kkkk'])
+const TRANCAS_CABELO: Layer = top(['', '', '', '..khhhhh', '.khh....', '.khh....', '.khh....', '.kho....', '.khh....', '..khk...', '..kh....', '...k....'])
+const TAPA_OLHO: Layer = top(['', '', '', '...........k....', '.........kkkk...', '.........kkkk...', '.........kkk....'])
 const OCULOS: Layer = top(['', '', '', '', '....ooo.', '....o.oo', '....ooo.']) // armação prateada, aparece em cabelo escuro
+
+// O que a roupa põe na cabeça: C é a cor de detalhe.
+const NA_CABECA: Record<'capuz' | 'gorro' | 'lenco' | 'aba', Layer> = {
+  capuz: top(['.....kkk', '...kkccc', '..kccccc', '.kcccccc', '.kccCCCC', '.kcC....', '.kcC....', '.kcc....']),
+  gorro: top(['.....kCC', '....kkkk', '...kcccc', '..kccccc', '..kCCCCC']),
+  lenco: top(['', '....kkkkkkkk....', '...kccccccccck..', '..kcCccCccCcckk.', '..kccccccccckCCk', '.............kCk']),
+  aba: top(['.....kkk', '....kccc', '....kccc', '.kkkCCCC', 'kccccccc', '.kkk....']), // chapéu de aba larga
+}
 
 export type Visual = {
   cabelo?: string
   pele?: string
   roupa?: string
-  barba?: 'cheia' | 'curta' | 'bigode' | 'nenhuma'
+  barba?: 'cheia' | 'curta' | 'bigode' | 'nenhuma' | 'trancas' | 'longa'
   longo?: boolean
   cachos?: boolean
   franja?: boolean
   oculos?: boolean
+  careca?: boolean
+  coque?: boolean
+  /** Duas tranças no cabelo. */
+  trancas?: boolean
+  tapaOlho?: boolean
+  /** Peças da roupa: o que vai na cabeça (no lugar do elmo), a cor dos detalhes, e listras no pano. */
+  cabeca?: keyof typeof NA_CABECA
+  detalhe?: string
+  listras?: boolean
 }
 
 /** Retrato de anão, sempre igual para o mesmo nome e ofício. `v` fixa partes da aparência. */
@@ -155,20 +179,28 @@ export function dwarfSprite(name: string, profession: string, expr: Expressao = 
   const pal: Pal = {
     h: shade(beard, 0.85), b: beard, B: shade(beard, 0.7), s: expr === 'bravo' ? '#d8604a' : skin, S: v.pele ? shade(v.pele, 0.8) : '#c08a6a',
     e: expr === 'bravo' ? '#ff3b2f' : '#1b1410', c: v.roupa ?? CLOTH[profession] ?? '#7a6a5a', l: '#3a2a18', d: '#3a2a18',
-    m: '#9aa0aa', M: '#d8dce4',
+    m: '#9aa0aa', M: '#d8dce4', C: v.detalhe ?? '#d8dce4',
   }
-  const layers = [DWARF]
-  if (v.barba && v.barba !== 'cheia') layers.push(SEM_BARBA)
-  if (v.barba === 'curta') layers.push(BARBA_CURTA)
+  const pano = (l: Layer): Layer => (v.listras ? l.map((linha, y) => (y % 2 ? linha.replaceAll('c', 'C') : linha)) : l) // listras só no pano, nunca na barba
+  const layers = [pano(DWARF)]
+  if (v.barba && v.barba !== 'cheia' && v.barba !== 'longa') layers.push(pano(SEM_BARBA))
+  if (v.barba === 'curta') layers.push(pano(BARBA_CURTA))
+  if (v.barba === 'trancas') layers.push(pano(TRANCAS))
+  if (v.barba === 'longa') layers.push(LONGA)
+  if (v.careca) layers.push(CARECA)
   if (v.barba === 'bigode') layers.push(BIGODE)
   if (v.longo) layers.push(CABELO_LONGO)
   if (v.cachos) layers.push(CACHOS)
   if (v.franja) layers.push(FRANJA)
-  if (MILITARY.has(profession)) layers.push(HELMET)
+  if (v.trancas) layers.push(TRANCAS_CABELO)
+  if (v.cabeca) layers.push(NA_CABECA[v.cabeca])
+  else if (MILITARY.has(profession)) layers.push(HELMET)
+  else if (v.coque) layers.push(COQUE)
   const tool = TOOL_OF[profession]
   if (tool) layers.push(TOOL[tool])
   layers.push(EXPRESSAO[expr])
   if (v.oculos) layers.push(OCULOS)
+  if (v.tapaOlho) layers.push(TAPA_OLHO)
   return compose(layers, { ...pal, w: '#c8ccd4', y: '#f0d070', n: '#9c6a2f', o: '#d8dce4' })
 }
 

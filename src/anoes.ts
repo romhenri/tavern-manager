@@ -1,4 +1,4 @@
-import { compose, dwarfSprite, type Expressao, type Grid, type Visual } from './sprites.ts'
+import { CLOTH, compose, dwarfSprite, type Expressao, type Grid, type Visual } from './sprites.ts'
 import type { TipoEmpregado } from './regras.ts'
 
 export type Anao = {
@@ -52,6 +52,19 @@ export const ANOES: Anao[] = [
   { id: 'torvik', nome: 'Torvik Deepstone', oficio: 'Miner', visual: { cabelo: '#6a6a6a', barba: 'cheia', roupa: '#5a4a3a' }, empregado: { tipo: 'mestre' } }, // ex-capataz da mina
   { id: 'murg', nome: 'Murg the Orc', oficio: 'Peasant', raca: 'troll' },
   { id: 'thudda', nome: 'Thudda the Orc', oficio: 'Peasant', raca: 'troll' },
+  // doze fregueses novos (no fim da lista: não mudam os favoritos de quem já existe)
+  { id: 'orla', nome: 'Orla Brightbraid', oficio: 'Weaver', visual: { cabelo: '#e8a83a', pele: '#f0c8a0', barba: 'nenhuma', trancas: true, roupa: '#a8386a' } },
+  { id: 'durgan', nome: 'Durgan Longbeard', oficio: 'Scholar', visual: { cabelo: '#e0e0d8', pele: '#e4b48a', barba: 'longa', roupa: '#3a4a8a' } },
+  { id: 'keldra', nome: 'Keldra One-Eye', oficio: 'Axedwarf', visual: { cabelo: '#8a2a1a', pele: '#d8a07a', barba: 'nenhuma', longo: true, tapaOlho: true, roupa: '#5a5f6a' } },
+  { id: 'bofri', nome: 'Bofri Baldpate', oficio: 'Brewer', visual: { cabelo: '#c43a1a', pele: '#f0c8a0', barba: 'cheia', careca: true, roupa: '#8a5a2a' } },
+  { id: 'hesta', nome: 'Hesta Coalhand', oficio: 'Metalsmith', visual: { cabelo: '#2a2020', pele: '#7a4a2a', barba: 'nenhuma', coque: true, roupa: '#a8481a' } },
+  { id: 'magnur', nome: 'Magnur Twinbraid', oficio: 'Hunter', visual: { cabelo: '#c87a2a', pele: '#f0c8a0', barba: 'trancas', roupa: '#3a6a3a' } },
+  { id: 'runa', nome: 'Runa Pagewright', oficio: 'Librarian', visual: { cabelo: '#3a2a20', pele: '#a8704a', barba: 'nenhuma', coque: true, oculos: true, roupa: '#2a7a7a' } },
+  { id: 'skorri', nome: 'Skorri Saltbeard', oficio: 'Fisher', visual: { cabelo: '#9aa0a0', pele: '#d8a07a', barba: 'curta', tapaOlho: true, roupa: '#2a5a8a' } },
+  { id: 'yrsa', nome: 'Yrsa Snowlock', oficio: 'Miner', visual: { cabelo: '#f0f0e8', pele: '#7a4a2a', barba: 'nenhuma', trancas: true, franja: true, roupa: '#6a4a8a' } },
+  { id: 'tormund', nome: 'Tormund Barrelchest', oficio: 'Peasant', visual: { cabelo: '#4a2a18', pele: '#a8704a', barba: 'trancas', careca: true, roupa: '#b8862a' } },
+  { id: 'eydis', nome: 'Eydis Curlhammer', oficio: 'Hunter', visual: { cabelo: '#d8a84a', pele: '#5a3420', barba: 'nenhuma', longo: true, cachos: true, roupa: '#2f8a5a' } },
+  { id: 'fargrim', nome: 'Fargrim Mossbeard', oficio: 'Farmer', visual: { cabelo: '#7a8a3a', pele: '#e4b48a', barba: 'longa', roupa: '#6a4a2a' } },
 ]
 
 /** Só ajudantes: não vêm como fregueses. Os quatro primeiros também são artistas, com os mesmos ids do palco. */
@@ -94,6 +107,38 @@ export const deUniforme = (a: Anao, cor: string): Grid => {
   const clara = '#' + [1, 3, 5].map((i) => Math.min(255, parseInt(cor.slice(i, i + 2), 16) + 48).toString(16).padStart(2, '0')).join('') // brilho no ombro do orc
   const pano: Record<string, string> = { '#5a3a1a': cor, '#4a4a52': cor, '#8a8f99': clara, '#2f7a3a': cor, '#6cdc4a': clara }
   return spriteDe(a).map((l) => l.map((c) => (c && pano[c]) ?? c))
+}
+
+// ---------------------------------------------------------------- guarda-roupa: a mesma pessoa pode estar no salão mais de uma vez, mas nunca com a mesma roupa
+const PANOS = ['#b0302a', '#d8702a', '#d8b03a', '#5a8a2a', '#1f6a4a', '#2f9aa0', '#2f5aa8', '#28305a', '#6a3a9a', '#c05a90', '#6a4224', '#8a8f99', '#e0dccc', '#2a2a30']
+const distancia = (a: string, b: string) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)))
+const CORTES: Pick<Visual, 'cabeca' | 'listras'>[] = [{}, { cabeca: 'capuz' }, { cabeca: 'gorro' }, { listras: true }, { cabeca: 'lenco' }, { cabeca: 'aba' }]
+const CORTES_BARBUDO = CORTES.filter((c) => c.cabeca) // a barba cheia cobre o peito: sem nada na cabeça, a troca de roupa mal se vê
+const cortesDe = (a: Anao) => (['cheia', 'longa', undefined].includes(a.visual?.barba) ? CORTES_BARBUDO : CORTES)
+/** Cores de pano que se distinguem da roupa de sempre dele e, em quem não é anão, da própria pele. */
+const panosDe = (a: Anao) => {
+  const evita = a.raca === 'troll' ? ['#4a4a52', '#5a7a3a'] : a.raca === 'kobold' ? ['#5a3a1a', '#a8502a'] : a.raca === 'elfo' ? ['#2f7a3a'] : ehGoblin(a) ? ['#5a3a1a', '#6a9a2a'] : [a.visual?.roupa ?? CLOTH[a.oficio] ?? '#7a6a5a']
+  return PANOS.filter((p) => evita.every((e) => distancia(p, e) > 45))
+}
+/** Quantas roupas ele tem. A 0 é a de sempre; as seguintes trocam de cor a cada número e, quando as cores acabam, de corte. */
+export const trajesDe = (a: Anao) => 1 + panosDe(a).length * (ehGoblin(a) || a.raca ? 2 : cortesDe(a).length)
+/** Uma roupa que ninguém igual a ele está usando: metade das vezes a de sempre, senão uma numa cor que também não está em uso. undefined se já usou todas. */
+export function trajeLivre(a: Anao, emUso: number[], sorte = Math.random): number | undefined {
+  if (!emUso.includes(0) && sorte() < 0.5) return 0
+  const cores = panosDe(a).length, cor = (t: number) => (t ? (t - 1) % cores : -1)
+  const livres = Array.from({ length: trajesDe(a) }, (_, t) => t).filter((t) => !emUso.includes(t))
+  const vezes = (t: number) => emUso.filter((u) => cor(u) === cor(t)).length, menos = Math.min(...livres.map(vezes))
+  const bons = livres.filter((t) => vezes(t) === menos)
+  return bons[Math.floor(sorte() * bons.length)]
+}
+/** O sprite dele com a roupa `t` do guarda-roupa. */
+export function vestido(a: Anao, h: Expressao, t = 0): Grid {
+  if (!t) return spriteDe(a, h)
+  const panos = panosDe(a), cortes = cortesDe(a), k = (t - 1) % panos.length, cor = panos[k], n = Math.floor((t - 1) / panos.length)
+  const detalhe = distancia(cor, '#f0e0b0') > 160 ? '#f0e0b0' : '#5a3a1a' // claro no pano escuro, escuro no claro
+  if (!ehGoblin(a) && !a.raca) return dwarfSprite(a.nome, a.oficio, h, { ...a.visual, roupa: cor, detalhe, ...cortes[(k + n) % cortes.length] })
+  const base = spriteDe(a, h), novo = deUniforme(a, cor)
+  return n ? novo.map((l, y) => l.map((c, x) => (y % 3 === 0 && c === cor && base[y][x] !== c ? detalhe : c))) : novo // listras no pano
 }
 
 // Sprites do Tavern Forager (os mesmos de lá), para os fregueses de fora.
