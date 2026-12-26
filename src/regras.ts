@@ -736,8 +736,8 @@ export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => 
 /** Balão ao sair depois de comer, pela nota da visita: amou (coração), gostou (joinha), mais ou menos, não gostou. */
 export type EmoteNota = 'amor' | 'joinha' | 'meh' | 'ruim'
 export const emoteDaNota = (nota: number): EmoteNota => nota >= 4 ? 'amor' : nota >= 3 ? 'joinha' : nota >= 2 ? 'meh' : 'ruim'
-/** Balão de quem espera: tédio passada a metade da paciência, ampulheta (vai embora logo) nos últimos 25%. */
-export const emoteDaEspera = (t: number, paciencia: number) => t > paciencia * 0.75 ? 'espera' as const : t > paciencia / 2 ? 'sono' as const : undefined
+/** Balão de quem espera: ampulheta (vai embora logo) nos últimos 25% da paciência. */
+export const emoteDaEspera = (t: number, paciencia: number) => t > paciencia * 0.75 ? 'espera' as const : undefined
 
 /** Depois de fechar: quantos segundos de jogo esperar os últimos clientes antes de mandar todos embora, e de novo antes de esvaziar à força. */
 export const FECHA_FORCADO = 20

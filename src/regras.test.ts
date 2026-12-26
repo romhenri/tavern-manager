@@ -578,9 +578,9 @@ test('balões pela nota: coração só para a melhor visita, joinha para boa, ma
   expect(emoteDaNota(exp({ ...ok, paciencia: 0.6 }))).toBe('meh') // esperou: mais ou menos
 })
 
-test('balão de espera: nada no começo, tédio depois da metade, ampulheta no fim da paciência', () => {
+test('balão de espera: nada até perto do limite, ampulheta no fim da paciência', () => {
   expect(emoteDaEspera(5, 20)).toBeUndefined()
-  expect(emoteDaEspera(11, 20)).toBe('sono')
+  expect(emoteDaEspera(11, 20)).toBeUndefined()
   expect(emoteDaEspera(16, 20)).toBe('espera')
 })
 

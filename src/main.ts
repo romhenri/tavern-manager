@@ -370,7 +370,7 @@ type Cliente = {
   rodada?: number; comeu?: Receita; guardada?: number; porcoes?: number; lama?: number; marcas?: number; emote?: Emote; emoteT?: number; vaga?: Ponto // posição reservada enquanto espera
 }
 type Prato = { receita: Receita; porcoes: number }
-type Emote = 'amor' | 'joinha' | 'meh' | 'ruim' | 'bravo' | 'lotado' | 'sono' | 'espera' | 'sozinho'
+type Emote = 'amor' | 'joinha' | 'meh' | 'ruim' | 'bravo' | 'lotado' | 'espera' | 'sozinho'
 type Resto = { louca: Grid | null; gorjeta: number; vip: boolean; limpar: boolean; leve?: boolean } // leve: louça no lugar da gorjeta (outras regras da casa), que o próximo cliente pode afastar
 type Vivo = { receita?: Receita; espera?: Receita; t: number; prato: Prato | null; guardado?: Prato; // prato: no balcão, para os fregueses; guardado: no estoque, que eles não alcançam
   cliente?: Cliente; resto?: Resto }
@@ -4509,11 +4509,10 @@ function poste(x: number, y: number, acesa: boolean, cor = '#ffd23b') {
   rect(acesa ? cor : '#5a4e44', x - 3, y - 25, 7, 5)
 }
 
-/** Balão de humor: coração servido, raiva saindo com fome, sono esperando demais. */
+/** Balão de humor: coração servido, raiva saindo com fome, ampulheta esperando demais. */
 const EMOTES: Record<Emote, [string, string[]]> = {
   amor: ['#e02a3a', ['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...']],
   bravo: ['#e02a3a', ['r..r..r', '.r.r.r.', '..rrr..', 'rrr.rrr', '..rrr..', '.r.r.r.']],
-  sono: ['#3a5aa8', ['rrrr...', '..r....', '.r..rrr', 'rrrr..r', '.....r.', '....rrr']],
   sozinho: ['#e02a3a', ['.rrrrr.', 'r.p.rrr', 'rpppr.r', 'r.rp.pr', 'rrr.ppr', '.rrrrr.']], // proibido grupo: gente (p) cortada pela faixa
   joinha: ['#3a9a3a', ['...r...', '..rr...', 'rrrrrr.', 'rrrrrrr', 'rrrrrr.', 'rrrrr..']], // gostou (nota boa, não ótima)
   meh: ['#c8902a', ['.rrrrr.', 'rr.r.rr', 'rrrrrrr', 'r.....r', 'rrrrrrr', '.rrrrr.']], // mais ou menos: boca reta
