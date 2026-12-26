@@ -4080,17 +4080,17 @@ function texto(txt: string, x: number, y: number, cor: string) {
   ctx.fillStyle = cor
   ctx.fillText(txt, x, y)
 }
-/** Algarismos de traço fino (5×9), para o selo: a fonte do jogo, com traço de um pixel do mundo, parece negrito em letra tão pequena. */
+/** Algarismos do selo (5×9 pontos): em pé com dois pontos de largura e deitados com um, mais leves que a fonte do jogo sem sumir. */
 const FINOS = ['.###.|#...#|#...#|#...#|#...#|#...#|#...#|#...#|.###.', '..#..|.##..|..#..|..#..|..#..|..#..|..#..|..#..|.###.', '.###.|#...#|....#|....#|...#.|..#..|.#...|#....|#####', '.###.|#...#|....#|....#|..##.|....#|....#|#...#|.###.', '...#.|..##.|..##.|.#.#.|.#.#.|#..#.|#####|...#.|...#.', '#####|#....|#....|####.|....#|....#|....#|#...#|.###.', '.###.|#...#|#....|#....|####.|#...#|#...#|#...#|.###.', '#####|....#|....#|...#.|...#.|..#..|..#..|.#...|.#...', '.###.|#...#|#...#|#...#|.###.|#...#|#...#|#...#|.###.', '.###.|#...#|#...#|#...#|.####|....#|....#|#...#|.###.'].map((d) => d.split('|'))
 /** Número centrado em `x`, com o topo em `y`; `p` é o tamanho de cada ponto. */
 function numeroFino(n: string, x: number, y: number, p: number, cor: string) {
   ctx.fillStyle = cor
   const k = ctx.getTransform().a, justo = (v: number) => Math.round(v * k) / k // no pixel inteiro do canvas, senão o traço fino sai apagado
-  let esq = justo(x - ((n.length * 7 - 2) * p) / 2)
+  let esq = justo(x - ((n.length * 8 - 2) * p) / 2)
   y = justo(y)
   for (const d of n) {
-    FINOS[Number(d)].forEach((linha, j) => [...linha].forEach((c, i) => c === '#' && ctx.fillRect(esq + i * p, y + j * p, p, p)))
-    esq += 7 * p
+    FINOS[Number(d)].forEach((linha, j) => [...linha].forEach((c, i) => c === '#' && ctx.fillRect(esq + i * p, y + j * p, 2 * p, p)))
+    esq += 8 * p
   }
 }
 
