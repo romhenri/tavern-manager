@@ -176,6 +176,7 @@
 .modal .lista .produto-info b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nomes longos vêm resumidos (nomeCurto) */
 .modal .lista .encomenda .produto-info b { white-space: normal; } /* o prato pedido aparece inteiro */
 .modal .lista .produto-info .muted { font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal .lista .produto-info .venda { color: #6cdc4a; }
 .modal .lista .produto-preco { color: var(--gold); text-align: right; white-space: nowrap; }
 .modal .lista .btn.produto svg { width: 2.4em; height: 2.4em; justify-self: end; }
 /* fechar: ícone no canto de cima à direita do painel */

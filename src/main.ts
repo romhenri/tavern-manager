@@ -838,6 +838,8 @@ modal.addEventListener('click', (e) => { if (e.target === modal && !fimDoDia) mo
 
 /** Especial vendida hoje na barraca da rua, se houver. */
 const especialHoje = () => ESPECIAIS.find((e) => e.id === s.barraca)
+/** O que um freguês comum paga por porção, já com a margem de Finances. */
+const precoVenda = (r: Receita) => +(r.preco * (1 + s.margens[publicoDaReceita(r)] / 100)).toFixed(1)
 function cardapio(i: number) {
   const e = s.pecas[i], v = vivo[i]
   const lista = e.tipo === 'alquimia' ? RECEITAS.filter(daAlquimia) : e.tipo === 'fornalha' ? RECEITAS.filter((r) => r.fornalha) : RECEITAS.filter((r) => r.onde === e.tipo && !soAlquimia(r)) // do dia 13, o barril só faz cerveja
@@ -859,7 +861,7 @@ function cardapio(i: number) {
   abrir(`<h2 class="painel-titulo">${e.tipo === 'forno' ? 'Stove' : e.tipo === 'alquimia' ? 'Alchemy table' : e.tipo === 'fornalha' ? 'Furnace' : 'Barrel'}</h2><div class="lista">${lista.map((r) =>
     {
     return `<button class="btn" data-a="${r.id}" ${r.dia > diaAberto() || r.custo > s.ouro ? 'disabled' : ''}>${svg(icone(r.icone), 24)}
-      <span><b>${r.nome}</b><br><span class="muted">${r.dia > diaAberto() ? travaDia(r.dia) : `${r.custo}g · ${r.tempo}s · ${r.porcoes} servings × ${+(r.preco * (1 + s.margens[publicoDaReceita(r)] / 100)).toFixed(1)}g`}</span></span></button>`
+      <span><b>${r.nome}</b><br><span class="muted">${r.dia > diaAberto() ? travaDia(r.dia) : `${r.custo}g · ${r.tempo}s · ${r.porcoes} servings × ${precoVenda(r)}g`}</span></span></button>`
   }).join('')}</div>`, acoes)
 }
 
@@ -897,9 +899,9 @@ const DICA_ABA: Record<AbaMovel, () => string> = {
 }
 function loja() {
   const f = famaAgora()
-  const botao = (id: string, nome: string, g: Grid, preco: number, trava?: string, quantidade?: number) =>
+  const botao = (id: string, nome: string, g: Grid, preco: number, trava?: string, quantidade?: number, venda?: number) =>
     `<button class="btn produto${trava ? ' trancado' : ''}" data-a="${id}" ${trava || preco > s.ouro ? 'disabled' : ''}>
-      <span class="produto-info"><b>${nome}</b>${quantidade === undefined ? '' : `<span class="muted">×${quantidade} servings</span>`}${trava ? `<span class="muted">${trava}</span>` : ''}</span>
+      <span class="produto-info"><b>${nome}</b>${quantidade === undefined ? '' : `<span class="muted">×${quantidade} servings</span>`}${venda === undefined ? '' : `<span class="muted">Sells for <span class="venda">${venda}g</span></span>`}${trava ? `<span class="muted">${trava}</span>` : ''}</span>
       <span class="produto-preco">${preco}g</span>${svg(g, 24)}</button>`
   const acoes: Record<string, () => void> = {}
   for (const [id] of ABAS) acoes[`aba-${id}`] = () => ((abaLoja = id), loja())
@@ -922,8 +924,8 @@ function loja() {
   if (abaLoja === 'comida') corpo = `<div class="lista">${[...RECEITAS].sort((a, b) => Number(a.dia > diaAberto() || soAlquimia(a)) - Number(b.dia > diaAberto() || soAlquimia(b))).map((r) => { // trancados no fim
     const trava = r.dia > diaAberto() ? travaDia(r.dia) : r.fornalha ? 'Ingredients · Furnace' : soAlquimia(r) ? 'Ingredients · Alchemy' : undefined
     if (!trava) acoes[`comida-${r.id}`] = () => colocar(r)
-    return botao(`comida-${r.id}`, r.nome, icone(r.icone), r.dia <= diaAberto() && (r.fornalha || soAlquimia(r)) ? r.custo : precoPronto(r), trava, r.porcoes) // feito em casa: mostra o custo dos ingredientes, não um preço de compra
-  }).join('')}</div><p class="muted small">Pick a dish, then click an empty counter to place it. ${diaAberto() >= ALQUIMIA_DESDE ? 'Other drinks are brewed at an Alchemy table (Workshop).' : ''}</p>`
+    return botao(`comida-${r.id}`, r.nome, icone(r.icone), r.dia <= diaAberto() && (r.fornalha || soAlquimia(r)) ? r.custo : precoPronto(r), trava, r.porcoes, precoVenda(r)) // feito em casa: mostra o custo dos ingredientes, não um preço de compra
+  }).join('')}</div><p class="muted small">Pick a dish, then click an empty counter to place it. In green, what a guest pays per serving. ${diaAberto() >= ALQUIMIA_DESDE ? 'Other drinks are brewed at an Alchemy table (Workshop).' : ''}</p>`
   abrir(`<h2 class="painel-titulo">Shop · ${s.ouro}g</h2>
     <div class="abas abas-loja" role="tablist">${ABAS.map(([id, nome]) => `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaLoja}">${nome}</button>`).join('')}</div>
     ${corpo}`, acoes)
@@ -936,20 +938,20 @@ let balcaoAlvo: number | undefined
 // ---------------------------------------------------------------- loja rápida: coluna à esquerda com 4 itens da categoria; Q troca a categoria
 const ABAS_RAPIDA: [Aba, string][] = [['moveis', 'Furniture'], ['oficina', 'Workshop'], ['utilidades', 'Utility'], ['comida', 'Food']] // decoração só na loja grande
 let abaRapida = 0, rapidaVista = ''
-type ItemRapido = { nome: string; g: Grid; preco: number; trava?: string; faz: () => void }
+type ItemRapido = { nome: string; g: Grid; preco: number; venda?: number; trava?: string; faz: () => void }
 function itensRapidos(): ItemRapido[] {
   const aba = ABAS_RAPIDA[abaRapida][0]
   if (ehAbaMovel(aba)) return itensDa(aba).slice(0, 5).map((it) => ({ nome: it.nome, g: it.g, preco: it.preco, trava: it.trava, faz: () => segura({ ...it.peca }, it.preco) })) // trancado aparece apagado, com o dia em que abre
   return RECEITAS.filter((r) => !soAlquimia(r) && !r.fornalha).sort((a, b) => Number(a.dia > diaAberto()) - Number(b.dia > diaAberto())).slice(0, 5) // liberados primeiro, os trancados completam os 5
-    .map((r) => ({ nome: `${r.nome} ×${r.porcoes}`, g: icone(r.icone), preco: precoPronto(r), trava: r.dia > diaAberto() ? travaDia(r.dia) : undefined, faz: () => ((balcaoAlvo = undefined), colocar(r)) }))
+    .map((r) => ({ nome: `${r.nome} ×${r.porcoes}`, g: icone(r.icone), preco: precoPronto(r), venda: precoVenda(r), trava: r.dia > diaAberto() ? travaDia(r.dia) : undefined, faz: () => ((balcaoAlvo = undefined), colocar(r)) }))
 }
 /** Redesenha só quando algo visível mudou (ouro, categoria, fama, peças, cor do tapete, madeira). */
 function rapida() {
-  const itens = itensRapidos(), chave = `${abaRapida}|${s.ouro}|${s.corTapete}|${s.madeira}|${itens.map((i) => `${i.preco}${i.trava ?? ''}`).join()}`
+  const itens = itensRapidos(), chave = `${abaRapida}|${s.ouro}|${s.corTapete}|${s.madeira}|${itens.map((i) => `${i.preco}/${i.venda ?? ''}${i.trava ?? ''}`).join()}`
   if (chave === rapidaVista) return
   rapidaVista = chave
   $('rapida').innerHTML = `<button class="rapida-aba" data-r="aba" title="Change category (Q)"><span class="rapida-q"><i data-r="ant" aria-label="Previous category">◂</i><kbd>Q</kbd><i data-r="prox" aria-label="Next category">▸</i></span><small>${ABAS_RAPIDA[abaRapida][1]}</small></button>
-    ${itens.map((it, k) => `<button class="btn rapida-slot${it.trava ? ' trancado' : ''}" data-r="${k}" title="${it.trava ? `${it.nome} · ${it.trava}` : `${it.nome} · ${it.preco}g (${k + 1})`}" ${it.trava || it.preco > s.ouro ? 'disabled' : ''}><kbd class="rapida-num">${k + 1}</kbd>${svg(it.g, 24)}<span>${it.trava ? it.trava.replace('From day', 'Day') : `${it.preco}g`}</span></button>`).join('')}
+    ${itens.map((it, k) => `<button class="btn rapida-slot${it.trava ? ' trancado' : ''}" data-r="${k}" title="${it.trava ? `${it.nome} · ${it.trava}` : `${it.nome} · ${it.preco}g${it.venda === undefined ? '' : ` · sells for ${it.venda}g each`} (${k + 1})`}" ${it.trava || it.preco > s.ouro ? 'disabled' : ''}><kbd class="rapida-num">${k + 1}</kbd>${svg(it.g, 24)}<span>${it.trava ? it.trava.replace('From day', 'Day') : `${it.preco}g`}</span></button>`).join('')}
     ${'<span class="rapida-slot vazio" aria-hidden="true"></span>'.repeat(Math.max(0, 5 - itens.length))}` // sempre 5 slots: a coluna não muda de tamanho no Q
 }
 const trocaRapida = (passo = 1) => ((abaRapida = (abaRapida + passo + ABAS_RAPIDA.length) % ABAS_RAPIDA.length), rapida())
