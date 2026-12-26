@@ -540,6 +540,7 @@ function mostraDica(agora: number) {
 const flutua = (txt: string, x: number, y: number, cor = '#e5b74b') => textos.push({ txt, x, y, t: 0, cor })
 const gestos: Gesto[] = []
 const gesto = (tipo: TipoGesto, x: number, y: number, extra?: Partial<Gesto>) => gestos.push({ tipo, x, y, t: 0, ...extra })
+const levando = (a: Ajudante, r: Receita) => gesto('item', 0, -29 - aMais(a.quem), { segue: a, icone: icone(r.icone) })
 /** Joga `n` moedas (até 3), uma atrás da outra: de (x, y) até `ate`, ou para o alto. */
 const moedas = (x: number, y: number, n = 1, ate?: [number, number]) => { for (let k = 0; k < Math.min(3, n); k++) gesto('moeda', x + k * 5, y, { t: -k * 0.12, ate }) }
 const sorteia = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
@@ -1245,7 +1246,7 @@ function cuidaCerveja(a: Ajudante): Servico[] {
       const p = s.pecas[de], onde = () => [s.pecas.indexOf(p), s.pecas.indexOf(balcao)]
       lista.push({ onde: [p.x, p.y + 8], vale: () => onde().every((i) => i >= 0) && vivo[onde()[0]].guardado?.receita === r && (vivo[onde()[1]].prato?.receita ?? r) === r, faz: () => {
         const n = tiraDoDeposito(onde()[0], onde()[1])
-        if (n) som.serve()
+        if (n) som.serve(), levando(a, r)
       } })
       continue
     }
@@ -1327,7 +1328,7 @@ function fornece(a: Ajudante, dt: number) {
   if (e.tipo === 'lote') return pegaLote(e.sala)
   if (e.tipo === 'guardado') {
     const r = vivo[e.de]?.guardado?.receita, n = r ? tiraDoDeposito(e.de, e.b) : 0
-    if (n) som.serve()
+    if (n) som.serve(), levando(a, r!)
     return
   }
   if (e.tipo === 'repor') {
@@ -1339,7 +1340,7 @@ function fornece(a: Ajudante, dt: number) {
     if (goblin) a.roubado = (a.roubado ?? 0) + preco - Math.ceil(custa) // dá para cobrar dele, como nas gorjetas
     if (pr) pr.porcoes += n
     else vivo[e.b].prato = { receita: r, porcoes: n } // ficou vazio na frente dele: põe de novo
-    som.moeda()
+    som.moeda(), levando(a, r)
     return
   }
   const v = vivo[e.est], p = s.pecas[e.est]
@@ -5420,7 +5421,7 @@ function pinta(seg: number, h: number) {
   }
   for (const f of faiscas) (f.t += seg), (f.vy += 160 * seg), (f.x += f.vx * seg), (f.y += f.vy * seg), rect(f.cor, f.x, f.y, f.t < 0.3 ? 2 : 1, 1)
   faiscas.splice(0, faiscas.length, ...faiscas.filter((f) => f.t < 0.9))
-  for (const g of gestos) desenhaGesto(rect, g)
+  for (const g of gestos) g.icone ? g.t >= 0 && balao(g.icone as Grid, g.segue!.x, g.segue!.y + g.y) : desenhaGesto(rect, g)
   for (const t of textos) texto(t.txt, t.x, t.y - t.t * 14, t.cor)
   if (cam.x > 40 && s.dia <= 2 && !fimDoDia) texto('◄ A', cam.x + 12, cam.y + 58, '#fdf5dc') // acima da porta
   if (!aberto() && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + H - 4, '#e5b74b')

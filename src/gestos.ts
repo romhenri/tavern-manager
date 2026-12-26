@@ -1,7 +1,7 @@
 /** Gestos curtos no lugar de falas e números flutuantes: moeda jogada, caneca batida, aceno, brilho. */
-export type TipoGesto = 'moeda' | 'bate' | 'brinde' | 'aceno' | 'susto' | 'impacto' | 'brilho' | 'fumaca' | 'riso' | 'livro' | 'grupo'
-export type Gesto = { tipo: TipoGesto; x: number; y: number; t: number; ate?: [number, number]; cor?: string; n?: number; segue?: { x: number; y: number } } // segue: o gesto anda junto, acima da cabeça de quem é
-export const DURA_GESTO: Record<TipoGesto, number> = { moeda: 0.8, bate: 0.9, brinde: 0.9, aceno: 0.8, susto: 0.8, impacto: 0.5, brilho: 0.7, fumaca: 1, riso: 0.8, livro: 1.2, grupo: 2.5 }
+export type TipoGesto = 'moeda' | 'bate' | 'brinde' | 'aceno' | 'susto' | 'impacto' | 'brilho' | 'fumaca' | 'riso' | 'livro' | 'grupo' | 'item'
+export type Gesto = { tipo: TipoGesto; x: number; y: number; t: number; ate?: [number, number]; cor?: string; n?: number; segue?: { x: number; y: number }; icone?: (string | null)[][] } // segue: o gesto anda junto, acima da cabeça de quem é
+export const DURA_GESTO: Record<TipoGesto, number> = { moeda: 0.8, bate: 0.9, brinde: 0.9, aceno: 0.8, susto: 0.8, impacto: 0.5, brilho: 0.7, fumaca: 1, riso: 0.8, livro: 1.2, grupo: 2.5, item: 2 }
 
 type Ret = (cor: string, x: number, y: number, w: number, h: number) => void
 const SOMBRA = '#2c1e1b'
@@ -36,7 +36,7 @@ function caneca(rect: Ret, x: number, y: number) {
 
 /** `t` negativo: o gesto ainda não começou (moedas em fila). */
 export function desenhaGesto(rect: Ret, g: Gesto) {
-  if (g.t < 0) return
+  if (g.t < 0 || g.tipo === 'item') return // 'item' é o balão do main.ts
   const f = Math.min(1, g.t / DURA_GESTO[g.tipo]), x = Math.round(g.segue?.x ?? g.x), y = Math.round(g.segue ? g.segue.y + g.y : g.y), // com `segue`, g.y é a altura acima dele
     passo = Math.floor(g.t * 10)
   if (g.tipo === 'grupo') chegada(rect, x, y - (passo < 2 ? passo : 2), g.n ?? 2) // dá um pulinho ao surgir
