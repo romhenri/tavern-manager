@@ -148,11 +148,28 @@ export const MOVEIS = [
   { tipo: 'lareira', nome: 'Fireplace', base: 70, sobe: 70 }, // dia 14: com ela, dia de neve não espanta a freguesia
   { tipo: 'rede', nome: 'Hammock', base: 40, sobe: 0 }, // dia 21: quem dorme de tanto beber vai para ela e libera a cadeira
   { tipo: 'pote', nome: 'Tip jar', base: 50, sobe: 25 }, // guarda as gorjetas dos assentos por perto (dia 9)
+  { tipo: 'deposito', nome: 'Food storage', base: 60, sobe: 30 }, // guarda a produção que sobra dos balcões (dia 19)
   { tipo: 'palco', nome: 'Stage', base: 60, sobe: 0 }, // entretenimento (dia 16): o preço de cada palco está em PALCOS
 ] as const
 /** Bebidas que saem da mesa de alquimia (levam o tempo da receita): todas menos a cerveja, que vem pronta da loja. */
 /** Porções que cabem num balcão. */
 export const MAX_BALCAO = 24
+/** Balcão com isto ou menos está acabando: o fornecedor repõe, e um lote inteiro cabe mesmo passando um pouco do máximo. */
+export const POUCO = 3
+/** Estoque de comida: até MAX_DEPOSITO porções de um prato só. Freguês não pega dali. Abre no dia seguinte ao da fazenda, a primeira produção que se acumula. */
+export const DEPOSITO_DESDE = 19
+export const MAX_DEPOSITO = 48
+/** Um balcão ou estoque (`deposito`), com o prato que tem agora. */
+export type Lugar = { i: number; deposito?: boolean; id?: string; porcoes: number }
+/** Onde pôr um lote inteiro: primeiro o balcão que já serve o prato. Com ele cheio, o estoque (um com o prato, depois um vazio) e só então outro balcão.
+ * Sem nenhum balcão servindo o prato, um balcão vazio vem antes, para dar para vender. `semBalcaoVazio`: o fazendeiro deixa os balcões vazios para o fornecedor. */
+export function lugarDaProducao(lugares: Lugar[], id: string, n: number, semBalcaoVazio = false): number | undefined {
+  const balcoes = lugares.filter((l) => !l.deposito), depositos = lugares.filter((l) => l.deposito)
+  const mesmo = balcoes.find((l) => l.id === id && (l.porcoes + n <= MAX_BALCAO || l.porcoes <= POUCO))
+  const vazio = semBalcaoVazio ? undefined : balcoes.find((l) => !l.id)
+  const guarda = depositos.find((l) => l.id === id && l.porcoes + n <= MAX_DEPOSITO) ?? depositos.find((l) => !l.id)
+  return (mesmo ?? (balcoes.some((l) => l.id === id) ? guarda ?? vazio : vazio ?? guarda))?.i
+}
 export const ALQUIMIA_DESDE = 13
 /** Dias de neve: do dia NEVE_DESDE, 1 dia em 4. Sem lareira, a freguesia cai muito (as chegadas demoram NEVE_SEM_LAREIRA vezes mais). */
 export const NEVE_DESDE = 14
@@ -650,14 +667,14 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto', 'cervejaria'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto', 'cervejaria', 'deposito'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 /** No modo avançado as ferramentas e os painéis já estão todos abertos no dia 1: só isto, o público e os problemas, ainda chega com os dias. */
 export const CHEGA_COM_O_DIA: readonly Novidade[] = ['grupos', 'grupos3', 'grupos4', 'neve', 'brigas', 'dorminhocos', 'forasteiros', 'fila']
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: TAPETE_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE, cervejaria: CERVEJARIA_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: TAPETE_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE, cervejaria: CERVEJARIA_DESDE, deposito: DEPOSITO_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }

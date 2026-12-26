@@ -91,7 +91,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 16 | Stages, performers and the supplier |
 | 17 | Tavern fights and the cook, and the long table for groups |
 | 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera and a farmer |
-| 19 | The gambling table and security, and the brewing vat for ale and stout, cheaper with barley growing on the farm |
+| 19 | The gambling table and security, the brewing vat for ale and stout, cheaper with barley growing on the farm, and the food storage for up to 48 servings of one dish |
 | 20 | Goblins, orcs and other outsiders as guests, a repair helper, and policies to choose who gets in |
 | 21 | A line at the door when the tavern is full, and the hammock for sleepy guests |
 | 22 | A name for your tavern, a subtitle that brings in the guests you want, 14 more farm plots, the inventory and a view of the whole map |

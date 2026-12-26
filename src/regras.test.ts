@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { camposDeCevada, comCevada, luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { lugarDaProducao, MAX_DEPOSITO, DEPOSITO_DESDE, FAZENDA_DESDE as FAZENDA, camposDeCevada, comCevada, luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 import { ANOES, CHAPEUS, deFora, trajeLivre, trajesDe, vestido } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
@@ -542,7 +542,7 @@ test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica 
   expect(novidades(14, 20)).toEqual(['grupos3', 'equipe', 'neve', 'lareira'])
   expect(novidades(15, 20)).toEqual(['decor', 'coleta'])
   expect(novidades(16, 20)).toEqual(['grupos4', 'palcos', 'estoque'])
-  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas', 'cozinheiro', 'longa'], ['dorminhocos', 'fazenda', 'fazendeiro'], ['apostas', 'seguranca', 'cervejaria']])
+  expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas', 'cozinheiro', 'longa'], ['dorminhocos', 'fazenda', 'fazendeiro'], ['apostas', 'seguranca', 'cervejaria', 'deposito']])
   expect(novidades(20, 20)).toEqual(['conserto', 'politicas', 'forasteiros'])
   expect(novidades(TAPETE_DESDE, 20)).toEqual(['tapete'])
   expect(TAPETE_DESDE).toBeGreaterThan(CHUVA_DESDE) // primeiro a chuva, depois o que segura a lama
@@ -774,4 +774,18 @@ test('cevada: só campo regado de cevada conta, e o desconto vale para cerveja e
   expect(comCevada(ale, 100, 1)).toBe(75)
   expect(comCevada(pao, 100, 2)).toBe(100) // pão não é bebida
   expect(comCevada(hidromel, 100, 2)).toBe(100)
+})
+test('estoque: recebe o que sobra do balcão, um prato só, até 48 porções', () => {
+  const balcao = (i: number, id?: string, porcoes = 0) => ({ i, id, porcoes }), estoque = (i: number, id?: string, porcoes = 0) => ({ i, id, porcoes, deposito: true })
+  expect(MAX_DEPOSITO).toBe(48)
+  expect(DEPOSITO_DESDE).toBe(FAZENDA + 1)
+  expect(lugarDaProducao([estoque(0, 'vinho', 8), balcao(1, 'vinho', 12)], 'vinho', 12)).toBe(1) // o balcão com espaço primeiro
+  expect(lugarDaProducao([balcao(0, 'vinho', 24), balcao(1), estoque(2), estoque(3, 'vinho', 36)], 'vinho', 12)).toBe(3) // cheio: junta no estoque do mesmo prato
+  expect(lugarDaProducao([balcao(0, 'vinho', 24), balcao(1), estoque(2), estoque(3, 'vinho', 37)], 'vinho', 12)).toBe(2) // não passa de 48
+  expect(lugarDaProducao([balcao(0, 'vinho', 24), estoque(1, 'peixe', 6)], 'vinho', 4)).toBeUndefined() // um prato por estoque
+  expect(lugarDaProducao([estoque(0, 'vinho', 8), balcao(1)], 'vinho', 4)).toBe(1) // ninguém serve ainda: o balcão vazio vem antes, para vender
+})
+test('estoque: o fazendeiro nunca ocupa um balcão vazio, mas pode encher um estoque vazio', () => {
+  expect(lugarDaProducao([{ i: 0, porcoes: 0 }], 'cogumelo', 12, true)).toBeUndefined()
+  expect(lugarDaProducao([{ i: 0, porcoes: 0 }, { i: 1, porcoes: 0, deposito: true }], 'cogumelo', 12, true)).toBe(1)
 })

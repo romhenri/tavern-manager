@@ -94,6 +94,13 @@ function redeG(soFrente: boolean): Grid {
   return pintaMadeira(g.map((l) => l.join('')), { r: '#a83232', R: '#6e1c20', m: '#942a2c', l: '#c8605a', c: '#e4d4ac', C: '#b89c6c', w: '#f4ecd8', s: '#c8b070', S: '#8a7440' })
 }
 export const REDE_G = redeG(false), REDE_FRENTE_G = redeG(true)
+/** Estoque de comida, 24 x 20: armário baixo de tábuas com cantoneiras de latão e um vão no meio, onde aparece o prato guardado. */
+export const DEPOSITO_G = pintaMadeira([
+  '.'.repeat(24), `.${'k'.repeat(22)}.`, `k${'L'.repeat(22)}k`, `k${'N'.repeat(9)}n${'N'.repeat(12)}k`, `k${'d'.repeat(22)}k`,
+  'kYYnkkkkkkkkkkkkkkkknYYk', 'kYNnkxxxxxxxxxxxxxxknNYk',
+  ...Array<string>(8).fill('kNNnkxxxxxxxxxxxxxxknNNk'), 'kYNnkssssssssssssssknNYk',
+  'kYYnkkkkkkkkkkkkkkkknYYk', `k${'n'.repeat(22)}k`, 'k'.repeat(24), '.kdk................kdk.',
+], { Y: '#b8903c', x: '#2a1a12', s: '#4a2e18' })
 /** Cadeira vista de cima: assento quadrado, encosto escuro à esquerda (olha para a direita; espelha quando a mesa fica à esquerda). */
 export const CADEIRA_G = compose([['................', '................', '................', '...kkkkkkkkkk...', '...kdkLLLLLLk...', '...kdkNNNNNNk...', '...kdkNnNNNNk...', '...kdkNNNNNNk...', '...kdkNNNNnNk...', '...kdkNNNNNNk...', '...kdknnnnnnk...', '...kkkkkkkkkk...', '...kdk....kdk...', '...kkk....kkk...', '................', '................']], MADEIRA)
 /** Mesa redonda vista de cima, com o pé central aparecendo embaixo. */

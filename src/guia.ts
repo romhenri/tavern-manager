@@ -2,9 +2,9 @@
 import './style.css'
 import './guia.css'
 import { ANOES, SO_AJUDANTES, HENRIDU, CHAPEUS, comChapeu, spriteDe, type Anao } from './anoes.ts'
-import { POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, CERVEJARIA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, cantoG } from './arte.ts'
+import { DEPOSITO_G, POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, CERVEJARIA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, cantoG } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { DEPOSITO_DESDE, MAX_DEPOSITO, PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -240,7 +240,7 @@ const DIAS: Record<string, string> = {
       <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>
       <div>${svg(icone('g'), 40)}<span>The field runs itself</span><p>Plant a field once. The farmer waters it, harvests it and plants the same crop again, paying for the seeds.</p></div>
     </div>
-    <p class="nota">When you harvest, the food needs a free counter, or one with the same dish and room for it. The farmer never takes a free counter: without one that already has the dish and room, the crop waits in the field until you harvest it. Performers can't be on stage and on staff at once.</p>`,
+    <p class="nota">When you harvest, the food needs a free counter, or one with the same dish and room for it. The farmer never takes a free counter: without one that already has the dish and room, the crop waits in the field until you harvest it. From day ${DEPOSITO_DESDE}, a Food storage can take it too. Performers can't be on stage and on staff at once.</p>`,
   [APOSTAS_DESDE]: `<h2 class="painel-titulo">The gambling table</h2>
     <div class="ciclo">
       <div>${svg(APOSTAS_G, 40)}<span>Buy the table</span><p>It is in the Shop's Activities tab. Put chairs around it, up to 4.</p></div><i>→</i>
@@ -254,6 +254,12 @@ const DIAS: Record<string, string> = {
       <div>${ajudante('grumbo')}<span>Grumbo</span><p>The most expensive, and the best: with him at work, no fight even starts.</p></div>
     </div>
     <p class="nota">From day 20, security also catches goblin guests trying to steal tips.</p>
+    <h2 class="painel-titulo">The food storage</h2>
+    <div class="ciclo">
+      <div>${svg(DEPOSITO_G, 40)}<span>One dish, ${MAX_DEPOSITO} servings</span><p>New in the Shop, Utility. When the counter with a dish is full, new batches of it go to the storage: crops, drinks, wine, fish, anything you make.</p></div><i>→</i>
+      <div>${svg(BALCAO_G, 40)}<span>Back to a counter</span><p>Guests only take food from counters. Click the storage to move servings to one. A supplier does it for you, for free, before buying more.</p></div>
+    </div>
+    <p class="nota">The farmer also harvests into a storage, even an empty one.</p>
     <h2 class="painel-titulo">The brewing vat</h2>
     <div class="ciclo">
       <div>${svg(CERVEJARIA_G, 40)}<span>Brew your own beer</span><p>New in the Shop, Workshop. It makes Ale and Dwarven stout, ${LOTE_CERVEJARIA} batches at a time.</p></div><i>→</i>
@@ -300,7 +306,7 @@ const DIAS: Record<string, string> = {
     <p class="nota">The land goes further to the left and to the right, with 14 more plots for sale: a row above the farm, a row below it and two new columns to the right. Click a price to buy one. Zoom out once more to see the whole map at once, with no need to move the camera.</p>
     <h2 class="painel-titulo">Inventory</h2>
     <div class="ciclo">
-      <div>${svg(BAU_G, 40)}<span>The chest</span><p>A new button at the left, below your gold. It shows all the food on your counters and what is ready to collect from your stations, your farm and the building above. Click a dish there to collect it.</p></div>
+      <div>${svg(BAU_G, 40)}<span>The chest</span><p>A new button at the left, below your gold. It shows all the food on your counters and in storage, and what is ready to collect from your stations, your farm and the building above. Click a dish there to collect it.</p></div>
     </div>`,
   [ESTRADA_DESDE]: `<h2 class="painel-titulo">East road</h2>
     <p class="nota">Build a road at the far right, past the farm. Guests who come for the show arrive and leave by it, through your back door. It does not bring more guests.</p>
@@ -348,7 +354,7 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${svg(BAU_G, 40)}<span>Open the chest</span><p>A new Orders tab. It has ${MAX_ENCOMENDAS} orders a day. They are good until closing time, and every morning brings new ones.</p></div><i>→</i>
       <div><em class="grupo">${['Q', 'S', 'V', 'X'].map((i) => svg(icone(i), 32)).join('')}</em><span>Make fine food</span><p>Furnace dishes, alchemy drinks, wine and fish pay 2.5 times the normal price. Other food pays 1.5 times.</p></div><i>→</i>
-      <div>${svg(PEPITA, 40)}<span>Deliver</span><p>Click an order when the servings are on your counters: the food goes and the gold comes at once.</p></div>
+      <div>${svg(PEPITA, 40)}<span>Deliver</span><p>Click an order when the servings are on your counters or in storage: the food goes and the gold comes at once.</p></div>
     </div>`,
   [VARIOS_DESDE]: `<h2 class="painel-titulo">A bigger team</h2>
     <div class="ciclo">
