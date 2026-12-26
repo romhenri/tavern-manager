@@ -365,7 +365,7 @@ type Cliente = {
   t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; pacienciaGasta?: number; sujeiraMax?: number; opcoes?: number; variedade?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number; sono?: number; brigas?: number // sono: gorjeta que deixa ao acordar; brigas: quantas viu sem ninguém separar // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
   furia?: number; furiaT?: number // orc expulso: quantos móveis ainda vai quebrar
   quarto?: number // quarto reservado no anexo de baixo
-  palco?: LugarPalco; incomodo?: boolean // palco: veio só pelo show; incomodo: não gostou de quem viu no salão
+  palco?: LugarPalco; vendo?: { l: LugarPalco; em: Ponto }; pagouShow?: boolean; viu?: number; incomodo?: boolean // palco: veio só pelo show; incomodo: não gostou de quem viu no salão
   anuncia?: () => void // grito de chegada (grupo, VIP), dado só quando entra na taverna; no grupo fica com o primeiro
   rodada?: number; comeu?: Receita; guardada?: number; porcoes?: number; lama?: number; marcas?: number; emote?: Emote; emoteT?: number; vaga?: Ponto // posição reservada enquanto espera
 }
@@ -1553,7 +1553,7 @@ function tiraDeCena(id: string) {
   for (const p of Object.values(s.fazenda)) if (p.artistas) p.artistas = p.artistas.filter((x) => x !== id)
 }
 /** Quantos veem este palco: a plateia em pé na frente dele e, no salão, quem está comendo. */
-const publicoDe = (l: LugarPalco) => clientes.filter((c) => !c.rota.length && (c.estado === 'assistindo' ? c.palco === l : l[0] !== 'g' && c.estado === 'comendo')).length
+const publicoDe = (l: LugarPalco) => clientes.filter((c) => !c.rota.length && (c.estado === 'assistindo' ? c.palco === l : c.estado === 'esperando' && c.vendo ? c.vendo.l === l : l[0] !== 'g' && c.estado === 'comendo')).length
 /** Gorjeta jogada no palco pela plateia: só os melhores artistas (graça 3) ganham; o clique no palco recolhe. */
 const gorjetaPalco: Partial<Record<LugarPalco, number>> = novo ? {} : { ...s.sobras.palcos }
 function plateia(dt: number) {
@@ -2380,7 +2380,9 @@ const noTapete = (q: Ponto) => s.pecas.some((p, i) => { if (p.tipo !== 'tapete')
 const colado = ([x, y]: Ponto) => s.pecas.some((p, i) => { if (rasa(p)) return false; const [x0, y0, x1, y1] = caixaDe(i); return x >= x0 - 8 && x <= x1 + 8 && y >= y0 - 4 && y <= y1 + 12 })
 /** Escolhe um ponto livre no salão, afastado dos demais clientes que aguardam. */
 function esperaEm(c: Cliente): Ponto | undefined {
-  c.banco = c.dardos = undefined
+  c.banco = c.dardos = c.vendo = undefined
+  const show = vaiAoShow(c) // com artista em cena, espera assistindo
+  if (show) return show
   for (const alvo of s.pecas) { // alvo com lugar: espera jogando
     if (alvo.tipo !== 'dardos' || alvo.quebrado || naMao.has(alvo)) continue
     const lugar = lugaresDardos(alvo).find((p) => aberta(...p) && !colado(p) && !clientes.some((o) => o !== c && o.vaga && Math.hypot(o.vaga[0] - p[0], o.vaga[1] - p[1]) < 16))
@@ -2464,19 +2466,33 @@ function entraGrupo(temGosto: (a: Anao) => Receita[], recusa: (m: Margem, quem: 
   grupo[0].anuncia = () => flutua(quarto === undefined ? `Group of ${n}!` : casal ? 'A couple!' : `Family of ${n}!`, PORTA[0], PORTA[1] - 16, '#ffd23b')
   return true
 }
+/** Um artista (ou uma luta) está em cena neste palco. */
+const temShow = (l: LugarPalco) => emCena().some((e) => e.l === l && (l !== 'arena' || temLuta()))
+/** Ponto livre para `quem` assistir a este palco, sem contar o lugar que `eu` já ocupa. */
+function vagaNoShow(l: LugarPalco, quem: Anao, eu?: Cliente): Ponto | undefined {
+  const cenas = emCena(), [px, py] = posPalco(l)!, k = l[0] === 'g' ? Number(l.slice(1)) : -1
+  // na frente do palco, em filas: no grande, na faixa de pedra e no corredor logo abaixo; no salão, duas filas (quatro com o subtítulo de entretenimento)
+  const [x0, , x1, y1] = k >= 0 ? caixaArea(k) : [0, 0, 0, 0]
+  const pontos = k >= 0 ? [-10, 3].flatMap((dy) => [0, -13, 13, -26, 26].map((dx): Ponto => [(x0 + x1) / 2 + dx, y1 + dy])) : (s.estilos.includes('entretenimento') ? [14, 28, 42, 56] : [14, 28]).flatMap((dy) => (l === 'arena' ? [0, -14, 14, -28, 28, -42, 42] : [0, -14, 14, -28, 28]).map((dx): Ponto => [px + dx, py + dy]))
+  const altura = recorte(rosto(quem, 'neutro')).length
+  const tampa = ([x, y]: Ponto) => altura > 16 && y - altura < py - 6 && cenas.some((e) => e.l === l && Math.abs(px + e.dx - x) < 12) // alto (humano, elfo, orc) bem na frente cobriria o artista: fica de lado ou na fila de trás
+  return pontos.find((p) => !tampa(p) && (k >= 0 || (aberta(...p) && !colado(p))) && !clientes.some((c) => c !== eu && c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
+}
+/** O entretenimento atrai quem espera: reserva um lugar na frente de um palco em cena, se houver. Depois de fechar, não. */
+function vaiAoShow(c: Cliente): Ponto | undefined {
+  if (relogio >= DIA) return
+  for (const { l } of emCena().sort(() => Math.random() - 0.5)) {
+    const vaga = temShow(l) ? vagaNoShow(l, c.quem, c) : undefined
+    if (vaga) return (c.vendo = { l, em: posPalco(l)! }), (c.vaga = vaga)
+  }
+}
 /** Vem só pelo show: fica em pé perto de um palco, não consome e deixa moedas nele. */
 function entraPlateia(so?: LugarPalco) {
   const cenas = emCena().filter((e) => (so ? e.l === so : e.l !== 'arena' || temLuta()))
   if (!cenas.length) return false
-  const { l } = sorteia(cenas), [px, py] = posPalco(l)!, k = l[0] === 'g' ? Number(l.slice(1)) : -1
-  // na frente do palco, em filas: no grande, na faixa de pedra e no corredor logo abaixo; no salão, duas filas (quatro com o subtítulo de entretenimento)
-  const [x0, , x1, y1] = k >= 0 ? caixaArea(k) : [0, 0, 0, 0]
-  const pontos = k >= 0 ? [-10, 3].flatMap((dy) => [0, -13, 13, -26, 26].map((dx): Ponto => [(x0 + x1) / 2 + dx, y1 + dy])) : (s.estilos.includes('entretenimento') ? [14, 28, 42, 56] : [14, 28]).flatMap((dy) => (l === 'arena' ? [0, -14, 14, -28, 28, -42, 42] : [0, -14, 14, -28, 28]).map((dx): Ponto => [px + dx, py + dy]))
   const gente = COMUNS.filter((a) => !contratado(a.id) && !(a.raca && banido(a.raca)))
   if (!gente.length) return false
-  const quem = sorteia(gente), altura = recorte(rosto(quem, 'neutro')).length
-  const tampa = ([x, y]: Ponto) => altura > 16 && y - altura < py - 6 && cenas.some((e) => e.l === l && Math.abs(px + e.dx - x) < 12) // alto (humano, elfo, orc) bem na frente cobriria o artista: fica de lado ou na fila de trás
-  const vaga = pontos.find((p) => !tampa(p) && (k >= 0 || (aberta(...p) && !colado(p))) && !clientes.some((c) => c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
+  const { l } = sorteia(cenas), quem = sorteia(gente), vaga = vagaNoShow(l, quem)
   if (!vaga) return false
   const [x, y] = sorteia(pontasDe(true)), c: Cliente = { quem, traje: veste(quem), x, y, rota: [], estado: 'assistindo', t: 0, espera: 0, cadeira: -1, publico: 'food', humor: 'feliz', palco: l, vaga, reto: Math.random() < 2 / 3 }
   c.rota = rota([x, y], vaga, c.reto)
@@ -2561,7 +2577,7 @@ function busca(c: Cliente) {
   if (b === undefined) return false
   c.prato = vivo[b].prato!.receita // reserva; a porção só sai do balcão quando ele chegar e pegar
   c.balcao = b
-  c.vaga = c.banco = c.dardos = undefined // sai do banco de espera ou do alvo
+  c.vaga = c.banco = c.dardos = c.vendo = undefined // sai do banco de espera ou do alvo
   c.estado = 'buscando'
   c.rota = rota([c.x, c.y], [s.pecas[b].x, s.pecas[b].y + 18], c.reto) // de frente para o balcão, sem a cabeça por cima dele
   return true
@@ -2641,7 +2657,7 @@ function sair(c: Cliente, servido = false, avalia = true) {
   }
   if (servido && c.pedido && nota >= 4) ganhaFama('vip', 'happy VIP', c.x, c.y - 32)
   if (servido) c.emote = emoteDaNota(nota), c.emoteT = 2.5 // sai mostrando o que achou: coração, joinha, mais ou menos ou não gostou
-  c.vaga = c.banco = c.dardos = undefined
+  c.vaga = c.banco = c.dardos = c.vendo = undefined
   if (c.cadeira >= 0) vivo[c.cadeira].cliente = undefined
   if (servido && c.quarto !== undefined) return void ((c.estado = 'subindo'), (c.rota = rota([c.x, c.y], passagem(doQuarto(c.quarto)), c.reto))) // comeu: agora o quarto
   c.quarto = undefined
@@ -2844,8 +2860,8 @@ function cliente(c: Cliente, dt: number) {
     if ((c.t += dt) > PACIENCIA_FILA) return vaiEmboraBravo(c, 'Too long!', 0, 'lotado', false) // não chegou a entrar: não avalia
     const onde: Ponto = [148 - naFila().indexOf(c) * 12, 127] // beirada de baixo do calçamento, sem tampar a porta
     if (indices('balcao').some((b) => serve(c, b)) && busca(c)) return void (c.t = 0) // abriu lugar: entra já com cadeira e prato reservados
-    if (naFila()[0] === c && !cheia(c)) { // a casa esvaziou um pouco: o primeiro entra e espera lá dentro
-      const espera = esperaEm(c)
+    if (naFila()[0] === c) { // o primeiro entra se a casa esvaziou um pouco, ou se há lugar para ver o show
+      const espera = cheia(c) ? vaiAoShow(c) : esperaEm(c)
       if (espera) return void ((c.estado = 'indo'), (c.t = 0), (c.rota = rota([c.x, c.y], espera, c.reto)))
     }
     if (Math.hypot(onde[0] - c.x, onde[1] - c.y) > 1) c.rota = [onde], anda(c, 40 * dt)
@@ -2867,12 +2883,12 @@ function cliente(c: Cliente, dt: number) {
     }
     if (!c.olhou && c.x > (s.dia >= FILA_PORTA_DESDE ? 136 : 184) && (c.estado === 'indo' || c.estado === 'buscando')) { // primeiro passo lá dentro (com fila, já na frente da porta)
       c.olhou = true
-      if (!c.grupo && c.cadeira < 0 && (cheia(c) || (s.dia >= FILA_PORTA_DESDE && naFila().length))) { // ninguém fura a fila
+      if (!c.grupo && !c.vendo && c.cadeira < 0 && (cheia(c) || (s.dia >= FILA_PORTA_DESDE && naFila().length))) { // ninguém fura a fila
         if (s.dia >= FILA_PORTA_DESDE && !c.pedido && naFila().length < FILA_MAX) {
           dica('fila', 'The tavern is full, so guests line up outside. A long line means it is time to add seats!', FILA_PORTA_DESDE)
           c.estado = 'fila'
           c.t = 0
-          c.vaga = c.banco = c.dardos = undefined // solta o lugar de espera lá dentro
+          c.vaga = c.banco = c.dardos = c.vendo = undefined // solta o lugar de espera lá dentro
           return
         }
         dica('lotado', 'Too many guests for your seats: newcomers turn back at the door. Unlock areas and add tables and chairs!', LOTACAO_DESDE)
@@ -2934,9 +2950,9 @@ function cliente(c: Cliente, dt: number) {
     if (c.estado === 'indo') {
       c.estado = 'esperando'
       c.t = 0
-      const emPe = clientes.filter((o) => o !== c && o.estado === 'esperando' && !o.rota.length && !o.dardos).length
+      const emPe = clientes.filter((o) => o !== c && o.estado === 'esperando' && !o.rota.length && !o.dardos && !o.vendo).length
       const capataz = clientes.some((o) => o !== c && o.quem.id === 'torvik' && o.estado !== 'saindo') // ninguém quer parecer impaciente na frente do velho capataz
-      if (Math.random() < chanceDesistir(emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!', 0, 'lotado', false) // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
+      if (Math.random() < chanceDesistir(c.vendo ? 0 : emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!', 0, 'lotado', false) // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
     }
     if (c.estado === 'subindo') { // paga e entra
       const preco = fatura('show', ESTADIA[doQuarto(c.quarto!).uso as Hospeda].preco)
@@ -2952,9 +2968,15 @@ function cliente(c: Cliente, dt: number) {
     if (c.estado === 'saindo') clientes.splice(clientes.indexOf(c), 1)
     return
   }
-  const gasto = (c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : c.dardos && !c.rota.length ? dt / PACIENCIA_DARDOS : dt) / (c.estado === 'esperando' ? aula('modos') : 1) // no banco, no alvo e com aula de modos a paciência dura mais
+  const vendo = c.estado === 'esperando' && c.vendo && !c.rota.length && relogio < DIA ? c.vendo : undefined // assistindo: não se importa de esperar
+  if (vendo && !c.pagouShow && vendo.l !== 'arena' && (c.viu = (c.viu ?? 0) + dt) >= TEMPO_SHOW / 2) { // viu o bastante: deixa moedas no palco (na arena paga-se por nocaute)
+    c.pagouShow = true
+    gorjetaPalco[vendo.l] = Math.min(cabeNoPalco(vendo.l), (gorjetaPalco[vendo.l] ?? 0) + moedasDoShow(Math.max(0, ...emCena().filter((e) => e.l === vendo.l).map((e) => gracaDe(e.a)))))
+    flutua('+tip!', vendo.em[0], vendo.em[1] - 26, '#ffd23b')
+  }
+  const gasto = vendo ? 0 : (c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : c.dardos && !c.rota.length ? dt / PACIENCIA_DARDOS : dt) / (c.estado === 'esperando' ? aula('modos') : 1) // no banco, no alvo e com aula de modos a paciência dura mais
   c.t += gasto
-  if (c.estado === 'esperando') c.espera += dt, c.pacienciaGasta = (c.pacienciaGasta ?? 0) + gasto / (c.pedido ? PACIENCIA_VIP : PACIENCIA) // fração da paciência gasta: pesa na nota, e no banco ou no alvo pesa menos
+  if (c.estado === 'esperando' && !vendo) c.espera += dt, c.pacienciaGasta = (c.pacienciaGasta ?? 0) + gasto / (c.pedido ? PACIENCIA_VIP : PACIENCIA) // fração da paciência gasta: pesa na nota, e no banco ou no alvo pesa menos
   // a experiência muda durante a visita: guarda o pior da sujeira, e se viu os dois favoritos juntos
   c.sujeiraMax = Math.max(c.sujeiraMax ?? 0, s.dia < SUJEIRA_DESDE ? 0 : incomoda)
   if (!c.incomodo && s.dia >= GOBLIN_CLIENTE_DESDE && !c.quem.raca && naCasa(c) && implicante(c.quem.id) && clientes.some((o) => (o.quem.raca === 'goblin' || o.quem.raca === 'elfo') && o.estado !== 'saindo' && o.estado !== 'quarto' && naCasa(o))) c.incomodo = true, c.emote = 'ruim', c.emoteT = 2
@@ -2963,6 +2985,10 @@ function cliente(c: Cliente, dt: number) {
   if (c.estado === 'esperando' && c.vaga && ((c.banco === undefined && colado(c.vaga)) || (c.dardos && !lugaresDardos(c.dardos).some(([x, y]) => x === c.vaga![0] && y === c.vaga![1])))) { // um móvel foi posto em cima de quem espera, ou o alvo mudou de lugar: ele vai para outro ponto
     const vaga = esperaEm(c)
     if (vaga) c.rota = rota([c.x, c.y], vaga, c.reto)
+  }
+  if (c.estado === 'esperando' && (c.vendo ? relogio >= DIA || !temShow(c.vendo.l) || posPalco(c.vendo.l)!.join() !== c.vendo.em.join() : !c.dardos && !andando(c.rota) && emCena().length)) { // o show começou, acabou ou mudou de lugar
+    const tinha = c.vendo, vaga = tinha ? esperaEm(c) : vaiAoShow(c)
+    if (vaga) { if (!tinha) c.banco = undefined; c.rota = rota([c.x, c.y], vaga, c.reto) }
   }
   if (c.emoteT) c.emoteT = Math.max(0, c.emoteT - dt)
   if (c.estado === 'esperando' && !busca(c) && c.t > (c.pedido ? PACIENCIA_VIP : PACIENCIA)) {
@@ -3779,7 +3805,7 @@ function mudaZona(caixa: Caixa, aplica: () => void, plot = -1, quartos: number[]
     ;[a.x, a.y] = fora([a.x, a.y])
     if (a.rota.length) a.rota = rota([a.x, a.y], fora(a.rota.at(-1)!), (a as { reto?: boolean }).reto)
   }
-  for (const c of clientes) if (c.vaga && sumiu(c.vaga)) c.vaga = c.banco = c.dardos = undefined, c.rota = rota([c.x, c.y], esperaEm(c) ?? [c.x, c.y], c.reto)
+  for (const c of clientes) if (c.vaga && sumiu(c.vaga)) c.vaga = c.banco = c.dardos = c.vendo = undefined, c.rota = rota([c.x, c.y], esperaEm(c) ?? [c.x, c.y], c.reto)
 }
 /** Metade esquerda do desenho (o ícone é espelhado): f folha, F o lado da folha com a argola, espaço vão. */
 const portaG = (meia: string) => ic(Array.from({ length: 10 }, (_, y) => meia.replace(/f/gi, (c) => !y || y === 9 ? 'k' : y === 2 || y === 7 ? 'g' : y === 5 && c === 'F' ? 'y' : 'b')), { k: '#1b1410', b: '#8c5a2c', g: '#5a5a62', y: '#ffd23b' })
@@ -5101,7 +5127,7 @@ function pinta(seg: number, h: number) {
       continue
     }
     const senta = sentou(c) && !c.rota.length, mi = senta ? mesaDa(c.cadeira) : -1
-    const esq = c.rota.length ? c.rota[0][0] < c.x : senta ? mi >= 0 && s.pecas[mi].x < c.x : c.x > (c.dardos?.x ?? 336)
+    const esq = c.rota.length ? c.rota[0][0] < c.x : senta ? mi >= 0 && s.pecas[mi].x < c.x : c.x > (c.dardos?.x ?? c.vendo?.em[0] ?? 336)
     const pulo = c.estado === 'dormindo' && !c.rede ? -3 : passinho(c, c.cadeira) // dormindo: debruçado na mesa
     // Desenha o anão à frente de mesas e cadeiras que ocupem o mesmo espaço visual.
     const corpo: Caixa = [c.x - 8, c.y - 16 - pulo, c.x + 8, c.y - pulo]
@@ -5223,7 +5249,7 @@ function pinta(seg: number, h: number) {
     if (c.estado === 'dormindo' || c.estado === 'quarto') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - (c.estado === 'dormindo' && !c.deitado ? alto : 0) - Math.floor(tempo / 250) % 3, '#9ad0ff')
     const limite = c.estado === 'fila' ? PACIENCIA_FILA : c.pedido ? PACIENCIA_VIP : PACIENCIA
     const espera = (c.estado === 'esperando' || c.estado === 'fila') && !c.rota.length
-    const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera
+    const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera && !c.vendo ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera
     if (humor && !mapaInteiro) emote(humor, c.x, c.y - (espera ? 28 : 19) - alto)
     if (!espera) continue
     const resta = 1 - c.t / limite

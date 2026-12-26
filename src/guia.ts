@@ -206,6 +206,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(PEPITA, 40)}<span>One more round!</span><p>A fun show makes guests order again before leaving, and every round leaves a bigger tip.</p></div>
     </div>
     <p class="nota">A famous singer on your stage won't come in as a guest that day. Guests who eat during a good show in the hall also rate their visit higher.</p>
+    <p class="nota">While a performer is on stage, guests waiting for a seat or a dish go watch the show. They don't get impatient, may leave coins on the stage, and still order as soon as they can.</p>
     <h2 class="painel-titulo">The teachers</h2>
     <div class="ciclo">
       <div>${svg(PALCO_G.ensino, 40)}<span>Teaching stage</span><p>Hire one teacher at a time. The lesson helps the whole tavern while the teacher is on stage.</p></div><i>→</i>
