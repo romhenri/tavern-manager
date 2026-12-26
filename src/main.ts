@@ -840,10 +840,13 @@ function mostraNaoLidos() {
 }
 const avisarImportante = (txt: string) => (anota(txt), avisar(txt))
 function painelAvisos() {
-  abrir(`<h2 class="painel-titulo">Important notices</h2>${s.avisos.length ? '<ul class="avisos">' + s.avisos.map(() => '<li><small class="muted"></small><span></span></li>').join('') + '</ul>' : '<p>Nothing important yet.</p>'}`)
+  const lista = s.avisos // apaga pelo próprio aviso: um novo pode chegar com o painel aberto
+  const acoes = Object.fromEntries(lista.map((a, i) => [`x${i}`, () => { s.avisos = s.avisos.filter((o) => o !== a); painelAvisos() }]))
+  acoes.limpar = () => { s.avisos = []; painelAvisos() }
+  abrir(`<h2 class="painel-titulo">Important notices</h2>${lista.length ? '<ul class="avisos">' + lista.map((_, i) => `<li><small class="muted"></small><span></span><button class="btn" data-a="x${i}" aria-label="Clear notice" title="Clear">✕</button></li>`).join('') + '</ul><button class="btn" data-a="limpar">Clear all</button>' : '<p>Nothing important yet.</p>'}`, acoes)
   caixa.querySelectorAll('.avisos li').forEach((li, i) => { // texto pode vir de um save importado: sempre por textContent
-    li.querySelector('small')!.textContent = `Day ${s.avisos[i][0]}`
-    li.querySelector('span')!.textContent = s.avisos[i][1]
+    li.querySelector('small')!.textContent = `Day ${lista[i][0]}`
+    li.querySelector('span')!.textContent = lista[i][1]
   })
   naoLidos = 0
   mostraNaoLidos()
