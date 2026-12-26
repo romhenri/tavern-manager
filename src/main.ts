@@ -4111,9 +4111,9 @@ function selosBalcao(fundo: Fila) {
     if (g) selo(baseDe(d), String(g.porcoes), p.x + 5, p.y - 16 - 8 * e, (String(g.porcoes).length * 4 + 3) * e)
   }
 }
-/** Título do modo ligado (vender, arrumar, zona), num painel escuro no alto da tela, logo abaixo da barra do topo. */
-function tituloDoModo(txt: string, cor: string) {
-  const e = letra(), x = Math.round(cam.x + W / 2), y = Math.round(cam.y + H * ALTURA_TITULO + 4 * e)
+/** Título do modo ligado (vender, arrumar, zona) ou aviso de casa fechada, num painel escuro no alto da tela, logo abaixo da barra do topo. `linha`: quantos painéis já estão acima. */
+function tituloDoModo(txt: string, cor: string, linha = 0) {
+  const e = letra(), x = Math.round(cam.x + W / 2), y = Math.round(cam.y + H * ALTURA_TITULO + (4 + 16 * linha) * e)
   ctx.font = `${10 * e}px VT323, monospace`
   const w = Math.ceil(ctx.measureText(txt).width / 2) * 2 + 12 * e, l = x - w / 2, t = y - 9 * e, h = 13 * e
   rect('#392b28', l - e, t - e, w + 2 * e, h + 2 * e)
@@ -5491,7 +5491,7 @@ function pinta(seg: number, h: number) {
   for (const g of gestos) g.icone ? g.t >= 0 && balao(g.icone as Grid, g.segue!.x, g.segue!.y + g.y) : desenhaGesto(rect, g)
   for (const t of textos) texto(t.txt, t.x, t.y - t.t * 14, t.cor)
   if (cam.x > 40 && s.dia <= 2 && !fimDoDia) texto('◄ A', cam.x + 12, cam.y + 58, '#fdf5dc') // acima da porta
-  if (!aberto() && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + H - 4, '#e5b74b')
+  if (!aberto() && !fimDoDia) tituloDoModo('Closed: finishing the last guests', '#e5b74b', arrumando || vendendo || zonando ? 1 : 0) // com um modo ligado, desce uma linha para não cobrir o título dele
 }
 
 const controles = cena.querySelectorAll<HTMLButtonElement>('[data-speed]')
