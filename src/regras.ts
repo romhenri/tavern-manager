@@ -40,6 +40,7 @@ export const DECOR: { k: string; nome: string; preco: number; fama: number; nive
   { k: 'l', nome: 'Flowers', preco: 50, fama: 3, nivel: 0 },
   { k: 'H', nome: 'Shield', preco: 70, fama: 4, nivel: 0 },
   { k: 'X', nome: 'Axe rack', preco: 90, fama: 5, nivel: 0 },
+  { k: 'braseiro', nome: 'Brazier', preco: 40, fama: 3, nivel: 0 }, // lareira regional: ver demoraNaNeve
   { k: 'E', nome: 'Bookshelf', preco: 120, fama: 6, nivel: 25 },
   { k: 'R', nome: 'Bottle shelf', preco: 160, fama: 8, nivel: 25 },
   { k: 'O', nome: 'Wine shelf', preco: 180, fama: 9, nivel: 25 },
@@ -47,7 +48,6 @@ export const DECOR: { k: string; nome: string; preco: number; fama: number; nive
   { k: '`', nome: 'Stone statue', preco: 300, fama: 14, nivel: 50 },
   { k: '!', nome: 'Bard stage', preco: 400, fama: 18, nivel: 50 },
   { k: '^', nome: 'Golden statue', preco: 600, fama: 25, nivel: 50 },
-  { k: 'braseiro', nome: 'Brazier', preco: 40, fama: 3, nivel: 0 }, // lareira regional: ver demoraNaNeve
   // só de festa: não está na loja, compra-se no painel Parties e some no fim do dia
   { k: 'arvore-natal', nome: 'Christmas tree', preco: 120, fama: 4, nivel: 0, festa: true },
   { k: 'presente', nome: 'Gift box', preco: 40, fama: 1, nivel: 0, festa: true },
@@ -90,7 +90,6 @@ export const podeFestejar = (dia: number, ultima: number) => !feriado(dia) && (!
 export const bonusFesta = (festa?: string) => (festa === 'natal' ? 2 : festa ? 1.5 : 1)
 /** Quanto a festa muda o tempo entre chegadas: em festa vem o dobro; feriado sem festa, bem menos gente. */
 export const ritmoFesta = (emFesta: boolean, dia: number) => emFesta ? 0.5 : feriado(dia) ? 2 : 1
-export const NIVEIS: [number, string][] = [[0, 'Rustic'], [25, 'Fine'], [50, 'Royal']]
 
 /** Anões famosos: pedem um prato certo, pagam o dobro e dão gorjeta tripla. */
 export const VIPS = ['teclados', 'nobre', 'formigas', 'scarlett']
