@@ -511,7 +511,7 @@ function perdeFama(motivo: string, x: number, y: number) {
   hoje.caiu += n
   s.fama -= n
   s.famaPerdida += n
-  flutua(`-${n}% ${motivo}`, x, y, '#db6b54')
+  if (motivo !== 'hungry guests') flutua(`-${n}% ${motivo}`, x, y, '#db6b54') // quem sai com fome já mostra no gesto: a queda é calada
 }
 /** Uma boa noite vira assunto: cada tipo dá fama uma vez por dia. */
 function ganhaFama(tipo: keyof typeof FAMA_BOA, motivo: string, x: number, y: number) {
