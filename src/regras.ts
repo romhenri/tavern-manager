@@ -703,9 +703,9 @@ export const PRECO_BAR = 14
 export const TRIPLO_DESDE = 26
 export const PRECO_TRIPLO = 90
 /** Mesa comprida: 2 tiles de largura, os mesmos 6 lugares de duas mesas coladas. Os grupos preferem ela e dão mais gorjeta (BONUS_LONGA). */
-/** Mesa com duas cadeiras numa compra só (o 5º móvel a abrir): custa o mesmo que as três peças separadas. */
+/** Mesa com quatro cadeiras numa compra só (o 5º móvel a abrir): custa o mesmo que as cinco peças separadas. */
 export const CONJUNTO_DESDE = 15
-export const PRECO_CONJUNTO = 40
+export const PRECO_CONJUNTO = 60
 export const LONGA_DESDE = 17
 export const PRECO_LONGA = 35
 /** Poltrona de leitura: lugar sem mesa, só para quem veio ficar sozinho, com comida ou bebida. */

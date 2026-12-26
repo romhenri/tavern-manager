@@ -7,7 +7,7 @@ import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deU
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica, climaMusica } from './audio.ts'
-import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
+import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, MESA_TOALHA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
@@ -316,7 +316,7 @@ const palcoPintado = (k: Palco): Grid => { const id = `${k}${s.corPalco}`; retur
 const cordasPintadas = (): Grid => { const id = `cordas${s.corPalco}`; return naMadeira(pintados.get(id) ?? pintados.set(id, arenaG(true, cortina())).get(id)!) }
 const gradeTapete = (): Grid => { const c = CORES[s.corTapete]?.cor, id = `tapete${s.corTapete}`; return pintados.get(id) ?? pintados.set(id, c ? tapeteG(c, tom(c, 0.6), tom(c, 0.87), tom(c, 1.3)) : tapeteG()).get(id)! }
 const SEM_DESENHO: Grid = [[null]]
-const gradeBase = (p: Peca): Grid => (p.tipo === 'tapete' ? gradeTapete() : p.k === 'vaga' ? SEM_DESENHO : p.k === 'triplo' ? BALCAO_TRIPLO_G : p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.k === 'leitura' ? LEITURA_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? palcoPintado(p.k as Palco) : p.k === 'conjunto' ? CONJUNTO_G : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'longa' ? MESA_LONGA_G : p.tipo === 'mesa' && p.k === 'canto' ? cantoG(temBar(p, p.espelho ? 16 : -16)) : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
+const gradeBase = (p: Peca): Grid => (p.tipo === 'tapete' ? gradeTapete() : p.k === 'vaga' ? SEM_DESENHO : p.k === 'triplo' ? BALCAO_TRIPLO_G : p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.k === 'leitura' ? LEITURA_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? palcoPintado(p.k as Palco) : p.k === 'conjunto' ? CONJUNTO_G : p.k === 'toalha' ? MESA_TOALHA_G : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'longa' ? MESA_LONGA_G : p.tipo === 'mesa' && p.k === 'canto' ? cantoG(temBar(p, p.espelho ? 16 : -16)) : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
 /** Outro bar colado deste lado (mesma altura, 16 px ao lado), ou um canto de bar com o lado aberto virado para cá. */
 const temBar = (p: Peca, dx: number) => s.pecas.some((o) => (o.k === 'bar' || (o.k === 'canto' && !!o.espelho === dx < 0)) && o.y === p.y && o.x === p.x + dx)
 /** Balcão de bar: uma mesa fina que não recebe cadeira por trás. O canto também conta. */
@@ -3468,7 +3468,7 @@ canvas.addEventListener('pointerdown', (ev) => {
     ;[p.x, p.y] = [Math.round((x - arrasto.dx) / 4) * 4, Math.round((y - arrasto.dy) / 4) * 4]
     arrasto.ok = cabe(arrasto.i, [p.x, p.y])
     if (!arrasto.ok) return som.erro(), avisar(porQueNao(arrasto.i, [p.x, p.y])!)
-    const molde: Peca = { tipo: p.tipo, k: p.k, espelho: p.espelho, x: 0, y: 0 }
+    const molde: Peca = { tipo: p.tipo, k: p.k === 'toalha' ? 'conjunto' : p.k, espelho: p.espelho, x: 0, y: 0 }
     solta()
     if (ev.shiftKey && s.pecas.includes(p) && p.pago !== undefined && molde.tipo !== 'palco') segura(molde, precoDe(molde)) // Shift: pagou e já pega outro igual (o palco é um de cada)
     return
@@ -3532,12 +3532,12 @@ function larga() {
   s.casas[chaveCasa(a)] = p
   som.poe(), avisar(`${a.quem.nome.split(' ')[0]} will wait here`)
 }
-/** O conjunto pago vira uma mesa e duas cadeiras comuns: cada uma se move, quebra e se vende sozinha. */
+/** O conjunto pago vira uma mesa (que guarda a toalha) e quatro cadeiras comuns: cada uma se move, quebra e se vende sozinha. */
 function separaConjunto(p: Peca): Peca[] {
   const pago = (tipo: 'mesa' | 'cadeira') => MOVEIS.find((m) => m.tipo === tipo)!.base
-  const cadeiras = [-14, 14].map((dx): Peca => ({ tipo: 'cadeira', x: p.x + dx, y: p.y, pago: pago('cadeira') }))
-  delete p.k
-  p.y -= 4
+  const cadeiras = ([[0, -29], [-14, -12], [14, -12], [0, 0]] as const).map(([dx, dy]): Peca => ({ tipo: 'cadeira', x: p.x + dx, y: p.y + dy, pago: pago('cadeira') }))
+  p.k = 'toalha'
+  p.y -= 16
   p.pago = pago('mesa')
   for (const c of cadeiras) s.pecas.push(c), vivo.push(novoVivo())
   return [p, ...cadeiras]
@@ -3632,7 +3632,7 @@ function segura(nova: Peca, preco: number) {
 /** Shift + clique numa peça: pega outra igual no cursor, para comprar, com as mesmas regras da loja. */
 function copia(i: number) {
   while (s.pecas[i].k === 'vaga') i-- // vaga do balcão triplo: a peça é a principal, logo antes
-  const { tipo, k, espelho } = s.pecas[i], molde: Peca = { tipo, k, espelho, x: 0, y: 0 }, preco = precoDe(molde), nivel = DECOR.find((d) => tipo === 'decor' && d.k === k)?.nivel ?? 0
+  const { tipo, k, espelho } = s.pecas[i], molde: Peca = { tipo, k: k === 'toalha' ? 'conjunto' : k, espelho, x: 0, y: 0 }, preco = precoDe(molde), nivel = DECOR.find((d) => tipo === 'decor' && d.k === k)?.nivel ?? 0
   const trava = tipo === 'palco' ? 'Only one stage of each kind' : famaAgora() < nivel ? `Needs ${nivel}% popularity` : s.ouro < preco ? `Not enough gold: another one costs ${preco}g` : ''
   if (trava) return som.erro(), avisar(trava)
   segura(molde, preco)

@@ -124,12 +124,15 @@ export const DEPOSITO_G = pintaMadeira([
 ], { Y: '#b8903c', x: '#2a1a12', s: '#4a2e18' })
 /** Cadeira vista de cima: assento quadrado, encosto escuro à esquerda (olha para a direita; espelha quando a mesa fica à esquerda). */
 export const CADEIRA_G = compose([['................', '................', '................', '...kkkkkkkkkk...', '...kdkLLLLLLk...', '...kdkNNNNNNk...', '...kdkNnNNNNk...', '...kdkNNNNNNk...', '...kdkNNNNnNk...', '...kdkNNNNNNk...', '...kdknnnnnnk...', '...kkkkkkkkkk...', '...kdk....kdk...', '...kkk....kkk...', '................', '................']], MADEIRA)
-/** Mesa já com as duas cadeiras, como fica no cursor e na loja: o pé é o das cadeiras, 4 px abaixo do da mesa, 14 px para cada lado. */
+/** Mesa do conjunto, com uma toalha vermelha de bordas douradas. */
+export const MESA_TOALHA_G: typeof MESA_G = MESA_G.map((l, y) => l.map((c, x) => (y < 2 || y > 13 || x < 4 || x > 11 ? c : x === 4 || x === 11 ? '#e0b038' : '#a8322c')))
+/** Mesa já com as quatro cadeiras, como fica no cursor e na loja: o pé é o da cadeira de baixo, 16 px abaixo do da mesa; as dos lados ficam 14 px para cada um. */
 export const CONJUNTO_G: typeof MESA_G = (() => {
-  const h = Math.max(CADEIRA_G.length, MESA_G.length + 4)
+  const h = 45
   const g: typeof MESA_G = Array.from({ length: h }, () => Array(44).fill(null))
   const poe = (peca: typeof MESA_G, x: number, pe: number) => peca.forEach((l, y) => l.forEach((c, k) => { if (c) g[pe - peca.length + y][x + k] = c }))
-  poe(CADEIRA_G, 0, h), poe(CADEIRA_G.map((l) => [...l].reverse()), 28, h), poe(MESA_G, 14, h - 4)
+  poe(CADEIRA_G, 14, h - 29), poe(MESA_TOALHA_G, 14, h - 16)
+  poe(CADEIRA_G, 0, h - 12), poe(CADEIRA_G.map((l) => [...l].reverse()), 28, h - 12), poe(CADEIRA_G, 14, h)
   return g
 })()
 /** Mesa redonda vista de cima, com o pé central aparecendo embaixo. */
