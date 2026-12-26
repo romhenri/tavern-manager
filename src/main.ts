@@ -504,14 +504,13 @@ const sujo = () => s.dia < SUJEIRA_DESDE ? 0 : sujeira.length + pegadas.length /
 /** Fama em % (0 a 100): a base só sobe durante o dia (sujeira e sat baixa só seguram a subida). Tiram dela os acontecimentos (perdeFama) e, no fechamento, um dia com nota baixa.
  * `famaPerdida` desconta do que a taverna vale, senão a decoração devolveria na hora o que o dia tirou. */
 const famaAgora = () => (s.fama = Math.max(FAMA_MINIMA, s.fama, Math.min(100, fama({ decor: decorFama() + PLACAS[s.placa].fama, variedade: variedade(), sat: s.sat, sujeira: sujo() })) - s.famaPerdida))
-/** Perde fama na hora e mostra o motivo onde aconteceu. */
-function perdeFama(motivo: string, x: number, y: number) {
+/** Perde fama na hora, sem aviso na tela. */
+function perdeFama() {
   const n = quedaFama(1, hoje.caiu, famaAgora())
   if (!n) return
   hoje.caiu += n
   s.fama -= n
   s.famaPerdida += n
-  if (motivo !== 'hungry guests') flutua(`-${n}% ${motivo}`, x, y, '#db6b54') // quem sai com fome já mostra no gesto: a queda é calada
 }
 /** Uma boa noite vira assunto: cada tipo dá fama uma vez por dia. */
 function ganhaFama(tipo: keyof typeof FAMA_BOA, motivo: string, x: number, y: number) {
@@ -2681,7 +2680,7 @@ function vaiEmboraBravo(c: Cliente, sat = 0, balao: Emote = 'bravo', avalia = tr
   s.sat = Math.max(0, s.sat - sat)
   hoje.bravos++
   gesto('bate', c.x, c.y - 14)
-  if (fome && ++hoje.fomeu % FOME_POR_PONTO === 0) perdeFama('hungry guests', c.x, c.y - 30)
+  if (fome && ++hoje.fomeu % FOME_POR_PONTO === 0) perdeFama()
   som.bravo()
   sair(c, false, avalia)
 }
@@ -2695,12 +2694,12 @@ function sair(c: Cliente, servido = false, avalia = true) {
     const pote = [...potes].sort((a, b) => b[1] - a[1])[0]?.[0] // o pote mais cheio tenta mais que uma gorjeta na mesa
     const ci = indices('cadeira').find((i) => i !== c.cadeira && vivo[i].resto?.gorjeta && !vivo[i].resto!.limpar)
     if ((pote || ci !== undefined) && ajudantes.some((a) => a.funcao === 'seguranca' && Math.random() < chanceFlagra(nivelDe(a)))) flutua('Caught! Tip saved', c.x, c.y - 22, '#a8b46a')
-    else if (pote) flutua(`-${potes.get(pote)} tip jar robbed!`, pote.x, pote.y - 20, '#db6b54'), som.erro(), perdeFama('theft', pote.x, pote.y - 32), potes.delete(pote), anota('A goblin robbed the tip jar!'), dica('pote-roubado', 'A goblin robbed the tip jar! Empty it often, or hire security.')
+    else if (pote) flutua(`-${potes.get(pote)} tip jar robbed!`, pote.x, pote.y - 20, '#db6b54'), som.erro(), perdeFama(), potes.delete(pote), anota('A goblin robbed the tip jar!'), dica('pote-roubado', 'A goblin robbed the tip jar! Empty it often, or hire security.')
     else if (ci !== undefined) {
       const r = vivo[ci].resto!, [px, py] = pratoEm(ci)
       flutua(`-${r.gorjeta} tip stolen!`, px, py - 6, '#db6b54')
       som.erro()
-      perdeFama('theft', px, py - 18)
+      perdeFama()
       if (r.louca) r.gorjeta = 0
       else vivo[ci].resto = undefined
     }
@@ -2836,7 +2835,7 @@ function confusao(dt: number) {
   for (const g of [...brigas]) {
     const antes = g.t
     g.t += dt
-    if (antes < BRIGA_QUEBRA && g.t >= BRIGA_QUEBRA) quebraNaBriga(g), perdeFama('tavern fight', g.x, g.y - 58) // separou antes: ninguém fica sabendo
+    if (antes < BRIGA_QUEBRA && g.t >= BRIGA_QUEBRA) quebraNaBriga(g), perdeFama() // separou antes: ninguém fica sabendo
     if (g.t >= BRIGA_TEMPO) perdeBriga(g)
   }
   if (relogio >= DIA) return
