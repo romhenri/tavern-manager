@@ -5027,11 +5027,11 @@ const naTela = ([x0, y0, x1, y1]: Caixa) => x1 + 8 > cam.x && x0 - 8 < cam.x + W
 let tempo = 0, anterior = 0, velocidade = 1, ultimoSom = 0
 /** Borda que pisca; na pausa fica sempre acesa. */
 const pisca = (ms: number) => !velocidade || Math.floor(tempo / ms) % 2 === 1
-/** A conversa cresce com a casa cheia; o fogo se ouve com a câmera perto de uma lareira ou braseiro. */
+/** O fogo se ouve com a câmera perto de uma lareira ou braseiro. */
 function somDeFundo() {
   climaMusica(hoje.festa ? 'festa' : hora(relogio) >= ACENDE ? 'noite' : 'dia')
   const perto = s.pecas.filter((p) => p.tipo === 'lareira' || p.k === 'braseiro').map((p) => 1 - Math.hypot(p.x - cam.x - W / 2, p.y - cam.y - H / 2) / 260)
-  ambiente({ gente: fimDoDia || !menu.hidden ? 0 : Math.min(1, clientes.filter((c) => c.x > 160 && c.estado !== 'quarto').length / 35), chuva: s.chuva ? 1 : 0, fogo: Math.max(0, ...perto) })
+  ambiente({ chuva: s.chuva ? 1 : 0, fogo: Math.max(0, ...perto) })
 }
 function quadro(agora: number) {
   requestAnimationFrame(quadro) // primeiro: um erro num quadro não para o jogo
