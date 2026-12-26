@@ -907,13 +907,6 @@ const itensDa = (aba: AbaMovel) => ITENS_ABA[aba].map((it) => {
 })
 const ABAS: [Aba, string][] = [['comida', 'Food'], ['moveis', 'Furniture'], ['oficina', 'Workshop'], ['utilidades', 'Utility'], ['atividades', 'Activities'], ['decor', 'Decor'], ['show', 'Entertainment']]
 let abaLoja: Aba = 'comida'
-/** A dica embaixo dos itens; o que ainda não abriu não é citado. */
-const DICA_ABA: Record<AbaMovel, () => string> = {
-  moveis: () => `Chairs go beside a table or in front of a Bar. A lone chair is for waiting.${diaAberto() >= LONGA_DESDE ? ' Groups tip more at a Long table.' : ''}${diaAberto() >= CANTO_DESDE ? ' Flip a Corner bar to turn the other way.' : ''}`,
-  oficina: () => `Each counter holds one dish${diaAberto() >= TRIPLO_DESDE ? ', a Triple counter holds three' : ''}.${diaAberto() >= ALQUIMIA_DESDE ? ' The Alchemy table brews drinks.' : ''}${diaAberto() >= FORNALHA_DESDE ? ' The Furnace cooks fancy dishes.' : ''}${diaAberto() >= CERVEJARIA_DESDE ? ' The Brewing vat makes big batches of ale and stout.' : ''}`,
-  utilidades: () => `Pieces that help the tavern run.${diaAberto() >= POTE_DESDE ? ' A Tip jar gathers the tips of nearby seats.' : ''}${diaAberto() >= TAPETE_DESDE ? ' A Rug at the door stops mud.' : ''}${diaAberto() >= NEVE_DESDE ? ' A Fireplace keeps guests coming on snow days.' : ''}${diaAberto() >= DEPOSITO_DESDE ? ` A Food storage keeps ${MAX_DEPOSITO} servings of one dish.` : ''}`,
-  atividades: () => `Things for guests to do besides eating.${diaAberto() >= DARDOS_DESDE ? ' Waiting guests play at a Dart board and stay longer.' : ''}${diaAberto() >= LEITURA_DESDE ? ' A Reading chair needs no table: it is for guests who want to be alone.' : ''}${diaAberto() >= APOSTAS_DESDE ? ' Drinkers bet at a Gambling table and the house takes a cut.' : ''}${diaAberto() >= REDE_DESDE ? ' Sleepy guests move to a Hammock.' : ''}`,
-}
 function loja() {
   const f = famaAgora()
   const botao = (id: string, nome: string, g: Grid, preco: number, trava?: string, quantidade?: number, venda?: number) =>
@@ -926,22 +919,22 @@ function loja() {
   if (ehAbaMovel(abaLoja)) corpo = `<div class="lista pecas">${itensDa(abaLoja).map((it) => {
     acoes[it.id] = () => segura({ ...it.peca }, it.preco)
     return botao(it.id, it.nome, it.g, it.preco, it.trava)
-  }).join('')}</div><p class="muted small">${DICA_ABA[abaLoja]()}</p>`
+  }).join('')}</div>`
   if (abaLoja === 'show') corpo = `<div class="lista pecas">${PALCOS.map((pl) => {
     const feito = s.pecas.some((p) => p.tipo === 'palco' && p.k === pl.k) // um palco de cada
     const abre = pl.dia ?? ENTRETENIMENTO_DESDE, trava = diaAberto() < abre ? travaDia(abre) : feito ? 'Already built' : undefined
     if (!trava) acoes[`palco-${pl.k}`] = () => segura({ tipo: 'palco', k: pl.k, x: 0, y: 0 }, pl.preco)
     return botao(`palco-${pl.k}`, pl.nome, palcoPintado(pl.k), pl.preco, trava)
-  }).join('')}</div><p class="muted small">Click a built stage to hire a performer. The more fun the show, the more guests order again and tip. A teacher helps the whole tavern. The arena needs two fighters and brings its own crowd.</p>`
+  }).join('')}</div>`
   if (abaLoja === 'decor') {
     for (const d of DECOR) acoes[d.k] = () => segura({ tipo: 'decor', k: d.k, x: 0, y: 0 }, d.preco)
-    corpo = `<div class="lista">${DECOR.filter((d) => !d.festa).map((d) => botao(d.k, `${d.nome} +${d.fama}%`, props[d.k], d.preco, f < d.nivel ? `Needs ${d.nivel}% popularity` : undefined)).join('')}</div><p class="muted small">Decor raises popularity. On snow days a Brazier keeps the seats near it warm.${diaAberto() >= DECOR_DESDE ? ' A pretty tavern also makes visits nicer and gets guests ordering again.' : ''}</p>`
+    corpo = `<div class="lista">${DECOR.filter((d) => !d.festa).map((d) => botao(d.k, `${d.nome} +${d.fama}%`, props[d.k], d.preco, f < d.nivel ? `Needs ${d.nivel}% popularity` : undefined)).join('')}</div>`
   }
   if (abaLoja === 'comida') corpo = `<div class="lista">${[...RECEITAS].sort((a, b) => Number(a.dia > diaAberto() || soAlquimia(a)) - Number(b.dia > diaAberto() || soAlquimia(b))).map((r) => { // trancados no fim
     const trava = r.dia > diaAberto() ? travaDia(r.dia) : r.fornalha ? 'Ingredients · Furnace' : soAlquimia(r) ? 'Ingredients · Alchemy' : undefined
     if (!trava) acoes[`comida-${r.id}`] = () => colocar(r)
     return botao(`comida-${r.id}`, r.nome, icone(r.icone), r.dia <= diaAberto() && (r.fornalha || soAlquimia(r)) ? custoEm('', r) : precoLoja(r), trava, r.porcoes, precoVenda(r)) // feito em casa: mostra o custo dos ingredientes, não um preço de compra
-  }).join('')}</div><p class="muted small">Pick a dish, then click an empty counter to place it. In green, what a guest pays per serving. ${diaAberto() >= ALQUIMIA_DESDE ? 'Other drinks are brewed at an Alchemy table (Workshop).' : ''}${avisoCevada()}</p>`
+  }).join('')}</div>`
   abrir(`<h2 class="painel-titulo">Shop · ${s.ouro}g</h2>
     <div class="abas abas-loja" role="tablist">${ABAS.map(([id, nome]) => `<button class="btn" role="tab" data-a="aba-${id}" aria-selected="${id === abaLoja}">${nome}</button>`).join('')}</div>
     ${corpo}`, acoes)
