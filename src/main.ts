@@ -4270,13 +4270,37 @@ function enche(c: CanvasRenderingContext2D, cor: string) {
     c.restore()
   }
 }
-/** Entardecer e noite, com os furos de luz. */
+/** Onde há vela de mesa: mesas de refeição (balcão de bar e mesa de apostas ficam sem). `y` é o pé da vela, no fundo do tampo, para não tapar os pratos. */
+function velasDeMesa(): { i: number; x: number; y: number }[] {
+  return s.pecas.flatMap((p, i) => {
+    if (p.tipo !== 'mesa' || p.quebrado || p.k === 'bar' || p.k === 'canto' || p.k === 'apostas' || p.k === 'vaga') return []
+    const y = p.k === 'conjunto' ? p.y - 16 - MESA_ARREDONDADA_G.length + 7 : p.y - gradeDe(p).length + 7
+    return [{ i, x: p.x, y }]
+  })
+}
+function velaDeMesa(x: number, y: number, k: number) {
+  rect('#1b1410', x - 2, y - 1, 5, 2), rect('#d8a83c', x - 1, y - 1, 3, 1) // pires
+  rect('#f4ecd8', x - 1, y - 4, 2, 3)
+  rect(Math.floor(tempo / 160 + k) % 3 ? '#ffd23b' : '#ff9a3a', x - 1, y - 7, 2, 3), rect('#fff6e0', x - 1, y - 5, 1, 1)
+}
+/** As fontes de chama: meio, alcance da poça de luz e força. A lareira manda; as velas fazem poças pequenas. */
+function chamas(): [x: number, y: number, r: number, forca: number][] {
+  return [
+    ...s.pecas.flatMap((p, i): [number, number, number, number][] => p.tipo === 'lareira' && !p.quebrado ? [[p.x, p.y - 4, 92 + chama(i) * 1.5, 1]]
+      : p.k === 'braseiro' ? [[p.x, p.y - 8, 52 + chama(i), 0.8]]
+      : p.tipo === 'forno' && vivo[i].receita ? [[p.x, p.y - 8, 40 + chama(i), 0.6]] : []),
+    ...velasDeMesa().map(({ i, x, y }): [number, number, number, number] => [x, y - 2, 36 + chama(i) * 0.6, 0.7]),
+    ...LANTERNAS.flatMap((x, k): [number, number, number, number][] => aberta(x, 40) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7]] : []),
+  ]
+}
+/** Salão na penumbra o dia todo, mais escuro à noite, com as poças de luz das chamas. */
 function escuridao(h: number) {
   const quente = h < 10 ? ((10 - h) / 2) * 0.12 : h > 16 ? Math.min(1, (h - 16) / 3) * 0.14 : 0
   if (quente) (ctx.fillStyle = `rgba(255,140,40,${quente})`), ctx.fillRect(-ESQ, -FORA, TOTAL, ALTO)
-  const escuro = Math.min(1, Math.max(0, (h - ACENDE) / 3.5)) * 0.6
-  if (!escuro) return
+  const noiteCheia = Math.min(1, Math.max(0, (h - ACENDE) / 3.5))
+  const escuro = noiteCheia * 0.6, dentro = 0.34 + noiteCheia * 0.2 // dentro de casa nunca é claro como a rua
   const vx = Math.floor(cam.x) - 1, vy = Math.floor(cam.y) - 1 // só o pedaço que a câmera vê: o mundo inteiro pesa na placa de vídeo
+  const fontes = chamas().filter(([x, y, r]) => naTela([x - r, y - r, x + r, y + r]))
   nctx.save()
   nctx.beginPath()
   nctx.rect(vx, vy, W + 3, H + 3)
@@ -4286,37 +4310,48 @@ function escuridao(h: number) {
   nctx.fillStyle = `rgba(12,8,36,${escuro})`
   nctx.fillRect(-ESQ, -FORA, TOTAL, ALTO)
   nctx.globalCompositeOperation = 'destination-out'
-  const furo = (x: number, y: number, r: number) => {
+  const furo = (x: number, y: number, r: number, forca = 1) => {
     const g = nctx.createRadialGradient(x, y, 0, x, y, r)
-    g.addColorStop(0, 'rgba(0,0,0,1)')
+    g.addColorStop(0, `rgba(0,0,0,${forca})`)
+    g.addColorStop(0.45, `rgba(0,0,0,${forca * 0.7})`)
     g.addColorStop(1, 'rgba(0,0,0,0)')
     nctx.fillStyle = g
     nctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
-  // a luz enche só as áreas liberadas do salão (e a parede acima delas); trancadas e rua continuam escuras
+  // portas abertas derramam luz na rua; as salas trocam o escuro da noite pela penumbra de dentro
   nctx.globalAlpha = 0.85
   enche(nctx, '#2e1f1c')
   nctx.globalAlpha = 1
-  LANTERNAS.forEach((x, k) => { if (aberta(x, 40)) furo(x, fundoEm(x) + 30, 34 + chama(k)) }) // foco menor
-  POSTES.forEach(([x, y], k) => furo(x, y - 18, 44 + chama(k + 4)))
+  const salao = iluminadas().slice(0, -patio.length || undefined) // o pátio é a céu aberto
+  nctx.globalCompositeOperation = 'source-over'
+  nctx.fillStyle = `rgba(20,10,28,${dentro})`
+  for (const [x0, y0, x1, y1] of salao) nctx.clearRect(x0, y0, x1 - x0, y1 - y0), nctx.fillRect(x0, y0, x1 - x0, y1 - y0)
+  nctx.globalCompositeOperation = 'destination-out'
+  POSTES.forEach(([x, y], k) => escuro && furo(x, y - 18, 44 + chama(k + 4)))
   for (const [x, y] of luzFazenda()) for (let n = 0; n < 2; n++) furo(x, y + 14, 88) // luz forte e firme, dobrada para clarear o terreno todo
   for (const [x, y] of luzPalcos()) furo(x, y, 80) // mais fraca que a dos terrenos: o palco se destaca sem clarear a fazenda
   nctx.fillStyle = 'rgba(0,0,0,0.7)'
   for (const c of casas) nctx.fillRect(-64, c.y * 16 + 32, 48, 48), furo(-40, c.y * 16 + 50, 34) // casas acesas por dentro
-  s.pecas.forEach((p, i) => { if (p.tipo === 'forno' && vivo[i].receita) furo(p.x, p.y - 10, 34 + chama(i)) })
-  s.pecas.forEach((p, i) => { if (p.tipo === 'lareira') furo(p.x, p.y - 8, 56 + chama(i)) }) // lareira sempre acesa
-  s.pecas.forEach((p, i) => { if (p.k === 'braseiro') furo(p.x, p.y - 10, 36 + chama(i)) })
+  for (const [x, y, r, forca] of fontes) furo(x, y, r, forca)
   nctx.restore()
   ctx.save()
   ctx.beginPath()
   ctx.rect(vx, vy, W + 3, H + 3)
   ctx.clip()
   ctx.drawImage(noite, -ESQ, -FORA)
+  // cor de fogo nas poças (com a cor de luz escolhida, ela no lugar do laranja)
+  const cor = corLuz() ?? '#ff9a30'
+  ctx.globalCompositeOperation = 'soft-light'
+  for (const [x, y, r, forca] of fontes) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+    g.addColorStop(0, cor)
+    g.addColorStop(1, `${cor}00`)
+    ctx.globalAlpha = forca * (0.75 + noiteCheia * 0.25)
+    ctx.fillStyle = g
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+  }
   ctx.restore()
-  if (corLuz()) return // a luz colorida entra no lugar do tom de lanterna
-  ctx.globalAlpha = escuro * 0.12
-  enche(ctx, '#dfb150') // áreas acesas: luz quente de lanterna
-  ctx.globalAlpha = 1
+  if (corLuz() || !escuro) return // a luz colorida entra no lugar do tom de lanterna
   for (const [x, y] of luzPalcos()) { // luz de ribalta: sai do palco grande e se espalha na plateia
     const g = ctx.createRadialGradient(x, y, 0, x, y, 84)
     g.addColorStop(0, `rgba(255,200,90,${escuro * 0.25})`)
@@ -4324,15 +4359,6 @@ function escuridao(h: number) {
     ctx.fillStyle = g
     ctx.fillRect(x - 84, y - 84, 168, 168)
   }
-  // brilho quente em volta das lanternas
-  LANTERNAS.forEach((x, k) => {
-    if (!aberta(x, 40)) return
-    const y = fundoEm(x) + 24, g = ctx.createRadialGradient(x, y, 0, x, y, 16 + chama(k))
-    g.addColorStop(0, '#dfb15128')
-    g.addColorStop(1, '#dfb15100')
-    ctx.fillStyle = g
-    ctx.fillRect(x - 30, y - 24, 60, 54)
-  })
 }
 
 // ---------------------------------------------------------------- câmera: WASD ou setas
@@ -5193,6 +5219,7 @@ function pinta(seg: number, h: number) {
     }
   }
   pintaArena(objs)
+  for (const { i, x, y } of velasDeMesa()) objs.objeto(baseDe(i), CAMADA.louca, () => velaDeMesa(x, y, i))
   for (const ci of indices('cadeira')) { // prato sendo comido: em cima da mesa, atrás de quem está sentado
     const c = vivo[ci].cliente, mi = mesaDa(ci)
     if (c?.estado !== 'comendo' || c.rota.length || mi < 0) continue
