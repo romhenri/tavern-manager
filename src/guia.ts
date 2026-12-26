@@ -2,7 +2,7 @@
 import './style.css'
 import './guia.css'
 import { ANOES, SO_AJUDANTES, HENRIDU, CHAPEUS, comChapeu, spriteDe, type Anao } from './anoes.ts'
-import { DEPOSITO_G, POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, CERVEJARIA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, cantoG } from './arte.ts'
+import { DEPOSITO_G, POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, CERVEJARIA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, DARDOS_G, LEITURA_G, cantoG } from './arte.ts'
 import { arteTaverna } from './livre.ts'
 import { DEPOSITO_DESDE, MAX_DEPOSITO, PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
@@ -148,6 +148,12 @@ const DIAS: Record<string, string> = {
       <div>${svg(SOZINHO_G, 40)}<span>No company, please</span><p>Some guests show this balloon: they came to be alone.</p></div><i>→</i>
       <div><em class="grupo">${svg(barG(false, true), 32)}${svg(barG(true, false), 32)}</em><span>The Bar comes first</span><p>They look for a chair in front of a Bar, or a Drinking bench if they ordered a drink.</p></div><i>→</i>
       <div>${svg(CADEIRA_G, 40)}<span>A table will do</span><p>With no free bar seat they take a table, an empty one if they can, and rate the visit half a star lower.</p></div>
+    </div>
+    <h2 class="painel-titulo">The dart board</h2>
+    <div class="ciclo">
+      <div>${svg(DARDOS_G, 40)}<span>Put one up</span><p>New in the Shop, Activities. Leave some free floor in front of it: up to 2 guests play at a time.</p></div><i>→</i>
+      <div>${anao(comuns[0].id)}<span>A game while waiting</span><p>Guests waiting for food or a seat play darts, and wait twice as long before giving up.</p></div><i>→</i>
+      <div>${svg(ESTRELA, 40)}<span>A smaller crowd</span><p>Players don't count as people standing around, so fewer newcomers turn back.</p></div>
     </div>`,
   [EMPREGADOS_DESDE]: `<h2 class="painel-titulo">Staff</h2>
     <div class="ciclo">
@@ -184,6 +190,12 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${svg(PEPITA, 40)}<span>Tips by themselves</span><p>The collector clears a whole table at once, tips and empty dishes, and picks up the coins on your stages.</p></div><i>→</i>
       <div>${anao('grikk')}<span>Fast, not honest</span><p>Grikk is quick and cheap, but pockets part of the tips. Click him and Henridu gets most of it back.</p></div>
+    </div>
+    <h2 class="painel-titulo">The reading chair</h2>
+    <div class="ciclo">
+      <div>${svg(LEITURA_G, 40)}<span>No table needed</span><p>New in the Shop, Activities. Put it anywhere in the tavern.</p></div><i>→</i>
+      <div>${svg(SOZINHO_G, 40)}<span>Only for one</span><p>Guests who want to be alone pick it before the Bar, for food or drinks. Nobody else sits there.</p></div><i>→</i>
+      <div>${svg(ESTRELA, 40)}<span>A better visit</span><p>They don't lose the half star that a shared table costs, and the Bar stays free for others.</p></div>
     </div>`,
   [ENTRETENIMENTO_DESDE]: `<h2 class="painel-titulo">Entertainment</h2>
     <div class="ciclo">

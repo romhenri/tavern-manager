@@ -95,6 +95,26 @@ function redeG(soFrente: boolean): Grid {
   return pintaMadeira(g.map((l) => l.join('')), { r: '#a83232', R: '#6e1c20', m: '#942a2c', l: '#c8605a', c: '#e4d4ac', C: '#b89c6c', w: '#f4ecd8', s: '#c8b070', S: '#8a7440' })
 }
 export const REDE_G = redeG(false), REDE_FRENTE_G = redeG(true)
+/** Alvo de dardos num cavalete, 16 x 24, com dois dardos já cravados. */
+export const DARDOS_G = (() => {
+  const g = Array.from({ length: 24 }, () => Array<string>(16).fill('.'))
+  for (let y = 12; y < 24; y++) for (const x of [2, 11]) [...(y === 23 ? '.kk' : 'kNk')].forEach((c, k) => (g[y][x + k] = c))
+  for (let x = 5; x < 11; x++) g[18][x] = 'k', g[19][x] = 'N', g[20][x] = 'k'
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const d = Math.hypot(x - 7.5, y - 7.5)
+    if (d < 8) g[y][x] = d > 6.8 ? 'k' : d > 5.6 ? 'd' : d > 4.2 ? 'c' : d > 2.8 ? 'r' : d > 1.4 ? 'c' : 'r'
+  }
+  for (const [x, y] of [[9, 5], [5, 9]]) g[y][x] = 'k', g[y - 1][x + 1] = 'a', g[y - 2][x + 2] = 'a'
+  return pintaMadeira(g.map((l) => l.join('')), { c: '#e4d4ac', r: '#a83232', a: '#ffd23b' })
+})()
+/** Poltrona de leitura estofada, 18 x 20, vista de frente, com um livro no braço. */
+export const LEITURA_G = pintaMadeira([
+  '....kkkkkkkkkk....', '..kkvVVVVVVVVvkk..', '.kvVVVVVVVVVVVVvk.', '.kVVgVVVVVVVVgVVk.', '.kVVVVVVVVVVVVVVk.', '.kVVVVVVgVVVVVVVk.', '.kVVVVVVVVVVVVVVk.', '.kVVgVVVVVVVVgVVk.',
+  '.kgVVVVVVVVVVVVgk.', 'kkkkgggggggggggkkk', 'kvvvkkkkkkkkkkrrrk', 'kVVVkvvvvvvvvkwwwk', 'kVVVkVVVVVVVVkrrrk', 'kVVVkVVVVVVVVkkkkk', 'kVVVkggggggggkVVVk', 'kVVVkkkkkkkkkkVVVk', 'kVVVkVVVVVVVVkVVVk',
+  'kgggkggggggggkgggk', 'kkkkkkkkkkkkkkkkkk', '.kdk..........kdk.',
+], { v: '#6a9a6a', V: '#47754c', g: '#2f5236', r: '#a83232', w: '#f4ecd8' })
+/** Livro aberto na mão de quem lê, 8 x 5. */
+export const LIVRO_G = pintaMadeira(['kkkkkkkk', 'kwwkkwwk', 'kwswwswk', 'krwwwwrk', '.kkkkkk.'], { w: '#f4ecd8', s: '#a89c88', r: '#a83232' })
 /** Estoque de comida, 24 x 20: armário baixo de tábuas com cantoneiras de latão e um vão no meio, onde aparece o prato guardado. */
 export const DEPOSITO_G = pintaMadeira([
   '.'.repeat(24), `.${'k'.repeat(22)}.`, `k${'L'.repeat(22)}k`, `k${'N'.repeat(9)}n${'N'.repeat(12)}k`, `k${'d'.repeat(22)}k`,

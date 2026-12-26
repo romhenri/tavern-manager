@@ -85,9 +85,9 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 10 | New areas, a wider camera and zoom |
 | 11 | The rug, to keep mud out on rainy days |
 | 12 | Groups and the drinking bench |
-| 13 | The alchemy table, and guests who want to be alone |
+| 13 | The alchemy table, guests who want to be alone, and the dart board for guests who wait |
 | 14 | Your first helper (cleaning), snow and the fireplace |
-| 15 | The furnace, fancy dishes, the tip collector, and decor that makes visits better |
+| 15 | The furnace, fancy dishes, the tip collector, decor that makes visits better, and the reading chair |
 | 16 | Stages and performers, a teaching stage with three teachers, and the supplier |
 | 17 | Tavern fights and the cook, and the long table for groups |
 | 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera and a farmer |

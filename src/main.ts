@@ -6,7 +6,7 @@ import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deU
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica } from './audio.ts'
-import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, REDE_G, REDE_FRENTE_G } from './arte.ts'
+import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
@@ -15,7 +15,7 @@ import {
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
-  POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, REDE_DESDE, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
+  POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, REDE_DESDE, DARDOS_DESDE, PACIENCIA_DARDOS, lugaresDardos, LEITURA_DESDE, PRECO_LEITURA, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
@@ -299,7 +299,7 @@ pintaFundo()
 const cache = new Map<Grid, HTMLCanvasElement>()
 const img = (g: Grid) => cache.get(g) ?? cache.set(g, sprite(g)).get(g)!
 
-const GRADES: Record<Exclude<Tipo, 'decor'>, Grid> = { mesa: MESA_G, cadeira: CADEIRA_G, balcao: BALCAO_G, tapete: tapeteG(), forno: props.N, barril: props.B, alquimia: props['>'], fornalha: FORNALHA_G, cervejaria: CERVEJARIA_G, lareira: LAREIRA_G, rede: REDE_G, pote: POTES_G[0], deposito: DEPOSITO_G, palco: PALCO_G.magia }
+const GRADES: Record<Exclude<Tipo, 'decor'>, Grid> = { mesa: MESA_G, cadeira: CADEIRA_G, balcao: BALCAO_G, tapete: tapeteG(), forno: props.N, barril: props.B, alquimia: props['>'], fornalha: FORNALHA_G, cervejaria: CERVEJARIA_G, lareira: LAREIRA_G, rede: REDE_G, dardos: DARDOS_G, pote: POTES_G[0], deposito: DEPOSITO_G, palco: PALCO_G.magia }
 /** Móveis de madeira na madeira escolhida (mesas, cadeiras, balcões, bares e palcos). */
 const vestidos = new Map<Grid, Grid[]>()
 function naMadeira(g: Grid, k = s.madeira) {
@@ -307,14 +307,14 @@ function naMadeira(g: Grid, k = s.madeira) {
   const v = vestidos.get(g) ?? vestidos.set(g, []).get(g)!
   return (v[k] ??= g.map((l) => l.map((c) => (c && MADEIRAS[k].cores[c]) ?? c)))
 }
-const gradeDe = (p: Peca) => (['mesa', 'cadeira', 'balcao', 'palco', 'rede', 'deposito'].includes(p.tipo) ? naMadeira(gradeBase(p)) : gradeBase(p))
+const gradeDe = (p: Peca) => (['mesa', 'cadeira', 'balcao', 'palco', 'rede', 'dardos', 'deposito'].includes(p.tipo) ? naMadeira(gradeBase(p)) : gradeBase(p))
 /** Cortina dos palcos na cor escolhida em Customize; undefined: cada palco fica com a sua. */
 const cortina = () => { const c = CORES[s.corPalco]?.cor; return c ? { c, C: tom(c, 0.6), e: '#fff6e0' } : undefined }
 const pintados = new Map<string, Grid>()
 const palcoPintado = (k: Palco): Grid => { const id = `${k}${s.corPalco}`; return pintados.get(id) ?? pintados.set(id, palcoG(k, cortina())).get(id)! }
 const gradeTapete = (): Grid => { const c = CORES[s.corTapete]?.cor, id = `tapete${s.corTapete}`; return pintados.get(id) ?? pintados.set(id, c ? tapeteG(c, tom(c, 0.6), tom(c, 0.87), tom(c, 1.3)) : tapeteG()).get(id)! }
 const SEM_DESENHO: Grid = [[null]]
-const gradeBase = (p: Peca): Grid => (p.tipo === 'tapete' ? gradeTapete() : p.k === 'vaga' ? SEM_DESENHO : p.k === 'triplo' ? BALCAO_TRIPLO_G : p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? palcoPintado(p.k as Palco) : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'longa' ? MESA_LONGA_G : p.tipo === 'mesa' && p.k === 'canto' ? cantoG(temBar(p, p.espelho ? 16 : -16)) : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
+const gradeBase = (p: Peca): Grid => (p.tipo === 'tapete' ? gradeTapete() : p.k === 'vaga' ? SEM_DESENHO : p.k === 'triplo' ? BALCAO_TRIPLO_G : p.tipo === 'cadeira' && p.k === 'banco' ? BANCO_G : p.k === 'leitura' ? LEITURA_G : p.tipo === 'decor' ? props[p.k!] : p.tipo === 'palco' ? palcoPintado(p.k as Palco) : p.tipo === 'mesa' && p.k === 'redonda' ? MESA_REDONDA_G : p.tipo === 'mesa' && p.k === 'apostas' ? APOSTAS_G : p.tipo === 'mesa' && p.k === 'longa' ? MESA_LONGA_G : p.tipo === 'mesa' && p.k === 'canto' ? cantoG(temBar(p, p.espelho ? 16 : -16)) : p.tipo === 'mesa' && p.k === 'bar' ? barG(temBar(p, -16), temBar(p, 16)) : p.tipo === 'balcao' && s.pecas.some((o) => o.tipo === 'balcao' && o.y === p.y && o.x === p.x + 16) ? BALCAO_EMENDADO_G : GRADES[p.tipo]) // balcões colados: uma linha só entre eles
 /** Outro bar colado deste lado (mesma altura, 16 px ao lado), ou um canto de bar com o lado aberto virado para cá. */
 const temBar = (p: Peca, dx: number) => s.pecas.some((o) => (o.k === 'bar' || (o.k === 'canto' && !!o.espelho === dx < 0)) && o.y === p.y && o.x === p.x + dx)
 /** Balcão de bar: uma mesa fina que não recebe cadeira por trás. O canto também conta. */
@@ -359,7 +359,7 @@ const caixaBalcao = (b: number): Caixa => { const p = s.pecas[b]; return p.k ? [
 
 // ---------------------------------------------------------------- estado vivo de cada peça (mesmo índice de s.pecas)
 type Cliente = {
-  quem: Anao; traje: number; rede?: Peca; deitado?: boolean; x: number; y: number; rota: Ponto[]; estado: 'indo' | 'buscando' | 'levando' | 'esperando' | 'comendo' | 'dormindo' | 'brigando' | 'assistindo' | 'fila' | 'subindo' | 'quarto' | 'saindo' // subindo: a caminho do quarto
+  quem: Anao; traje: number; rede?: Peca; dardos?: Peca; deitado?: boolean; x: number; y: number; rota: Ponto[]; estado: 'indo' | 'buscando' | 'levando' | 'esperando' | 'comendo' | 'dormindo' | 'brigando' | 'assistindo' | 'fila' | 'subindo' | 'quarto' | 'saindo' // subindo: a caminho do quarto
   t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; pacienciaGasta?: number; sujeiraMax?: number; opcoes?: number; variedade?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number; sono?: number; brigas?: number // sono: gorjeta que deixa ao acordar; brigas: quantas viu sem ninguém separar // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
   furia?: number; furiaT?: number // orc expulso: quantos móveis ainda vai quebrar
   quarto?: number // quarto reservado no anexo de baixo
@@ -386,12 +386,16 @@ const indices = (tipo: Tipo) => s.pecas.flatMap((p, i) => (p.tipo === tipo ? [i]
 /** A cadeira pode estar em qualquer lado da mesa. */
 /** Banco de beber: senta sem mesa, só quem pediu bebida. */
 const ehBanco = (i: number) => s.pecas[i]?.tipo === 'cadeira' && s.pecas[i].k === 'banco'
+/** Poltrona de leitura: também sem mesa, só para quem veio ficar sozinho. */
+const ehLeitura = (i: number) => s.pecas[i]?.tipo === 'cadeira' && s.pecas[i].k === 'leitura'
+/** Assento que funciona sem mesa: banco de beber ou poltrona de leitura. */
+const semMesa = (p: Peca) => p.tipo === 'cadeira' && (p.k === 'banco' || p.k === 'leitura')
 /** Especial da barraca ou produto de anexo: não se compra na loja, nem se repõe. */
 const semReposicao = (id: string) => [...ESPECIAIS, ...DOS_ANEXOS].some((e) => e.id === id)
 const ehBebida = (r?: Receita) => r?.onde === 'barril'
 function mesaDa(ci: number) {
   const c = s.pecas[ci]
-  if (c.k === 'banco') return -1 // banco não tem mesa
+  if (semMesa(c)) return -1
   let melhor = -1, distancia = Infinity
   for (let i = 0; i < s.pecas.length; i++) { // sem indices(): roda centenas de vezes por quadro, não pode criar listas
     const m = s.pecas[i]
@@ -420,12 +424,12 @@ if (!novo && versao < 3) for (const [i, p] of s.pecas.entries()) if (p.tipo === 
 s.bares = 3
 /** As mesas encostadas nesta, contando com ela. A comprida entra com os dois tampos (2i e 2i+1), sempre ligados. */
 const grupoMesa = (mi: number) => [...new Set(mesasConectadas(indices('mesa').flatMap((i) => tampos(s.pecas[i]).map(([x, y], n) => ({ id: 2 * i + n, x, y }))), 2 * mi).map((id) => id >> 1))]
-const assentos = (bebe = false) => indices('cadeira').filter((i) => !s.pecas[i].quebrado && (ehBanco(i) ? bebe : mesaDa(i) >= 0 && !s.pecas[mesaDa(i)].quebrado))
+const assentos = (bebe = false, sozinho = false) => indices('cadeira').filter((i) => !s.pecas[i].quebrado && (ehBanco(i) ? bebe : ehLeitura(i) ? sozinho : mesaDa(i) >= 0 && !s.pecas[mesaDa(i)].quebrado))
 /** Cadeira de uma mesa de apostas: só para quem bebe álcool. */
 const ehAposta = (ci: number) => s.pecas[mesaDa(ci)]?.k === 'apostas'
 function pratoEm(ci: number): Ponto {
   const c = s.pecas[ci], mi = mesaDa(ci)
-  if (mi < 0) return [c.x, c.y - 12]
+  if (mi < 0) return [c.x, c.y - 5] // sem mesa: no assento
   const p = s.pecas[mi]
   if (p.k === 'canto' && Math.abs(c.x - p.x) >= 12) return [p.x + (p.espelho ? -3 : 3), c.y - 5] // do lado de fora: em cima do braço
   const [x, y] = tampos(p).reduce((a, b) => (Math.abs(b[0] - c.x) < Math.abs(a[0] - c.x) ? b : a)), m = { x, y } // na comprida, a metade mais perto
@@ -633,7 +637,7 @@ function porQueNao(i: number, pos: Ponto): string | undefined {
   else if (c[0] < CHAO[0] || c[2] > CHAO[2] || (c[1] < CHAO[1] && !semParede(24)) || (pos[1] > CHAO[3] - 4 && !semParede(196))) return 'Off the floor'
   const topo = Math.max(c[1], 32) // o topo do sprite pode encostar na parede de trás
   if (!sala && pos[0] < MW && ![[c[0], topo], [c[2] - 1, topo], [c[0], c[3] - 1], [c[2] - 1, c[3] - 1]].every(([x, y]) => aberta(x, y))) return 'That area is locked: buy it first' // só em área liberada
-  if (s.pecas[i].tipo === 'cadeira' && !ehBanco(i) && indices('mesa').some((m) => ehBar(m) && Math.abs(s.pecas[m].x - pos[0]) <= 8 && s.pecas[m].y + 4 - pos[1] >= 6 && s.pecas[m].y + 4 - pos[1] <= 22)) return "Chairs can't go behind a bar"
+  if (s.pecas[i].tipo === 'cadeira' && !semMesa(s.pecas[i]) && indices('mesa').some((m) => ehBar(m) && Math.abs(s.pecas[m].x - pos[0]) <= 8 && s.pecas[m].y + 4 - pos[1] >= 6 && s.pecas[m].y + 4 - pos[1] <= 22)) return "Chairs can't go behind a bar"
   const tapete = s.pecas[i].tipo === 'tapete' // tapete só esbarra em tapete: os móveis ficam por cima dele
   const j = s.pecas.findIndex((o, j) => j !== i && o.k !== 'vaga' && (o.tipo === 'tapete') === tapete && cruza(c, caixaDe(j)))
   return j < 0 ? undefined : `Bumps into the ${nomePeca(s.pecas[j]).toLowerCase()}`
@@ -641,7 +645,7 @@ function porQueNao(i: number, pos: Ponto): string | undefined {
 function cabe(i: number, pos: Ponto) { return porQueNao(i, pos) === undefined }
 /** Nome de uma peça para mensagens (sem o "(1 dish)" do balcão). */
 function nomePeca(p: Peca) {
-  const nome = p.tipo === 'decor' ? DECOR.find((d) => d.k === p.k)!.nome : p.k === 'bar' ? 'Bar' : p.k === 'longa' ? 'Long table' : p.k === 'canto' ? 'Corner bar' : p.k === 'triplo' ? 'Triple counter' : p.tipo === 'palco' ? PALCOS.find((pl) => pl.k === p.k)!.nome : p.k === 'banco' ? 'Drinking bench' : MOVEIS.find((m) => m.tipo === p.tipo)!.nome
+  const nome = p.tipo === 'decor' ? DECOR.find((d) => d.k === p.k)!.nome : p.k === 'bar' ? 'Bar' : p.k === 'longa' ? 'Long table' : p.k === 'canto' ? 'Corner bar' : p.k === 'triplo' ? 'Triple counter' : p.tipo === 'palco' ? PALCOS.find((pl) => pl.k === p.k)!.nome : p.k === 'banco' ? 'Drinking bench' : p.k === 'leitura' ? 'Reading chair' : MOVEIS.find((m) => m.tipo === p.tipo)!.nome
   return nome.replace(/ \(.*\)$/, '')
 }
 /** Pontos em volta das mesas onde uma cadeira encosta, um grupo por lado (bar: só na frente), do melhor para o pior: centrada, depois mais colada e por fim um pouco para o lado, que é o que cabe rente à parede. */
@@ -666,7 +670,7 @@ function lugaresDeCadeira(): Ponto[] {
 /** Cadeira procura lado livre de mesa, balcão encosta em balcão; o resto varre o salão. */
 function lugarLivre(i: number): Ponto | undefined {
   const p = s.pecas[i]
-  const perto: Ponto[] = p.tipo === 'cadeira' && p.k !== 'banco'
+  const perto: Ponto[] = p.tipo === 'cadeira' && !semMesa(p)
     ? ladosDeMesa().flat()
     : p.tipo === 'balcao' ? indices('balcao').filter((j) => j !== i).flatMap((j): Ponto[] => [[s.pecas[j].x + 16, s.pecas[j].y], [s.pecas[j].x - 16, s.pecas[j].y]]) : p.tipo === 'tapete' ? [[184, 126]] : [] // tapete: bem na porta
   const achou = perto.find((q) => cabe(i, q))
@@ -700,6 +704,7 @@ const emUsoCadeira = (c: number) => ['comendo', 'dormindo', 'brigando'].includes
 function presa(i: number) {
   if (comPreparo(i)) return !!vivo[i].espera || !!vivo[i].receita // mesa de alquimia ou fornalha trabalhando não sai do lugar
   if (s.pecas[i].tipo === 'rede') return clientes.some((c) => c.rede === s.pecas[i]) // alguém dormindo nela, ou indo para lá
+  if (s.pecas[i].tipo === 'dardos') return clientes.some((c) => c.dardos === s.pecas[i])
   if (s.pecas[i].tipo === 'cadeira') return emUsoCadeira(i) || clientes.some((c) => c.banco === i)
   if (s.pecas[i].tipo === 'balcao') return partesDe(i).some((b) => !!vivo[b]?.prato || clientes.some((c) => c.estado === 'buscando' && c.balcao === b)) // balcão com comida não sai do lugar
   return s.pecas[i].tipo === 'mesa' && indices('cadeira').some((c) => grupoMesa(i).includes(mesaDa(c)) && emUsoCadeira(c))
@@ -882,16 +887,16 @@ type ItemMovel = { id: string; nome: string; peca: Peca }
 const NOVIDADE: Record<Novidade, [string, Grid]> = {
   areas: ['New areas', ESTRELA], grupos: ['Groups (2)', ESTRELA], grupos3: ['Groups (2-3)', ESTRELA], grupos4: ['Groups (2-4)', ESTRELA], banco: ['Drinking bench', BANCO_G], equipe: ['Staff: Cleaner', ESTRELA],
   neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Staff: Cook', ESTRELA], coleta: ['Staff: Collector', ESTRELA], fazendeiro: ['Staff: Farmer', ESTRELA], seguranca: ['Staff: Security', ESTRELA], conserto: ['Staff: Repairs', ESTRELA], financas: ['Finances', ESTRELA], politicas: ['Policies', ESTRELA], fila: ['A line at the door', ESTRELA], estilo: ['Name and subtitle', ESTRELA], uniforme: ['Staff uniform', ESTRELA], chapeus: ['Staff hats', CHAPEUS[0].g], cor: ['Tavern colors', ESTRELA], materiais: ['Floor, walls and furniture', ESTRELA], anexos: ['Tavern expansions', ESTRELA], predio: ['Houses for sale', ESTRELA], entrada: ['Bigger main entry', ESTRELA], fileira: ['A second row of rooms', ESTRELA], linhas: ['Even more farm plots', ESTRELA], taxas: ['Taxes: set your prices', PEPITA], varios: ['Several helpers per job', ESTRELA], regras: ['House rules: tips', ESTRELA], doisEstilos: ['A second subtitle', ESTRELA],
-  palcos: ['Stages', PALCO_G.musica], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], maisPlots: ['More farm plots', ESTRELA], estrada: ['East road', ESTRELA], festas: ['Parties', FESTA_G.baloes], inventario: ['Inventory', BAU_G], encomendas: ['Food orders', BAU_G], tapete: ['Rug', tapeteG()], deposito: ['Food storage', DEPOSITO_G], pote: ['Tip jar', POTES_G[3]], triplo: ['Triple counter', BALCAO_TRIPLO_G], longa: ['Long table', MESA_LONGA_G], rede: ['Hammock', REDE_G], canto: ['Corner bar', cantoG()], cervejaria: ['Brewing vat', CERVEJARIA_G], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA],
+  palcos: ['Stages', PALCO_G.musica], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], maisPlots: ['More farm plots', ESTRELA], estrada: ['East road', ESTRELA], festas: ['Parties', FESTA_G.baloes], inventario: ['Inventory', BAU_G], encomendas: ['Food orders', BAU_G], tapete: ['Rug', tapeteG()], deposito: ['Food storage', DEPOSITO_G], pote: ['Tip jar', POTES_G[3]], triplo: ['Triple counter', BALCAO_TRIPLO_G], longa: ['Long table', MESA_LONGA_G], rede: ['Hammock', REDE_G], dardos: ['Dart board', DARDOS_G], leitura: ['Reading chair', LEITURA_G], canto: ['Corner bar', cantoG()], cervejaria: ['Brewing vat', CERVEJARIA_G], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA],
 }
 const ITENS_ABA: Record<AbaMovel, ItemMovel[]> = {
   moveis: [{ id: 'mesa', nome: 'Table', peca: { tipo: 'mesa', x: 0, y: 0 } }, { id: 'bar', nome: 'Bar', peca: { tipo: 'mesa', k: 'bar', x: 0, y: 0 } }, { id: 'cadeira', nome: 'Chair', peca: { tipo: 'cadeira', x: 0, y: 0 } }, { id: 'banco', nome: 'Drinking bench', peca: { tipo: 'cadeira', k: 'banco', x: 0, y: 0 } }, { id: 'longa', nome: 'Long table', peca: { tipo: 'mesa', k: 'longa', x: 0, y: 0 } }, { id: 'canto', nome: 'Corner bar', peca: { tipo: 'mesa', k: 'canto', x: 0, y: 0 } }],
   oficina: [{ id: 'balcao', nome: 'Counter', peca: { tipo: 'balcao', x: 0, y: 0 } }, { id: 'triplo', nome: 'Triple counter', peca: { tipo: 'balcao', k: 'triplo', x: 0, y: 0 } }, { id: 'alquimia', nome: 'Alchemy table', peca: { tipo: 'alquimia', x: 0, y: 0 } }, { id: 'fornalha', nome: 'Furnace', peca: { tipo: 'fornalha', x: 0, y: 0 } }, { id: 'cervejaria', nome: 'Brewing vat', peca: { tipo: 'cervejaria', x: 0, y: 0 } }],
   utilidades: [{ id: 'pote', nome: 'Tip jar', peca: { tipo: 'pote', x: 0, y: 0 } }, { id: 'tapete', nome: 'Rug', peca: { tipo: 'tapete', x: 0, y: 0 } }, { id: 'lareira', nome: 'Fireplace', peca: { tipo: 'lareira', x: 0, y: 0 } }, { id: 'deposito', nome: 'Food storage', peca: { tipo: 'deposito', x: 0, y: 0 } }],
-  atividades: [{ id: 'apostas', nome: 'Gambling table', peca: { tipo: 'mesa', k: 'apostas', x: 0, y: 0 } }, { id: 'rede', nome: 'Hammock', peca: { tipo: 'rede', x: 0, y: 0 } }],
+  atividades: [{ id: 'dardos', nome: 'Dart board', peca: { tipo: 'dardos', x: 0, y: 0 } }, { id: 'leitura', nome: 'Reading chair', peca: { tipo: 'cadeira', k: 'leitura', x: 0, y: 0 } }, { id: 'apostas', nome: 'Gambling table', peca: { tipo: 'mesa', k: 'apostas', x: 0, y: 0 } }, { id: 'rede', nome: 'Hammock', peca: { tipo: 'rede', x: 0, y: 0 } }],
 }
 /** Dia em que cada item abre; quem não está aqui vende desde o começo. */
-const ABRE: Record<string, number | undefined> = { alquimia: ALQUIMIA_DESDE, fornalha: FORNALHA_DESDE, cervejaria: CERVEJARIA_DESDE, lareira: NEVE_DESDE, banco: BANCO_DESDE, apostas: APOSTAS_DESDE, tapete: TAPETE_DESDE, triplo: TRIPLO_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE, deposito: DEPOSITO_DESDE }
+const ABRE: Record<string, number | undefined> = { alquimia: ALQUIMIA_DESDE, fornalha: FORNALHA_DESDE, cervejaria: CERVEJARIA_DESDE, lareira: NEVE_DESDE, banco: BANCO_DESDE, apostas: APOSTAS_DESDE, tapete: TAPETE_DESDE, triplo: TRIPLO_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, dardos: DARDOS_DESDE, leitura: LEITURA_DESDE, canto: CANTO_DESDE, deposito: DEPOSITO_DESDE }
 const ehAbaMovel = (aba: Aba): aba is AbaMovel => aba in ITENS_ABA
 /** Itens da aba com preço de agora (o bar tem preço fixo, mais barato que a mesa). */
 const itensDa = (aba: AbaMovel) => ITENS_ABA[aba].map((it) => {
@@ -905,7 +910,7 @@ const DICA_ABA: Record<AbaMovel, () => string> = {
   moveis: () => `Chairs go beside a table or in front of a Bar. A lone chair is for waiting.${diaAberto() >= LONGA_DESDE ? ' Groups tip more at a Long table.' : ''}${diaAberto() >= CANTO_DESDE ? ' Flip a Corner bar to turn the other way.' : ''}`,
   oficina: () => `Each counter holds one dish${diaAberto() >= TRIPLO_DESDE ? ', a Triple counter holds three' : ''}.${diaAberto() >= ALQUIMIA_DESDE ? ' The Alchemy table brews drinks.' : ''}${diaAberto() >= FORNALHA_DESDE ? ' The Furnace cooks fancy dishes.' : ''}${diaAberto() >= CERVEJARIA_DESDE ? ' The Brewing vat makes big batches of ale and stout.' : ''}`,
   utilidades: () => `Pieces that help the tavern run.${diaAberto() >= POTE_DESDE ? ' A Tip jar gathers the tips of nearby seats.' : ''}${diaAberto() >= TAPETE_DESDE ? ' A Rug at the door stops mud.' : ''}${diaAberto() >= NEVE_DESDE ? ' A Fireplace keeps guests coming on snow days.' : ''}${diaAberto() >= DEPOSITO_DESDE ? ` A Food storage keeps ${MAX_DEPOSITO} servings of one dish.` : ''}`,
-  atividades: () => `Things for guests to do besides eating.${diaAberto() >= APOSTAS_DESDE ? ' Drinkers bet at a Gambling table and the house takes a cut.' : ''}${diaAberto() >= REDE_DESDE ? ' Sleepy guests move to a Hammock.' : ''}`,
+  atividades: () => `Things for guests to do besides eating.${diaAberto() >= DARDOS_DESDE ? ' Waiting guests play at a Dart board and stay longer.' : ''}${diaAberto() >= LEITURA_DESDE ? ' A Reading chair needs no table: it is for guests who want to be alone.' : ''}${diaAberto() >= APOSTAS_DESDE ? ' Drinkers bet at a Gambling table and the house takes a cut.' : ''}${diaAberto() >= REDE_DESDE ? ' Sleepy guests move to a Hammock.' : ''}`,
 }
 function loja() {
   const f = famaAgora()
@@ -2147,6 +2152,8 @@ function anunciaDia() {
   if (diaAberto() === COR_DESDE) dica('cores', 'New in Customize: the Colors tab. Pick colors for your stages, carpets, beds and lights.', COR_DESDE)
   if (diaAberto() === TRIPLO_DESDE) dica('triplo', 'New: the Triple counter (Shop, Workshop). It holds three different dishes in the room of two counters.', TRIPLO_DESDE)
   if (diaAberto() === LONGA_DESDE) dica('longa', 'New: the Long table (Shop, Furniture). Groups pick it first, and they tip 50% more there.', LONGA_DESDE)
+  if (diaAberto() === DARDOS_DESDE) dica('dardos', 'New: the Dart board (Shop, Activities). Up to 2 waiting guests play at it, and they wait twice as long.', DARDOS_DESDE)
+  if (diaAberto() === LEITURA_DESDE) dica('leitura', 'New: the Reading chair (Shop, Activities). Guests who want to be alone eat and drink there, with no table.', LEITURA_DESDE)
   if (diaAberto() === REDE_DESDE) dica('rede', 'New: the Hammock (Shop, Activities). Guests who fall asleep move to it, so their seat is free for someone else.', REDE_DESDE)
   if (diaAberto() === CANTO_DESDE) dica('canto', 'New: the Corner bar (Shop, Furniture). Put it at the end of a Bar to turn the corner, with two more seats on its side.', CANTO_DESDE)
   if (diaAberto() === DEPOSITO_DESDE) dica('deposito', `New: the Food storage (Shop, Utility). It keeps up to ${MAX_DEPOSITO} servings of one dish when its counter is full, so your harvest can pile up.`, DEPOSITO_DESDE)
@@ -2281,7 +2288,9 @@ const serve = (c: Cliente, b: number) => {
 
 const temGorjeta = (i: number) => !vivo[i].cliente && !!vivo[i].resto && (!!vivo[i].resto!.leve || (!!vivo[i].resto!.gorjeta && !vivo[i].resto!.louca))
 const livres = (publico?: Publico, pegaGorjeta = false, soBar = false, bebe = false): number[] => {
-  const vagas = assentos(bebe).filter((i) => (!ocupada(i) || (pegaGorjeta && temGorjeta(i))) && (!soBar || ehBanco(i) || ehBar(mesaDa(i))) && (!publico || publico === 'alcool' || !ehAposta(i))) // quem quer ficar sozinho procura o bar primeiro
+  const vagas = assentos(bebe, soBar).filter((i) => (!ocupada(i) || (pegaGorjeta && temGorjeta(i))) && (!soBar || semMesa(s.pecas[i]) || ehBar(mesaDa(i))) && (!publico || publico === 'alcool' || !ehAposta(i))) // quem quer ficar sozinho procura a poltrona de leitura, depois o bar
+  const poltronas = vagas.filter(ehLeitura)
+  if (poltronas.length) return poltronas
   if (soBar && !vagas.length) { // bar cheio: aceita mesa, de preferência uma sem ninguém
     const mesas = livres(publico, pegaGorjeta, false, bebe), vazias = mesas.filter((i) => !indices('cadeira').some((c) => vivo[c].cliente && mesaDa(c) === mesaDa(i)))
     return vazias.length ? vazias : mesas
@@ -2302,15 +2311,20 @@ const noTapete = (q: Ponto) => s.pecas.some((p, i) => { if (p.tipo !== 'tapete')
 const colado = ([x, y]: Ponto) => s.pecas.some((p, i) => { if (rasa(p)) return false; const [x0, y0, x1, y1] = caixaDe(i); return x >= x0 - 8 && x <= x1 + 8 && y >= y0 - 4 && y <= y1 + 12 })
 /** Escolhe um ponto livre no salão, afastado dos demais clientes que aguardam. */
 function esperaEm(c: Cliente): Ponto | undefined {
+  c.banco = c.dardos = undefined
+  for (const alvo of s.pecas) { // alvo com lugar: espera jogando
+    if (alvo.tipo !== 'dardos' || alvo.quebrado || naMao.has(alvo)) continue
+    const lugar = lugaresDardos(alvo).find((p) => aberta(...p) && !colado(p) && !clientes.some((o) => o !== c && o.vaga && Math.hypot(o.vaga[0] - p[0], o.vaga[1] - p[1]) < 16))
+    if (lugar) return (c.dardos = alvo), (c.vaga = lugar)
+  }
   if (diaAberto() >= BANCO_DESDE) { // cadeira sem mesa livre: espera sentado
-    const banco = indices('cadeira').find((i) => mesaDa(i) < 0 && !ehBanco(i) && !s.pecas[i].quebrado && !clientes.some((o) => o !== c && o.banco === i) && aberta(s.pecas[i].x, s.pecas[i].y))
+    const banco = indices('cadeira').find((i) => mesaDa(i) < 0 && !semMesa(s.pecas[i]) && !s.pecas[i].quebrado && !clientes.some((o) => o !== c && o.banco === i) && aberta(s.pecas[i].x, s.pecas[i].y))
     if (banco !== undefined) {
       c.banco = banco
       dica('banco', 'A chair without a table is a waiting bench: guests sitting there wait much longer.', BANCO_DESDE)
       return (c.vaga = sentado(banco))
     }
   }
-  c.banco = undefined
   const reservadas = clientes.flatMap((o) => o !== c && o.vaga ? [o.vaga] : [])
   const pontos: Ponto[] = []
   for (let y = 52; y <= 180; y += 24) for (let x = 196; x <= 452; x += 20) {
@@ -2478,7 +2492,7 @@ function busca(c: Cliente) {
   if (b === undefined) return false
   c.prato = vivo[b].prato!.receita // reserva; a porção só sai do balcão quando ele chegar e pegar
   c.balcao = b
-  c.vaga = c.banco = undefined // sai do banco de espera
+  c.vaga = c.banco = c.dardos = undefined // sai do banco de espera ou do alvo
   c.estado = 'buscando'
   c.rota = rota([c.x, c.y], [s.pecas[b].x, s.pecas[b].y + 18], c.reto) // de frente para o balcão, sem a cabeça por cima dele
   return true
@@ -2489,7 +2503,7 @@ function refazLugares() {
   for (const c of [...clientes]) {
     if (sentou(c) || c.estado === 'brigando' || c.estado === 'saindo') continue
     const bebe = ehBebida(c.pedido ?? c.quer)
-    if (c.cadeira >= 0 && !assentos(bebe).includes(c.cadeira)) vivo[c.cadeira].cliente = undefined, c.cadeira = -1
+    if (c.cadeira >= 0 && !assentos(bebe, c.sozinho).includes(c.cadeira)) vivo[c.cadeira].cliente = undefined, c.cadeira = -1
     if (c.cadeira < 0 && (c.estado === 'buscando' || c.estado === 'levando')) {
       const ci = livres(c.publico, false, c.sozinho, bebe)[0]
       if (ci !== undefined) c.cadeira = ci, vivo[ci].cliente = c
@@ -2555,7 +2569,7 @@ function sair(c: Cliente, servido = false, avalia = true) {
     hoje.avaliados++
   }
   if (servido) c.emote = emoteDaNota(nota), c.emoteT = 2.5 // sai mostrando o que achou: coração, joinha, mais ou menos ou não gostou
-  c.vaga = c.banco = undefined
+  c.vaga = c.banco = c.dardos = undefined
   if (c.cadeira >= 0) vivo[c.cadeira].cliente = undefined
   if (servido && c.quarto !== undefined) return void ((c.estado = 'subindo'), (c.rota = rota([c.x, c.y], passagem(doQuarto(c.quarto)), c.reto))) // comeu: agora o quarto
   c.quarto = undefined
@@ -2783,7 +2797,7 @@ function cliente(c: Cliente, dt: number) {
           dica('fila', 'The tavern is full, so guests line up outside. A long line means it is time to add seats!', FILA_PORTA_DESDE)
           c.estado = 'fila'
           c.t = 0
-          c.vaga = c.banco = undefined // solta o lugar de espera lá dentro
+          c.vaga = c.banco = c.dardos = undefined // solta o lugar de espera lá dentro
           return
         }
         dica('lotado', 'Too many guests for your seats: newcomers turn back at the door. Unlock areas and add tables and chairs!', LOTACAO_DESDE)
@@ -2845,7 +2859,7 @@ function cliente(c: Cliente, dt: number) {
     if (c.estado === 'indo') {
       c.estado = 'esperando'
       c.t = 0
-      const emPe = clientes.filter((o) => o !== c && o.estado === 'esperando' && !o.rota.length).length
+      const emPe = clientes.filter((o) => o !== c && o.estado === 'esperando' && !o.rota.length && !o.dardos).length
       const capataz = clientes.some((o) => o !== c && o.quem.id === 'torvik' && o.estado !== 'saindo') // ninguém quer parecer impaciente na frente do velho capataz
       if (Math.random() < chanceDesistir(emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!', 0, 'lotado', false) // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
     }
@@ -2863,15 +2877,15 @@ function cliente(c: Cliente, dt: number) {
     if (c.estado === 'saindo') clientes.splice(clientes.indexOf(c), 1)
     return
   }
-  const gasto = (c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : dt) / (c.estado === 'esperando' ? aula('modos') : 1) // no banco e com aula de modos a paciência dura mais
+  const gasto = (c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : c.dardos && !c.rota.length ? dt / PACIENCIA_DARDOS : dt) / (c.estado === 'esperando' ? aula('modos') : 1) // no banco, no alvo e com aula de modos a paciência dura mais
   c.t += gasto
-  if (c.estado === 'esperando') c.espera += dt, c.pacienciaGasta = (c.pacienciaGasta ?? 0) + gasto / (c.pedido ? PACIENCIA_VIP : PACIENCIA) // fração da paciência gasta: pesa na nota, e no banco pesa menos
+  if (c.estado === 'esperando') c.espera += dt, c.pacienciaGasta = (c.pacienciaGasta ?? 0) + gasto / (c.pedido ? PACIENCIA_VIP : PACIENCIA) // fração da paciência gasta: pesa na nota, e no banco ou no alvo pesa menos
   // a experiência muda durante a visita: guarda o pior da sujeira, e se viu os dois favoritos juntos
   c.sujeiraMax = Math.max(c.sujeiraMax ?? 0, s.dia < SUJEIRA_DESDE ? 0 : incomoda)
   if (!c.incomodo && s.dia >= GOBLIN_CLIENTE_DESDE && !c.quem.raca && naCasa(c) && implicante(c.quem.id) && clientes.some((o) => (o.quem.raca === 'goblin' || o.quem.raca === 'elfo') && o.estado !== 'saindo' && o.estado !== 'quarto' && naCasa(o))) c.incomodo = true, c.emote = 'ruim', c.emoteT = 2
   c.variedade = Math.max(c.variedade ?? 0, variedade()) // o cardápio mais cheio que viu na visita
   if (!c.pedido && diaAberto() >= ESCOLHA_DESDE) c.opcoes = Math.max(c.opcoes ?? 0, gostosDe(c.quem).filter((r) => vivo.some((v) => v.prato?.receita === r)).length)
-  if (c.estado === 'esperando' && c.vaga && c.banco === undefined && colado(c.vaga)) { // um móvel foi posto em cima de quem espera: ele chega para o lado
+  if (c.estado === 'esperando' && c.vaga && ((c.banco === undefined && colado(c.vaga)) || (c.dardos && !lugaresDardos(c.dardos).some(([x, y]) => x === c.vaga![0] && y === c.vaga![1])))) { // um móvel foi posto em cima de quem espera, ou o alvo mudou de lugar: ele vai para outro ponto
     const vaga = esperaEm(c)
     if (vaga) c.rota = rota([c.x, c.y], vaga, c.reto)
   }
@@ -3471,6 +3485,7 @@ function precoDe(p: Peca) {
   if (p.k === 'longa') return PRECO_LONGA
   if (p.k === 'canto') return PRECO_CANTO
   if (p.k === 'apostas') return PRECO_APOSTAS
+  if (p.k === 'leitura') return PRECO_LEITURA
   if (p.k === 'triplo') return PRECO_TRIPLO
   if (p.tipo === 'palco') return PALCOS.find((pl) => pl.k === p.k)!.preco
   return precoMovel(MOVEIS.find((m) => m.tipo === p.tipo)!, indices(p.tipo).length)
@@ -3483,7 +3498,7 @@ function segura(nova: Peca, preco: number) {
   else solta() // peça movida pelo teclado: confere o lugar antes de pegar outra
   if (s.ouro < preco) return som.erro()
   modal.hidden = true
-  vagasNova = nova.tipo === 'cadeira' && nova.k !== 'banco' ? lugaresDeCadeira().length : 0 // antes de a peça entrar na lista
+  vagasNova = nova.tipo === 'cadeira' && !semMesa(nova) ? lugaresDeCadeira().length : 0 // antes de a peça entrar na lista
   naMao.add(nova)
   s.pecas.push(nova)
   vivo.push(novoVivo())
@@ -3678,7 +3693,7 @@ function mudaZona(caixa: Caixa, aplica: () => void, plot = -1, quartos: number[]
     ;[a.x, a.y] = fora([a.x, a.y])
     if (a.rota.length) a.rota = rota([a.x, a.y], fora(a.rota.at(-1)!), (a as { reto?: boolean }).reto)
   }
-  for (const c of clientes) if (c.vaga && sumiu(c.vaga)) c.vaga = c.banco = undefined, c.rota = rota([c.x, c.y], esperaEm(c) ?? [c.x, c.y], c.reto)
+  for (const c of clientes) if (c.vaga && sumiu(c.vaga)) c.vaga = c.banco = c.dardos = undefined, c.rota = rota([c.x, c.y], esperaEm(c) ?? [c.x, c.y], c.reto)
 }
 /** Metade esquerda do desenho (o ícone é espelhado): f folha, F o lado da folha com a argola, espaço vão. */
 const portaG = (meia: string) => ic(Array.from({ length: 10 }, (_, y) => meia.replace(/f/gi, (c) => !y || y === 9 ? 'k' : y === 2 || y === 7 ? 'g' : y === 5 && c === 'F' ? 'y' : 'b')), { k: '#1b1410', b: '#8c5a2c', g: '#5a5a62', y: '#ffd23b' })
@@ -4962,9 +4977,9 @@ function pinta(seg: number, h: number) {
   }
   for (const ci of indices('cadeira')) {
     const resto = vivo[ci].resto, mi = mesaDa(ci)
-    if (!resto?.louca || mi < 0) continue
+    if (!resto?.louca) continue
     const [x, y] = pratoEm(ci), louca = resto.louca
-    objs.push([s.pecas[mi].y + 0.2, () => desenha(pequena(louca), x, y + 2)])
+    objs.push([s.pecas[mi < 0 ? ci : mi].y + 0.2, () => desenha(pequena(louca), x, y + 2)])
   }
   for (const c of clientes) {
     if (c.estado === 'brigando') continue // está dentro da nuvem
@@ -4974,7 +4989,7 @@ function pinta(seg: number, h: number) {
       continue
     }
     const senta = sentou(c) && !c.rota.length, mi = senta ? mesaDa(c.cadeira) : -1
-    const esq = c.rota.length ? c.rota[0][0] < c.x : senta ? mi >= 0 && s.pecas[mi].x < c.x : c.x > 336
+    const esq = c.rota.length ? c.rota[0][0] < c.x : senta ? mi >= 0 && s.pecas[mi].x < c.x : c.x > (c.dardos?.x ?? 336)
     const pulo = c.estado === 'dormindo' && !c.rede ? -3 : passinho(c, c.cadeira) // dormindo: debruçado na mesa
     // Desenha o anão à frente de mesas e cadeiras que ocupem o mesmo espaço visual.
     const corpo: Caixa = [c.x - 8, c.y - 16 - pulo, c.x + 8, c.y - pulo]
@@ -4986,6 +5001,11 @@ function pinta(seg: number, h: number) {
     objs.push([profundidade, () => {
       desenha(rosto(c.quem, c.humor, c.traje), c.x, c.y - pulo + naCama, esq)
       if (c.estado === 'levando') desenha(pequena(icone(c.prato!.icone)), c.x + (esq ? -5 : 5), c.y - 10 - pulo) // prato na mão
+      if (senta && ehLeitura(c.cadeira) && c.estado === 'comendo') desenha(LIVRO_G, c.x, c.y - 2 - pulo)
+      if (c.dardos && c.estado === 'esperando' && !c.rota.length) { // o dardo sai da mão e chega no alvo
+        const voo = ((tempo + c.x * 90) % 1800) / 350
+        if (voo < 1) rect('#ffd23b', Math.round(c.x + (c.dardos.x - c.x) * voo), Math.round(c.y - 12 + (c.dardos.y - c.y - 4) * voo), 1, 3)
+      }
     }])
   }
   for (const a of ajudantes) objs.push([a.y, () => desenha(uniforme(a.quem), a.x, a.y - passinho(a, 3), !!a.rota.length && a.rota[0][0] < a.x)])
@@ -5027,7 +5047,7 @@ function pinta(seg: number, h: number) {
     const resto = vivo[ci].resto, mi = mesaDa(ci)
     if (!resto?.gorjeta) continue
     const [x, y] = pratoEm(ci)
-    objs.push([(mi >= 0 ? s.pecas[mi].y : y) + 0.3, () => {
+    objs.push([s.pecas[mi < 0 ? ci : mi].y + 0.3, () => {
       const bob = Math.round(Math.sin(tempo / 200 + x) * 1.5)
       desenha(recorte(resto.vip ? icone('d') : MOEDAS), x + 1, y - 1 + bob)
       if (resto.vip && Math.floor(tempo / 200) % 3 === 0) rect('#ffffff', x + 5, y - 11 + bob, 1, 1)
@@ -5126,7 +5146,7 @@ function pinta(seg: number, h: number) {
       ctx.strokeRect(Math.round(a.x) - 7.5, Math.round(a.y) - 16.5, 15, 18)
     }
     // cadeira sem mesa do lado não recebe ninguém
-    for (const ci of indices('cadeira')) if (mesaDa(ci) < 0 && !ehBanco(ci)) texto('?', s.pecas[ci].x, s.pecas[ci].y - 12, '#ff5a4a')
+    for (const ci of indices('cadeira')) if (mesaDa(ci) < 0 && !semMesa(s.pecas[ci])) texto('?', s.pecas[ci].x, s.pecas[ci].y - 12, '#ff5a4a')
     tituloDoModo(pegas.length > 1 ? `Arrange: ${pegas.length} selected` : 'Arrange: drag anything', '#5aa8ff') // no alto, entre os painéis do topo: o painel de dicas fica embaixo
   }
   if (vendendo) { // modo vender: contorno em tudo que dá para vender, o preço em cima da peça sob o cursor

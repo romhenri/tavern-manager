@@ -109,6 +109,11 @@ export const CHANCE_PEGA_GORJETA = 1 / 3
 /** Do dia BANCO_DESDE, cadeira sem mesa vira banco de espera: sentado, a paciência dura o dobro. */
 export const BANCO_DESDE = 12
 export const PACIENCIA_BANCO = 2
+/** Alvo de dardos: até 2 fregueses em pé jogam enquanto esperam. A paciência dura mais, e quem joga não conta na fila que faz os outros desistirem. */
+export const DARDOS_DESDE = 13
+export const PACIENCIA_DARDOS = 2
+/** Onde os jogadores ficam: lado a lado, na frente do alvo. */
+export const lugaresDardos = ({ x, y }: { x: number; y: number }): [number, number][] => [[x - 9, y + 24], [x + 9, y + 24]]
 export const chanceDesistir = (emPe: number, dia = FILA_DESDE) => dia < FILA_DESDE || emPe < FILA_CHEIA ? 0 : Math.min(0.9, 0.4 + 0.15 * (emPe - FILA_CHEIA))
 
 /** Hora do relógio da taverna: abre às 8, fecha às 22. */
@@ -147,6 +152,7 @@ export const MOVEIS = [
   { tipo: 'cervejaria', nome: 'Brewing vat', base: 100, sobe: 50 }, // só bebidas de cevada (dia 19), em lotes de LOTE_CERVEJARIA
   { tipo: 'lareira', nome: 'Fireplace', base: 70, sobe: 70 }, // dia 14: com ela, dia de neve não espanta a freguesia
   { tipo: 'rede', nome: 'Hammock', base: 40, sobe: 0 }, // dia 21: quem dorme de tanto beber vai para ela e libera a cadeira
+  { tipo: 'dardos', nome: 'Dart board', base: 45, sobe: 0 }, // dia 13: quem espera em pé joga
   { tipo: 'pote', nome: 'Tip jar', base: 50, sobe: 25 }, // guarda as gorjetas dos assentos por perto (dia 9)
   { tipo: 'deposito', nome: 'Food storage', base: 60, sobe: 30 }, // guarda a produção que sobra dos balcões (dia 19)
   { tipo: 'palco', nome: 'Stage', base: 60, sobe: 0 }, // entretenimento (dia 16): o preço de cada palco está em PALCOS
@@ -352,7 +358,7 @@ export const avancaFogo = (t: number, dt: number, tempo: number, ritmo: number) 
 export const chanceRepetir = (diversao: number, rodada: number) => (rodada >= 2 ? 0 : Math.min(0.6, diversao * 0.07) / (rodada + 1))
 /** Cada rodada a mais deixa gorjeta maior: +50% por rodada. */
 export const gorjetaRodada = (valor: number, rodada: number) => Math.round(valor * (1 + 0.5 * rodada))
-/** Do dia SOZINHO_DESDE, alguns fregueses vêm para ficar sozinhos: preferem o bar ou o banco; sem lugar lá, aceitam mesa, com a nota um pouco menor. */
+/** Do dia SOZINHO_DESDE, alguns fregueses vêm para ficar sozinhos: preferem a poltrona de leitura, depois o bar ou o banco; sem lugar lá, aceitam mesa, com a nota um pouco menor. */
 export const PENA_MESA = 0.5
 export const SOZINHO_DESDE = 13
 export const CHANCE_SOZINHO = 0.25
@@ -650,6 +656,9 @@ export const PRECO_TRIPLO = 90
 /** Mesa comprida: 2 tiles de largura, os mesmos 6 lugares de duas mesas coladas. Os grupos preferem ela e dão mais gorjeta (BONUS_LONGA). */
 export const LONGA_DESDE = 17
 export const PRECO_LONGA = 35
+/** Poltrona de leitura: lugar sem mesa, só para quem veio ficar sozinho, com comida ou bebida. */
+export const LEITURA_DESDE = 15
+export const PRECO_LEITURA = 35
 /** Rede: um dia calmo, quando a fila na porta começa e cadeira presa por dorminhoco passa a fazer falta. */
 export const REDE_DESDE = 21
 /** Canto de bar: vira o bar para cima, com um lugar na frente e dois do lado de fora. */
@@ -679,14 +688,14 @@ export const nomeCurto = (nome: string, max = 14) => {
 export const travaDia = (dia: number) => `From day ${dia}`
 
 /** O que abre num dia, para o "Unlocks tomorrow" do fim do dia (pratos, alquimia e fornalha já são anunciados à parte). Só nomes, sem números (menos o tamanho dos grupos). */
-export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto', 'cervejaria', 'deposito'] as const
+export const NOVIDADES = ['areas', 'grupos', 'grupos3', 'grupos4', 'banco', 'equipe', 'neve', 'lareira', 'decor', 'coleta', 'palcos', 'estoque', 'brigas', 'cozinheiro', 'dorminhocos', 'fazenda', 'fazendeiro', 'apostas', 'seguranca', 'conserto', 'financas', 'politicas', 'forasteiros', 'fila', 'estilo', 'uniforme', 'chapeus', 'cor', 'materiais', 'doisEstilos', 'anexos', 'maisPlots', 'estrada', 'festas', 'inventario', 'encomendas', 'tapete', 'triplo', 'predio', 'entrada', 'fileira', 'linhas', 'taxas', 'varios', 'regras', 'pote', 'longa', 'rede', 'canto', 'cervejaria', 'deposito', 'dardos', 'leitura'] as const
 export type Novidade = (typeof NOVIDADES)[number]
 /** No modo avançado as ferramentas e os painéis já estão todos abertos no dia 1: só isto, o público e os problemas, ainda chega com os dias. */
 export const CHEGA_COM_O_DIA: readonly Novidade[] = ['grupos', 'grupos3', 'grupos4', 'neve', 'brigas', 'dorminhocos', 'forasteiros', 'fila']
 export const novidades = (dia: number, forasteirosDesde: number): Novidade[] => {
   const quando: Record<Novidade, number> = {
     areas: EXPANSAO_DESDE, grupos: GRUPOS_DESDE, grupos3: GRUPOS_3_DESDE, grupos4: GRUPOS_4_DESDE, banco: BANCO_DESDE, equipe: EMPREGADOS_DESDE, neve: NEVE_DESDE, lareira: NEVE_DESDE,
-    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: TAPETE_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE, cervejaria: CERVEJARIA_DESDE, deposito: DEPOSITO_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
+    decor: DECOR_DESDE, coleta: FUNCAO_DESDE.coleta, cozinheiro: FUNCAO_DESDE.cozinha, fazendeiro: FUNCAO_DESDE.fazenda, seguranca: FUNCAO_DESDE.seguranca, conserto: FUNCAO_DESDE.conserto, financas: FINANCAS_DESDE, politicas: POLITICAS_DESDE, fila: FILA_PORTA_DESDE, estilo: ESTILO_DESDE, uniforme: UNIFORME_DESDE, chapeus: CHAPEU_DESDE, cor: COR_DESDE, materiais: MATERIAL_DESDE, doisEstilos: DOIS_ESTILOS_DESDE, anexos: ANEXO_DESDE, palcos: ENTRETENIMENTO_DESDE, estoque: ESTOQUE_DESDE, brigas: BRIGA_DESDE, dorminhocos: SONO_DESDE, fazenda: FAZENDA_DESDE, maisPlots: MAIS_PLOTS_DESDE, estrada: ESTRADA_DESDE, festas: FESTAS_DESDE, inventario: INVENTARIO_DESDE, encomendas: ENCOMENDAS_DESDE, tapete: TAPETE_DESDE, pote: POTE_DESDE, longa: LONGA_DESDE, rede: REDE_DESDE, canto: CANTO_DESDE, cervejaria: CERVEJARIA_DESDE, deposito: DEPOSITO_DESDE, dardos: DARDOS_DESDE, leitura: LEITURA_DESDE, triplo: TRIPLO_DESDE, predio: PREDIO_DESDE, fileira: FILEIRA_DESDE, taxas: TAXAS_DESDE, varios: VARIOS_DESDE, regras: REGRAS_DESDE, linhas: LINHAS_DESDE, entrada: ENTRADA_DESDE, apostas: APOSTAS_DESDE, forasteiros: forasteirosDesde,
   }
   return NOVIDADES.filter((n) => quando[n] === dia)
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { efeitoLicao, avancaFogo, LICAO, lugarDaProducao, MAX_DEPOSITO, DEPOSITO_DESDE, FAZENDA_DESDE as FAZENDA, camposDeCevada, comCevada, luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
+import { DARDOS_DESDE, lugaresDardos, FILA_DESDE, LEITURA_DESDE, efeitoLicao, avancaFogo, LICAO, lugarDaProducao, MAX_DEPOSITO, DEPOSITO_DESDE, FAZENDA_DESDE as FAZENDA, camposDeCevada, comCevada, luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente } from './regras.ts'
 import { ANOES, CHAPEUS, deFora, trajeLivre, trajesDe, vestido } from './anoes.ts'
 
 test('fama sobe com decoração e cai com sujeira', () => {
@@ -421,7 +421,15 @@ test('canto de bar: senta na frente e do lado de fora, que troca de lado quando 
 test('móveis novos abrem depois do problema que resolvem', () => {
   expect(LONGA_DESDE).toBeGreaterThan(GRUPOS_DESDE)
   expect(REDE_DESDE).toBeGreaterThan(SONO_DESDE)
+  expect(DARDOS_DESDE).toBeGreaterThan(FILA_DESDE)
+  expect(LEITURA_DESDE).toBeGreaterThan(SOZINHO_DESDE)
   expect(CANTO_DESDE).toBeGreaterThan(SOZINHO_DESDE)
+})
+test('alvo de dardos: dois jogadores lado a lado na frente, sem se sobrepor nem encostar no alvo', () => {
+  const [a, b] = lugaresDardos({ x: 100, y: 60 })
+  expect([a, b]).toEqual([[91, 84], [109, 84]])
+  expect(b[0] - a[0]).toBeGreaterThanOrEqual(16)
+  expect(a[1] - 60).toBeGreaterThan(12)
 })
 test('caminho reto: anda em L (só horizontal e vertical, uma curva só)', () => {
   const pts = caminhoReto(() => true, 10, 10, [4, 4], [60, 52])
@@ -540,7 +548,7 @@ test('fim do dia anuncia cada novidade do dia seguinte, e dia sem novidade fica 
   expect(novidades(10, 20)).toEqual(['areas'])
   expect(novidades(12, 20)).toEqual(['grupos', 'banco'])
   expect(novidades(14, 20)).toEqual(['grupos3', 'equipe', 'neve', 'lareira'])
-  expect(novidades(15, 20)).toEqual(['decor', 'coleta'])
+  expect(novidades(15, 20)).toEqual(['decor', 'coleta', 'leitura'])
   expect(novidades(16, 20)).toEqual(['grupos4', 'palcos', 'estoque'])
   expect([17, 18, 19].map((d) => novidades(d, 20))).toEqual([['brigas', 'cozinheiro', 'longa'], ['dorminhocos', 'fazenda', 'fazendeiro'], ['apostas', 'seguranca', 'cervejaria', 'deposito']])
   expect(novidades(20, 20)).toEqual(['conserto', 'politicas', 'forasteiros'])
