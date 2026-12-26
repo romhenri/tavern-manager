@@ -804,7 +804,7 @@ cena.innerHTML = `
   </div>
   <footer class="cena-rodape">
     <div class="cena-falas">
-      <button class="painel cena-henridu" id="henridu" aria-label="Important notices" title="Important notices">${svg(vestir(HENRIDU), 25)}<b id="henridu-n" hidden></b></button>
+      <button class="btn inv-btn" id="henridu" aria-label="Important notices" title="Important notices">${svg(vestir(HENRIDU), 25)}<b id="henridu-n" hidden></b></button>
       <div class="painel cena-ficha oculto"><span id="aviso"></span></div>
     </div>
     <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="encher" hidden></button><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">${svg(VENDER_G, 11)}<span>Sell</span></button><button class="btn" id="arrumar" aria-pressed="false">${svg(ARRUMAR_G, 11)}<span>Arrange</span></button><button class="btn" id="zonas" aria-pressed="false" title="Change or buy rooms, farm plots and the main entry (Z)" hidden>${svg(ZONA_G, 11)}<span>Zone</span></button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button><button class="btn" id="desfazer" aria-label="Undo" title="Undo the last furniture change (Ctrl+Z)" disabled>${svg(ICONE_DESFAZ, 16)}</button><button class="btn" id="refazer" aria-label="Redo" title="Redo what you undid (Ctrl+Shift+Z)" disabled>${svg(ICONE_REFAZ, 16)}</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>

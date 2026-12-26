@@ -99,10 +99,6 @@
 #cena .guia-btn::after { inset: 2px; background: linear-gradient(var(--stone), #2e201c); } /* miolo, igual à barra */
 #cena .guia-btn:hover { filter: brightness(1.2) drop-shadow(0 2px 0 #2e1f1c) drop-shadow(0 2px 3px #2e1f1c44); }
 #cena .cena-falas { display: flex; align-items: flex-end; gap: .5em; max-width: 50%; } /* Henridu e a fala: no máximo até o meio da tela; o texto quebra linha */
-#cena .cena-henridu { position: relative; flex: none; display: grid; place-items: center; font: inherit; border: 0; cursor: pointer; pointer-events: auto; }
-#cena .cena-henridu svg { width: 1.75em; height: 1.75em; }
-#cena .cena-henridu:hover { filter: brightness(1.2); }
-#cena .cena-henridu b { position: absolute; z-index: 1; top: -.5em; right: -.5em; min-width: 1.3em; padding: 0 .2em; font-size: .7em; text-align: center; color: #2c1e1b; background: var(--gold); box-shadow: 0 0 0 2px #2e1f1c; }
 .modal .avisos { margin: 0; padding: 0; list-style: none; display: grid; gap: .3em; max-height: 60cqh; overflow: auto; }
 .modal .avisos li { display: grid; grid-template-columns: 4.5em 1fr; gap: .6em; padding: .3em .5em; background: #2c1e1b; box-shadow: inset 0 0 0 1px #70594c; }
 /* sombras da interface mais leves: mantém o chanfro de pixel, tira o borrão grande */
@@ -279,6 +275,7 @@
 /* inventário: botão quadrado embaixo do ouro e grade de compartimentos */
 #cena .inv-btn { position: relative; display: grid; place-items: center; width: 1.8em; height: 1.8em; min-height: 0; padding: 0; }
 #cena .inv-btn svg { width: 1.3em; height: 1.3em; }
+#cena .cena-falas .inv-btn { flex: none; pointer-events: auto; } /* o Henridu: mesmo botão do baú */
 #cena .inv-btn.trancado { opacity: .4; }
 #cena .inv-btn b { position: absolute; top: -.4em; right: -.4em; min-width: 1.3em; padding: 0 .2em; font-weight: normal; font-size: .65em; line-height: 1.3; text-align: center; color: #2c1e1b; background: var(--green); }
 #cena .inv-btn b[hidden] { display: none; }
