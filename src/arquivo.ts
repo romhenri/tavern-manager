@@ -65,7 +65,7 @@ const forma = (c: Conhecidos): Record<string, Confere> => ({
   regraGorjeta: um(['livre', 'taxa', 'sem']), margens: margens(numero), picos: margens(numero),
   cor, corPalco: cor, corTapete: cor, corCama: cor, corLuz: cor, chapeu: id, chapeus: lista(id),
   piso: inteiro(0, PISOS.length - 1), parede: inteiro(0, PAREDES.length - 1), madeira: inteiro(0, MADEIRAS.length - 1), placa: inteiro(0, PLACAS.length - 1),
-  manchas: lista(ponto), areas: lista(inteiro(0, PLOTS.at(-1)!)), dicas: lista(id), chuva: sim, neve: sim, barraca: id,
+  manchas: lista(ponto), areas: lista(inteiro(0, PLOTS.at(-1)!)), dicas: lista(id), avisos: lista(tupla(numero, (v) => typeof v === 'string' && v.length <= 300), 30), chuva: sim, neve: sim, barraca: id,
   anexos, entrada: um(Object.keys(ENTRADAS)), estrada: sim, avancado: sim, gratis: sim,
   fazenda: mapa((k) => PLOTS.some((n) => String(n) === k), campos({ uso: um(['horta', 'patio', 'palco']), cultura: talvez(cultura), ultima: talvez(cultura), fase: talvez(um(['plantar', 'seca', 'crescendo'])), t: talvez(numero), artistas: talvez(lista((v) => typeof v === 'string' && c.artista(v), 10)) })),
   banidos: lista(id), estilos: lista(um(['bar', 'restaurante', 'entretenimento', 'apostas', 'culturas']), 5),

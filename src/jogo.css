@@ -98,7 +98,13 @@
 #cena .guia-btn::before { inset: 0; background: #6a5a4a; } /* borda */
 #cena .guia-btn::after { inset: 2px; background: linear-gradient(var(--stone), #221b17); } /* miolo, igual à barra */
 #cena .guia-btn:hover { filter: brightness(1.2) drop-shadow(0 2px 0 #000) drop-shadow(0 2px 3px #0004); }
-#cena .cena-ficha { max-width: 50%; } /* painel de dicas no máximo até o meio da tela; o texto quebra linha */
+#cena .cena-falas { display: flex; align-items: flex-end; gap: .5em; max-width: 50%; } /* Henridu e a fala: no máximo até o meio da tela; o texto quebra linha */
+#cena .cena-henridu { position: relative; flex: none; display: grid; place-items: center; font: inherit; border: 0; cursor: pointer; pointer-events: auto; }
+#cena .cena-henridu svg { width: 1.75em; height: 1.75em; }
+#cena .cena-henridu:hover { filter: brightness(1.2); }
+#cena .cena-henridu b { position: absolute; z-index: 1; top: -.5em; right: -.5em; min-width: 1.3em; padding: 0 .2em; font-size: .7em; text-align: center; color: #1b1410; background: var(--gold); box-shadow: 0 0 0 2px #000; }
+.modal .avisos { margin: 0; padding: 0; list-style: none; display: grid; gap: .3em; max-height: 60cqh; overflow: auto; }
+.modal .avisos li { display: grid; grid-template-columns: 4.5em 1fr; gap: .6em; padding: .3em .5em; background: #1b1410; box-shadow: inset 0 0 0 1px #3d322a; }
 /* sombras da interface mais leves: mantém o chanfro de pixel, tira o borrão grande */
 #cena .painel { box-shadow: 0 -2px 0 0 var(--stone-hi), 0 2px 0 0 #000, -2px 0 0 0 var(--stone-hi), 2px 0 0 0 #000, 0 2px 4px #0004; }
 #cena .cena-ficha { transition: opacity .4s; } #cena .cena-ficha.oculto { opacity: 0; pointer-events: none; } /* aviso some depois de 6 s */
