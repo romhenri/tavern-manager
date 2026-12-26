@@ -336,7 +336,7 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">The arena</h2>
     <div class="ciclo">
       <div>${svg(PALCO_G.arena, 56)}<span>Build it</span><p>New in the Shop, Entertainment, for ${PALCOS.find((p) => p.k === 'arena')!.preco}g. It takes up a lot of floor: leave room in front for the crowd.</p></div><i>→</i>
-      <div><em class="grupo">${svg(DRACONATO_G, 40)}${svg(MINOTAURO_G, 48)}</em><span>Hire two fighters</span><p>A halfling, a changeling, a tabaxi, a dragonborn or a minotaur. The best ones cost more each day, and one alone does not fight.</p></div><i>→</i>
+      <div><em class="grupo">${svg(DRACONATO_G, 40)}${svg(MINOTAURO_G, 48)}</em><span>Hire two fighters</span><p>A halfling, a changeling, a tabaxi, a dragonborn, a minotaur or one of three dwarves. The best ones cost more each day, and one alone does not fight.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Knockout!</span><p>A crowd comes just to watch and throws coins after every fight. The more people watching and the better the fighters, the more it pays.</p></div>
     </div>
     <div class="ciclo">
