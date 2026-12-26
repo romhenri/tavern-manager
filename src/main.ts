@@ -6,7 +6,7 @@ import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deU
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica } from './audio.ts'
-import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, cantoG, MESA_LONGA_G, REDE_G, REDE_FRENTE_G } from './arte.ts'
+import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, REDE_G, REDE_FRENTE_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
@@ -4903,8 +4903,8 @@ function pinta(seg: number, h: number) {
   for (const [x, y] of [...ARVORES, ...POSTES, ...postesFazenda(), QUADRO, ...(s.barraca ? [BANCA] : [])]) if (!construido(x, y)) sombra(x, y, 14)
 
   const objs: [number, () => void][] = []
-  // fornalha muda de cara: apagada, cozinhando (fogo) e pronta (brasa)
-  const visual = (p: Peca, i: number) => p.tipo === 'pote' ? POTES_G[Math.min(4, Math.ceil(((potes.get(p) ?? 0) / POTE_MAX) * 4))] : p.tipo === 'cervejaria' ? CERVEJARIA_ESTADOS[vivo[i].receita && !estragou(vivo[i]) ? (vivo[i].receita!.id === 'cerveja' ? 'clara' : 'escura') : 'vazia'] : p.tipo !== 'fornalha' ? gradeDe(p) : !vivo[i].receita || vivo[i].t < 0 ? FORNALHA_ESTADOS.vazia : pronto(vivo[i]) ? FORNALHA_ESTADOS.pronta : FORNALHA_ESTADOS.cozinhando
+  // o fogo da lareira se mexe sempre (cada uma num quadro); fornalha muda de cara: apagada, cozinhando (fogo) e pronta (brasa)
+  const visual = (p: Peca, i: number) => p.tipo === 'pote' ? POTES_G[Math.min(4, Math.ceil(((potes.get(p) ?? 0) / POTE_MAX) * 4))] : p.tipo === 'cervejaria' ? CERVEJARIA_ESTADOS[vivo[i].receita && !estragou(vivo[i]) ? (vivo[i].receita!.id === 'cerveja' ? 'clara' : 'escura') : 'vazia'] : p.tipo === 'lareira' && !p.quebrado ? LAREIRA_QUADROS[Math.floor(tempo / 130 + i) % LAREIRA_QUADROS.length] : p.tipo !== 'fornalha' ? gradeDe(p) : !vivo[i].receita || vivo[i].t < 0 ? FORNALHA_ESTADOS.vazia : pronto(vivo[i]) ? FORNALHA_ESTADOS.pronta : FORNALHA_ESTADOS.cozinhando
   s.pecas.forEach((p, i) => rasa(p) || objs.push([p.y, () => {
     desenha(p.quebrado ? apagada(rachado(visual(p, i)), 0.4, 0.7) : visual(p, i), p.x, p.y, espelhado(i))
   }]))

@@ -210,9 +210,34 @@ export const CERVEJARIA_ESTADOS = { vazia: cervejariaG('vazia'), clara: cervejar
 export const CERVEJARIA_G = CERVEJARIA_ESTADOS.clara
 
 /** Lareira (dia 14): tijolo vermelho, velas na cornija de madeira, boca larga em arco com lenha e fogo alto. O fogão (livre.ts) é de ferro com panela: os dois não podem se confundir. */
-const LAREIRA_LINHAS = ['.......y........y.......', '.......Y........Y.......', '......kck......kck......', '......kck......kck......', 'kkkkkkkkkkkkkkkkkkkkkkkk', 'kWWWWWWWWWWWWWWWWWWWWWWk', 'kwwwwwWwwwwwwwwwwWwwwwwk', '.kkkkkkkkkkkkkkkkkkkkkk.', '.kBBBmBBBBBmBBBBBmBBBBk.', '.kbbbmkkkddddddkkkbbbbk.', '.kbbbmkkddddddddkkbbbbk.', '.kmmmmkddddddddddkmmmmk.', '.kmBBBkddddddodddkBBmBk.', '.kmbbbkddddoddoddkbbmbk.', '.kmbbbkdddooddoddkbbmbk.', '.kmmmmkdddoyodoodkmmmmk.', '.kBBBmkdoddoyooodkBBBBk.', '.kbbbmkdoodoyyoodkbbbbk.', '.kbbbmkdooyyyyyookbbbbk.', '.kmmmmkdoyyYYyyookmmmmk.', '.kmBBBkoyyYYYYyyokBBmBk.', '.kmbbbkoyyYYwYYyokbbmbk.', '.kmbbbknNoYYYYonNkbbmbk.', '.kmmmmkNnnNnnNnnNkmmmmk.', 'kppppppppppppppppppppppk', 'kkkkkkkkkkkkkkkkkkkkkkkk']
+const LAREIRA_LINHAS = ['........................', '........................', '......kck......kck......', '......kck......kck......', 'kkkkkkkkkkkkkkkkkkkkkkkk', 'kWWWWWWWWWWWWWWWWWWWWWWk', 'kwwwwwWwwwwwwwwwwWwwwwwk', '.kkkkkkkkkkkkkkkkkkkkkk.', '.kBBBmBBBBBmBBBBBmBBBBk.', '.kbbbmkkkddddddkkkbbbbk.', '.kbbbmkkddddddddkkbbbbk.', '.kmmmmkddddddddddkmmmmk.', '.kmBBBkddddddddddkBBmBk.', '.kmbbbkddddddddddkbbmbk.', '.kmbbbkddddddddddkbbmbk.', '.kmmmmkddddddddddkmmmmk.', '.kBBBmkddddddddddkBBBBk.', '.kbbbmkddddddddddkbbbbk.', '.kbbbmkddddddddddkbbbbk.', '.kmmmmkddddddddddkmmmmk.', '.kmBBBkddddddddddkBBmBk.', '.kmbbbkddddddddddkbbmbk.', '.kmbbbkNnNnnNnnNnkbbmbk.', '.kmmmmkNnnNnnNnnNkmmmmk.', 'kppppppppppppppppppppppk', 'kkkkkkkkkkkkkkkkkkkkkkkk']
 const COR_LAREIRA: Record<string, string> = { k: '#1b1410', B: '#b8583c', b: '#a04830', m: '#642a20', W: '#c88a4a', w: '#9c6a2f', p: '#8a7a6a', c: '#f4ecd8', d: '#2a1a12', o: '#c83a1a', y: '#ff8a2a', Y: '#ffd23b', e: '#fff0a0', n: '#6a4018', N: '#8a5a2a' }
-export const LAREIRA_G = LAREIRA_LINHAS.map((r) => [...r].map((c) => (c === '.' ? null : COR_LAREIRA[c])))
+/** Os quadros do fogo: a altura da chama em cada uma das 10 colunas da boca, e as fagulhas [coluna, altura]. Os picos andam para os lados e sobem e descem. */
+const CHAMAS: [alturas: number[], fagulhas: [number, number][]][] = [
+  [[3, 5, 4, 7, 9, 11, 8, 6, 5, 3], [[2, 9]]],
+  [[4, 6, 5, 8, 11, 9, 7, 8, 5, 2], [[2, 11], [7, 11]]],
+  [[3, 7, 6, 10, 9, 7, 6, 9, 6, 3], [[5, 11]]],
+  [[2, 5, 8, 11, 8, 6, 8, 7, 7, 4], [[5, 12], [8, 10]]],
+  [[3, 4, 7, 9, 7, 8, 10, 8, 5, 4], [[3, 12]]],
+  [[4, 5, 5, 7, 8, 10, 9, 7, 4, 3], [[2, 8], [8, 9]]],
+]
+const lareiraG = ([alturas, fagulhas]: (typeof CHAMAS)[number], n: number): Grid => {
+  const linhas = LAREIRA_LINHAS.map((r) => [...r]), base = 21
+  alturas.forEach((h, x) => { // vermelho na ponta e nos lados, laranja no meio, amarelo e branco perto da lenha
+    for (let k = 0; k < h; k++) {
+      const fundo = Math.min(h - 1 - k, 2 * Math.min(x, 9 - x) + 1)
+      linhas[base - k][7 + x] = fundo < 2 ? 'o' : fundo < 5 ? 'y' : fundo < 8 || k > 2 ? 'Y' : 'e'
+    }
+  })
+  for (const [x, k] of fagulhas) linhas[base - k][7 + x] = 'y'
+  ;[7, 16].forEach((x, v) => { // velas: a pontinha treme, uma de cada vez
+    linhas[1][x] = 'Y'
+    if ((n + v * 3) % 6 !== 2) linhas[0][x] = 'y'
+  })
+  return linhas.map((r) => r.map((c) => (c === '.' ? null : COR_LAREIRA[c])))
+}
+export const LAREIRA_QUADROS = CHAMAS.map(lareiraG)
+export const LAREIRA_G = LAREIRA_QUADROS[0]
 
 /** Banco de beber (dia 12): sem mesa, só para quem pede bebida. */
 const BANCO_LINHAS = ['................', '................', '.kkkkkkkkkkkkkk.', 'kWWWWWWWWWWWWWWk', 'kwwwwwwwwwwwwwwk', '.kkkkkkkkkkkkkk.', '..kd........dk..', '..kd........dk..', '..kd........dk..', '..kk........kk..']
