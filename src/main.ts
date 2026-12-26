@@ -4298,7 +4298,7 @@ function escuridao(h: number) {
   const quente = h < 10 ? ((10 - h) / 2) * 0.12 : h > 16 ? Math.min(1, (h - 16) / 3) * 0.14 : 0
   if (quente) (ctx.fillStyle = `rgba(255,140,40,${quente})`), ctx.fillRect(-ESQ, -FORA, TOTAL, ALTO)
   const noiteCheia = Math.min(1, Math.max(0, (h - ACENDE) / 3.5))
-  const escuro = noiteCheia * 0.6, dentro = 0.34 + noiteCheia * 0.2 // dentro de casa nunca é claro como a rua
+  const escuro = noiteCheia * 0.6, dentro = 0.2 + noiteCheia * 0.16 // dentro de casa nunca é claro como a rua
   const vx = Math.floor(cam.x) - 1, vy = Math.floor(cam.y) - 1 // só o pedaço que a câmera vê: o mundo inteiro pesa na placa de vídeo
   const fontes = chamas().filter(([x, y, r]) => naTela([x - r, y - r, x + r, y + r]))
   nctx.save()
@@ -4346,7 +4346,7 @@ function escuridao(h: number) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r)
     g.addColorStop(0, cor)
     g.addColorStop(1, `${cor}00`)
-    ctx.globalAlpha = forca * (0.75 + noiteCheia * 0.25)
+    ctx.globalAlpha = forca * (0.4 + noiteCheia * 0.2)
     ctx.fillStyle = g
     ctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
