@@ -533,7 +533,7 @@ function dica(id: string, txt: string, desde?: number) {
 const filaDicas: string[] = []
 let ultimaDica = performance.now() // a mensagem de boas-vindas fica um pouco
 function mostraDica(agora: number) {
-  if (!menu.hidden || !filaDicas.length || agora - ultimaDica < 3500) return
+  if (!menu.hidden || fimDoDia || !filaDicas.length || agora - ultimaDica < 3500) return
   ultimaDica = agora
   avisar(filaDicas.shift()!)
 }
@@ -841,11 +841,22 @@ function mostraNaoLidos() {
   n.textContent = naoLidos > 9 ? '9+' : String(naoLidos)
 }
 const avisarImportante = (txt: string) => (anota(txt), avisar(txt))
+/** Ícone de cada aviso do painel: vale o primeiro que casar com o texto. */
+const ICONES_AVISO: [RegExp, () => Grid][] = [
+  [/^Achievement|^VIP/, () => ESTRELA], [/fight broke|The fight|stopped the fight|may now start fights/, () => MARTELOS], [/robbed/, () => PEPITA],
+  [/Snowy|bring snow/, () => ICONE_NEVE], [/Rain/, () => ICONE_CHUVA], [/asleep/, () => REDE_G], [/Parties|party|Christmas/i, () => ICONE_FESTAS],
+  [/Customize/, () => ICONE_ESTILO], [/Finances|Taxes/, () => ICONE_FINANCAS], [/Policies/, () => ICONE_POLITICAS], [/hire|Staff/i, () => ICONE_EQUIPE],
+  [/Tip jar/, () => POTES_G[4]], [/Fireplace/, () => LAREIRA_G], [/Furnace/, () => FORNALHA_G], [/Brewing vat/, () => CERVEJARIA_G], [/Food storage/, () => DEPOSITO_G],
+  [/the chest/, () => BAU_G], [/Rug/, () => tapeteG()], [/Dart board/, () => DARDOS_G], [/Reading chair/, () => LEITURA_G], [/Hammock/, () => REDE_G],
+  [/Long table/, () => MESA_LONGA_G], [/Corner bar/, () => cantoG()], [/Triple counter/, () => BALCAO_TRIPLO_G], [/Gambling/, () => APOSTAS_G],
+  [/farm|crop/i, () => BROTO_G], [/stage|Arena/, () => PALCO_G.magia], [/stall/, () => MOEDAS], [/bench|Decor/, () => MESA_G],
+]
+const iconeAviso = (txt: string) => ICONES_AVISO.find(([re]) => re.test(txt))?.[1]() ?? ICONE_LIVRO
 function painelAvisos() {
   const lista = s.avisos // apaga pelo próprio aviso: um novo pode chegar com o painel aberto
   const acoes = Object.fromEntries(lista.map((a, i) => [`x${i}`, () => { s.avisos = s.avisos.filter((o) => o !== a); painelAvisos() }]))
   acoes.limpar = () => { s.avisos = []; painelAvisos() }
-  abrir(`<h2 class="painel-titulo">Important notices</h2>${lista.length ? '<ul class="avisos">' + lista.map((_, i) => `<li><small class="muted"></small><span></span><button class="btn" data-a="x${i}" title="Mark as read and clear it">Read</button></li>`).join('') + '</ul><button class="btn" data-a="limpar">Clear all</button>' : '<p>Nothing important yet.</p>'}`, acoes)
+  abrir(`<h2 class="painel-titulo">Important notices</h2>${lista.length ? '<ul class="avisos">' + lista.map(([, t], i) => `<li>${svg(iconeAviso(t), 24)}<small class="muted"></small><span></span><button class="btn" data-a="x${i}" title="Mark as read and clear it">Read</button></li>`).join('') + '</ul><button class="btn" data-a="limpar">Clear all</button>' : '<p>Nothing important yet.</p>'}`, acoes)
   caixa.querySelectorAll('.avisos li').forEach((li, i) => { // texto pode vir de um save importado: sempre por textContent
     li.querySelector('small')!.textContent = `Day ${lista[i][0]}`
     li.querySelector('span')!.textContent = lista[i][1]
@@ -2317,7 +2328,7 @@ function resumo() {
   const dia = contaDoDia({ vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago })
   s.historico = [...s.historico.filter((d) => d.dia !== s.dia), { dia: s.dia, vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: pago, lucro: dia.lucro, servidos: hoje.servidos, bravos: hoje.bravos, vips: hoje.vips, nota: hoje.avaliados ? Math.round(media * 10) / 10 : null, avaliados: hoje.avaliados, fama: famaAgora(), ...(diaAberto() >= TAXAS_DESDE && { taxas: taxasDeHoje() }) }] // vai para o save junto com o dia fechado
   s.foto = fotografa()
-  const ganhas = atualizaRecordes(s.dia + 1)
+  anunciaConquistas(atualizaRecordes(s.dia + 1))
   famaAgora() // a fama que o dia devolveu entra no save, antes de sair a decoração de festa
   const conta = (v: number, cls = 'ouro') => `<b class="${cls}" data-n="${v}">0</b>`
   const cartao = (g: Grid, rotulo: string, valor: string) => `<div class="dia-cartao">${svg(g, 24)}<span>${rotulo}</span><b class="dia-valor">${valor}</b></div>`
@@ -2344,7 +2355,6 @@ function resumo() {
     </div>
     <dl class="dia-stats">${stats.map(([nome, valor, extra]) => `<div><dt>${nome}</dt><dd>${valor}${extra ? `<small class="vermelho">${extra}</small>` : ''}</dd></div>`).join('')}</dl>
     ${destrava.length ? `<div class="dia-amanha"><span class="muted">Unlocks tomorrow</span><div>${destrava.join('')}</div></div>` : ''}
-    ${ganhas.length ? `<div class="dia-amanha"><span class="muted">New achievement${ganhas.length > 1 ? 's' : ''}</span><div>${ganhas.map((c) => `<span class="dia-novo" title="${c.desc}">${svg(ESTRELA, 24)}${c.nome}</span>`).join('')}</div></div>` : ''}
     <div class="linha"><button class="btn btn-gold" data-a="abrir">Open day ${s.dia + 1}</button></div>`, {
     abrir: () => {
       s.dia++
@@ -5124,6 +5134,7 @@ function quadro(agora: number) {
   hud()
   ;($('desfazer') as HTMLButtonElement).disabled = !!arrasto || !ultimoFeito()
   ;($('refazer') as HTMLButtonElement).disabled = !!arrasto || !refeitos.length
+  confereConquistas(agora)
   mostraDica(agora)
 
   moveCamera(Math.min(50, agora - antes) / 1000)
@@ -5600,9 +5611,25 @@ const RECORDES = 'tavern-manager-recordes'
 let recordes: Recordes = SEM_RECORDES
 try { recordes = { ...SEM_RECORDES, ...JSON.parse(localStorage.getItem(RECORDES) ?? '{}') } } catch { /* sem recordes ainda */ }
 /** Confere a taverna de agora e devolve as conquistas novas. `dia`: o dia a que ela já chegou. */
-function atualizaRecordes(dia: number) {
+/** Conquista nova vira aviso no balão e no painel do Henridu. */
+function anunciaConquistas(lista: typeof CONQUISTAS) {
+  for (const c of lista) {
+    const txt = `Achievement: ${c.nome}! ${c.desc}.`
+    anota(txt)
+    filaDicas.push(txt)
+  }
+}
+/** Confere as conquistas no meio do dia, uma vez por segundo, contando o dia ainda aberto. */
+let conferido = 0
+function confereConquistas(agora: number) {
+  if (!jogando || !menu.hidden || fimDoDia || agora - conferido < 1000) return
+  conferido = agora
+  const parcial: DiaFechado = { dia: s.dia, vendas: hoje.vendas, gorjetas: hoje.gorjetas, custos: hoje.custos, salarios: 0, lucro: 0, servidos: hoje.servidos, bravos: 1, vips: hoje.vips, nota: null, fama: famaAgora() } // bravos e nota só valem com o dia fechado
+  anunciaConquistas(atualizaRecordes(s.dia, [...s.historico.filter((d) => d.dia !== s.dia), parcial]))
+}
+function atualizaRecordes(dia: number, historico = s.historico) {
   const antes = recordes.conquistas
-  recordes = juntaRecordes(recordes, { dia, servidos: s.servidos, fama: s.fama, areas: s.areas.filter((k) => k < PLOT_0).length, equipe: s.equipe, historico: s.historico })
+  recordes = juntaRecordes(recordes, { dia, servidos: s.servidos, fama: s.fama, areas: s.areas.filter((k) => k < PLOT_0).length, equipe: s.equipe, historico })
   try { localStorage.setItem(RECORDES, JSON.stringify(recordes)) } catch { /* modo privado */ }
   return CONQUISTAS.filter((c) => recordes.conquistas.includes(c.id) && !antes.includes(c.id))
 }
