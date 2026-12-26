@@ -1168,19 +1168,44 @@ function casaPadrao(a: Ajudante): Ponto | undefined {
 /** Alvo já é de alguém (Henridu na fila dele ou outro ajudante)? */
 const jaTem = (ponto?: Ponto, cadeira?: number) => [henridu.tarefa, ...limpezas].some((t) => (ponto && (t?.tipo === 'mancha' || t?.tipo === 'pegada') && t.ponto === ponto) || (cadeira !== undefined && t?.tipo === 'mesa' && t.cadeira === cadeira))
   || ajudantes.some((o) => o.alvo && (ponto ? 'ponto' in o.alvo && o.alvo.ponto === ponto : 'cadeira' in o.alvo && o.alvo.cadeira === cadeira))
+/** Sem fornecedor, o cozinheiro cuida sozinho da cerveja da cervejaria: quando a de um balcão está no fim, traz a do estoque ou começa outro lote, e leva o lote pronto para o balcão ou para o estoque. */
+function cuidaCerveja(a: Ajudante): Servico[] {
+  if (!indices('cervejaria').length || ajudantes.some((o) => o.funcao === 'estoque')) return []
+  a.lembra ??= new Map()
+  for (const b of indices('balcao')) { const r = vivo[b].prato?.receita; if (r) a.lembra.set(b, r) } // o balcão que esvaziou na frente dele continua com a mesma bebida
+  const lista = indices('cervejaria').filter((i) => pronto(vivo[i]) && !estragou(vivo[i]) && lugarPara(vivo[i].receita!, rende(i)) !== undefined).map((i): Servico => {
+    const p = s.pecas[i]
+    return { onde: [p.x, p.y + 8], vale: () => s.pecas.includes(p) && pronto(vivo[s.pecas.indexOf(p)]) && !estragou(vivo[s.pecas.indexOf(p)]), faz: () => recolhe(s.pecas.indexOf(p)) }
+  })
+  for (const b of indices('balcao')) {
+    const r = vivo[b].prato?.receita ?? a.lembra.get(b)
+    if (!r || !deCevada(r) || (vivo[b].prato?.porcoes ?? 0) > POUCO) continue
+    const de = depositoCom(r), balcao = s.pecas[b]
+    if (de !== undefined) {
+      const p = s.pecas[de], onde = () => [s.pecas.indexOf(p), s.pecas.indexOf(balcao)]
+      lista.push({ onde: [p.x, p.y + 8], vale: () => onde().every((i) => i >= 0) && vivo[onde()[0]].guardado?.receita === r && (vivo[onde()[1]].prato?.receita ?? r) === r, faz: () => {
+        const n = tiraDoDeposito(onde()[0], onde()[1])
+        if (n) som.serve(), flutua(`+${n} ${r.nome}`, balcao.x, balcao.y - 24, '#6cdc4a')
+      } })
+      continue
+    }
+    const livre = indices('cervejaria').find((i) => !vivo[i].receita && !vivo[i].espera), fazendo = s.pecas.some((_, i) => comPreparo(i) && (vivo[i].espera === r || vivo[i].receita === r))
+    if (!aberto() || fazendo || livre === undefined || s.ouro < custoEm('cervejaria', r)) continue
+    gasta(custoEm('cervejaria', r))
+    vivo[livre].espera = r // na próxima volta ele vai até lá preparar
+  }
+  return lista
+}
 /** Cozinheiro: prepara na fornalha e na mesa de alquimia no lugar do Henridu e joga fora o que estragou em qualquer estação. */
 function cozinha2(a: Ajudante, dt: number) {
   const k = rapidez(a)
   const temServico = (i: number) => !!vivo[i] && (!!vivo[i].espera || estragou(vivo[i]))
   if (a.preparo !== undefined && !temServico(a.preparo)) a.preparo = undefined // o Henridu ou o jogador já fez
+  if (a.servico) return atende(a, dt, () => [], 40, 1) // levando cerveja
   if (a.preparo === undefined) {
     const nossa = (i: number) => temServico(i) && !ajudantes.some((o) => o !== a && o.preparo === i) && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'alquimia' && t.peca === i)
     const i = s.pecas.map((_, i) => i).filter((i) => cozinha(i) && nossa(i)).sort((p, q) => Math.hypot(s.pecas[p].x - a.x, s.pecas[p].y - a.y) - Math.hypot(s.pecas[q].x - a.x, s.pecas[q].y - a.y))[0]
-    if (i === undefined) {
-      const casa = casaDe(a)
-      if (casa && !a.rota.length && !('ate' in a.rota) && Math.hypot(casa[0] - a.x, casa[1] - a.y) > 4) a.rota = rota([a.x, a.y], casa)
-      return void anda(a, 40 * dt)
-    }
+    if (i === undefined) return atende(a, dt, () => cuidaCerveja(a), 40, 1) // sem preparo pendente: cuida da cerveja ou volta para o lugar de espera
     a.preparo = i
     a.rota = rota([a.x, a.y], [s.pecas[i].x, s.pecas[i].y + 8])
     a.trabalho = 0
@@ -1721,7 +1746,7 @@ const DICA_FUNCAO: Partial<Record<Funcao, string>> = {
 /** Abas do painel: função, nome, o que a pessoa está fazendo e o que a função faz. */
 const ABAS_EQUIPE: [Funcao, string, string][] = [
   ['limpeza', 'Cleaning', 'Mops spills and footprints'], ['coleta', 'Collecting', 'Picks up tips and empty dishes'],
-  ['estoque', 'Supply', 'Restocks counters that are running low and collects wine and fish'], ['cozinha', 'Cooking', 'Prepares at the Furnace and the Alchemy table and throws out spoiled food'],
+  ['estoque', 'Supply', 'Restocks counters that are running low and collects wine and fish'], ['cozinha', 'Cooking', 'Prepares at the Furnace, Alchemy table and Brewing vat, and throws out spoiled food'],
   ['fazenda', 'Farming', 'Waters, harvests and replants your crop fields'], ['seguranca', 'Security', 'Breaks up fights, wakes sleepers when a guest needs the seat and gets stolen gold back'],
   ['conserto', 'Repairs', 'Fixes broken furniture, at the usual price'],
 ]
