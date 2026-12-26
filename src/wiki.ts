@@ -28,6 +28,6 @@ document.querySelector<HTMLElement>('#guia')!.innerHTML = `
     <p>From day ${VIP_DESDE}, each VIP only comes in when their special is on a counter, and orders it.</p>
     <div class="fregueses">${ESPECIAIS.map((e) => {
       const a = ANOES.find((x) => x.id === e.vip)!
-      return `<div class="fregues">${svg(dwarfSprite(a.nome, a.oficio, 'feliz', a.visual), 40)}<b>${a.nome}</b><span class="tipo-publico">VIP${publicoDaReceita(e) === 'alcool' ? ' · Alcohol' : ''}</span><span>${svg(icone(e.icone), 24)} ${e.nome}</span></div>`
+      return `<div class="fregues">${svg(dwarfSprite(a.nome, a.oficio, 'neutro', a.visual), 40)}<b>${a.nome}</b><span class="tipo-publico">VIP${publicoDaReceita(e) === 'alcool' ? ' · Alcohol' : ''}</span><span>${svg(icone(e.icone), 24)} ${e.nome}</span></div>`
     }).join('')}</div>
   </section>`

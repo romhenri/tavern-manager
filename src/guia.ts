@@ -12,7 +12,7 @@ const { props, barraca } = arteTaverna
 /** O balão "proibido grupo" do jogo, em tamanho de ícone. */
 const SOZINHO_G = compose([['................', '...kkkkkkkkkk...', '..kwwwwwwwwwwk..', '..kwwrrrrrwwwk..', '..kwrwpwrrrwwk..', '..kwrpppwrwrwk..', '..kwrwrwpwprwk..', '..kwrrrwppprwk..', '..kwwrrrrrwwwk..', '..kwwwwwwwwwwk..', '...kkkkwkkkkk...', '.......kk.......', '................', '................', '................', '................']], { w: '#fdf5dc', r: '#b93f3f', p: '#70594c' })
 const TAPETE_G = tapeteG()
-const henridu = dwarfSprite(HENRIDU.nome, HENRIDU.oficio, 'feliz', HENRIDU.visual)
+const henridu = dwarfSprite(HENRIDU.nome, HENRIDU.oficio, 'neutro', HENRIDU.visual)
 /** Os dois primeiros fregueses de um prato, pela mesma regra do jogo. */
 const comuns = ANOES.filter((a) => !VIPS.includes(a.id)), gosto = gostos(comuns.map((a) => a.id))
 const fas = (receita: string) => comuns.filter((a) => gosto[a.id][0] === receita).slice(0, 2).map((a) => a.id)

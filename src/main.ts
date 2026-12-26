@@ -1,6 +1,7 @@
 // Tavern Manager: cozinha, serve, limpa e decora. Mais fama, mais anões entrando.
 import { desenhaGesto, DURA_GESTO, type Gesto, type TipoGesto } from './gestos'
 import { CAMADA, fila, type Fila } from './profundidade'
+import { PARADO, posar, quadroDe, riNaHora, type Acao, type Raca } from './animacao.ts'
 import './style.css'
 import './cena.css'
 import './jogo.css'
@@ -1521,7 +1522,7 @@ function acerta(id: string) {
 }
 /** Todo mundo que recebe no fim do dia: ajudantes e artistas em cena. */
 const folha = () => [
-  ...ajudantes.map((a) => ({ id: a.quem.id, nome: a.quem.nome, funcao: a.funcao as Funcao | undefined, g: rosto(a.quem, 'feliz'), valor: s.gratis ? 0 : salarioDe(a.quem.empregado!.tipo, a.funcao) })),
+  ...ajudantes.map((a) => ({ id: a.quem.id, nome: a.quem.nome, funcao: a.funcao as Funcao | undefined, g: rosto(a.quem, 'neutro'), valor: s.gratis ? 0 : salarioDe(a.quem.empregado!.tipo, a.funcao) })),
   ...artistasNoPalco().map((a) => ({ id: a.id, nome: a.nome, funcao: undefined, g: a.g(), valor: a.cache })),
 ]
 const salarios = () => folha().reduce((n, a) => n + a.valor, 0)
@@ -1531,18 +1532,18 @@ const acertos = () => { const f = folha(); return Object.entries(hoje.devidos).r
 // ---------------------------------------------------------------- entretenimento (dia 16): um artista em cada palco; quanto mais graça, mais os anões compram de novo
 type Artista = { id: string; palco: Palco; nome: string; tipo: string; desc: string; cache: number; graca: number | 'sorte' | 'copia'; g: () => Grid; vip?: string; licao?: Licao; forca?: number } // licao: professor, no palco de ensino; forca: lutador da arena, de 1 a 5
 const ARTISTAS: Artista[] = [
-  { id: 'fizz', palco: 'magia', nome: 'Fizzwick the Fumbler', tipo: 'Failed dwarf', desc: 'Half the tricks go wrong', cache: 6, graca: 1, g: () => dwarfSprite('Fizzwick', 'Peasant', 'feliz', { cabelo: '#94661c', barba: 'curta', roupa: '#8b5a7c' }) },
-  { id: 'aldra', palco: 'magia', nome: 'Aldra Runebeard', tipo: 'Dwarf sorcerer', desc: 'Sparks and vanishing mugs', cache: 14, graca: 2, g: () => dwarfSprite('Aldra', 'Mage', 'feliz', { cabelo: '#fef5dc', barba: 'cheia', roupa: '#304666' }) },
+  { id: 'fizz', palco: 'magia', nome: 'Fizzwick the Fumbler', tipo: 'Failed dwarf', desc: 'Half the tricks go wrong', cache: 6, graca: 1, g: () => dwarfSprite('Fizzwick', 'Peasant', 'neutro', { cabelo: '#94661c', barba: 'curta', roupa: '#8b5a7c' }) },
+  { id: 'aldra', palco: 'magia', nome: 'Aldra Runebeard', tipo: 'Dwarf sorcerer', desc: 'Sparks and vanishing mugs', cache: 14, graca: 2, g: () => dwarfSprite('Aldra', 'Mage', 'neutro', { cabelo: '#fef5dc', barba: 'cheia', roupa: '#304666' }) },
   { id: 'oakhart', palco: 'magia', nome: 'Oakhart the Druid', tipo: 'Druid', desc: 'Makes the tables bloom', cache: 22, graca: 3, g: () => DRUIDA_G },
-  { id: 'brina', palco: 'musica', nome: 'Brina Off-Key', tipo: 'Failed dwarf', desc: 'Loud, not always in tune', cache: 6, graca: 1, g: () => dwarfSprite('Brina', 'Peasant', 'feliz', { cabelo: '#bb3c3c', barba: 'nenhuma', longo: true, roupa: '#94661c' }) },
-  { id: 'gorrim', palco: 'musica', nome: 'Gorrim Songbeard', tipo: 'Dwarf singer', desc: 'Old mining songs everyone knows', cache: 14, graca: 2, g: () => dwarfSprite('Gorrim', 'Bard', 'feliz', { cabelo: '#382a27', barba: 'cheia', roupa: '#892732' }) },
-  { id: 'scarlett', palco: 'musica', nome: 'Scarlett', tipo: 'Star (VIP)', desc: 'The whole town comes to hear her', cache: 24, graca: 3, vip: 'scarlett', g: () => rosto(ANOES.find((a) => a.id === 'scarlett')!, 'feliz') },
+  { id: 'brina', palco: 'musica', nome: 'Brina Off-Key', tipo: 'Failed dwarf', desc: 'Loud, not always in tune', cache: 6, graca: 1, g: () => dwarfSprite('Brina', 'Peasant', 'neutro', { cabelo: '#bb3c3c', barba: 'nenhuma', longo: true, roupa: '#94661c' }) },
+  { id: 'gorrim', palco: 'musica', nome: 'Gorrim Songbeard', tipo: 'Dwarf singer', desc: 'Old mining songs everyone knows', cache: 14, graca: 2, g: () => dwarfSprite('Gorrim', 'Bard', 'neutro', { cabelo: '#382a27', barba: 'cheia', roupa: '#892732' }) },
+  { id: 'scarlett', palco: 'musica', nome: 'Scarlett', tipo: 'Star (VIP)', desc: 'The whole town comes to hear her', cache: 24, graca: 3, vip: 'scarlett', g: () => rosto(ANOES.find((a) => a.id === 'scarlett')!, 'neutro') },
   { id: 'nix', palco: 'piadas', nome: 'Nix the Goblin', tipo: 'Goblin', desc: 'Some days hilarious, some days awful', cache: 5, graca: 'sorte', g: () => GOBLIN },
   { id: 'tikki', palco: 'piadas', nome: 'Tikki the Kobold', tipo: 'Kobold', desc: 'Sharp jokes, good timing', cache: 14, graca: 2, g: () => arteTaverna.kobold },
   { id: 'grumbo', palco: 'piadas', nome: 'Grumbo the Orc', tipo: 'Orc', desc: 'Huge laugh, bigger jokes', cache: 22, graca: 3, g: () => arteTaverna.orc },
-  { id: 'orsik', palco: 'ensino', nome: 'Orsik Chalkbeard', tipo: 'Manners teacher', desc: 'Guests wait 25% longer for food', cache: 14, graca: 1, licao: 'modos', g: () => dwarfSprite('Orsik', 'Scholar', 'feliz', { cabelo: '#fef6dd', pele: '#eec4a0', barba: 'longa', cabeca: 'aba', detalhe: '#e2b54d', roupa: '#314666' }) },
-  { id: 'maela', palco: 'ensino', nome: 'Maela Ladlewise', tipo: 'Cooking teacher', desc: 'Food and drinks cook 25% faster', cache: 18, graca: 1, licao: 'cozinha', g: () => dwarfSprite('Maela', 'Cook', 'feliz', { cabelo: '#8b2430', pele: '#a86a50', barba: 'nenhuma', longo: true, cabeca: 'lenco', detalhe: '#b44343', roupa: '#f1e9d0' }) },
-  { id: 'brunhild', palco: 'ensino', nome: 'Brunhild Drillhammer', tipo: 'Work teacher', desc: 'Your staff works 25% faster', cache: 22, graca: 1, licao: 'trabalho', g: () => dwarfSprite('Brunhild', 'Hammerdwarf', 'feliz', { cabelo: '#e6b84a', pele: '#edc3a0', barba: 'nenhuma', trancas: true, roupa: '#88412b' }) },
+  { id: 'orsik', palco: 'ensino', nome: 'Orsik Chalkbeard', tipo: 'Manners teacher', desc: 'Guests wait 25% longer for food', cache: 14, graca: 1, licao: 'modos', g: () => dwarfSprite('Orsik', 'Scholar', 'neutro', { cabelo: '#fef6dd', pele: '#eec4a0', barba: 'longa', cabeca: 'aba', detalhe: '#e2b54d', roupa: '#314666' }) },
+  { id: 'maela', palco: 'ensino', nome: 'Maela Ladlewise', tipo: 'Cooking teacher', desc: 'Food and drinks cook 25% faster', cache: 18, graca: 1, licao: 'cozinha', g: () => dwarfSprite('Maela', 'Cook', 'neutro', { cabelo: '#8b2430', pele: '#a86a50', barba: 'nenhuma', longo: true, cabeca: 'lenco', detalhe: '#b44343', roupa: '#f1e9d0' }) },
+  { id: 'brunhild', palco: 'ensino', nome: 'Brunhild Drillhammer', tipo: 'Work teacher', desc: 'Your staff works 25% faster', cache: 22, graca: 1, licao: 'trabalho', g: () => dwarfSprite('Brunhild', 'Hammerdwarf', 'neutro', { cabelo: '#e6b84a', pele: '#edc3a0', barba: 'nenhuma', trancas: true, roupa: '#88412b' }) },
   { id: 'pip', palco: 'arena', nome: 'Pip Underfoot', tipo: 'Halfling', desc: 'Small, cheap and stubborn', cache: 25, graca: 1, forca: 2, g: () => HALFLING_G },
   { id: 'brokk', palco: 'arena', nome: 'Brokk Stonefist', tipo: 'Dwarf brawler', desc: 'Bare hands, hard head', cache: 30, graca: 1, forca: 3, g: () => dwarfSprite('Brokk', 'Peasant', 'neutro', { cabelo: '#ba3d3d', pele: '#bba78a', barba: 'trancas', careca: true, tapaOlho: true, roupa: '#93661c' }) },
   { id: 'vex', palco: 'arena', nome: 'Vex Manyfaces', tipo: 'Changeling', desc: 'Turns into its rival', cache: 40, graca: 'copia', forca: 2, g: () => CHANGELING_G },
@@ -1881,7 +1882,7 @@ function equipe() {
     const t = EMPREGADOS[c.empregado!.tipo], meu = !!s.equipe[funcao]?.includes(c.id)
     const outra = (Object.keys(s.equipe) as Funcao[]).find((f) => f !== funcao && s.equipe[f]!.includes(c.id)) // já trabalha na outra função
     const nivel = t.habilidades[funcao], desc = `<b class="nivel" aria-label="Skill ${nivel} of 3">${'★'.repeat(nivel)}${'☆'.repeat(3 - nivel)}</b> ${temEfeito(c.empregado!.tipo, funcao) ? t.efeito!.texto : ['Slow', 'Average speed', 'Fast'][nivel - 1]}`
-    if (!s.gratis && diaAberto() < t.desde) return `<button class="btn produto trancado" disabled><span class="produto-info"><b title="${c.nome}">${nomeCurto(c.nome, 13)}</b><span class="muted">${t.nome}</span></span><span class="produto-preco">${salarioDe(c.empregado!.tipo, funcao)}g/day</span>${svg(rosto(c, 'feliz'), 24)}<span class="produto-nota">${travaDia(t.desde)}</span></button>`
+    if (!s.gratis && diaAberto() < t.desde) return `<button class="btn produto trancado" disabled><span class="produto-info"><b title="${c.nome}">${nomeCurto(c.nome, 13)}</b><span class="muted">${t.nome}</span></span><span class="produto-preco">${salarioDe(c.empregado!.tipo, funcao)}g/day</span>${svg(rosto(c, 'neutro'), 24)}<span class="produto-nota">${travaDia(t.desde)}</span></button>`
     acoes[c.id] = () => {
       if (!meu && diaAberto() < VARIOS_DESDE) for (const id of s.equipe[funcao] ?? []) tiraDeCena(id) // até lá, um por função: o novo troca de lugar com o antigo
       tiraDeCena(c.id)
@@ -1890,7 +1891,7 @@ function equipe() {
       if (funcao === 'cozinha' && !temCozinheiro()) s.pecas.forEach((_, i) => { if (comPreparo(i) && vivo[i].espera && !limpezas.some((t) => t.tipo === 'alquimia' && t.peca === i)) limpezas.push({ tipo: 'alquimia', peca: i }) }) // o que ficou para preparar volta para o Henridu
       equipe()
     }
-    return `<button class="btn produto${meu ? ' contratado' : outra ? ' trancado' : ''}" ${meu || outra ? 'data-selo="Hired"' : ''} data-a="${c.id}" ${outra ? 'disabled' : ''}><span class="produto-info"><b title="${c.nome}">${nomeCurto(c.nome, 13)}</b><span class="muted">${meu || outra ? ABAS_EQUIPE.find(([f]) => f === (outra ?? funcao))![1] : artistasNoPalco().some((a) => a.id === c.id) ? 'On stage' : t.nome}</span></span><span class="produto-preco">${s.gratis ? 'Free' : `${salarioDe(c.empregado!.tipo, funcao)}g/day`}</span>${svg(meu || outra ? uniforme(c) : rosto(c, 'feliz'), 24)}<span class="produto-nota">${desc}</span></button>`
+    return `<button class="btn produto${meu ? ' contratado' : outra ? ' trancado' : ''}" ${meu || outra ? 'data-selo="Hired"' : ''} data-a="${c.id}" ${outra ? 'disabled' : ''}><span class="produto-info"><b title="${c.nome}">${nomeCurto(c.nome, 13)}</b><span class="muted">${meu || outra ? ABAS_EQUIPE.find(([f]) => f === (outra ?? funcao))![1] : artistasNoPalco().some((a) => a.id === c.id) ? 'On stage' : t.nome}</span></span><span class="produto-preco">${s.gratis ? 'Free' : `${salarioDe(c.empregado!.tipo, funcao)}g/day`}</span>${svg(meu || outra ? uniforme(c) : rosto(c, 'neutro'), 24)}<span class="produto-nota">${desc}</span></button>`
   }).join('')}</div>`
   const pontos = (id: Funcao) => { const n = s.equipe[id]?.length ?? 0; return n ? `<span class="pontos" role="img" aria-label="${n} hired">${'<i></i>'.repeat(Math.min(n, 3))}</span>` : '' } // um por contratado; 3 é o que cabe na altura da aba
   abrir(`<h2 class="painel-titulo">Staff</h2>
@@ -1912,7 +1913,7 @@ const ESTILOS: Record<Estilo, { nome: string; g: () => Grid; texto: string }> = 
   apostas: { nome: 'Gambling', g: () => APOSTAS_G, texto: 'Players who bet double at your tables' },
   culturas: { nome: 'Cultures', g: () => uniformeDeFora(), texto: 'More outsiders of every kind' },
 }
-const uniformeDeFora = () => rosto(ANOES.find((a) => a.raca === 'elfo')!, 'feliz')
+const uniformeDeFora = () => rosto(ANOES.find((a) => a.raca === 'elfo')!, 'neutro')
 type AbaEstilo = 'nome' | 'equipe' | 'cor' | 'materiais'
 let abaEstilo: AbaEstilo = 'nome'
 const ABAS_ESTILO: [AbaEstilo, string, number][] = [['nome', 'Name', ESTILO_DESDE], ['equipe', 'Employees', UNIFORME_DESDE], ['cor', 'Colors', COR_DESDE], ['materiais', 'Materials', MATERIAL_DESDE]]
@@ -2012,7 +2013,7 @@ function regrasDaCasa(acoes: Record<string, () => void>) {
   const opcoes: { id: RegraGorjeta; nome: string; desc: string; mais: string; g: Grid }[] = [
     { id: 'livre', nome: 'Free tips', desc: 'Guests leave what they like on the table', mais: 'Best when guests wait little and someone collects. Other guests and goblins may take it.', g: PEPITA },
     { id: 'taxa', nome: 'Service charge', desc: `${TAXA_SERVICO * 100}% on every bill, straight to you`, mais: 'The same from everyone and nothing to steal, but no big tips. Someone still clears the tables.', g: BAU_G },
-    { id: 'sem', nome: 'No tipping', desc: `Nobody tips, and ${Math.round((SEM_GORJETA - 1) * 100)}% more guests come`, mais: 'Only worth it with seats to spare. Someone still clears the tables.', g: rosto(COMUNS[0], 'feliz') },
+    { id: 'sem', nome: 'No tipping', desc: `Nobody tips, and ${Math.round((SEM_GORJETA - 1) * 100)}% more guests come`, mais: 'Only worth it with seats to spare. Someone still clears the tables.', g: rosto(COMUNS[0], 'neutro') },
   ]
   for (const { id } of opcoes) acoes[id] = () => ((s.regraGorjeta = id), som.poe(), politicas())
   return `<p class="muted small">Pick one. It takes effect right away. Coins thrown on the stages stay the same.</p>
@@ -2339,7 +2340,7 @@ function resumo() {
     <p class="nota-dia">Day rating: <b>${hoje.avaliados ? media.toFixed(1) : '-'}</b> / 5</p>
     <div class="dia-grade">
       ${cartao(PEPITA, 'Profit', `<small>${conta(dia.ganho, '')} - ${conta(dia.custo, 'vermelho')} =</small> ${conta(dia.lucro, dia.lucro < 0 ? 'vermelho' : '')}g`)}
-      ${cartao(rosto(COMUNS[0], 'feliz'), 'Served', `${conta(hoje.servidos, '')}${hoje.vips ? ` <small>(${conta(hoje.vips, '')} VIP)</small>` : ''}`)}
+      ${cartao(rosto(COMUNS[0], 'neutro'), 'Served', `${conta(hoje.servidos, '')}${hoje.vips ? ` <small>(${conta(hoje.vips, '')} VIP)</small>` : ''}`)}
     </div>
     <dl class="dia-stats">${stats.map(([nome, valor, extra]) => `<div><dt>${nome}</dt><dd>${valor}${extra ? `<small class="vermelho">${extra}</small>` : ''}</dd></div>`).join('')}</dl>
     ${destrava.length ? `<div class="dia-amanha"><span class="muted">Unlocks tomorrow</span><div>${destrava.join('')}</div></div>` : ''}
@@ -4152,8 +4153,26 @@ function sombra(x: number, y: number, w: number) {
   rect('#2e1f1c38', x - w / 2, y - 1, w, 2)
   rect('#2e1f1c30', x - w / 2 + 2, y + 1, w - 4, 1)
 }
-/** Passinho de 2 quadros: andando, o corpo sobe 1 px a cada passo. `fase` desencontra os anões. */
-const passinho = (a: Ator, fase: number) => (a.rota.length && Math.floor(tempo / 110 + fase) % 2 ? 1 : 0)
+const racaDe = (a: Anao): Raca => (ehGoblin(a) ? 'goblin' : a.raca === 'troll' ? 'orc' : (a.raca ?? (a.visual?.humano ? 'humano' : 'anao')))
+/** Canequinha na mão de quem bebe. */
+const CANECA_G: Grid = [['#2c1e1b', '#2c1e1b', '#2c1e1b', '#2c1e1b', null], ['#2c1e1b', '#f8f0d7', '#f8f0d7', '#2c1e1b', null], ['#2c1e1b', '#c28e2d', '#c28e2d', '#2c1e1b', '#2c1e1b'], ['#2c1e1b', '#c28e2d', '#c28e2d', '#2c1e1b', '#2c1e1b'], ['#2c1e1b', '#2c1e1b', '#2c1e1b', '#2c1e1b', null]]
+/** Desenha alguém do jeito da raça dele. `fase` (ms) desencontra os iguais; `x`, `y` são os pés, que não mudam. */
+function boneco(quem: Anao, g: Grid, x: number, y: number, espelho: boolean, acao: Acao | undefined, fase = 0) {
+  const raca = racaDe(quem), p = acao ? quadroDe(raca, acao, tempo + Math.abs(fase)) : PARADO
+  desenha(posar(g, raca, p), x, y - p.sobe, espelho)
+  if (p.caneca) desenha(CANECA_G, x + (espelho ? -p.caneca.x : p.caneca.x), y - p.caneca.y + 2, espelho)
+}
+const andar = (a: Ator): Acao | undefined => (a.rota.length ? 'andar' : undefined)
+const temPiada = (l: LugarPalco) => emCena().some((e) => e.l === l && e.a.palco === 'piadas')
+/** A cara que ele mostra: os olhos ^^ são só de quem está muito feliz (rindo, ou saindo encantado). */
+const cara = (c: Cliente, acao?: Acao): Expressao => (c.humor === 'bravo' || c.humor === 'dormindo' ? c.humor : acao === 'rir' || (c.emoteT && c.emote === 'amor') ? 'feliz' : 'neutro')
+/** O que o freguês parado está fazendo: rindo de vez em quando (muito mais com humorista em cena) ou bebendo. */
+function acaoDe(c: Cliente): Acao | undefined {
+  if (c.rota.length) return 'andar'
+  const comendo = c.estado === 'comendo', vendo = c.estado === 'assistindo' ? c.palco : c.estado === 'esperando' ? c.vendo?.l : undefined
+  if (vendo ? temPiada(vendo) && riNaHora(tempo, c.x, true) : comendo && c.humor === 'feliz' && riNaHora(tempo, c.x + c.y, emCena().some((e) => e.a.palco === 'piadas'))) return 'rir'
+  return comendo && c.prato?.onde === 'barril' && !ehLeitura(c.cadeira) ? 'beber' : undefined
+}
 
 // ---------------------------------------------------------------- luz: manhã quente, noite azul, lanternas depois das 18h
 const LANTERNAS = [216, 320, 368, 440] // nos vãos entre as portas dos lotes de cima; ver `fundoEm`
@@ -5110,6 +5129,7 @@ function baseDoCliente(c: Cliente): number {
   const mi = mesaDa(c.cadeira)
   return Math.max(baseDe(c.cadeira), mi >= 0 && Math.abs(s.pecas[mi].y - s.pecas[c.cadeira].y) < 8 ? baseDe(mi) : -Infinity)
 }
+const RACA_DO_LUTADOR: Record<string, Raca> = { pip: 'halfling', vex: 'changeling', sable: 'tabaxi', rhazek: 'draconato', morgath: 'minotauro' } // os outros são anões
 /** Os lutadores entre as cordas de trás (na peça) e as da frente (aqui). */
 function pintaArena(objs: Fila) {
   const onde = posPalco('arena')
@@ -5121,8 +5141,9 @@ function pintaArena(objs: Fila) {
     if (caiu) return desenha(tombado(a.g()), x + lado * 12, chao + 4) // no chão, o changeling volta a ser ele mesmo
     const bate = brigam && !venceu && luta.golpe < 0.3 && luta.t > 1, investida = bate ? Math.sin((luta.golpe / 0.3) * Math.PI) : 0
     const dx = luta.vez === n ? -lado * 7 * investida : lado * 3 * investida // um avança, o outro recua
-    const pulo = venceu ? Math.abs(Math.round(Math.sin(tempo / 130) * 4)) : brigam && !bate ? Math.abs(Math.round(Math.sin(tempo / 150 + n * 1.5))) : 0
-    desenha(g, Math.round(x + lado * 15 + dx), chao - pulo, n > 0)
+    // cada raça espera o golpe e comemora do seu jeito; o changeling disfarçado se mexe como quem copia
+    const raca = RACA_DO_LUTADOR[(copia ? rivalDe(a)! : a).id] ?? 'anao', p = !brigam || bate ? PARADO : quadroDe(raca, venceu ? 'rir' : 'guarda', tempo + n * 700)
+    desenha(posar(g, raca, p), Math.round(x + lado * 15 + dx), chao - p.sobe, n > 0)
   }))
   objs.objeto(base, CAMADA.louca, () => desenha(cordasPintadas(), x, y))
   if (gorjetaPalco.arena) objs.objeto(base, CAMADA.gorjeta, () => desenha(recorte(MOEDAS), x, y - 2))
@@ -5189,16 +5210,17 @@ function pinta(seg: number, h: number) {
     if (c.estado === 'brigando') continue // está dentro da nuvem
     if (c.deitado) { // na rede: de lado, com a beirada do pano por cima
       const { x, y } = c.rede!
-      objs.objeto(baseDe(s.pecas.indexOf(c.rede!)), CAMADA.pessoa, () => (desenha(deitadoG(rosto(c.quem, c.humor, c.traje)), x - 1, y - 7), desenha(naMadeira(REDE_FRENTE_G), x, y)))
+      objs.objeto(baseDe(s.pecas.indexOf(c.rede!)), CAMADA.pessoa, () => (desenha(deitadoG(rosto(c.quem, cara(c), c.traje)), x - 1, y - 7), desenha(naMadeira(REDE_FRENTE_G), x, y)))
       continue
     }
     const senta = sentou(c) && !c.rota.length, mi = senta ? mesaDa(c.cadeira) : -1
     const esq = c.rota.length ? c.rota[0][0] < c.x : senta ? mi >= 0 && s.pecas[mi].x < c.x : c.x > (c.dardos?.x ?? c.vendo?.em[0] ?? 336)
-    const pulo = c.estado === 'dormindo' && !c.rede ? -3 : passinho(c, c.cadeira) // dormindo: debruçado na mesa
+    const pulo = c.estado === 'dormindo' && !c.rede ? -3 : 0 // dormindo: debruçado na mesa
     const base = baseDoCliente(c)
     const naCama = c.estado === 'quarto' ? Math.min(7, aMais(c.quem)) : 0 // na cama, os altos descem: a cabeça fica no travesseiro e os pés, embaixo da coberta
     objs.objeto(base, CAMADA.pessoa, () => {
-      desenha(rosto(c.quem, c.humor, c.traje), c.x, c.y - pulo + naCama, esq)
+      const acao = acaoDe(c)
+      boneco(c.quem, rosto(c.quem, cara(c, acao), c.traje), c.x, c.y - pulo + naCama, esq, acao, c.cadeira * 370 + c.traje * 190)
       if (c.estado === 'levando') desenha(pequena(icone(c.prato!.icone)), c.x + (esq ? -5 : 5), c.y - 10 - pulo) // prato na mão
       if (senta && ehLeitura(c.cadeira) && c.estado === 'comendo') desenha(LIVRO_G, c.x, c.y - 2 - pulo)
       if (c.dardos && c.estado === 'esperando' && !c.rota.length) { // o dardo sai da mão e chega no alvo
@@ -5207,9 +5229,9 @@ function pinta(seg: number, h: number) {
       }
     })
   }
-  for (const a of ajudantes) objs.objeto(pisoDe(uniforme(a.quem), a.y), CAMADA.pessoa, () => desenha(uniforme(a.quem), a.x, a.y - passinho(a, 3), !!a.rota.length && a.rota[0][0] < a.x))
+  for (const a of ajudantes) objs.objeto(pisoDe(uniforme(a.quem), a.y), CAMADA.pessoa, () => boneco(a.quem, uniforme(a.quem), a.x, a.y, !!a.rota.length && a.rota[0][0] < a.x, andar(a), 330))
   objs.objeto(pisoDe(uniforme(HENRIDU), henridu.y), CAMADA.pessoa, () => {
-    desenha(uniforme(HENRIDU), henridu.x, henridu.y - passinho(henridu, 7), !!henridu.rota.length && henridu.rota[0][0] < henridu.x)
+    boneco(HENRIDU, uniforme(HENRIDU), henridu.x, henridu.y, !!henridu.rota.length && henridu.rota[0][0] < henridu.x, andar(henridu))
   })
   for (const c of clientes) if (c.estado === 'quarto') { // deitado: a coberta passa por cima do corpo
     const leito = camas(c.quarto!).find(([cx, cy, w]) => Math.abs(cx - c.x) <= w / 2 && Math.abs(cy + 4 - c.y) < 4)
@@ -5226,7 +5248,7 @@ function pinta(seg: number, h: number) {
     if (!hoje.barraca) objs.aviso(BANCA[1], () => balao(icone(especial.icone), BANCA[0], BANCA[1] - 34 + Math.round(Math.sin(tempo / 300)))) // esgotou: sem balão
   }
   objs.objeto(QUADRO[1], CAMADA.movel, () => quadroNegro(QUADRO))
-  for (const p of passantes) objs.objeto(pisoDe(rosto(p.quem, 'neutro', p.traje), p.y), CAMADA.pessoa, () => desenha(rosto(p.quem, 'neutro', p.traje), p.x, p.y - passinho(p, p.x), p.rota[0]?.[1] < p.y))
+  for (const p of passantes) objs.objeto(pisoDe(rosto(p.quem, 'neutro', p.traje), p.y), CAMADA.pessoa, () => boneco(p.quem, rosto(p.quem, 'neutro', p.traje), p.x, p.y, p.rota[0]?.[1] < p.y, andar(p), p.traje * 210))
   // comida, bebida e gorjeta são coisas do mundo: ficam embaixo da luz/sombra da noite
   s.pecas.forEach((p, i) => {
     const v = vivo[i], r = v.receita

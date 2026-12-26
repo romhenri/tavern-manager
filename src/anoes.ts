@@ -99,7 +99,7 @@ export const ehGoblin = (a: Anao) => a.empregado?.tipo === 'goblin' || a.raca ==
 /** Goblins, troll, kobolds e elfos: só entram como fregueses do dia GOBLIN_CLIENTE_DESDE. */
 export const deFora = (a: Anao) => ehGoblin(a) || !!a.raca
 /** Sprite de qualquer um: goblin usa o do Forager; o resto sai do gerador de anões. */
-export const spriteDe = (a: Anao, h: Expressao = 'feliz'): Grid => (ehGoblin(a) ? GOBLIN : a.raca === 'troll' ? ORC : a.raca === 'kobold' ? KOBOLD : a.raca === 'elfo' ? ELFO : dwarfSprite(a.nome, a.oficio, h, a.visual))
+export const spriteDe = (a: Anao, h: Expressao = 'neutro'): Grid => (ehGoblin(a) ? GOBLIN : a.raca === 'troll' ? ORC : a.raca === 'kobold' ? KOBOLD : a.raca === 'elfo' ? ELFO : dwarfSprite(a.nome, a.oficio, h, a.visual))
 
 /** Contratado veste a cor da taverna, a mesma do Henridu: nos anões e humanos troca a roupa; em goblin, kobold, orc e elfo, as cores do pano no sprite pronto. */
 export const deUniforme = (a: Anao, cor: string): Grid => {
