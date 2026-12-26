@@ -4284,7 +4284,7 @@ function enche(c: CanvasRenderingContext2D, cor: string) {
 function velasDeMesa(): { i: number; x: number; y: number }[] {
   return s.pecas.flatMap((p, i) => {
     if (p.tipo !== 'mesa' || p.quebrado || p.k === 'bar' || p.k === 'canto' || p.k === 'apostas' || p.k === 'vaga') return []
-    const y = p.k === 'conjunto' ? p.y - 16 - MESA_ARREDONDADA_G.length + 7 : p.y - gradeDe(p).length + 7
+    const y = p.k === 'conjunto' ? p.y - 16 - MESA_ARREDONDADA_G.length + 10 : p.y - gradeDe(p).length + 10
     return [{ i, x: p.x, y }]
   })
 }
