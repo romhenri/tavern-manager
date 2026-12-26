@@ -2360,7 +2360,7 @@ function entraPlateia() {
   const gente = COMUNS.filter((a) => !contratado(a.id) && !(a.raca && banido(a.raca)))
   if (!gente.length) return false
   const quem = sorteia(gente), altura = recorte(rosto(quem, 'neutro')).length
-  const tampa = ([x, y]: Ponto) => altura > 16 && y - altura < py - 6 && cenas.some((e) => e.l === l && Math.abs(px + e.dx - x) < 12) // alto (elfo, orc) bem na frente cobriria o artista: fica de lado ou na fila de trás
+  const tampa = ([x, y]: Ponto) => altura > 16 && y - altura < py - 6 && cenas.some((e) => e.l === l && Math.abs(px + e.dx - x) < 12) // alto (humano, elfo, orc) bem na frente cobriria o artista: fica de lado ou na fila de trás
   const vaga = pontos.find((p) => !tampa(p) && (k >= 0 || (aberta(...p) && !colado(p))) && !clientes.some((c) => c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
   if (!vaga) return false
   const [x, y] = sorteia(pontasDe(true)), c: Cliente = { quem, traje: veste(quem), x, y, rota: [], estado: 'assistindo', t: 0, espera: 0, cadeira: -1, publico: 'food', humor: 'feliz', palco: l, vaga, reto: Math.random() < 2 / 3 }
@@ -3810,6 +3810,8 @@ const ALTURA_TITULO = matchMedia('(pointer: coarse)').matches ? 0.19 : 0.13 // t
 const ctx = canvas.getContext('2d')!
 const rostos = new Map<string, Grid>()
 const rosto = (a: Anao, h: Expressao, traje = 0) => { const id = a.id + h + traje; return rostos.get(id) ?? rostos.set(id, vestido(a, h, traje)).get(id)! }
+/** Pixels a mais que um anão na altura: humano, elfo e orc são mais altos. */
+const aMais = (a: Anao) => Math.max(0, recorte(rosto(a, 'neutro')).length - 16)
 const uniforme = (a: Anao) => { const id = `${a.id}-cor${s.cor}-${s.chapeu}`; return rostos.get(id) ?? rostos.set(id, vestir(a)).get(id)! }
 /** Henridu e equipe na cor da taverna e com o chapéu escolhido; -1 (Default): sem uniforme, cada um com a própria roupa. */
 function vestir(a: Anao, chapeu = s.chapeu): Grid { return comChapeu(s.cor < 0 ? spriteDe(a) : deUniforme(a, CORES[s.cor].cor), chapeu) }
@@ -4946,8 +4948,9 @@ function pinta(seg: number, h: number) {
       (p.tipo === 'mesa' || p.tipo === 'cadeira') && cruza(corpo, caixaDe(i)) ? [p.y + 0.5] : [])
     const banco = c.banco !== undefined && !c.rota.length ? s.pecas[c.banco].y + 0.5 : c.y // sentado no banco: na frente da cadeira
     const profundidade = Math.max(c.y, banco, ...moveisSobrepostos, senta ? s.pecas[c.cadeira].y + 0.5 : c.y)
+    const naCama = c.estado === 'quarto' ? Math.min(7, aMais(c.quem)) : 0 // na cama, os altos descem: a cabeça fica no travesseiro e os pés, embaixo da coberta
     objs.push([profundidade, () => {
-      desenha(rosto(c.quem, c.humor, c.traje), c.x, c.y - pulo, esq)
+      desenha(rosto(c.quem, c.humor, c.traje), c.x, c.y - pulo + naCama, esq)
       if (c.estado === 'levando') desenha(pequena(icone(c.prato!.icone)), c.x + (esq ? -5 : 5), c.y - 10 - pulo) // prato na mão
     }])
   }
@@ -5046,14 +5049,14 @@ function pinta(seg: number, h: number) {
     if (resto.limpar && pisca(250)) ctx.strokeStyle = '#5ce6e6', ctx.strokeRect(x - 6.5, y - 9.5, 14, 13) // na fila do Henridu
   }
   for (const c of clientes) {
-    if (c.pedido) rect('#ffd23b', c.x - 2, c.y - 17, 5, 1), rect('#ffd23b', c.x - 2, c.y - 19, 1, 2), rect('#ffd23b', c.x, c.y - 19, 1, 2), rect('#ffd23b', c.x + 2, c.y - 19, 1, 2) // coroa na cabeça
+    const alto = aMais(c.quem) // tudo sobe junto com a cabeça
+    if (c.pedido) rect('#ffd23b', c.x - 2, c.y - 17 - alto, 5, 1), rect('#ffd23b', c.x - 2, c.y - 19 - alto, 1, 2), rect('#ffd23b', c.x, c.y - 19 - alto, 1, 2), rect('#ffd23b', c.x + 2, c.y - 19 - alto, 1, 2) // coroa na cabeça
     if (c.estado === 'brigando') continue
     if (c.estado === 'quarto' && doQuarto(c.quarto!).uso === 'casais') continue
-    if (c.estado === 'dormindo' || c.estado === 'quarto') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - Math.floor(tempo / 250) % 3, '#9ad0ff')
+    if (c.estado === 'dormindo' || c.estado === 'quarto') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - (c.estado === 'dormindo' && !c.deitado ? alto : 0) - Math.floor(tempo / 250) % 3, '#9ad0ff')
     const limite = c.estado === 'fila' ? PACIENCIA_FILA : c.pedido ? PACIENCIA_VIP : PACIENCIA
     const espera = (c.estado === 'esperando' || c.estado === 'fila') && !c.rota.length
     const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera
-    const alto = Math.max(0, recorte(rosto(c.quem, 'neutro')).length - 16) // troll e elfo são mais altos: tudo sobe junto com a cabeça
     if (humor) emote(humor, c.x, c.y - (espera ? 28 : 19) - alto)
     if (!espera) continue
     const resta = 1 - c.t / limite

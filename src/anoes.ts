@@ -39,7 +39,7 @@ export const ANOES: Anao[] = [
   { id: 'formigas', nome: 'The Ant Master', oficio: 'Mestre', visual: { cabelo: '#f0f0e8', pele: '#f0c8a0', barba: 'curta', roupa: '#7a6a5a' } },
   // candidatos a ajudante (no fim da lista: não mudam os favoritos de quem já existe)
   { id: 'grikk', nome: 'Grikk Quickfingers', oficio: 'Peasant', empregado: { tipo: 'goblin' } },
-  { id: 'elena', nome: 'Elena Penny', oficio: 'Peasant', visual: { cabelo: '#5a3a1a', pele: '#f0d0b0', barba: 'nenhuma', longo: true, roupa: '#8a6a3a' }, empregado: { tipo: 'humano' } },
+  { id: 'elena', nome: 'Elena Penny', oficio: 'Peasant', visual: { humano: true, cabelo: '#5a3a1a', pele: '#f0d0b0', barba: 'nenhuma', longo: true, roupa: '#8a6a3a' }, empregado: { tipo: 'humano' } },
   { id: 'bram', nome: 'Bram Goodbrew', oficio: 'Brewer', visual: { cabelo: '#c87a2a', barba: 'cheia', roupa: '#2a7a5a' }, empregado: { tipo: 'bom' } },
   // fregueses de fora (dia 20+): goblins às vezes levam uma gorjeta, o troll come 3 de uma vez
   { id: 'snag', nome: 'Snag the Goblin', oficio: 'Peasant', raca: 'goblin' },

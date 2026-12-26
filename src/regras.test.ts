@@ -789,3 +789,8 @@ test('estoque: o fazendeiro nunca ocupa um balcão vazio, mas pode encher um est
   expect(lugarDaProducao([{ i: 0, porcoes: 0 }], 'cogumelo', 12, true)).toBeUndefined()
   expect(lugarDaProducao([{ i: 0, porcoes: 0 }, { i: 1, porcoes: 0, deposito: true }], 'cogumelo', 12, true)).toBe(1)
 })
+test('humano tem 1,5 tile de altura em qualquer roupa e expressão; anão continua com 1', () => {
+  const [elena, borin] = ['elena', 'hidromel'].map((id) => ANOES.find((a) => a.id === id)!)
+  for (let t = 0; t < trajesDe(elena); t++) for (const h of ['neutro', 'feliz', 'bravo', 'dormindo'] as const) expect([vestido(elena, h, t).length, vestido(elena, h, t)[0].length]).toEqual([24, 16])
+  expect(vestido(borin, 'neutro').length).toBe(16)
+})
