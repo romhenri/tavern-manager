@@ -37,8 +37,11 @@ export const DRACONATO_G = lutador([
   17: [19, 'kk'], 18: [18, 'krrk'], 19: [17, 'krRk'], 20: [15, 'krrRk'], 21: [15, 'kRRk'], 22: [15, 'kkk'],
 })
 
+/** Vermelho em brasa dos olhos do minotauro: o jogo acha os pixels por esta cor para acender o clarão. */
+export const OLHO_MINOTAURO = '#ff2a1a'
+
 /** Minotauro: 2 tiles, chifres enormes, argola no focinho, peito peludo e cascos. */
 export const MINOTAURO_G = lutador([
   '.kk..........', '.kHk.........', '.kHHk........', '.kHHHk.kkkkkk', '..kHHHkBBbbBB', '...kHHkbBBBBb', '....kkkbbbbbb', '..kkkkbbbbbbb', '..kbbkbkkbbbb', '...kkkbeebbbb', '......kbbbbbb', '......kbbssss',
   '......kbsssss', '.......ksnsss', '.......ksssyy', '........kksyk', '...kkkkkkkkyy', '..kbbbbkBBBBB', '.kbbBbbbkBBBB', '.kbbbbkbbbbBB', '.kbbbkkbbBbbb', '.krrrkkbbbbBb', '.kbbbkkbbbBBb', '.kbbbkkyyyyyy', '.kBBBkkllllly', '..kkk.kllkllk', '......kllkllk', '......kbbbkk.', '......kbBbk..', '......kbbbk..', '.....kddddk..', '.....kkkkkk..',
-], { b: '#8a402a', B: '#6e3024', H: '#f6edd4', e: '#d86e57', s: '#b39f83', n: '#2c1e1b', y: '#e4b64c', r: '#b83f3f', l: '#892732', d: '#352723' })
+], { b: '#8a402a', B: '#6e3024', H: '#f6edd4', e: OLHO_MINOTAURO, s: '#b39f83', n: '#2c1e1b', y: '#e4b64c', r: '#b83f3f', l: '#892732', d: '#352723' })
