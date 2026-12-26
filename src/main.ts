@@ -15,7 +15,7 @@ import {
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, chanceFlagra,
   FAMA_MINIMA, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
-  POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, REDE_DESDE, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
+  POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, REDE_DESDE, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, maxGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
 } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
@@ -859,17 +859,17 @@ function cardapio(i: number) {
       v.espera = r
       const [cozinheiro, outro] = ajudantes.filter((a) => a.funcao === 'cozinha')
       if (!cozinheiro) limpezas.push({ tipo: 'alquimia', peca: i }) // sem cozinheiro, o Henridu faz
-      return avisar(`${outro ? 'A cook' : cozinheiro ? cozinheiro.quem.nome.split(' ')[0] : 'Henridu'} will prepare the ${r.nome}, then it ${e.tipo === 'fornalha' ? 'cooks' : 'brews'} for ${r.tempo}s`)
+      return avisar(`${outro ? 'A cook' : cozinheiro ? cozinheiro.quem.nome.split(' ')[0] : 'Henridu'} will prepare the ${r.nome}, then it ${e.tipo === 'fornalha' ? 'cooks' : 'brews'} for ${noFogo(r.tempo)}s`)
     }
     v.receita = r
     v.t = 0
     ;(e.tipo === 'forno' ? som.chiado : som.borbulha)()
-    avisar(`${r.nome} cooking: ready in ${r.tempo}s`)
+    avisar(`${r.nome} cooking: ready in ${noFogo(r.tempo)}s`)
   }]))
   abrir(`<h2 class="painel-titulo">${e.tipo === 'forno' ? 'Stove' : e.tipo === 'alquimia' ? 'Alchemy table' : e.tipo === 'fornalha' ? 'Furnace' : e.tipo === 'cervejaria' ? 'Brewing vat' : 'Barrel'}</h2><div class="lista">${lista.map((r) =>
     {
     return `<button class="btn" data-a="${r.id}" ${r.dia > diaAberto() || custoEm(e.tipo, r) > s.ouro ? 'disabled' : ''}>${svg(icone(r.icone), 24)}
-      <span><b>${r.nome}</b><br><span class="muted">${r.dia > diaAberto() ? travaDia(r.dia) : `${custoEm(e.tipo, r)}g · ${r.tempo}s · ${r.porcoes * lotesEm(e.tipo)} servings × ${precoVenda(r)}g`}</span></span></button>`
+      <span><b>${r.nome}</b><br><span class="muted">${r.dia > diaAberto() ? travaDia(r.dia) : `${custoEm(e.tipo, r)}g · ${noFogo(r.tempo)}s · ${r.porcoes * lotesEm(e.tipo)} servings × ${precoVenda(r)}g`}</span></span></button>`
   }).join('')}</div>${e.tipo === 'cervejaria' ? `<p class="muted small">${avisoCevada() || 'Grow barley on the farm to make these drinks cheaper.'}</p>` : ''}`, acoes)
 }
 
@@ -920,12 +920,12 @@ function loja() {
     acoes[it.id] = () => segura({ ...it.peca }, it.preco)
     return botao(it.id, it.nome, it.g, it.preco, it.trava)
   }).join('')}</div><p class="muted small">${DICA_ABA[abaLoja]()}</p>`
-  if (abaLoja === 'show') corpo = `<div class="lista">${PALCOS.map((pl) => {
+  if (abaLoja === 'show') corpo = `<div class="lista pecas">${PALCOS.map((pl) => {
     const feito = s.pecas.some((p) => p.tipo === 'palco' && p.k === pl.k) // um palco de cada
     const trava = diaAberto() < ENTRETENIMENTO_DESDE ? travaDia(ENTRETENIMENTO_DESDE) : feito ? 'Already built' : undefined
     if (!trava) acoes[`palco-${pl.k}`] = () => segura({ tipo: 'palco', k: pl.k, x: 0, y: 0 }, pl.preco)
     return botao(`palco-${pl.k}`, pl.nome, palcoPintado(pl.k), pl.preco, trava)
-  }).join('')}</div><p class="muted small">Click a built stage to hire a performer. The more fun the show, the more guests order again and tip.</p>`
+  }).join('')}</div><p class="muted small">Click a built stage to hire a performer. The more fun the show, the more guests order again and tip. A teacher helps the whole tavern.</p>`
   if (abaLoja === 'decor') {
     for (const d of DECOR) acoes[d.k] = () => segura({ tipo: 'decor', k: d.k, x: 0, y: 0 }, d.preco)
     corpo = `<div class="lista">${DECOR.filter((d) => !d.festa).map((d) => botao(d.k, `${d.nome} +${d.fama}%`, props[d.k], d.preco, f < d.nivel ? `Needs ${d.nivel}% popularity` : undefined)).join('')}</div><p class="muted small">Decor raises popularity. On snow days a Brazier keeps the seats near it warm.${diaAberto() >= DECOR_DESDE ? ' A pretty tavern also makes visits nicer and gets guests ordering again.' : ''}</p>`
@@ -1148,7 +1148,7 @@ for (const [f, v] of Object.entries(s.equipe) as [Funcao, string | string[]][]) 
 }
 const tipoDe = (a: Ajudante) => EMPREGADOS[a.quem.empregado!.tipo]
 const nivelDe = (a: Ajudante) => tipoDe(a).habilidades[a.funcao]
-const rapidez = (a: Ajudante) => NIVEL[nivelDe(a)].rapidez
+const rapidez = (a: Ajudante) => NIVEL[nivelDe(a)].rapidez * aula('trabalho')
 /** Errou o serviço (kobold avoado, mágica que falha): vai ter de refazer. */
 function errou(a: Ajudante) {
   if (!temEfeito(a.quem.empregado!.tipo, a.funcao) || Math.random() >= (tipoDe(a).falha ?? 0)) return false
@@ -1469,7 +1469,7 @@ const salarios = () => folha().reduce((n, a) => n + a.valor, 0)
 const acertos = () => { const f = folha(); return Object.entries(hoje.devidos).reduce((n, [id, v]) => n + Math.max(0, Math.round(v) - (f.find((a) => a.id === id)?.valor ?? 0)), 0) }
 
 // ---------------------------------------------------------------- entretenimento (dia 16): um artista em cada palco; quanto mais graça, mais os anões compram de novo
-type Artista = { id: string; palco: Palco; nome: string; tipo: string; desc: string; cache: number; graca: number | 'sorte'; g: () => Grid; vip?: string }
+type Artista = { id: string; palco: Palco; nome: string; tipo: string; desc: string; cache: number; graca: number | 'sorte'; g: () => Grid; vip?: string; licao?: Licao } // licao: professor, no palco de ensino
 const ARTISTAS: Artista[] = [
   { id: 'fizz', palco: 'magia', nome: 'Fizzwick the Fumbler', tipo: 'Failed dwarf', desc: 'Half the tricks go wrong', cache: 6, graca: 1, g: () => dwarfSprite('Fizzwick', 'Peasant', 'feliz', { cabelo: '#8a6a3a', barba: 'curta', roupa: '#6a5a8a' }) },
   { id: 'aldra', palco: 'magia', nome: 'Aldra Runebeard', tipo: 'Dwarf sorcerer', desc: 'Sparks and vanishing mugs', cache: 14, graca: 2, g: () => dwarfSprite('Aldra', 'Mage', 'feliz', { cabelo: '#e0e0d8', barba: 'cheia', roupa: '#3a2a8a' }) },
@@ -1480,6 +1480,9 @@ const ARTISTAS: Artista[] = [
   { id: 'nix', palco: 'piadas', nome: 'Nix the Goblin', tipo: 'Goblin', desc: 'Some days hilarious, some days awful', cache: 5, graca: 'sorte', g: () => GOBLIN },
   { id: 'tikki', palco: 'piadas', nome: 'Tikki the Kobold', tipo: 'Kobold', desc: 'Sharp jokes, good timing', cache: 14, graca: 2, g: () => arteTaverna.kobold },
   { id: 'grumbo', palco: 'piadas', nome: 'Grumbo the Orc', tipo: 'Orc', desc: 'Huge laugh, bigger jokes', cache: 22, graca: 3, g: () => arteTaverna.orc },
+  { id: 'orsik', palco: 'ensino', nome: 'Orsik Chalkbeard', tipo: 'Manners teacher', desc: 'Guests wait 25% longer for food', cache: 14, graca: 1, licao: 'modos', g: () => dwarfSprite('Orsik', 'Scholar', 'feliz', { cabelo: '#e8e8e0', pele: '#e4b48a', barba: 'longa', cabeca: 'aba', detalhe: '#d8a83c', roupa: '#2a3a6a' }) },
+  { id: 'maela', palco: 'ensino', nome: 'Maela Ladlewise', tipo: 'Cooking teacher', desc: 'Food and drinks cook 25% faster', cache: 18, graca: 1, licao: 'cozinha', g: () => dwarfSprite('Maela', 'Cook', 'feliz', { cabelo: '#8a2a1a', pele: '#a8704a', barba: 'nenhuma', longo: true, cabeca: 'lenco', detalhe: '#c83a2a', roupa: '#f0ece0' }) },
+  { id: 'brunhild', palco: 'ensino', nome: 'Brunhild Drillhammer', tipo: 'Work teacher', desc: 'Your staff works 25% faster', cache: 22, graca: 1, licao: 'trabalho', g: () => dwarfSprite('Brunhild', 'Hammerdwarf', 'feliz', { cabelo: '#e8a83a', pele: '#f0c8a0', barba: 'nenhuma', trancas: true, roupa: '#8a3a2a' }) },
 ]
 /** A graça do goblin muda a cada dia (0 a 3). */
 let sorteGoblin = Math.floor(Math.random() * 4)
@@ -1503,6 +1506,10 @@ const emCena = () => [
 /** Um bom artista toca no salão agora (o palco grande só tem plateia em pé). */
 const bomShow = () => emCena().some(({ a, l }) => l[0] !== 'g' && gracaDe(a) >= SHOW_BOM)
 const artistasNoPalco = () => emCena().map((e) => e.a)
+/** O professor desta lição está em cena, no palco de ensino ou no grande? Quanto ela multiplica agora. */
+const aula = (l: Licao) => efeitoLicao(l, artistasNoPalco().map((a) => a.licao))
+/** Segundos de fogo que faltam, já com a aula de cozinha. */
+const noFogo = (t: number) => Math.ceil(t / aula('cozinha'))
 /** Tira a pessoa de onde estiver, palco ou equipe: ninguém está em dois lugares. */
 function tiraDeCena(id: string) {
   acerta(id)
@@ -1557,7 +1564,7 @@ function painelPalco(k: Palco) {
     return `<button class="btn produto${meu ? ' contratado' : ''}" ${meu ? 'data-selo="Hired"' : ''} data-a="${a.id}"><span class="produto-info"><b title="${a.nome}">${nomeCurto(a.nome, 13)}</b><span class="muted">${a.tipo}</span></span><span class="produto-preco">${a.cache}g/day</span>${svg(a.g(), 24)}<span class="produto-nota">${a.desc}</span></button>`
   }).join('')
   abrir(`<h2 class="painel-titulo">${pl.nome}</h2><div class="lista">${cartoes}</div>
-    <p class="muted small">One performer per stage, paid at the end of each day. A better show makes guests order again, tip more and rate you higher.</p>`, acoes)
+    <p class="muted small">${k === 'ensino' ? 'One teacher at a time, paid at the end of each day. The lesson works while the teacher is on stage.' : 'One performer per stage, paid at the end of each day. A better show makes guests order again, tip more and rate you higher.'}</p>`, acoes)
 }
 /** Palco grande da fazenda: até dois artistas, de qualquer tipo. */
 function painelPalcoGrande(k: number) {
@@ -1574,7 +1581,7 @@ function painelPalcoGrande(k: number) {
     return `<button class="btn produto${meu ? ' contratado' : ''}" ${meu ? 'data-selo="Hired"' : ''} data-a="${a.id}"><span class="produto-info"><b title="${a.nome}">${nomeCurto(a.nome, 13)}</b><span class="muted">${outro ? 'On another stage' : a.tipo}</span></span><span class="produto-preco">${a.cache}g/day</span>${svg(a.g(), 24)}</button>`
   }).join('')
   abrir(`<h2 class="painel-titulo">Big stage · ${meus.length}/2</h2><div class="lista">${cartoes}</div>
-    <p class="muted small">Two performers at once, of the same kind or not, paid at the end of each day.</p>`, acoes)
+    <p class="muted small">Two performers at once, of the same kind or not, paid at the end of each day. Teachers give their lessons here too.</p>`, acoes)
   caixa.classList.add('loja-painel')
 }
 
@@ -2856,7 +2863,7 @@ function cliente(c: Cliente, dt: number) {
     if (c.estado === 'saindo') clientes.splice(clientes.indexOf(c), 1)
     return
   }
-  const gasto = c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : dt // no banco a paciência dura mais
+  const gasto = (c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : dt) / (c.estado === 'esperando' ? aula('modos') : 1) // no banco e com aula de modos a paciência dura mais
   c.t += gasto
   if (c.estado === 'esperando') c.espera += dt, c.pacienciaGasta = (c.pacienciaGasta ?? 0) + gasto / (c.pedido ? PACIENCIA_VIP : PACIENCIA) // fração da paciência gasta: pesa na nota, e no banco pesa menos
   // a experiência muda durante a visita: guarda o pior da sujeira, e se viu os dois favoritos juntos
@@ -3034,9 +3041,10 @@ function passo(dt: number) {
   if (dodia && !hoje.festa && aberto() && pronta(dodia)) comecaFesta(dodia) // vale a qualquer hora do dia
   if (fechada && relogio < DIA && (vazia = clientes.length ? 0 : vazia + dt) >= ESPERA_FECHAR) relogio = DIA // fechou mais cedo e a casa esvaziou
   if (aberto() && (chegada += dt) >= intervalo(famaAgora(), s.dia) / movimento() / (s.chuva && s.dia > 4 ? 1.3 : 1) * (s.neve && !hoje.festa ? demoraNaNeve(s.pecas) : 1) * ritmoFesta(!!hoje.festa, s.dia)) chegada = 0, entra() // neve sem fogo: bem menos gente
+  const ritmoFogo = aula('cozinha')
   for (const [i, v] of vivo.entries()) if (v.receita) {
     const antes = pronto(v)
-    v.t += dt
+    v.t = avancaFogo(v.t, dt, v.receita.tempo, ritmoFogo)
     if (!antes && pronto(v)) som.pronto(), flutua(`${v.receita.nome} ready!`, s.pecas[i].x, s.pecas[i].y - 30, '#6cdc4a') // aviso visível: senão estraga sem ninguém ver
   }
   for (const c of [...clientes]) cliente(c, dt)
@@ -3267,7 +3275,7 @@ function alvo(x: number, y: number): (() => void) | undefined {
     if (r && v.t < 0) return avisar(`Henridu is mixing the ${r.nome}`)
     if (!r) return cardapio(i)
     if (estragou(v)) return (v.receita = undefined), som.erro(), avisar(`The ${r.nome} spoiled. Collect food on time!`)
-    if (!pronto(v)) return avisar(`${r.nome} ready in ${Math.ceil(r.tempo - v.t)}s`)
+    if (!pronto(v)) return avisar(`${r.nome} ready in ${noFogo(r.tempo - v.t)}s`)
     recolhe(i)
   }
 }
@@ -4939,7 +4947,8 @@ function pinta(seg: number, h: number) {
     objs.push([p.y + 0.05, () => desenha(a.g(), p.x, p.y - 6 - (publico ? Math.abs(Math.round(Math.sin(tempo / 180) * 2)) : 0))])
     if (gorjetaPalco[l] && dx <= 0) objs.push([p.y + 0.06, () => desenha(recorte(MOEDAS), px + (dx ? 0 : 15), p.y - 2)]) // moedas na beira do tablado
     if (publico && velocidade && !parado() && relogio < DIA && Math.random() < 0.004 * Math.max(1, gracaDe(a))) {
-      if (a.palco === 'piadas') flutua('Ha!', p.x + (Math.random() * 20 - 10), p.y - 28, '#ffd23b')
+      if (a.licao) flutua(sorteia(['A', 'B', 'C', '1+1']), p.x + (Math.random() * 20 - 10), p.y - 28, '#bfe0ff')
+      else if (a.palco === 'piadas') flutua('Ha!', p.x + (Math.random() * 20 - 10), p.y - 28, '#ffd23b')
       else explode(p.x, p.y - 20, 6, a.palco === 'magia' ? OURO : CONFETE, 30)
     }
   }

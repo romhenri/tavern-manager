@@ -187,11 +187,16 @@ const DIAS: Record<string, string> = {
     </div>`,
   [ENTRETENIMENTO_DESDE]: `<h2 class="painel-titulo">Entertainment</h2>
     <div class="ciclo">
-      <div><em class="grupo">${svg(PALCO_G.magia, 40)}${svg(PALCO_G.musica, 40)}${svg(PALCO_G.piadas, 40)}</em><span>Build stages</span><p>The Shop has a new Entertainment tab: a magic stage, a music stage and a comedy stage.</p></div><i>→</i>
+      <div><em class="grupo">${svg(PALCO_G.magia, 40)}${svg(PALCO_G.musica, 40)}${svg(PALCO_G.piadas, 40)}</em><span>Build stages</span><p>The Shop has a new Entertainment tab: magic, music, comedy and teaching stages.</p></div><i>→</i>
       <div>${anao('scarlett')}<span>Hire a performer</span><p>Click a stage to pick who goes on it. Better performers cost more each day.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>One more round!</span><p>A fun show makes guests order again before leaving, and every round leaves a bigger tip.</p></div>
     </div>
     <p class="nota">A famous singer on your stage won't come in as a guest that day. Guests who eat during a good show in the hall also rate their visit higher.</p>
+    <h2 class="painel-titulo">The teachers</h2>
+    <div class="ciclo">
+      <div>${svg(PALCO_G.ensino, 40)}<span>Teaching stage</span><p>Hire one teacher at a time. The lesson helps the whole tavern while the teacher is on stage.</p></div><i>→</i>
+      <div>${svg(MESA_G, 40)}<span>Pick a lesson</span><p>Orsik teaches manners, so guests wait longer. With Maela, food and drinks cook faster. With Brunhild, your staff works faster.</p></div>
+    </div>
     <h2 class="painel-titulo">The supplier</h2>
     <div class="ciclo">
       <div>${svg(BALCAO_G, 40)}<span>Running low</span><p>The Staff panel's Supply tab opens today. The supplier watches the counters and restocks them before they run out.</p></div><i>→</i>

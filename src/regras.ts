@@ -330,13 +330,25 @@ export const CHANCE_TROLL_QUEBRA = 0.25
 export const implicante = (id: string) => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 3 === 0
 /** Do dia ENTRETENIMENTO_DESDE dá para construir palcos (um de cada) e contratar um artista para cada um. */
 export const ENTRETENIMENTO_DESDE = 16
-export type Palco = 'magia' | 'musica' | 'piadas'
+export type Palco = 'magia' | 'musica' | 'piadas' | 'ensino'
 export const PALCOS: { k: Palco; nome: string; preco: number }[] = [
   { k: 'magia', nome: 'Magic stage', preco: 60 },
   { k: 'musica', nome: 'Music stage', preco: 70 },
   { k: 'piadas', nome: 'Comedy stage', preco: 50 },
+  { k: 'ensino', nome: 'Teaching stage', preco: 80 },
 ]
-/** Diversão (soma da graça dos artistas, 0 a 9): chance de o anão comprar de novo depois de comer. No máximo 3 compras por visita. */
+/** Lições do palco de ensino, uma por professor: a comida fica pronta antes, a equipe trabalha mais rápido, o freguês espera mais. */
+export type Licao = 'cozinha' | 'trabalho' | 'modos'
+export const LICAO: Record<Licao, number> = { cozinha: 1.25, trabalho: 1.25, modos: 1.25 }
+/** Quanto a lição multiplica agora: 1 sem o professor dela em cena. */
+export const efeitoLicao = (l: Licao, emAula: (Licao | undefined)[]) => (emAula.includes(l) ? LICAO[l] : 1)
+/** Tempo de fogo depois de `dt` segundos: a aula só apressa o cozimento, nunca o preparo (t < 0) nem o tempo até estragar. */
+export const avancaFogo = (t: number, dt: number, tempo: number, ritmo: number) => {
+  if (t < 0 || t >= tempo) return t + dt
+  const falta = (tempo - t) / ritmo
+  return dt <= falta ? t + dt * ritmo : tempo + dt - falta
+}
+/** Diversão (soma da graça dos artistas e professores): chance de o anão comprar de novo depois de comer. No máximo 3 compras por visita. */
 export const chanceRepetir = (diversao: number, rodada: number) => (rodada >= 2 ? 0 : Math.min(0.6, diversao * 0.07) / (rodada + 1))
 /** Cada rodada a mais deixa gorjeta maior: +50% por rodada. */
 export const gorjetaRodada = (valor: number, rodada: number) => Math.round(valor * (1 + 0.5 * rodada))

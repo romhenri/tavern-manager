@@ -88,7 +88,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 13 | The alchemy table, and guests who want to be alone |
 | 14 | Your first helper (cleaning), snow and the fireplace |
 | 15 | The furnace, fancy dishes, the tip collector, and decor that makes visits better |
-| 16 | Stages, performers and the supplier |
+| 16 | Stages and performers, a teaching stage with three teachers, and the supplier |
 | 17 | Tavern fights and the cook, and the long table for groups |
 | 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera and a farmer |
 | 19 | The gambling table and security, the brewing vat for ale and stout, cheaper with barley growing on the farm, and the food storage for up to 48 servings of one dish |

@@ -1,5 +1,6 @@
 // Móveis da taverna desenhados aqui (vistos de cima), usados pelo jogo e pelo guia.
 import { compose, type Grid } from './sprites.ts'
+import type { Palco } from './regras.ts'
 
 /** Uma madeira só para mesa, cadeira, balcão e porta, num tom perto do piso (#6a4018). */
 export const MADEIRA = { n: '#7a4c22', N: '#8c5a2c', d: '#5a3616', L: '#a06a36' }
@@ -148,15 +149,16 @@ export const ARRUMAR_G = mono('#5aa8ff', ['.....#.....', '....###....', '...####
 export const ZONA_G = mono('#ffd23b', ['####...####', '####...####', '##.......##', '##.......##', '...........', '...........', '...........', '##.......##', '##.......##', '####...####', '####...####'])
 export const CURSOR_G = compose([['k...............', 'kk..............', 'kwk.............', 'kwwk............', 'kwwwk...........', 'kwwwwk..........', 'kwwwwwk.........', 'kwwwwwwk........', 'kwwwwkkkk.......', 'kwkwwk..........', 'kk.kwwk.........', 'k..kwwk.........', '....kwwk........', '....kwwk........', '.....kk.........', '................']], { w: '#f4ecd8' })
 
-/** Palco 48x18 (3 tiles): cortina com emblema (estrela, nota ou máscara) e tablado de madeira na frente. */
-const EMBLEMAS: Record<'magia' | 'musica' | 'piadas', string[]> = {
+/** Palco 48x18 (3 tiles): cortina com emblema (estrela, nota, máscara ou livro) e tablado de madeira na frente. */
+const EMBLEMAS: Record<Palco, string[]> = {
   magia: ['..e...', '..e...', 'eeeee.', '.eee..', '.e.e..', '......'],
   musica: ['...ee.', '...e.e', '...e..', '.eee..', 'eeee..', '.ee...'],
   piadas: ['.eeee.', 'e.ee.e', 'eeeeee', 'e....e', '.eeee.', '......'],
+  ensino: ['ee...ee', 'eee.eee', 'eee.eee', 'eee.eee', 'eee.eee', '..eee..'],
 }
-const COR_PALCO = { magia: { c: '#5a2a8a', C: '#3a1a5a', e: '#ffd23b' }, musica: { c: '#a8202a', C: '#6a1018', e: '#f4ecd8' }, piadas: { c: '#2a7a3a', C: '#1a4a24', e: '#ffd23b' } }
+const COR_PALCO = { magia: { c: '#5a2a8a', C: '#3a1a5a', e: '#ffd23b' }, musica: { c: '#a8202a', C: '#6a1018', e: '#f4ecd8' }, piadas: { c: '#2a7a3a', C: '#1a4a24', e: '#ffd23b' }, ensino: { c: '#2a5a9a', C: '#1a3a6a', e: '#f4ecd8' } }
 /** `cor`: cortina na cor escolhida pelo jogador, no lugar da cor própria do palco. */
-export function palcoG(k: 'magia' | 'musica' | 'piadas', cor?: { c: string; C: string; e: string }) {
+export function palcoG(k: Palco, cor?: { c: string; C: string; e: string }) {
   const L = 46 // largura de dentro, sem o contorno (par)
   const cortina = (y: number) => 'k' + Array.from({ length: L }, (_, x) => { const em = EMBLEMAS[k][y - 4]?.[x - (L / 2 - 3)]; return em === 'e' ? 'e' : x % 4 === 1 ? 'C' : 'c' }).join('') + 'k'
   const linhas = ['.' + 'k'.repeat(L) + '.', 'k' + 'Y'.repeat(L) + 'k', 'k' + 'yY'.repeat(L / 2) + 'k', ...Array.from({ length: 9 }, (_, i) => cortina(i + 3)),
@@ -164,7 +166,7 @@ export function palcoG(k: 'magia' | 'musica' | 'piadas', cor?: { c: string; C: s
   const pal: Record<string, string> = { k: '#1b1410', ...MADEIRA, Y: '#d8a83c', y: '#8a6020', ...(cor ?? COR_PALCO[k]) }
   return linhas.map((r) => [...r].map((c) => (c === '.' ? null : pal[c])))
 }
-export const PALCO_G = { magia: palcoG('magia'), musica: palcoG('musica'), piadas: palcoG('piadas') }
+export const PALCO_G = { magia: palcoG('magia'), musica: palcoG('musica'), piadas: palcoG('piadas'), ensino: palcoG('ensino') }
 
 /** Druida: alto e magro (26 px, mais que um anão), pele verde, coroa de folhas, manto mágico estrelado e cajado com orbe. */
 const DRUIDA_LINHAS = ['......kkk.....k.', '.....klllk...kok', '....kllLllk..kok', '...klllllllk..k.', '...kgggggggk..w.', '...kgegggegk..w.', '...kgggggggk..w.', '....kgGGGgk...w.', '....kkgggkk...w.', '...kRRkkkRRk..w.', '..kRrrrsrrrRk.w.', '..kRrrrrrrrRkgw.', '.kgkrrsrrrrkkkw.', '.kgkrrrrrsrk..w.', '.kkkrrrrrrrk..w.', '...kYYYYYYYk..w.', '...krrrrrsrk..w.', '...krsrrrrrk..w.', '..krrrrrrrrrk.w.', '..krrrrsrrrrk.w.', '..krrrrrrrrrk.w.', '.krrsrrrrrrrrkw.', '.krrrrrrrrrsrkw.', '.kRRRRRRRRRRRkw.', '..kkkkkkkkkkk.w.', '...kGGk.kGGk..k.']
