@@ -394,7 +394,7 @@ export const gorjetaRodada = (valor: number, rodada: number) => Math.round(valor
 /** Do dia SOZINHO_DESDE, alguns fregueses vêm para ficar sozinhos: preferem a poltrona de leitura, depois o bar ou o banco; sem lugar lá, aceitam mesa, com a nota um pouco menor. */
 export const PENA_MESA = 0.5
 export const SOZINHO_DESDE = 13
-export const CHANCE_SOZINHO = 0.25
+export const CHANCE_SOZINHO = 0.15
 /** Henridu leva este tempo misturando na mesa de alquimia antes de a bebida começar a fermentar. */
 export const PREPARO = 4
 export const daAlquimia = (r: Receita) => r.onde === 'barril' && r.id !== 'cerveja' && r.id !== 'hidromel' && r.tempo > 0 // cerveja e hidromel seguem prontos; chás da barraca (tempo 0) ficam de fora
@@ -669,6 +669,10 @@ export const GRUPOS_4_DESDE = 16
 /** Maior grupo que pode chegar no dia; o menor é sempre 2. */
 export const maxGrupo = (dia: number) => dia >= GRUPOS_4_DESDE ? 4 : dia >= GRUPOS_3_DESDE ? 3 : 2
 export const CHANCE_GRUPO = 0.3
+/** A maioria dos grupos é dupla: só esta parte vem com 3 ou mais (quando o dia já deixa). */
+export const CHANCE_GRUPO_GRANDE = 0.25
+/** Tamanho do grupo que chega; `grande` e `qual` são sorteios de 0 a 1. */
+export const tamanhoGrupo = (dia: number, grande: number, qual: number) => maxGrupo(dia) > 2 && grande < CHANCE_GRUPO_GRANDE ? 3 + Math.floor(qual * (maxGrupo(dia) - 2)) : 2
 export const BONUS_GRUPO = 1.5
 /** Grupo sentado a uma mesa comprida: em cima do bônus de grupo. */
 export const BONUS_LONGA = 1.5
