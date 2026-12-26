@@ -1487,12 +1487,12 @@ function trabalha(a: Ajudante, dt: number) {
     const v = potes.get(alvo.pote) ?? 0, leva = Math.round(v * (tipoDe(a).rouba ?? 0))
     potes.set(alvo.pote, v - leva)
     esvaziaPote(alvo.pote)
-    if (leva) (a.roubado = (a.roubado ?? 0) + leva), flutua(`-${leva} pocketed`, a.x, a.y - 24, '#db6b54')
+    if (leva) a.roubado = (a.roubado ?? 0) + leva
   } else if (alvo.tipo === 'palco') {
     const v = gorjetaPalco[alvo.k] ?? 0, leva = Math.round(v * (tipoDe(a).rouba ?? 0))
     gorjetaPalco[alvo.k] = v - leva // o goblin some com a parte dele
     recolhePalco(alvo.k)
-    if (leva) (a.roubado = (a.roubado ?? 0) + leva), flutua(`-${leva} pocketed`, a.x, a.y - 24, '#db6b54')
+    if (leva) a.roubado = (a.roubado ?? 0) + leva
   } else if (alvo.tipo === 'mesa') {
     som.limpa()
     for (const ci of daMesa(alvo.cadeira)) { // leva tudo da mesa de uma vez, menos o que o jogador deixou para o Henridu
@@ -1504,7 +1504,7 @@ function trabalha(a: Ajudante, dt: number) {
         s.ouro += fica
         hoje.gorjetas += fica
         moedas(px, py - 6, fica)
-        if (leva) flutua(`-${leva} pocketed`, px, py - 8, '#db6b54'), (a.roubado = (a.roubado ?? 0) + leva), dica('goblin', 'The goblin pockets part of the tips! Click the goblin and Henridu will get most of it back.')
+        if (leva) (a.roubado = (a.roubado ?? 0) + leva), dica('goblin', 'The goblin pockets part of the tips! Click the goblin and Henridu will get most of it back.')
       } else gesto('brilho', px, py - 4)
     }
   } else {
