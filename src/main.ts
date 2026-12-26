@@ -1245,7 +1245,7 @@ function cuidaCerveja(a: Ajudante): Servico[] {
       const p = s.pecas[de], onde = () => [s.pecas.indexOf(p), s.pecas.indexOf(balcao)]
       lista.push({ onde: [p.x, p.y + 8], vale: () => onde().every((i) => i >= 0) && vivo[onde()[0]].guardado?.receita === r && (vivo[onde()[1]].prato?.receita ?? r) === r, faz: () => {
         const n = tiraDoDeposito(onde()[0], onde()[1])
-        if (n) som.serve(), flutua(`+${n} ${r.nome}`, balcao.x, balcao.y - 24, '#a8b46a')
+        if (n) som.serve()
       } })
       continue
     }
@@ -1327,7 +1327,7 @@ function fornece(a: Ajudante, dt: number) {
   if (e.tipo === 'lote') return pegaLote(e.sala)
   if (e.tipo === 'guardado') {
     const r = vivo[e.de]?.guardado?.receita, n = r ? tiraDoDeposito(e.de, e.b) : 0
-    if (n) som.serve(), flutua(`+${n} ${r!.nome}`, s.pecas[e.b].x, s.pecas[e.b].y - 24, '#a8b46a')
+    if (n) som.serve()
     return
   }
   if (e.tipo === 'repor') {
@@ -1340,7 +1340,6 @@ function fornece(a: Ajudante, dt: number) {
     if (pr) pr.porcoes += n
     else vivo[e.b].prato = { receita: r, porcoes: n } // ficou vazio na frente dele: põe de novo
     som.moeda()
-    flutua(`+${n} ${r.nome} (-${preco}g)`, s.pecas[e.b].x, s.pecas[e.b].y - 24, '#a8b46a')
     return
   }
   const v = vivo[e.est], p = s.pecas[e.est]
