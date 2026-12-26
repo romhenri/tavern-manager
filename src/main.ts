@@ -1,4 +1,5 @@
 // Tavern Manager: cozinha, serve, limpa e decora. Mais fama, mais anões entrando.
+import { desenhaGesto, DURA_GESTO, type Gesto, type TipoGesto } from './gestos'
 import { CAMADA, fila, type Fila } from './profundidade'
 import './style.css'
 import './cena.css'
@@ -535,6 +536,10 @@ function mostraDica(agora: number) {
   avisar(filaDicas.shift()!)
 }
 const flutua = (txt: string, x: number, y: number, cor = '#ffd23b') => textos.push({ txt, x, y, t: 0, cor })
+const gestos: Gesto[] = []
+const gesto = (tipo: TipoGesto, x: number, y: number, extra?: Partial<Gesto>) => gestos.push({ tipo, x, y, t: 0, ...extra })
+/** Joga `n` moedas (até 3), uma atrás da outra: de (x, y) até `ate`, ou para o alto. */
+const moedas = (x: number, y: number, n = 1, ate?: [number, number]) => { for (let k = 0; k < Math.min(3, n); k++) gesto('moeda', x + k * 5, y, { t: -k * 0.12, ate }) }
 const sorteia = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
 
 // ---------------------------------------------------------------- caminhos: grade de 8px, móveis bloqueiam pela base
@@ -1176,7 +1181,7 @@ const rapidez = (a: Ajudante) => NIVEL[nivelDe(a)].rapidez * aula('trabalho')
 /** Errou o serviço (kobold avoado, mágica que falha): vai ter de refazer. */
 function errou(a: Ajudante) {
   if (!temEfeito(a.quem.empregado!.tipo, a.funcao) || Math.random() >= (tipoDe(a).falha ?? 0)) return false
-  flutua('Oops!', a.x, a.y - 22, '#ff9a4a')
+  gesto('susto', a.x, a.y - 22)
   return true
 }
 /** Sem lugar escolhido: espera encostado na parede de cima, livre de móveis (pela esquerda, longe do canto da direita que fica sob os botões do topo), um ao lado do outro na ordem das abas do painel. */
@@ -1244,7 +1249,7 @@ function cozinha2(a: Ajudante, dt: number) {
   v.espera = undefined
   v.t = -PREPARO / k // cozinheiro rápido prepara mais rápido
   som.borbulha()
-  flutua(p.tipo === 'fornalha' ? 'Cooking...' : 'Mixing...', p.x, p.y - 30, p.tipo === 'fornalha' ? '#ffb02a' : '#d8a0f0')
+  gesto('fumaca', p.x, p.y - 18, { cor: p.tipo === 'fornalha' ? '#c8b89e' : '#d8a0f0' })
 }
 /** Fornecedor: repõe o balcão perto de acabar (do estoque, se tiver o prato; senão compra pronto), pede ao cozinheiro bebida e prato complexo, e leva o que ficou pronto (vinho e peixe do prédio de cima também) para o balcão. Balcão vazio: nada. */
 function fornece(a: Ajudante, dt: number) {
@@ -1367,7 +1372,7 @@ function acorda(c: Cliente) {
   if (henridu.tarefa?.tipo === 'acorda' && henridu.tarefa.quem === c) henridu.tarefa = undefined, henridu.rota = []
   const k = limpezas.findIndex((t) => t.tipo === 'acorda' && t.quem === c)
   if (k >= 0) limpezas.splice(k, 1)
-  if (c.estado === 'dormindo') flutua('Huh? Wha?', c.x, c.y - 20, '#f4ecd8'), termina(c, 0, true)
+  if (c.estado === 'dormindo') gesto('susto', c.x, c.y - 20), termina(c, 0, true)
 }
 /** O lugar deste dorminhoco faz falta: alguém espera, já tem prato para ele, não há outro lugar e o deste serve. */
 function requisitado(d: Cliente) {
@@ -1382,7 +1387,7 @@ function requisitado(d: Cliente) {
 }
 /** Brigas primeiro; depois quem o jogador mandou acordar (Henridu ou ele, quem chegar antes) e quem dorme num lugar que faz falta; sem nada disso, cobra o ajudante goblin que já embolsou um bom punhado. */
 function servicosSeguranca(a: Ajudante): Servico[] {
-  if (brigas.length) return brigas.map((g) => ({ onde: [g.a.x, g.a.y + 8], vale: () => brigas.includes(g), faz: () => (separa(g), som.pronto(), flutua('Break it up!', a.x, a.y - 22, '#6cdc4a')) }))
+  if (brigas.length) return brigas.map((g) => ({ onde: [g.a.x, g.a.y + 8], vale: () => brigas.includes(g), faz: () => (separa(g), som.pronto(), gesto('impacto', a.x, a.y - 22)) }))
   const sono = [henridu.tarefa, ...limpezas].flatMap((t) => (t?.tipo === 'acorda' && t.quem.estado === 'dormindo' ? [t.quem] : [])) // só quem o jogador mandou acordar: a soneca inteira dá gorjeta dobrada, e só perde para um lugar que faz falta
   if (sono.length) return sono.map((c) => ({ onde: [c.x, c.y + 10], vale: () => !brigas.length && c.estado === 'dormindo', faz: () => acorda(c) }))
   const falta = clientes.filter(requisitado)
@@ -1397,13 +1402,14 @@ function conserta(p: Peca, preco: number) {
   s.ouro -= preco
   p.quebrado = undefined
   som.poe()
-  flutua(preco ? `Fixed! -${preco}g` : 'Fixed!', p.x, p.y - 18, '#6cdc4a')
+  preco ? flutua(`-${preco}g`, p.x, p.y - 18, '#ff9a4a') : undefined
+  gesto('brilho', p.x, p.y - 8)
 }
 /** Toma de volta 80% do que o ajudante goblin embolsou. */
 function cobra(g: Ajudante) {
   const volta = Math.floor((g.roubado ?? 0) * 0.8)
   g.roubado = 0
-  if (volta) s.ouro += volta, hoje.gorjetas += volta, som.moeda(), explode(g.x, g.y - 10, 8, OURO), flutua(`+${volta} recovered!`, g.x, g.y - 22, '#ffd23b')
+  if (volta) s.ouro += volta, hoje.gorjetas += volta, som.moeda(), explode(g.x, g.y - 10, 8, OURO), moedas(g.x, g.y - 18, volta)
   else flutua('Nothing on him', g.x, g.y - 22, '#9a8a78')
 }
 /** As cadeiras da mesma mesa (banco e cadeira sem mesa: só ela). */
@@ -1467,9 +1473,9 @@ function trabalha(a: Ajudante, dt: number) {
         const leva = Math.round(resto.gorjeta * (tipoDe(a).rouba ?? 0)), fica = resto.gorjeta - leva
         s.ouro += fica
         hoje.gorjetas += fica
-        flutua(`+${fica} tip`, px, py, '#ffd23b')
+        moedas(px, py - 6, fica)
         if (leva) flutua(`-${leva} pocketed`, px, py - 8, '#ff5a4a'), (a.roubado = (a.roubado ?? 0) + leva), dica('goblin', 'The goblin pockets part of the tips! Click the goblin and Henridu will get most of it back.')
-      } else flutua('Clean!', px, py, '#5ce6e6')
+      } else gesto('brilho', px, py - 4)
     }
   } else {
     const lista = alvo.tipo === 'mancha' ? sujeira : pegadas, i = lista.indexOf(alvo.ponto)
@@ -1570,7 +1576,7 @@ function plateia(dt: number) {
     const [x, y] = posPalco(l)!, v = fatura('show', 1 + Math.floor(Math.random() * 4))
     if (!v) continue
     gorjetaPalco[l] = Math.min(40, (gorjetaPalco[l] ?? 0) + v)
-    flutua('+tip!', x + dx + (Math.random() * 16 - 8), y - 26, '#ffd23b'), explode(x + dx, y - 10, 4, OURO, 20)
+    moedas(x + dx + (Math.random() * 40 - 20), y + 18, 1, [x + dx, y - 4])
   }
 }
 // ---------------------------------------------------------------- arena (dia 33): dois lutadores, uma luta atrás da outra. A plateia vem só por ela e paga a cada nocaute
@@ -1586,11 +1592,11 @@ function arena(dt: number) {
   if (perto > 0) som[houve](perto)
   if (houve === 'golpe') return
   const v = fatura('show', bolsaDaLuta(publicoDe('arena'), gracaDe(dupla[0]) + gracaDe(dupla[1])))
-  flutua('K.O.!', x + lado, y - 40, '#ff5a4a')
+  gesto('impacto', x + lado, y - 36, { cor: '#ff5a4a' })
   if (!v) return
   const antes = gorjetaPalco.arena ?? 0
   gorjetaPalco.arena = Math.min(cabeNoPalco('arena'), antes + v)
-  flutua(`+${gorjetaPalco.arena - antes} tips`, x - lado, y - 50, '#ffd23b'), explode(x, y - 14, 14, OURO, 30)
+  moedas(x - lado, y + 20, gorjetaPalco.arena - antes, [x, y - 6]), explode(x, y - 14, 14, OURO, 30)
 }
 /** Escolhe os dois da arena. */
 function painelArena() {
@@ -1619,14 +1625,14 @@ function esvaziaPote(p: Peca) {
   if (!v) return
   s.ouro += v
   hoje.gorjetas += v
-  som.moeda(), explode(p.x, p.y - 8, 10, OURO), flutua(`+${v} tips`, p.x, p.y - 20, '#ffd23b')
+  som.moeda(), explode(p.x, p.y - 8, 10, OURO), moedas(p.x, p.y - 16, v)
 }
 function recolhePalco(k: LugarPalco) {
   const v = gorjetaPalco[k] ?? 0, [x, y] = posPalco(k)!
   delete gorjetaPalco[k]
   s.ouro += v
   hoje.gorjetas += v
-  som.moeda(), explode(x, y - 6, 10, OURO), flutua(`+${v} tip`, x, y - 20, '#ffd23b')
+  som.moeda(), explode(x, y - 6, 10, OURO), moedas(x, y - 16, v)
 }
 const diversao = () => artistasNoPalco().reduce((n, a) => n + gracaDe(a) / (a.palco === 'arena' ? 2 : 1), 0) + (diaAberto() >= DECOR_DESDE ? gracaDecor(decorFama()) : 0) // enfeites também animam (do dia 15)
 function painelPalco(k: Palco) {
@@ -1719,7 +1725,7 @@ function painelHorta(k: number) {
     limpezas.push({ tipo: 'horta', k })
     modal.hidden = true
     som.moeda()
-    falaHenridu()
+    acenaHenridu()
   }]))
   abrir(`<h2 class="painel-titulo">What to plant?</h2>
     <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id)!; return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${r.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(r.icone), 24)}</button>` }).join('')}</div>
@@ -1773,7 +1779,7 @@ function cliqueSala(c: Comodo) {
   if (!lotePronto(c)) return avisar(`${r.nome}: next batch in ${Math.ceil(r.tempo - c.sala.t)}s`)
   limpezas.push({ tipo: 'anexo', sala: c })
   som.serve()
-  falaHenridu()
+  acenaHenridu()
 }
 /** Henridu (ou o fornecedor) chegou na porta: leva o lote para um balcão ou estoque (sem lugar, o lote espera). */
 function pegaLote(c: Comodo) {
@@ -1795,14 +1801,14 @@ function cliquePlot(k: number): (() => void) | undefined {
     if (acao === 'esperar') return avisar(`Ready to harvest in ${Math.ceil(CRESCE - (p.t ?? 0))}s`)
     limpezas.push({ tipo: 'horta', k })
     som.serve()
-    falaHenridu()
+    acenaHenridu()
   }
 }
 /** Henridu chegou no campo: planta, rega ou colhe, o que estiver na vez. */
 function cuidaHorta(k: number, fazendeiro = false) {
   const p = s.fazenda[k], acao = proximaAcao(p), [x0, y0, x1, y1] = caixaArea(k), x = (x0 + x1) / 2, y = (y0 + y1) / 2
   if (acao === 'plantar') p.fase = 'seca', som.poe(), explode(x, y, 10, POEIRA, 25), flutua('Planted! Now water it', x, y - 10, '#6cdc4a')
-  else if (acao === 'regar') p.fase = 'crescendo', p.t = 0, som.limpa(), explode(x, y, 16, AGUA, 35), flutua('Watered!', x, y - 10, '#5ce6e6')
+  else if (acao === 'regar') p.fase = 'crescendo', p.t = 0, som.limpa(), explode(x, y, 16, AGUA, 35), gesto('brilho', x, y - 8, { cor: '#5ce6e6' })
   else if (acao === 'colher') {
     const r = RECEITAS.find((c) => c.id === p.cultura)!
     if (!guarda(r, COLHEITA, fazendeiro)) return // sem lugar: espera no pé
@@ -1954,7 +1960,7 @@ function expulsa(id: Politica) {
     c.humor = c.emote = 'bravo'
     c.emoteT = 2.5
     const dentro = naCasa(c)
-    flutua(id === 'troll' && dentro ? 'RAAARGH!' : 'Banned!', c.x, c.y - 18, '#ff5a4a')
+    gesto(id === 'troll' && dentro ? 'impacto' : 'bate', c.x, c.y - 14, { cor: '#ff5a4a' })
     sair(c, false, false)
     if (id === 'troll' && dentro) c.furia = 3 + Math.floor(Math.random() * 3) // o orc não aceita calado: 3 a 5 móveis
   }
@@ -2602,12 +2608,12 @@ function refazLugares() {
     if (c.cadeira < 0 && (c.estado === 'buscando' || c.estado === 'levando')) {
       const ci = livres(c.publico, false, c.sozinho, bebe)[0]
       if (ci !== undefined) c.cadeira = ci, vivo[ci].cliente = c
-      else if (c.estado === 'levando') { vaiEmboraBravo(c, 'No seat!'); continue }
+      else if (c.estado === 'levando') { vaiEmboraBravo(c, 0, 'lotado'); continue }
       else { // ainda não pegou a comida: solta a porção e volta a esperar
         c.estado = 'esperando'
         c.prato = c.balcao = undefined
         const espera = esperaEm(c)
-        if (!espera) { vaiEmboraBravo(c, 'No seat!'); continue }
+        if (!espera) { vaiEmboraBravo(c, 0, 'lotado'); continue }
         c.rota = rota([c.x, c.y], espera, c.reto)
       }
     }
@@ -2620,20 +2626,20 @@ function satisfeito(c: Cliente) {
   c.prato = c.comeu
   c.balcao = undefined
   if (c.cadeira >= 0 && !vivo[c.cadeira].resto) return termina(c, valor)
-  if (valor && s.regraGorjeta === 'livre') s.ouro += valor, hoje.gorjetas += valor, flutua(`+${valor} tip`, c.x, c.y - 18, '#ffd23b')
+  if (valor && s.regraGorjeta === 'livre') s.ouro += valor, hoje.gorjetas += valor, moedas(c.x, c.y - 18, valor)
   sair(c, true)
 }
 /** Kobold não dá gorjeta, nem quem se incomodou. */
 const gorjetaFinal = (c: Cliente, valor: number) => (c.quem.raca === 'kobold' || c.incomodo ? 0 : Math.round(valor * bonusDe(c).gorjeta))
 /** Sai com fome: cara feia, conta em "left hungry" e vai embora com nota 0 (ou sem nota, com `avalia` falso). `sat`: quanto derruba a satisfação. */
-function vaiEmboraBravo(c: Cliente, txt: string, sat = 0, balao: Emote = 'bravo', avalia = true, fome = true) {
+function vaiEmboraBravo(c: Cliente, sat = 0, balao: Emote = 'bravo', avalia = true, fome = true) {
   if (c.rodada) return satisfeito(c)
   c.humor = 'bravo'
   c.emote = balao
   c.emoteT = 2.5
   s.sat = Math.max(0, s.sat - sat)
   hoje.bravos++
-  flutua(txt, c.x, c.y - 18, '#ff5a4a')
+  gesto('bate', c.x, c.y - 14)
   if (fome && ++hoje.fomeu % FOME_POR_PONTO === 0) perdeFama('hungry guests', c.x, c.y - 30)
   som.bravo()
   sair(c, false, avalia)
@@ -2695,7 +2701,7 @@ function quebra(p: Peca) {
   p.quebrado = true
   som.erro()
   explode(p.x, p.y - 8, 16, ['#8c5a2c', '#5a3616', '#a06a36'])
-  flutua('Crack!', p.x, p.y - 20, '#ff5a4a')
+  gesto('impacto', p.x, p.y - 12, { cor: '#ff9a4a' })
   refazLugares()
 }
 /** Orc expulso: para onde está e quebra o móvel inteiro mais perto, um a cada FURIA_RITMO; true enquanto ainda tem raiva. */
@@ -2725,7 +2731,7 @@ function vaiParaRede(c: Cliente) {
 function saiDaRede(c: Cliente, valor: number) {
   if (c.deitado) c.y += 6 // fica de pé na frente dela
   c.rede = c.deitado = undefined
-  if (valor && s.regraGorjeta === 'livre') s.ouro += valor, hoje.gorjetas += valor, som.moeda(), explode(c.x, c.y - 10, 8, OURO), flutua(`+${valor} tip`, c.x, c.y - 34, '#ffd23b')
+  if (valor && s.regraGorjeta === 'livre') s.ouro += valor, hoje.gorjetas += valor, som.moeda(), explode(c.x, c.y - 10, 8, OURO), moedas(c.x, c.y - 34, valor)
   s.sat = Math.min(30, s.sat + 1)
   sair(c, true)
 }
@@ -2755,7 +2761,7 @@ function comecaBriga(a: Cliente, b: Cliente, mesa?: Peca) {
   brigas.push({ a, b, antes: [a.estado, b.estado], t: 0, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, mesa })
   a.estado = b.estado = 'brigando'
   som.briga()
-  flutua('Fight!', (a.x + b.x) / 2, (a.y + b.y) / 2 - 46, '#ff5a4a')
+  gesto('impacto', (a.x + b.x) / 2, (a.y + b.y) / 2 - 36, { cor: '#ff5a4a' })
   avisar('A fight broke out! Click it so Henridu can break it up.')
 }
 function separa(g: Briga) {
@@ -2779,8 +2785,8 @@ function perdeBriga(g: Briga) {
   separa(g)
   for (const c of clientes) if (c !== g.a && c !== g.b && c.estado !== 'saindo' && c.estado !== 'quarto' && naCasa(c)) c.brigas = (c.brigas ?? 0) + 1
   g.a.rodada = g.b.rodada = undefined // expulsos: aqui não importa se já comeram
-  vaiEmboraBravo(g.a, 'Out of here!', 3, 'bravo', true, false)
-  vaiEmboraBravo(g.b, 'Bah!', 3, 'bravo', true, false)
+  vaiEmboraBravo(g.a, 3, 'bravo', true, false)
+  vaiEmboraBravo(g.b, 3, 'bravo', true, false)
   avisar(quebrou ? 'The fight broke some furniture and upset everyone. Click the broken pieces to fix them.' : 'Nobody stopped the fight, and it upset everyone.')
 }
 const bebado = (c: Cliente) => c.publico === 'alcool' && !c.pedido && !c.rota.length && (c.estado === 'comendo' || c.estado === 'esperando')
@@ -2808,7 +2814,7 @@ function confusao(dt: number) {
     s.ouro += ganho
     hoje.vendas += ganho
     som.moeda()
-    flutua(`+${ganho} house`, p.x, p.y - 20)
+    moedas(p.x, p.y - 16, ganho)
     if (!semBriga() && Math.random() < CHANCE_BRIGA_JOGO) { const [a, b] = jogam.sort(() => Math.random() - 0.5); comecaBriga(a, b, p) }
   }
 }
@@ -2848,7 +2854,7 @@ function cliente(c: Cliente, dt: number) {
     }
     c.t += dt
     if (relogio >= DIA) termina(c, c.sono ?? 0)
-    else if (c.t >= SONO_TEMPO) flutua('What a nap!', c.x, c.y - 20, '#6cdc4a'), termina(c, (c.sono ?? 0) * 2)
+    else if (c.t >= SONO_TEMPO) termina(c, (c.sono ?? 0) * 2)
     return
   }
   if (c.estado === 'assistindo' && !andando(c.rota)) {
@@ -2859,15 +2865,15 @@ function cliente(c: Cliente, dt: number) {
     }
     if (onde && c.t >= TEMPO_SHOW / 2) { // viu pelo menos metade: deixa moedas
       gorjetaPalco[c.palco!] = Math.min(cabeNoPalco(c.palco!), (gorjetaPalco[c.palco!] ?? 0) + moedasDoShow(graca))
-      flutua('+tip!', onde[0], onde[1] - 26, '#ffd23b')
+      moedas(c.x, c.y - 14, 1, [onde[0], onde[1] - 6])
     }
     sair(c, false, false)
     return void ((c.emote = 'amor'), (c.emoteT = 2.5))
   }
   if (c.estado === 'fila') {
     if (c.emoteT) c.emoteT = Math.max(0, c.emoteT - dt)
-    if (relogio >= DIA) return vaiEmboraBravo(c, 'Closing time!', 0, 'bravo', false, false)
-    if ((c.t += dt) > PACIENCIA_FILA) return vaiEmboraBravo(c, 'Too long!', 0, 'lotado', false) // não chegou a entrar: não avalia
+    if (relogio >= DIA) return vaiEmboraBravo(c, 0, 'bravo', false, false)
+    if ((c.t += dt) > PACIENCIA_FILA) return vaiEmboraBravo(c, 0, 'lotado', false) // não chegou a entrar: não avalia
     const onde: Ponto = [148 - naFila().indexOf(c) * 12, 127] // beirada de baixo do calçamento, sem tampar a porta
     if (indices('balcao').some((b) => serve(c, b)) && busca(c)) return void (c.t = 0) // abriu lugar: entra já com cadeira e prato reservados
     if (naFila()[0] === c) { // o primeiro entra se a casa esvaziou um pouco, ou se há lugar para ver o show
@@ -2902,7 +2908,7 @@ function cliente(c: Cliente, dt: number) {
           return
         }
         dica('lotado', 'Too many guests for your seats: newcomers turn back at the door. Unlock areas and add tables and chairs!', LOTACAO_DESDE)
-        return vaiEmboraBravo(c, 'No room!', 0, 'lotado', false)
+        return vaiEmboraBravo(c, 0, 'lotado', false)
       }
     }
     if (!chegou) return
@@ -2914,16 +2920,15 @@ function cliente(c: Cliente, dt: number) {
         c.prato = c.balcao = undefined
         const espera = esperaEm(c)
         if (espera) c.rota = rota([c.x, c.y], espera, c.reto)
-        else vaiEmboraBravo(c, 'Hmph!') // o prato acabou e não há onde esperar
+        else vaiEmboraBravo(c) // o prato acabou e não há onde esperar
         return
       }
       const n = Math.min(p.porcoes, c.quem.raca === 'troll' ? 3 : c.pedido ? 1 : bonusDe(c).porcoes) // o troll leva 3 porções de uma vez (e paga as 3)
       c.porcoes = n
       const preco = fatura(publicoDaReceita(p.receita), p.receita.preco * (c.pedido ? 2 : 1) * n * (c.quem.raca === 'elfo' ? 4 : 1), n) // elfo paga 4x
-      if (n > 1) flutua(`×${n}!`, c.x, c.y - 26, '#ffd23b')
       s.ouro += preco
       hoje.vendas += preco
-      flutua(`+${preco}`, c.x, c.y - 18)
+      moedas(c.x, c.y - 16, n)
       if (s.regraGorjeta === 'taxa') { // a taxa entra na conta, direto no caixa
         const taxa = Math.floor(preco * TAXA_SERVICO + Math.random())
         s.ouro += taxa
@@ -2962,13 +2967,13 @@ function cliente(c: Cliente, dt: number) {
       c.t = 0
       const emPe = clientes.filter((o) => o !== c && o.estado === 'esperando' && !o.rota.length && !o.dardos && !o.vendo).length
       const capataz = clientes.some((o) => o !== c && o.quem.id === 'torvik' && o.estado !== 'saindo') // ninguém quer parecer impaciente na frente do velho capataz
-      if (Math.random() < chanceDesistir(c.vendo ? 0 : emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 'Too crowded!', 0, 'lotado', false) // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
+      if (Math.random() < chanceDesistir(c.vendo ? 0 : emPe, s.dia) * (capataz ? 0.5 : 1) && !busca(c)) return vaiEmboraBravo(c, 0, 'lotado', false) // return: senão a linha de baixo vê 'saindo' e apaga o anão aqui mesmo
     }
     if (c.estado === 'subindo') { // paga e entra
       const preco = fatura('show', ESTADIA[doQuarto(c.quarto!).uso as Hospeda].preco)
       s.ouro += preco
       hoje.vendas += preco
-      flutua(`+${preco} room`, c.x, c.y - 18)
+      moedas(c.x, c.y - 16, preco)
       som.pago()
       c.estado = 'quarto'
       c.t = c.emoteT = 0
@@ -2982,7 +2987,7 @@ function cliente(c: Cliente, dt: number) {
   if (vendo && !c.pagouShow && vendo.l !== 'arena' && (c.viu = (c.viu ?? 0) + dt) >= TEMPO_SHOW / 2) { // viu o bastante: deixa moedas no palco (na arena paga-se por nocaute)
     c.pagouShow = true
     gorjetaPalco[vendo.l] = Math.min(cabeNoPalco(vendo.l), (gorjetaPalco[vendo.l] ?? 0) + moedasDoShow(gracaEm(vendo.l)))
-    flutua('+tip!', vendo.em[0], vendo.em[1] - 26, '#ffd23b')
+    moedas(c.x, c.y - 14, 1, [vendo.em[0], vendo.em[1] - 6])
   }
   const gasto = vendo ? 0 : (c.banco !== undefined && !c.rota.length ? dt / PACIENCIA_BANCO : c.dardos && !c.rota.length ? dt / PACIENCIA_DARDOS : dt) / (c.estado === 'esperando' ? aula('modos') : 1) // no banco, no alvo e com aula de modos a paciência dura mais
   c.t += gasto
@@ -3002,7 +3007,7 @@ function cliente(c: Cliente, dt: number) {
   }
   if (c.emoteT) c.emoteT = Math.max(0, c.emoteT - dt)
   if (c.estado === 'esperando' && !busca(c) && c.t > (c.pedido ? PACIENCIA_VIP : PACIENCIA)) {
-    vaiEmboraBravo(c, c.pedido ? 'How rude!' : 'Hmph!', c.pedido ? 6 : 3)
+    vaiEmboraBravo(c, c.pedido ? 6 : 3)
   } else if (c.estado === 'comendo' && c.t >= tempoMesa(c.quem.raca, ehAposta(c.cadeira) ? COMER_JOGO : COMER)) {
     const prato = c.prato!, vip = !!c.pedido
     hoje.servidos++
@@ -3019,7 +3024,7 @@ function cliente(c: Cliente, dt: number) {
       c.estado = 'esperando'
       c.t = 0
       s.sat = Math.min(30, s.sat + 1)
-      if (busca(c)) return void (flutua('One more!', c.x, c.y - 20, '#6cdc4a'), (c.emote = 'amor'), (c.emoteT = 1.5))
+      if (busca(c)) return void (gesto('brinde', c.x, c.y - 14), (c.emote = 'amor'), (c.emoteT = 1.5))
       c.prato = prato // não achou outra: vai embora (ou dorme) pelo que acabou de comer
     }
     const valor = gorjetaFinal(c, gorjetaDaVez + (c.guardada ?? 0))
@@ -3091,7 +3096,7 @@ function limpador(dt: number) {
     return
   }
   if (tarefa.tipo === 'briga') { // chegou a tempo: cada um volta ao que fazia
-    if (brigas.includes(tarefa.briga)) separa(tarefa.briga), som.pronto(), flutua('Break it up!', henridu.x, henridu.y - 22, '#6cdc4a')
+    if (brigas.includes(tarefa.briga)) separa(tarefa.briga), som.pronto(), gesto('impacto', henridu.x, henridu.y - 22)
     return
   }
   if (tarefa.tipo === 'acorda') {
@@ -3107,7 +3112,7 @@ function limpador(dt: number) {
     v.t = -PREPARO
     henridu.mistura = PREPARO
     som.borbulha()
-    flutua(p.tipo === 'fornalha' ? 'Cooking...' : 'Mixing...', p.x, p.y - 30, p.tipo === 'fornalha' ? '#ffb02a' : '#d8a0f0')
+    gesto('fumaca', p.x, p.y - 18, { cor: p.tipo === 'fornalha' ? '#c8b89e' : '#d8a0f0' })
     return
   }
   if (tarefa.tipo === 'pegada') {
@@ -3121,7 +3126,7 @@ function limpador(dt: number) {
     if (i >= 0) {
       sujeira.splice(i, 1)
       const [x, y] = tarefa.ponto
-      flutua('Clean!', x, y - 6, '#5ce6e6')
+      gesto('brilho', x, y - 6)
       som.limpa()
       explode(x, y, 10, AGUA, 30)
     }
@@ -3136,10 +3141,10 @@ function limpador(dt: number) {
   if (resto.gorjeta) {
     s.ouro += resto.gorjeta
     hoje.gorjetas += resto.gorjeta
-    flutua(`+${resto.gorjeta} tip`, px, py, resto.vip ? '#5ce6e6' : '#ffd23b')
+    moedas(px, py - 6, resto.gorjeta)
     if (resto.vip) som.diamante(), explode(px, py, 40, CONFETE, 70)
     else som.moeda(), explode(px, py, 8, OURO)
-  } else flutua('Clean!', px, py, '#5ce6e6')
+  } else gesto('brilho', px, py - 4)
   if (!limpezas.length) henridu.rota = rota([henridu.x, henridu.y], aoLado([henridu.x, henridu.y])) // não fica colado na mesa
 }
 
@@ -3182,6 +3187,8 @@ function passo(dt: number) {
   for (const c of clientes) if (c.rota.length && c.emoteT) c.emoteT = Math.max(0, c.emoteT - dt) // quem anda também esquece
   for (const t of textos) t.t += dt
   textos.splice(0, textos.length, ...textos.filter((t) => t.t < 1.2))
+  for (const g of gestos) g.t += dt
+  gestos.splice(0, gestos.length, ...gestos.filter((g) => g.t < DURA_GESTO[g.tipo]))
   forcaFechar()
   if (relogio >= DIA && !clientes.length && !henridu.tarefa && !limpezas.length && henridu.mistura <= 0) resumo()
 }
@@ -3193,7 +3200,7 @@ function forcaFechar() {
   if (fase === 2) for (const c of clientes) { // quem ainda come termina agora (conta como servido); o resto vai embora
     if (c.estado === 'comendo') c.t = Math.max(c.t, tempoMesa('kobold', COMER_JOGO))
     else if (c.palco || c.estado === 'subindo') sair(c, false, false) // veio pelo show ou já comeu e ia para o quarto: não saiu com fome
-    else if (c.estado !== 'saindo') vaiEmboraBravo(c, 'Closing time!', 0, 'bravo', false, false)
+    else if (c.estado !== 'saindo') vaiEmboraBravo(c, 0, 'bravo', false, false)
   }
   if (fase < 3) return
   for (const c of clientes) if (c.cadeira >= 0 && vivo[c.cadeira]?.cliente === c) vivo[c.cadeira].cliente = undefined
@@ -3320,11 +3327,10 @@ function comprarArea(k: number) {
     },
   })
 }
-/** Henridu às vezes comenta quando recebe uma tarefa; na maioria das vezes só vai, calado. */
-const FALAS_HENRIDU = ['On my way!', 'Got it!', 'Right away!', 'Leave it to me!', 'Coming through!', 'Aye!', 'One moment!']
+/** Henridu às vezes acena quando recebe uma tarefa; na maioria das vezes só vai. */
 const CHANCE_FALAR = 0.3
-function falaHenridu() {
-  if (Math.random() < CHANCE_FALAR) flutua(sorteia(FALAS_HENRIDU), henridu.x, henridu.y - 18, '#f4ecd8')
+function acenaHenridu() {
+  if (Math.random() < CHANCE_FALAR) gesto('aceno', henridu.x, henridu.y - 18)
 }
 function alvo(x: number, y: number): (() => void) | undefined {
   const perto = ([px, py]: Ponto, r: number) => Math.hypot(px - x, py - y) < r
@@ -3338,26 +3344,26 @@ function alvo(x: number, y: number): (() => void) | undefined {
     henridu.rota = []
     henridu.mistura = 0
     limpezas.unshift({ tipo: 'briga', briga })
-    falaHenridu()
+    acenaHenridu()
   }
   const dorme = clientes.find((c) => c.estado === 'dormindo' && naCaixa([x, y], [c.x, c.y], 8, 18))
-  if (dorme && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'acorda' && t.quem === dorme)) return () => (limpezas.push({ tipo: 'acorda', quem: dorme }), falaHenridu())
+  if (dorme && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'acorda' && t.quem === dorme)) return () => (limpezas.push({ tipo: 'acorda', quem: dorme }), acenaHenridu())
   const gob = ajudantes.find((a) => ehGoblin(a.quem) && a.roubado && Math.abs(a.x - x) <= 7 && y >= a.y - 16 && y <= a.y + 2)
-  if (gob && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'goblin')) return () => (limpezas.push({ tipo: 'goblin', quem: gob }), falaHenridu())
+  if (gob && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'goblin')) return () => (limpezas.push({ tipo: 'goblin', quem: gob }), acenaHenridu())
   const marca = pegadas.find((p) => perto(p, 7))
-  if (marca && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'pegada' && t.ponto === marca)) return () => (limpezas.push({ tipo: 'pegada', ponto: marca }), falaHenridu()) // Henridu vai até a pegada
+  if (marca && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'pegada' && t.ponto === marca)) return () => (limpezas.push({ tipo: 'pegada', ponto: marca }), acenaHenridu()) // Henridu vai até a pegada
   const mancha = diaAberto() >= SUJEIRA_DESDE ? sujeira.find((p) => perto(p, 9)) : undefined
   if (mancha && ![henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'mancha' && t.ponto === mancha)) return () => {
     limpezas.push({ tipo: 'mancha', ponto: mancha })
     som.serve()
-    falaHenridu()
+    acenaHenridu()
   }
   const ci = indices('cadeira').find((i) => vivo[i].resto?.limpar === false && perto(pratoEm(i), 9))
   if (ci !== undefined) return () => {
     vivo[ci].resto!.limpar = true
     limpezas.push({ tipo: 'mesa', cadeira: ci })
     som.serve()
-    falaHenridu()
+    acenaHenridu()
   }
   const quebrado = s.pecas.find((p, i) => p.quebrado && dentro([x, y], caixaDe(i)))
   if (quebrado) return () => {
@@ -3382,7 +3388,7 @@ function alvo(x: number, y: number): (() => void) | undefined {
     if (!potes.get(pote)) return avisar('The tip jar is empty. Guests seated nearby drop their tips in it.')
     limpezas.push({ tipo: 'pote', pote })
     som.serve()
-    falaHenridu()
+    acenaHenridu()
   }
   const palco = s.pecas.findIndex((p, i) => p.tipo === 'palco' && dentro([x, y], caixaDe(i)))
   if (palco >= 0) { const k = s.pecas[palco].k as Palco; return () => (gorjetaPalco[k] ? recolhePalco(k) : painelPalco(k)) } // moedas no palco: o clique recolhe primeiro
@@ -4373,7 +4379,7 @@ function macieira(x: number, y: number): (() => void) | undefined {
     if (!alcanca(k)) return som.erro(), avisar('Henridu can\'t get to that tree.')
     limpezas.push({ tipo: 'maca', k })
     som.serve()
-    falaHenridu()
+    acenaHenridu()
   }
 }
 function colheMaca(k: number, fazendeiro = false) {
@@ -4412,7 +4418,7 @@ function rua(dt: number) {
       p.viu = true
       if (aberto() && Math.random() < chanceEntrar(famaAgora()) * movimento() && entra(p)) {
         passantes.splice(passantes.indexOf(p), 1)
-        flutua('Ooh, food!', p.x, p.y - 18, '#6cdc4a')
+        gesto('aceno', p.x, p.y - 18)
         continue
       }
     }
@@ -5131,8 +5137,8 @@ function pinta(seg: number, h: number) {
     objs.objeto(base, CAMADA.emCima, () => desenha(a.g(), p.x, p.y - 6 - (publico ? Math.abs(Math.round(Math.sin(tempo / 180) * 2)) : 0)))
     if (gorjetaPalco[l] && dx <= 0) objs.objeto(base, CAMADA.gorjeta, () => desenha(recorte(MOEDAS), px + (dx ? 0 : 15), p.y - 2)) // moedas na beira do tablado
     if (publico && velocidade && !parado() && relogio < DIA && Math.random() < 0.004 * Math.max(1, gracaDe(a))) {
-      if (a.licao) flutua(sorteia(['A', 'B', 'C', '1+1']), p.x + (Math.random() * 20 - 10), p.y - 28, '#bfe0ff')
-      else if (a.palco === 'piadas') flutua('Ha!', p.x + (Math.random() * 20 - 10), p.y - 28, '#ffd23b')
+      if (a.licao) gesto('livro', p.x + (Math.random() * 20 - 10), p.y - 30)
+      else if (a.palco === 'piadas') gesto('riso', p.x, p.y - 20)
       else explode(p.x, p.y - 20, 6, a.palco === 'magia' ? OURO : CONFETE, 30)
     }
   }
@@ -5364,6 +5370,7 @@ function pinta(seg: number, h: number) {
   }
   for (const f of faiscas) (f.t += seg), (f.vy += 160 * seg), (f.x += f.vx * seg), (f.y += f.vy * seg), rect(f.cor, f.x, f.y, f.t < 0.3 ? 2 : 1, 1)
   faiscas.splice(0, faiscas.length, ...faiscas.filter((f) => f.t < 0.9))
+  for (const g of gestos) desenhaGesto(rect, g)
   for (const t of textos) texto(t.txt, t.x, t.y - t.t * 14, t.cor)
   if (cam.x > 40 && s.dia <= 2 && !fimDoDia) texto('◄ A', cam.x + 12, cam.y + 58, '#f4ecd8') // acima da porta
   if (!aberto() && !fimDoDia) texto('Closed: finishing the last guests', cam.x + W / 2, cam.y + H - 4, '#ffd23b')
