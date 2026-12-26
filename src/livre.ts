@@ -307,18 +307,41 @@ const mesaLonga = (n: number) => {
     perna('..knk'), perna('..knk'), perna('..knk'), perna('..kkk')].map((r) => r.padEnd(w, '.')), MADEIRA)
 }
 const CADEIRA = compose([['', '', '', '', '', '', '...kkkkk', '...knnnn', '...kNNNN', '...kkkkk', '...kn...', '...kn...', '...kk...']], MADEIRA)
-/** Fornalha 2x2 de tijolos, chaminé em cima e boca em arco com fogo. */
-const FORNALHA = grade(Array.from({ length: 32 }, (_, j) => Array.from({ length: 32 }, (_, i) => {
-  const chamine = i >= 12 && i <= 19 && j <= 4, corpo = i >= 2 && i <= 29 && j >= 4 && j <= 30
-  if (!chamine && !corpo) return '.'
-  if (chamine && j < 4 ? i === 12 || i === 19 || j === 0 : i === 2 || i === 29 || j === 4 || j === 30) return 'k'
-  const boca = (bi: number, bj: number) => bi >= 9 && bi <= 22 && bj <= 29 && (bj >= 20 || (bi - 15.5) ** 2 / 42 + (bj - 20) ** 2 / 36 < 1)
-  if (boca(i, j)) {
-    if (!boca(i - 1, j) || !boca(i + 1, j) || !boca(i, j - 1)) return 'k'
-    return j < 23 ? 'x' : (i * 5 + j * 3) % 7 < 2 ? 'w' : (i + j) % 3 ? 'y' : 'r'
-  }
-  return j % 4 === 0 || (i + (Math.floor(j / 4) % 2) * 3) % 6 === 0 ? 'm' : (i * 3 + j) % 5 ? 's' : 'S'
-}).join('')), { m: '#3a3a42', s: '#6a6a72', S: '#8a8a92', x: '#1b1410', ...FOGO })
+/** Fogão 2x2 de ferro: panela de cobre e cano em cima, porta do forno com puxador e brasa atrás da grade. */
+const FOGAO = grade([
+  '.....................kkkkkk.....',
+  '.......kkkkkkkk......kIiiik.....',
+  '......kCcccccck......kIiiik.....',
+  '.....kkkkkkkkkkk.....kkkkkk.....',
+  '...kkkCCccccccckkk....kIik......',
+  '...k.kCCccccccck.k....kIik......',
+  '...kkkCCccccccckkk....kIik......',
+  '.....kCCccccccck......kIik......',
+  '......kccccccck.......kIik......',
+  '..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..',
+  '..kHHHHHHHHHHHHHHHHHHHHHHHHHHk..',
+  '..kiiiiiiiiiiiiiiiiiiiiiiiiiik..',
+  '..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..',
+  '...kIiiiiiiiiiiiiiiiiiiiiiidk...',
+  '...kIikkkkkkkkkkkkkkkkkkkkidk...',
+  '...kIikIIIIIIIIIIIIIIIIIIkidk...',
+  '...kIikIiggggggggggggggidkidk...',
+  '...kIikIiiiiiiiiiiiiiiiidkidk...',
+  '...kIikIiiiiiiiiiiiiiiiidkidk...',
+  '...kIikddddddddddddddddddkidk...',
+  '...kIikkkkkkkkkkkkkkkkkkkkidk...',
+  '...kIiiiiiiiiiiiiiiiiiiiiiidk...',
+  '...kIigikkkkkkkkkkkkkkkkigidk...',
+  '...kIiiikokyokyokokyokykiiidk...',
+  '...kIiiikykoykoykykoykokiiidk...',
+  '...kIigikkkkkkkkkkkkkkkkigidk...',
+  '...kIiiiiiiiiiiiiiiiiiiiiiidk...',
+  '...kddddddddddddddddddddddddk...',
+  '...kkkkkkkkkkkkkkkkkkkkkkkkkk...',
+  '....kiik................kiik....',
+  '....kkkk................kkkk....',
+  '................................',
+], { i: '#3e4654', I: '#5c6678', H: '#7c889c', d: '#2a303a', c: '#b8602e', C: '#e89a58', g: '#d8a83c', o: '#c83a1a', y: '#ff8a2a' })
 // Barraca 2x2: toldo listrado, postes e balcão com quatro montes de mercadoria.
 const MONTE_BENS = ['..1..', '.111.', '1w111', '11111']
 const barraca = (bens = true) => [
@@ -521,7 +544,7 @@ function velas(ctx: CanvasRenderingContext2D, agora: number) {
 
 const PROP: Record<string, Grid> = {
   ...MINERIO, ...PEDRAS, '!': MICROFONE, '^': ESTATUA, B: BARRIL, U: icone('m'), C: CALDEIRAO, F: FORJA, L: icone('A'), c: icone('c'), b: icone('b'), g: icone('g'),
-  f: CERCA, T: MESA, '[': mesaLonga(2), ']': mesaLonga(3), ';': CADEIRA, $: PEPITA, E: ESTANTE, N: FORNALHA, I: BIGORNA, Y: ARVORE, u: ARBUSTO, l: FLORES,
+  f: CERCA, T: MESA, '[': mesaLonga(2), ']': mesaLonga(3), ';': CADEIRA, $: PEPITA, E: ESTANTE, N: FOGAO, I: BIGORNA, Y: ARVORE, u: ARBUSTO, l: FLORES,
   R: compose([FUNDO, GARRAFAS], { ...VIDROS, 1: '#2fc870', 2: '#e02a3a', 3: '#e8a02a', 4: '#3a5aa8', 5: '#c070e0', 6: '#5ce6e6' }),
   O: compose([FUNDO, GARRAFAS], { ...VIDROS, 1: '#c070e0', 2: '#ffd23b', 3: '#5a2a1a', 4: '#e02a3a', 5: '#2fc870', 6: '#f4ecd8' }),
   A: compose([BALCAO, CANECO], { ...MADEIRA, y: '#e8a02a', f: '#fff6e0', 2: '#8a1424' }),
