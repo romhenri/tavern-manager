@@ -81,13 +81,20 @@ test('limite de clientes cresce gradualmente sem impedir as três estrelas', () 
     expect(maxClientes(dia)).toBeGreaterThan(maxClientes(dia - 1))
     expect(estrelas({ servidos: maxClientes(dia), bravos: 0 }, dia)).toBe(3)
   }
-  expect(maxClientes(9)).toBe(Infinity)
+  expect([9, 10, 11, 12, 13, 14].map(maxClientes)).toEqual([28, 38, 50, 65, 80, Infinity])
+})
+test('na rampa as chegadas se espalham pelo dia', () => {
+  for (let dia = 9; dia <= 13; dia++) {
+    const ultimo = intervalo(1e6, dia) * maxClientes(dia)
+    expect(ultimo).toBeGreaterThan(DIA * 0.65)
+    expect(ultimo).toBeLessThan(DIA)
+  }
 })
 test('nos primeiros dias o intervalo evita chegadas rápidas', () => {
   expect(intervalo(100, 3)).toBeGreaterThanOrEqual(8)
 })
-test('do dia 5 ao 8 o movimento cresce aos poucos, e do 9 em diante fica livre', () => {
-  expect([4, 5, 6, 7, 8, 9].map((dia) => intervalo(1e6, dia))).toEqual([8, 6, 5, 4, 3, 1.2])
+test('do dia 5 ao 8 o movimento cresce aos poucos, e do 14 em diante fica livre', () => {
+  expect([4, 5, 6, 7, 8, 9, 11, 14].map((dia) => intervalo(1e6, dia))).toEqual([8, 6, 5, 4, 3, 3, 2, 1.2])
 })
 test('políticas: finanças no dia 8, políticas no 20', () => {
   expect(novidades(8, 20)).toEqual(['financas'])

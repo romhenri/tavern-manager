@@ -144,8 +144,8 @@ export const FAMA_BOA = { vip: 1, festa: 3, plateia: 2 } // cada um vale uma vez
 /** Quanto da queda pedida vale de fato: respeita o máximo do dia e a fama mínima. */
 export const quedaFama = (pedida: number, jaCaiu: number, fama: number) => Math.max(0, Math.min(pedida, QUEDA_MAX - jaCaiu, fama - FAMA_MINIMA))
 
-/** Segundos entre clientes: cai com a fama e com os dias. O mínimo desce aos poucos do dia 5 ao 8. */
-export const intervalo = (fama: number, dia: number) => Math.max(dia <= 4 ? 8 : dia <= 8 ? 11 - dia : 1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
+/** Segundos entre clientes: cai com a fama e com os dias. O mínimo desce aos poucos do dia 5 ao 8 e, na rampa, espalha o limite do dia por uns 100 s. */
+export const intervalo = (fama: number, dia: number) => Math.max(dia <= 4 ? 8 : dia <= 8 ? 11 - dia : dia < 9 + RAMPA.length ? Math.min(3, 100 / maxClientes(dia)) : 1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
 
 /** Móveis vendidos separados. Fornos e barris encarecem a cada um. */
 export const MOVEIS = [
@@ -450,8 +450,10 @@ const BASE_GOSTOS = RECEITAS.filter((r) => !r.fornalha) // pratos da fornalha fi
 export const gostos = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, [BASE_GOSTOS[i % BASE_GOSTOS.length].id, BASE_GOSTOS[(i + Math.ceil(BASE_GOSTOS.length / 2)) % BASE_GOSTOS.length].id]]))
 /** O que um freguês aceita comer: os favoritos dele, qualquer prato da fornalha e o que sai dos anexos (ninguém recusa um prato fino). */
 export const pratosDe = (favoritos: string[]): Receita[] => [...RECEITAS.filter((r) => favoritos.includes(r.id) || r.fornalha), ...DOS_ANEXOS]
-/** Limite diário cresce gradualmente após o tutorial e desaparece no dia 9. */
-export const maxClientes = (dia: number) => dia === 1 ? 2 : dia <= 8 ? 4 + dia * 2 : Infinity
+/** Limite diário do dia 9 em diante: sobe aos poucos até sumir. */
+const RAMPA = [28, 38, 50, 65, 80]
+/** Limite diário cresce gradualmente após o tutorial, segue a RAMPA a partir do dia 9 e desaparece depois dela. */
+export const maxClientes = (dia: number) => dia === 1 ? 2 : dia <= 8 ? 4 + dia * 2 : RAMPA[dia - 9] ?? Infinity
 
 /** A limpeza de manchas é liberada neste dia. */
 export const SUJEIRA_DESDE = 3
