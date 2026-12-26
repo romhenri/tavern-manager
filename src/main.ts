@@ -1,4 +1,5 @@
 // Tavern Manager: cozinha, serve, limpa e decora. Mais fama, mais anões entrando.
+import { CAMADA, fila, type Fila } from './profundidade'
 import './style.css'
 import './cena.css'
 import './jogo.css'
@@ -333,6 +334,12 @@ function contorno(g: Grid): Caixa {
   c = [x0 - Math.round(w / 2), y0 - h, x1 - Math.round(w / 2), y1 - h]
   contornos.set(g, c)
   return c
+}
+/** Ponto de base de um desenho ancorado em `y`: a linha logo abaixo do último pixel pintado, onde ele toca o chão. */
+const pisoDe = (g: Grid, y: number) => y + contorno(g)[3]
+/** Ponto de base de uma peça. As vagas do balcão triplo não têm desenho: valem a do balcão. */
+function baseDe(i: number): number {
+  return s.pecas[i].k === 'vaga' ? baseDe(i - (s.pecas[i - 1].k === 'vaga' ? 2 : 1)) : pisoDe(gradeDe(s.pecas[i]), s.pecas[i].y)
 }
 /** Cadeira sempre de frente para a mesa ao lado; o resto obedece ao Flip. */
 function espelhado(i: number) {
@@ -3971,7 +3978,9 @@ function explode(x: number, y: number, n: number, cores: string[], forca = 45) {
 
 // ---------------------------------------------------------------- desenho
 const ALTURA_TITULO = matchMedia('(pointer: coarse)').matches ? 0.19 : 0.13 // título dos modos, logo abaixo da barra do topo (mais alta no toque)
-const ctx = canvas.getContext('2d')!
+let ctx = canvas.getContext('2d')!
+/** Onde balões, barras e números são montados antes de ir para a tela (ver `profundidade.ts`). */
+const telaAvisos = document.createElement('canvas').getContext('2d')!
 const rostos = new Map<string, Grid>()
 const rosto = (a: Anao, h: Expressao, traje = 0) => { const id = a.id + h + traje; return rostos.get(id) ?? rostos.set(id, vestido(a, h, traje)).get(id)! }
 /** Pixels a mais que um anão na altura: humano, elfo e orc são mais altos. */
@@ -4026,9 +4035,9 @@ function texto(txt: string, x: number, y: number, cor: string) {
   ctx.fillText(txt, x, y)
 }
 /** Selo com as porções de cada prato, nos balcões e nos estoques, no tamanho da letra. No balcão triplo fica em cima do seu prato; com o zoom afastado a letra cresce, e o selo que cobriria outro sobe. */
-function selosBalcao() {
+function selosBalcao(fundo: Fila) {
   const e = letra(), postos: Caixa[] = []
-  const selo = (n: string, x: number, y: number, w: number) => (rect('#1b1410', x, y, w, 8 * e), rect('#b0302a', x + e, y + e, w - 2 * e, 6 * e), texto(n, x + w / 2, y + 6.5 * e, '#fff0a0'))
+  const selo = (base: number, n: string, x: number, y: number, w: number) => fundo.aviso(base, () => (rect('#1b1410', x, y, w, 8 * e), rect('#b0302a', x + e, y + e, w - 2 * e, 6 * e), texto(n, x + w / 2, y + 6.5 * e, '#fff0a0')))
   const comPrato = indices('balcao').filter((b) => vivo[b].prato).sort((a, b) => Number(!!s.pecas[a].k) - Number(!!s.pecas[b].k) || s.pecas[a].x - s.pecas[b].x) // os balcões simples primeiro: o selo deles não sai do lugar
   for (const b of comPrato) {
     const p = s.pecas[b], n = String(vivo[b].prato!.porcoes), w = (n.length * 4 + 3) * e, x = p.k ? p.x - w / 2 : p.x + 3
@@ -4036,11 +4045,11 @@ function selosBalcao() {
     const cobre = () => postos.find(([x0, y0, x1, y1]) => x < x1 - e && x + w > x0 + e && y < y1 - e && y + 8 * e > y0 + e) // dividir a borda pode
     if (p.k) for (let c = cobre(); c; c = cobre()) y = c[1] - 7 * e
     postos.push([x, y, x + w, y + 8 * e])
-    selo(n, x, y, w)
+    selo(baseDe(b), n, x, y, w)
   }
   for (const d of indices('deposito')) {
     const g = vivo[d].guardado, p = s.pecas[d]
-    if (g) selo(String(g.porcoes), p.x + 5, p.y - 16 - 8 * e, (String(g.porcoes).length * 4 + 3) * e)
+    if (g) selo(baseDe(d), String(g.porcoes), p.x + 5, p.y - 16 - 8 * e, (String(g.porcoes).length * 4 + 3) * e)
   }
 }
 /** Título do modo ligado (vender, arrumar, zona), num painel escuro no alto da tela, logo abaixo da barra do topo. */
@@ -4687,17 +4696,19 @@ function peDaHorta(cultura: string, x: number, y: number, f: number, n: number) 
   }
 }
 /** Avisos por cima dos terrenos (acima da luz da noite): preço, pedido de água, progresso e ponto de colheita. */
-function avisosFazenda() {
+function avisosFazenda(fundo: Fila) {
   if (!s.estrada && diaAberto() >= ESTRADA_DESDE) { const cor = s.ouro >= PRECO_ESTRADA ? '#ffd23b' : '#8a7a6a'; texto('Road', MEIO_ESTRADA, 105 - 8 * letra(), cor), texto(`${PRECO_ESTRADA}g`, MEIO_ESTRADA, 107, cor) }
   for (const k of PLOTS) {
     const [x0, y0, x1, y1] = caixaArea(k), p = s.fazenda[k], x = (x0 + x1) / 2, y = (y0 + y1) / 2
     if (!p) { if (diaAberto() >= plotDesde(k)) { const preco = precoPlot('horta', Object.keys(s.fazenda).length); texto(`${preco}g`, x, y + 3, s.ouro >= preco ? '#ffd23b' : '#8a7a6a') } continue }
     if (p.uso !== 'horta') continue
+    fundo.aviso(y1, () => {
     const acao = proximaAcao(p), pula = Math.round(Math.sin(tempo / 200) * 1.5)
     if (acao === 'escolher') balao(BROTO_G, x, y + pula)
     else if (acao === 'regar') balao(GOTA_G, x, y + pula)
     else if (acao === 'colher') balao(icone(RECEITAS.find((r) => r.id === p.cultura)!.icone), x, y + pula)
     else if (acao === 'esperar') rect('#1b1410', x - 13, y - 3, 26, 5), rect('#6cdc4a', x - 12, y - 2, Math.round((24 * (p.t ?? 0)) / CRESCE), 3)
+    })
   }
 }
 /** Vinícola, na escala dos móveis (nada passa de 24 px). Cada lote: tinas que enchem com a produção e a prensa no fundo, parreira e barris no meio, mesa de engarrafar e uvas na frente. */
@@ -4899,7 +4910,7 @@ function coberta(cx: number, cy: number, w: number) {
 }
 /** Onde fica o balão de pronto: na coluna da porta. */
 const avisoX = (c: Comodo) => (c.lado === 'oeste' ? -80 : (PORTA_SLOT[c.sala.portas[0]] + 1) * 16)
-function avisosAnexo() {
+function avisosAnexo(fundo: Fila) {
   for (const { lado, caixa: [x0, y0, x1, y1] } of slotsAVenda()) {
     const preco = Math.min(...ANEXOS.filter((a) => a.lado === lado).map((a) => a.preco))
     texto(`${preco}g`, lado === 'oeste' ? -40 : (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= preco ? '#ffd23b' : '#8a7a6a')
@@ -4908,8 +4919,10 @@ function avisosAnexo() {
     const r = produto(c)
     if (!r) continue
     const x = avisoX(c), y = c.chao[3]
+    fundo.aviso(y, () => {
     if (lotePronto(c)) balao(icone(r.icone), x, y - 66 + Math.round(Math.sin(tempo / 200) * 1.5))
     else rect('#1b1410', x - 13, y - 83, 26, 5), rect('#6cdc4a', x - 12, y - 82, Math.round(24 * c.sala.t / r.tempo), 3)
+    })
   }
 }
 /** Área ainda não comprada: chão escurecido com hachura diagonal; do dia da expansão em diante mostra o preço. */
@@ -4942,6 +4955,9 @@ function nuvem(g: Briga) {
     const a = (k / 4) * Math.PI * 2 - n * 0.5, x = g.x + Math.cos(a) * 27, y = g.y - 16 + Math.sin(a) * 17
     rect('#ffd23b', x - 2, y, 5, 1), rect('#ffd23b', x, y - 2, 1, 5), rect('#ffd23b', x - 1, y - 1, 3, 3)
   }
+}
+/** Quanto falta para a briga dar errado. */
+function barraBriga(g: Briga) {
   rect('#1b1410', g.x - 17, g.y - 45, 34, 6)
   rect('#ff5a4a', g.x - 16, g.y - 44, Math.max(1, Math.round(32 * (1 - g.t / BRIGA_TEMPO))), 4)
 }
@@ -5049,12 +5065,21 @@ const disfarce = (g: Grid): Grid => virados.get(g) ?? virados.set(g, g.map((l) =
 const caidos = new Map<Grid, Grid>()
 /** Nocauteado: o corpo inteiro de lado, com os pés para a direita. */
 const tombado = (g: Grid): Grid => caidos.get(g) ?? caidos.set(g, recorte(g)[0].map((_, x) => recorte(g).map((l) => l[x])).reverse()).get(g)!
+/** Ponto de base de um freguês: sentado, vale a cadeira (e a mesa ao lado, na mesma fileira); na rede, a rede; em pé, os próprios pés. */
+function baseDoCliente(c: Cliente): number {
+  if (c.deitado) return baseDe(s.pecas.indexOf(c.rede!))
+  if (c.rota.length) return pisoDe(rosto(c.quem, c.humor, c.traje), c.y)
+  if (c.banco !== undefined) return baseDe(c.banco)
+  if (!sentou(c)) return pisoDe(rosto(c.quem, c.humor, c.traje), c.y)
+  const mi = mesaDa(c.cadeira)
+  return Math.max(baseDe(c.cadeira), mi >= 0 && Math.abs(s.pecas[mi].y - s.pecas[c.cadeira].y) < 8 ? baseDe(mi) : -Infinity)
+}
 /** Os lutadores entre as cordas de trás (na peça) e as da frente (aqui). */
-function pintaArena(objs: [number, () => void][]) {
+function pintaArena(objs: Fila) {
   const onde = posPalco('arena')
   if (!onde) return
-  const [x, y] = onde, dupla = naArena(), brigam = temLuta() && relogio < DIA, chao = y - 13
-  dupla.forEach((a, n) => objs.push([y + 0.05, () => {
+  const [x, y] = onde, dupla = naArena(), brigam = temLuta() && relogio < DIA, chao = y - 13, base = baseDe(palcoDe('arena'))
+  dupla.forEach((a, n) => objs.objeto(base, CAMADA.emCima, () => {
     const lado = n ? 1 : -1, copia = a.graca === 'copia' && brigam && luta.t > 2.5, g = copia ? disfarce(rivalDe(a)!.g()) : a.g()
     const caiu = brigam && luta.ganhou !== undefined && luta.ganhou !== n, venceu = brigam && luta.ganhou === n
     if (caiu) return desenha(tombado(a.g()), x + lado * 12, chao + 4) // no chão, o changeling volta a ser ele mesmo
@@ -5062,9 +5087,9 @@ function pintaArena(objs: [number, () => void][]) {
     const dx = luta.vez === n ? -lado * 7 * investida : lado * 3 * investida // um avança, o outro recua
     const pulo = venceu ? Math.abs(Math.round(Math.sin(tempo / 130) * 4)) : brigam && !bate ? Math.abs(Math.round(Math.sin(tempo / 150 + n * 1.5))) : 0
     desenha(g, Math.round(x + lado * 15 + dx), chao - pulo, n > 0)
-  }]))
-  objs.push([y + 0.08, () => desenha(cordasPintadas(), x, y)])
-  if (gorjetaPalco.arena) objs.push([y + 0.09, () => desenha(recorte(MOEDAS), x, y - 2)])
+  }))
+  objs.objeto(base, CAMADA.louca, () => desenha(cordasPintadas(), x, y))
+  if (gorjetaPalco.arena) objs.objeto(base, CAMADA.gorjeta, () => desenha(recorte(MOEDAS), x, y - 2))
 }
 /** Desenha o mundo como a câmera o vê, com a luz da hora `h`. `seg`: segundos desde o último desenho, para as faíscas. */
 function pinta(seg: number, h: number) {
@@ -5091,18 +5116,20 @@ function pinta(seg: number, h: number) {
   for (const a of [henridu, ...ajudantes, ...passantes]) sombra(a.x, a.y, 10)
   for (const [x, y] of [...ARVORES, ...POSTES, ...postesFazenda(), QUADRO, ...(s.barraca ? [BANCA] : [])]) if (!construido(x, y)) sombra(x, y, 14)
 
-  const objs: [number, () => void][] = []
+  const objs = fila()
   // o fogo da lareira se mexe sempre (cada uma num quadro); fornalha muda de cara: apagada, cozinhando (fogo) e pronta (brasa)
   const visual = (p: Peca, i: number) => p.tipo === 'pote' ? POTES_G[Math.min(4, Math.ceil(((potes.get(p) ?? 0) / POTE_MAX) * 4))] : p.tipo === 'cervejaria' ? CERVEJARIA_ESTADOS[vivo[i].receita && !estragou(vivo[i]) ? (vivo[i].receita!.id === 'cerveja' ? 'clara' : 'escura') : 'vazia'] : p.tipo === 'lareira' && !p.quebrado ? LAREIRA_QUADROS[Math.floor(tempo / 130 + i) % LAREIRA_QUADROS.length] : p.tipo !== 'fornalha' ? gradeDe(p) : !vivo[i].receita || vivo[i].t < 0 ? FORNALHA_ESTADOS.vazia : pronto(vivo[i]) ? FORNALHA_ESTADOS.pronta : FORNALHA_ESTADOS.cozinhando
-  s.pecas.forEach((p, i) => rasa(p) || objs.push([p.y, () => {
+  s.pecas.forEach((p, i) => rasa(p) || objs.objeto(baseDe(i), CAMADA.movel, () => {
     desenha(p.quebrado ? apagada(rachado(visual(p, i)), 0.4, 0.7) : visual(p, i), p.x, p.y, espelhado(i))
-  }]))
-  for (const g of brigas) objs.push([g.y + 20, () => nuvem(g)])
+  }))
+  const baseBriga = (g: Briga) => Math.max(g.y, g.mesa ? baseDe(s.pecas.indexOf(g.mesa)) : g.y)
+  for (const g of brigas) objs.objeto(baseBriga(g), CAMADA.nuvem, () => nuvem(g))
   for (const { a, l, dx } of emCena()) { // artista no tablado, pulando no ritmo; de vez em quando solta brilho, confete ou risada. Sem público, fica parado
     if (l === 'arena') continue
     const [px, py] = posPalco(l)!, p = { x: px + dx, y: py }, publico = publicoDe(l) > 0
-    objs.push([p.y + 0.05, () => desenha(a.g(), p.x, p.y - 6 - (publico ? Math.abs(Math.round(Math.sin(tempo / 180) * 2)) : 0))])
-    if (gorjetaPalco[l] && dx <= 0) objs.push([p.y + 0.06, () => desenha(recorte(MOEDAS), px + (dx ? 0 : 15), p.y - 2)]) // moedas na beira do tablado
+    const base = l[0] === 'g' ? pisoDe(a.g(), p.y - 6) : baseDe(palcoDe(l as Palco))
+    objs.objeto(base, CAMADA.emCima, () => desenha(a.g(), p.x, p.y - 6 - (publico ? Math.abs(Math.round(Math.sin(tempo / 180) * 2)) : 0)))
+    if (gorjetaPalco[l] && dx <= 0) objs.objeto(base, CAMADA.gorjeta, () => desenha(recorte(MOEDAS), px + (dx ? 0 : 15), p.y - 2)) // moedas na beira do tablado
     if (publico && velocidade && !parado() && relogio < DIA && Math.random() < 0.004 * Math.max(1, gracaDe(a))) {
       if (a.licao) flutua(sorteia(['A', 'B', 'C', '1+1']), p.x + (Math.random() * 20 - 10), p.y - 28, '#bfe0ff')
       else if (a.palco === 'piadas') flutua('Ha!', p.x + (Math.random() * 20 - 10), p.y - 28, '#ffd23b')
@@ -5114,32 +5141,27 @@ function pinta(seg: number, h: number) {
     const c = vivo[ci].cliente, mi = mesaDa(ci)
     if (c?.estado !== 'comendo' || c.rota.length || mi < 0) continue
     const [x, y] = pratoEm(ci)
-    objs.push([s.pecas[mi].y + 0.2, () => desenha(pequena(icone(c.prato!.icone)), x, y + 2)])
+    objs.objeto(baseDe(mi), CAMADA.louca, () => desenha(pequena(icone(c.prato!.icone)), x, y + 2))
   }
   for (const ci of indices('cadeira')) {
     const resto = vivo[ci].resto, mi = mesaDa(ci)
     if (!resto?.louca) continue
     const [x, y] = pratoEm(ci), louca = resto.louca
-    objs.push([s.pecas[mi < 0 ? ci : mi].y + 0.2, () => desenha(pequena(louca), x, y + 2)])
+    objs.objeto(baseDe(mi < 0 ? ci : mi), CAMADA.louca, () => desenha(pequena(louca), x, y + 2))
   }
   for (const c of clientes) {
     if (c.estado === 'brigando') continue // está dentro da nuvem
     if (c.deitado) { // na rede: de lado, com a beirada do pano por cima
       const { x, y } = c.rede!
-      objs.push([y + 0.1, () => (desenha(deitadoG(rosto(c.quem, c.humor, c.traje)), x - 1, y - 7), desenha(naMadeira(REDE_FRENTE_G), x, y))])
+      objs.objeto(baseDe(s.pecas.indexOf(c.rede!)), CAMADA.pessoa, () => (desenha(deitadoG(rosto(c.quem, c.humor, c.traje)), x - 1, y - 7), desenha(naMadeira(REDE_FRENTE_G), x, y)))
       continue
     }
     const senta = sentou(c) && !c.rota.length, mi = senta ? mesaDa(c.cadeira) : -1
     const esq = c.rota.length ? c.rota[0][0] < c.x : senta ? mi >= 0 && s.pecas[mi].x < c.x : c.x > (c.dardos?.x ?? c.vendo?.em[0] ?? 336)
     const pulo = c.estado === 'dormindo' && !c.rede ? -3 : passinho(c, c.cadeira) // dormindo: debruçado na mesa
-    // Desenha o anão à frente de mesas e cadeiras que ocupem o mesmo espaço visual.
-    const corpo: Caixa = [c.x - 8, c.y - 16 - pulo, c.x + 8, c.y - pulo]
-    const moveisSobrepostos = s.pecas.flatMap((p, i) =>
-      (p.tipo === 'mesa' || p.tipo === 'cadeira') && cruza(corpo, caixaDe(i)) ? [p.y + 0.5] : [])
-    const banco = c.banco !== undefined && !c.rota.length ? s.pecas[c.banco].y + 0.5 : c.y // sentado no banco: na frente da cadeira
-    const profundidade = Math.max(c.y, banco, ...moveisSobrepostos, senta ? s.pecas[c.cadeira].y + 0.5 : c.y)
+    const base = baseDoCliente(c)
     const naCama = c.estado === 'quarto' ? Math.min(7, aMais(c.quem)) : 0 // na cama, os altos descem: a cabeça fica no travesseiro e os pés, embaixo da coberta
-    objs.push([profundidade, () => {
+    objs.objeto(base, CAMADA.pessoa, () => {
       desenha(rosto(c.quem, c.humor, c.traje), c.x, c.y - pulo + naCama, esq)
       if (c.estado === 'levando') desenha(pequena(icone(c.prato!.icone)), c.x + (esq ? -5 : 5), c.y - 10 - pulo) // prato na mão
       if (senta && ehLeitura(c.cadeira) && c.estado === 'comendo') desenha(LIVRO_G, c.x, c.y - 2 - pulo)
@@ -5147,83 +5169,87 @@ function pinta(seg: number, h: number) {
         const voo = ((tempo + c.x * 90) % 1800) / 350
         if (voo < 1) rect('#ffd23b', Math.round(c.x + (c.dardos.x - c.x) * voo), Math.round(c.y - 12 + (c.dardos.y - c.y - 4) * voo), 1, 3)
       }
-    }])
+    })
   }
-  for (const a of ajudantes) objs.push([a.y, () => desenha(uniforme(a.quem), a.x, a.y - passinho(a, 3), !!a.rota.length && a.rota[0][0] < a.x)])
-  objs.push([henridu.y, () => {
+  for (const a of ajudantes) objs.objeto(pisoDe(uniforme(a.quem), a.y), CAMADA.pessoa, () => desenha(uniforme(a.quem), a.x, a.y - passinho(a, 3), !!a.rota.length && a.rota[0][0] < a.x))
+  objs.objeto(pisoDe(uniforme(HENRIDU), henridu.y), CAMADA.pessoa, () => {
     desenha(uniforme(HENRIDU), henridu.x, henridu.y - passinho(henridu, 7), !!henridu.rota.length && henridu.rota[0][0] < henridu.x)
-  }])
+  })
   for (const c of clientes) if (c.estado === 'quarto') { // deitado: a coberta passa por cima do corpo
     const leito = camas(c.quarto!).find(([cx, cy, w]) => Math.abs(cx - c.x) <= w / 2 && Math.abs(cy + 4 - c.y) < 4)
-    if (leito) objs.push([c.y + 0.6, () => coberta(...leito)])
+    if (leito) objs.objeto(baseDoCliente(c), CAMADA.coberta, () => coberta(...leito))
   }
-  CASAS.forEach((c, k) => { if (casas.includes(c)) for (const [g, x, y] of MOVEIS_CASA[k % MOVEIS_CASA.length]) objs.push([c.y * 16 + y, () => desenha(g, x - 80, c.y * 16 + y)]) })
-  ARVORES.forEach(([x, y], k) => construido(x, y) || objs.push([y, () => ctx.drawImage(colhidas.has(k) ? SEM_MACA : TRONCOS[k], x - 16, y - TRONCOS[k].height)]))
-  for (const [k, [x, y]] of CANTEIROS) if (!construido(x, y)) objs.push([y, () => desenha(props[k], x, y)])
-  for (const [x, y] of POSTES) objs.push([y, () => poste(x, y, h >= ACENDE)])
-  for (const [x, y] of postesFazenda()) objs.push([y, () => poste(x, y, acende(h), corLuz())])
+  CASAS.forEach((c, k) => { if (casas.includes(c)) for (const [g, x, y] of MOVEIS_CASA[k % MOVEIS_CASA.length]) objs.objeto(pisoDe(g, c.y * 16 + y), CAMADA.movel, () => desenha(g, x - 80, c.y * 16 + y)) })
+  ARVORES.forEach(([x, y], k) => construido(x, y) || objs.objeto(y, CAMADA.movel, () => ctx.drawImage(colhidas.has(k) ? SEM_MACA : TRONCOS[k], x - 16, y - TRONCOS[k].height)))
+  for (const [k, [x, y]] of CANTEIROS) if (!construido(x, y)) objs.objeto(pisoDe(props[k], y), CAMADA.movel, () => desenha(props[k], x, y))
+  for (const [x, y] of POSTES) objs.objeto(y, CAMADA.movel, () => poste(x, y, h >= ACENDE))
+  for (const [x, y] of postesFazenda()) objs.objeto(y, CAMADA.movel, () => poste(x, y, acende(h), corLuz()))
   const especial = especialHoje()
-  if (especial) objs.push([BANCA[1], () => {
-    desenha(arteTaverna.barraca, ...BANCA)
-    if (!hoje.barraca) balao(icone(especial.icone), BANCA[0], BANCA[1] - 34 + Math.round(Math.sin(tempo / 300))) // esgotou: sem balão
-  }])
-  objs.push([QUADRO[1], () => quadroNegro(QUADRO)])
-  for (const p of passantes) objs.push([p.y, () => desenha(rosto(p.quem, 'neutro', p.traje), p.x, p.y - passinho(p, p.x), p.rota[0]?.[1] < p.y)])
+  if (especial) {
+    objs.objeto(BANCA[1], CAMADA.movel, () => desenha(arteTaverna.barraca, ...BANCA))
+    if (!hoje.barraca) objs.aviso(BANCA[1], () => balao(icone(especial.icone), BANCA[0], BANCA[1] - 34 + Math.round(Math.sin(tempo / 300)))) // esgotou: sem balão
+  }
+  objs.objeto(QUADRO[1], CAMADA.movel, () => quadroNegro(QUADRO))
+  for (const p of passantes) objs.objeto(pisoDe(rosto(p.quem, 'neutro', p.traje), p.y), CAMADA.pessoa, () => desenha(rosto(p.quem, 'neutro', p.traje), p.x, p.y - passinho(p, p.x), p.rota[0]?.[1] < p.y))
   // comida, bebida e gorjeta são coisas do mundo: ficam embaixo da luz/sombra da noite
   s.pecas.forEach((p, i) => {
     const v = vivo[i], r = v.receita
-    if (p.tipo === 'balcao' && v.prato) { const g = icone(v.prato.receita.icone); objs.push([p.y + 0.1, () => desenha(p.k ? pequena(g) : recorte(g), p.x, p.y - 8)]) }
-    if (v.guardado) { const g = recorte(icone(v.guardado.receita.icone)); objs.push([p.y + 0.1, () => desenha(g, p.x, p.y - 4)]) } // na frente do vão do estoque
+    if (p.tipo === 'balcao' && v.prato) { const g = icone(v.prato.receita.icone); objs.objeto(baseDe(i), CAMADA.emCima, () => desenha(p.k ? pequena(g) : recorte(g), p.x, p.y - 8)) }
+    if (v.guardado) { const g = recorte(icone(v.guardado.receita.icone)); objs.objeto(baseDe(i), CAMADA.emCima, () => desenha(g, p.x, p.y - 4)) } // na frente do vão do estoque
     if (!r || !pronto(v)) return
     const topo = caixaDe(i)[1] - 2
-    objs.push([p.y + 0.1, () => { // pronto em cima do fogão/barril/mesa de alquimia
+    objs.objeto(baseDe(i), CAMADA.emCima, () => { // pronto em cima do fogão/barril/mesa de alquimia
       const pula = estragou(v) ? 0 : Math.round(Math.sin(tempo / 150) * 2)
       rect(estragou(v) ? '#4a3c30' : '#f4ecd8', p.x - 9, topo - 18 + pula, 18, 16)
       const g = recorte(icone(r.icone))
       desenha(estragou(v) ? apagada(g, 1, 0.6) : g, p.x, topo - 3 + pula)
       if (!estragou(v)) rect('#ffd23b', p.x - 9, topo - 19 + pula, 18, 1)
-    }])
+    })
   })
   for (const ci of indices('cadeira')) {
     const resto = vivo[ci].resto, mi = mesaDa(ci)
     if (!resto?.gorjeta) continue
     const [x, y] = pratoEm(ci)
-    objs.push([s.pecas[mi < 0 ? ci : mi].y + 0.3, () => {
+    objs.objeto(baseDe(mi < 0 ? ci : mi), CAMADA.gorjeta, () => {
       const bob = Math.round(Math.sin(tempo / 200 + x) * 1.5)
       desenha(recorte(resto.vip ? icone('d') : MOEDAS), x + 1, y - 1 + bob)
       if (resto.vip && Math.floor(tempo / 200) % 3 === 0) rect('#ffffff', x + 5, y - 11 + bob, 1, 1)
-    }])
+    })
   }
-  objs.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f())
+  objs.mundo()
   fumaca()
   chuvaNoAr()
   neveNoAr()
   luzes(h)
   if (h > ACENDE) vagalumes(h)
-  avisosAnexo()
-  avisosFazenda()
-  for (const [p, v] of potes) texto(v >= POTE_MAX ? 'Full' : `${v}g`, p.x, p.y - 15, '#ffd23b')
+  // daqui até `objs.avisos`: balões, barras e números, cada um no ponto de base do dono
+  for (const g of brigas) objs.aviso(baseBriga(g), () => barraBriga(g))
+  avisosAnexo(objs)
+  avisosFazenda(objs)
+  for (const [p, v] of potes) objs.aviso(baseDe(s.pecas.indexOf(p)), () => texto(v >= POTE_MAX ? 'Full' : `${v}g`, p.x, p.y - 15, '#ffd23b'))
 
   const mapaInteiro = W >= ZOOMS.at(-1)![0] // de tão longe, os números e os emotes só tapam a taverna
-  if (!mapaInteiro) selosBalcao()
+  if (!mapaInteiro) selosBalcao(objs)
   s.pecas.forEach((p, i) => {
     const v = vivo[i]
     const r = v.receita
     if (!r) return
     const topo = caixaDe(i)[1] - 2
     if ((p.tipo === 'forno' || p.tipo === 'fornalha') && !pronto(v) && v.t >= 0) { // fogo aceso
+      objs.aviso(baseDe(i), () => {
       const luz = ctx.createRadialGradient(p.x, p.y - 10, 0, p.x, p.y - 10, 22)
       luz.addColorStop(0, '#ff8a2a' + ['36', '48', '40', '30'][Math.floor(tempo / 125) % 4])
       luz.addColorStop(1, '#ff8a2a00')
       ctx.fillStyle = luz
       ctx.fillRect(p.x - 22, p.y - 32, 44, 44)
+      })
     }
-    if (!pronto(v) && (p.tipo === 'alquimia' || p.tipo === 'cervejaria')) return barraAlquimia(p.x, topo, r, v.t)
-    if (!pronto(v)) {
+    if (pronto(v)) return
+    if (p.tipo === 'alquimia' || p.tipo === 'cervejaria') return objs.aviso(baseDe(i), () => barraAlquimia(p.x, topo, r, v.t))
+    objs.aviso(baseDe(i), () => {
       rect('#1b1410', p.x - 11, topo - 5, 22, 5)
       rect('#6cdc4a', p.x - 10, topo - 4, Math.round(20 * Math.max(0, v.t / r.tempo)), 3)
-      return
-    }
+    })
   })
   if (pisca(250)) for (const tarefa of [henridu.tarefa, ...limpezas]) { // mancha e pegada na fila do Henridu piscam como a mesa
     if (tarefa?.tipo === 'acorda' && tarefa.quem.estado === 'dormindo') { // dorminhoco na fila: contorno em volta do corpo, 3 px mais baixo (debruçado)
@@ -5244,17 +5270,17 @@ function pinta(seg: number, h: number) {
     const [x, y] = pratoEm(ci)
     if (resto.limpar && pisca(250)) ctx.strokeStyle = '#5ce6e6', ctx.strokeRect(x - 6.5, y - 9.5, 14, 13) // na fila do Henridu
   }
-  for (const c of clientes) {
+  for (const c of clientes) objs.aviso(c.estado === 'brigando' ? c.y : baseDoCliente(c), () => {
     const alto = aMais(c.quem) // tudo sobe junto com a cabeça
     if (c.pedido) rect('#ffd23b', c.x - 2, c.y - 17 - alto, 5, 1), rect('#ffd23b', c.x - 2, c.y - 19 - alto, 1, 2), rect('#ffd23b', c.x, c.y - 19 - alto, 1, 2), rect('#ffd23b', c.x + 2, c.y - 19 - alto, 1, 2) // coroa na cabeça
-    if (c.estado === 'brigando') continue
-    if (c.estado === 'quarto' && doQuarto(c.quarto!).uso === 'casais') continue
+    if (c.estado === 'brigando') return
+    if (c.estado === 'quarto' && doQuarto(c.quarto!).uso === 'casais') return
     if (c.estado === 'dormindo' || c.estado === 'quarto') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - (c.estado === 'dormindo' && !c.deitado ? alto : 0) - Math.floor(tempo / 250) % 3, '#9ad0ff')
     const limite = c.estado === 'fila' ? PACIENCIA_FILA : c.pedido ? PACIENCIA_VIP : PACIENCIA
     const espera = (c.estado === 'esperando' || c.estado === 'fila') && !c.rota.length
     const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera && !c.vendo ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera
     if (humor && !mapaInteiro) emote(humor, c.x, c.y - (espera ? 28 : 19) - alto)
-    if (!espera) continue
+    if (!espera) return
     const resta = 1 - c.t / limite
     // de baixo para cima, sem encostar: coroa, paciência, balão do pedido
     if (!c.vendo) { // entretido não mostra a barra de espera
@@ -5262,7 +5288,19 @@ function pinta(seg: number, h: number) {
       rect(resta > 0.5 ? '#6cdc4a' : resta > 0.25 ? '#ffd23b' : '#ff5a4a', c.x - 6, c.y - 24 - alto, Math.max(1, Math.round(12 * resta)), 2)
     }
     if (c.pedido) balao(icone(c.pedido.icone), c.x, c.y - 29 - alto)
-  }
+  })
+  if (telaAvisos.canvas.width !== canvas.width || telaAvisos.canvas.height !== canvas.height) [telaAvisos.canvas.width, telaAvisos.canvas.height] = [canvas.width, canvas.height]
+  const tela = ctx
+  telaAvisos.setTransform(1, 0, 0, 1, 0, 0)
+  telaAvisos.clearRect(0, 0, canvas.width, canvas.height)
+  telaAvisos.setTransform(tela.getTransform())
+  telaAvisos.imageSmoothingEnabled = false
+  ctx = telaAvisos
+  try { objs.avisos(ctx) } finally { ctx = tela }
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.drawImage(telaAvisos.canvas, 0, 0)
+  ctx.restore()
   if (colocando && pisca(300)) { // modo colocar: balcões vazios piscando em dourado
     ctx.lineWidth = 1
     ctx.strokeStyle = '#ffd23b'
