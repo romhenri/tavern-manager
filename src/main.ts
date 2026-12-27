@@ -342,12 +342,12 @@ let foraAtivas: (PortaFora & { d: number })[] = []
 const vaoDeFora = ({ x, y, v, d }: PortaFora & { d: number }): Caixa => [x * 16, y * 16, (x + (v ? 1 : 2)) * 16, (y + (v ? 2 : d)) * 16]
 /** O chão dos dois lados de uma porta de fora. */
 const frentesDeFora = (p: PortaFora & { d: number }): Caixa[] => { const [x0, y0, x1, y1] = vaoDeFora(p); return p.v ? [[x0 - 12, y0, x0, y1], [x1, y0, x1 + 12, y1]] : [[x0, y0 - 12, x1, y0], [x0, y1, x1, y1 + 12]] }
-/** Cabe uma porta ali: parede com chão liberado de um lado, o lado de fora do outro e um tile de parede de cada ponta. Devolve a grossura da parede. */
+/** Cabe uma porta ali: parede com chão liberado de um lado, chão ou o lado de fora do outro e um tile de parede de cada ponta. Devolve a grossura da parede. */
 function grossura({ x, y, v }: PortaFora): number | undefined {
   const centro = (i: number, j: number): Ponto => [i * 16 + 8, j * 16 + 8]
-  const chao = (i: number, j: number) => tile(i, j) === 'w' && ((i >= 11 && i <= 28 && j >= 2 && j <= 11 && aberta(...centro(i, j))) || !!salaoEm(...centro(i, j)))
+  const chao = (i: number, j: number) => tile(i, j) === 'w' && (!!salaoEm(...centro(i, j)) || derrubada(i, j) || (!salaEm(...centro(i, j)) && aberta(...centro(i, j))))
   const fora = (i: number, j: number) => i >= 2 && (aparado(i, j) || (!(i >= 10 && i <= 29 && j >= 0 && j <= 12) && !salaEm(...centro(i, j)))) && [',', 'p'].includes(tile(i, j)) && (areaEm(...centro(i, j)) < 0 || aberta(...centro(i, j)))
-  const liga = (a: [number, number][], b: [number, number][]) => (a.every((c) => chao(...c)) && b.every((c) => fora(...c))) || (a.every((c) => fora(...c)) && b.every((c) => chao(...c)))
+  const liga = (a: [number, number][], b: [number, number][]) => { const de = (c: [number, number]) => chao(...c), la = (c: [number, number]) => fora(...c); return (a.every(de) && (b.every(de) || b.every(la))) || (a.every(la) && b.every(de)) } // chão dos dois lados, ou de um lado e a rua do outro
   if (v) {
     if (x === 10 && y >= 1 && y <= 11) return // a parede da rua é das portas da rua
     if (x === 29 && y >= 1 && y <= 11 && temFundos()) return // e esta, das dos fundos
@@ -4204,15 +4204,16 @@ const portaEm = (p: Ponto) => todasAsPortas().find((porta) => { const [x0, y0, x
 /** A parede clicada, e onde a porta nova começaria nela. */
 function paredeEm([x, y]: Ponto): { tipo: 'rua'; em: number } | { tipo: 'fundos'; em: number } | { tipo: 'sala'; em: number; c: Comodo } | { tipo: 'lado'; em: number; lado: Lado; b: number } | ({ tipo: 'fora'; em: number } & PortaFora) | undefined {
   const linha = Math.max(2, Math.min(10, Math.round(y / 16) - 1)), lateral = paredeLateralEm([x, y]), deFora = paredeDeForaEm([x, y])
-  if (deFora) return { tipo: 'fora', ...deFora, em: deFora.v ? deFora.y : deFora.x }
   if (lateral) return { tipo: 'lado', lado: lateral.lado, b: lateral.b, em: Math.max(lateral.y0 / 16, Math.min(lateral.y1 / 16 - 2, Math.round(y / 16) - 1)) }
+  if (deFora) return { tipo: 'fora', ...deFora, em: deFora.v ? deFora.y : deFora.x }
   const sala = salasComPorta().find((c) => dentro([x, y], paredeDaSala(c)))
   if (sala) return { tipo: 'sala', c: sala, em: Math.round(x / 16) - 1 }
   if (y < 32 || y > 192) return
   if (x >= 152 && x <= 184) return { tipo: 'rua', em: linha }
   if (temFundos() && x >= 456 && x <= 488) return { tipo: 'fundos', em: linha }
 }
-const semMovel = (areas: Caixa[]) => (s.pecas.some((p, i) => p.tipo !== 'tapete' && p.k !== 'vaga' && areas.some((a) => cruza(caixaDe(i), a))) ? 'Move or sell the furniture in the way first' : undefined)
+const MOVEL_NA_FRENTE = 'Move or sell the furniture in the way first'
+const semMovel = (areas: Caixa[]) => (s.pecas.some((p, i) => p.tipo !== 'tapete' && p.k !== 'vaga' && areas.some((a) => cruza(caixaDe(i), a))) ? MOVEL_NA_FRENTE : undefined)
 const LOCKED = 'It would open onto a locked area: unlock it first'
 /** Por que não cabe uma porta na linha ou coluna `em`. `i`: a que está sendo movida (-1: uma nova). `n`: a altura, na rua. */
 function porQueNaoPorta(alvo: { tipo: Porta['tipo']; c?: Comodo; lado?: Lado; b?: number }, em: number, i = -1, n = 2): string | undefined {
@@ -4388,7 +4389,7 @@ function opcoesPorta(p: Porta) {
   }
   const f = fechavel(p)
   fecha(f.preco, f.tira)
-  abrir(`<h2 class="painel-titulo">${p.tipo === 'rua' ? 'Street door' : p.tipo === 'fundos' ? 'Back door' : p.tipo === 'lado' ? 'Door between rooms' : p.tipo === 'fora' ? 'Outside door' : `${nomeSala(p.c)} door`}</h2><p class="muted small">Drag a door along its wall to move it.</p><div class="lista uma-coluna">${botoesDele.join('')}</div>`, acoes)
+  abrir(`<h2 class="painel-titulo">${p.tipo === 'rua' ? 'Street door' : p.tipo === 'fundos' ? 'Back door' : p.tipo === 'lado' ? 'Door between rooms' : p.tipo === 'fora' ? chaoDosDoisLados(foraAtivas[p.i]) ? 'Inner door' : 'Outside door' : `${nomeSala(p.c)} door`}</h2><p class="muted small">Drag a door along its wall to move it.</p><div class="lista uma-coluna">${botoesDele.join('')}</div>`, acoes)
 }
 /** Clique numa parede sem porta: oferece abrir uma ali. */
 function cliqueParede(ponto: Ponto) {
@@ -4413,13 +4414,16 @@ function cliqueParede(ponto: Ponto) {
 }
 type Vago = NonNullable<ReturnType<typeof paredeEm>>
 /** Um lugar por trecho de parede onde dá para abrir uma porta agora: é onde vai o ícone. */
+/** O + aparece mesmo com móvel na frente: o clique diz o que tirar. */
+const cabeOuTemMovel = (alvo: Parameters<typeof porQueNaoPorta>[0], em: number) => [undefined, MOVEL_NA_FRENTE].includes(porQueNaoPorta(alvo, em))
+const chaoDosDoisLados = ({ x, y, v, d }: PortaFora & { d: number }) => (v ? [[x - 1, y], [x + 1, y]] : [[x, y - 1], [x, y + d]]).every(([i, j]) => tile(i, j) === 'w')
 function lugaresDeFora() {
-  const achados: { w: Vago; x: number; y: number }[] = []
+  const achados: { w: Vago; x: number; y: number }[] = [], entreSalas = paredesLaterais() // essas têm a porta de lado
   for (const v of [false, true]) for (let linha = v ? -10 : -16; linha < (v ? 40 : 28); linha++) for (let em = v ? -16 : -10, proximo = em; em < (v ? 28 : 40); em++) {
     const p = v ? { x: linha, y: em, v } : { x: em, y: linha, v }
     if (em < proximo) continue
     const d = grossura(p)
-    if (!d || porQueNaoPorta({ tipo: 'fora', ...p }, em)) continue
+    if (!d || !cabeOuTemMovel({ tipo: 'fora', ...p }, em) || (v && entreSalas.some((w) => w.x === p.x * 16 && p.y * 16 >= w.y0 && p.y * 16 < w.y1))) continue
     const [x0, y0, x1, y1] = vaoDeFora({ ...p, d })
     achados.push({ w: { tipo: 'fora', ...p, em }, x: (x0 + x1) / 2, y: (y0 + y1) / 2 })
     proximo = em + 3
@@ -4434,7 +4438,7 @@ function procuraLugares(): { w: Vago; x: number; y: number }[] {
     const achados: { w: Vago; x: number; y: number }[] = []
     for (let em = de, proximo = de; em <= ate; em++) {
       const alvo = w(em)
-      if (em < proximo || porQueNaoPorta(alvo, em)) continue
+      if (em < proximo || !cabeOuTemMovel(alvo, em)) continue
       const [x, y] = ponto(em)
       achados.push({ w: alvo, x, y })
       proximo = em + 3
