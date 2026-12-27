@@ -21,7 +21,7 @@ import {
   FAMA_MINIMA, FOME_POR_PONTO, PLATEIA_CHEIA, FAMA_BOA, quedaFama, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
   POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, CONJUNTO_DESDE, PRECO_CONJUNTO, REDE_DESDE, DARDOS_DESDE, PACIENCIA_DARDOS, lugaresDardos, LEITURA_DESDE, PRECO_LEITURA, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, ARENA_DESDE, novaLuta, passoLuta, bolsaDaLuta, PLATEIA_ARENA, cabeNoPalco, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, faixaDaPorta, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, tamanhoGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
-} from './regras.ts'
+  trocaReceitas, UVAS_POR_LOTE } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
 Object.assign(props, FESTA_G)
@@ -75,6 +75,7 @@ try { salvo = JSON.parse(localStorage.getItem(CHAVE) ?? '{}') } catch { /* sem s
 const novo = !salvo.dia || salvo.dia <= 1
 if (!novo) {
   Object.assign(s, salvo)
+  trocaReceitas(s)
   for (const l of ['cima', 'baixo'] as const) if (s.anexos[l] && !Array.isArray(s.anexos[l])) s.anexos[l] = salasDeAntes(s.anexos[l] as never) // save de antes dos lotes
   if (diaAberto() >= ENCOMENDAS_DESDE && (!s.encomendas.length || s.encomendas.length > MAX_ENCOMENDAS)) s.encomendas = novasEncomendas(diaAberto(), usosAnexos()) // save de antes das encomendas, ou de quando eram 4
   if (diaAberto() >= SAFRA_DESDE && !s.safras.length) s.safras = novasSafras()
@@ -1876,7 +1877,9 @@ function comprarSlot(l: Lado, k: number) {
 const nomeSala = (c: Comodo) => ANEXOS.find((a) => a.uso === c.uso)!.nome
 /** O que o cômodo produz, quanto sai por lote, se o lote está pronto e se o Henridu já vai buscar. */
 const produto = (c: Comodo) => DOS_ANEXOS.find((r) => r.id === c.uso)
-const porcoesLote = (c: Comodo) => produto(c)!.porcoes * c.sala.slots.length
+/** As uvas que o lote desta sala usa, se a despensa tem todas: aí o vinho sai em dobro. */
+const uvasDoLote = (c: Comodo) => c.uso === 'vinho' && (s.insumos.uva ?? 0) >= UVAS_POR_LOTE * c.sala.slots.length ? UVAS_POR_LOTE * c.sala.slots.length : 0
+const porcoesLote = (c: Comodo) => produto(c)!.porcoes * c.sala.slots.length * (uvasDoLote(c) ? 2 : 1)
 const lotePronto = (c: Comodo) => c.sala.t >= (produto(c)?.tempo ?? Infinity)
 const buscando = (c: Comodo) => [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'anexo' && t.sala.sala === c.sala)
 function cliqueSala(c: Comodo) {
@@ -1891,7 +1894,9 @@ function cliqueSala(c: Comodo) {
 /** Henridu (ou o fornecedor) chegou na porta: leva o lote para um balcão ou estoque (sem lugar, o lote espera). */
 function pegaLote(c: Comodo) {
   const r = produto(c)!, n = porcoesLote(c), [x, y] = passagem(c)
+  const uvas = uvasDoLote(c)
   if (!lotePronto(c) || !guarda(r, n)) return
+  if (uvas) s.insumos.uva! -= uvas
   c.sala.t = 0
   som.pronto(), explode(x, y - 20, 16, OURO, 35), flutua(`+${n} ${r.nome}`, x, y - 26, '#a8b46a')
 }
@@ -2395,7 +2400,7 @@ function anunciaDia() {
   if (diaAberto() === MAIS_PLOTS_DESDE) dica('maisPlots', 'More farm plots for sale: a row above, a row below and two new columns to the right. Click a price to buy one. Zoom out once more to see the whole map.', MAIS_PLOTS_DESDE)
   if (diaAberto() === ESTRADA_DESDE) dica('estrada', 'New: build a road at the far right, past the farm. The show crowd will come and go by it.', ESTRADA_DESDE)
   if (diaAberto() === APOSTAS_DESDE) dica('apostas', 'New: the Gambling table (Shop, Activities)! Drinkers play while they drink and the house takes a cut. Watch out for fights.', APOSTAS_DESDE)
-  if (diaAberto() === CERVEJARIA_DESDE) dica('cervejaria', 'New: the Brewing vat (Shop, Workshop). It makes big batches of ale and stout, and grape wine and honey ale too. Your own barley, grapes and honey make them cheaper.', CERVEJARIA_DESDE)
+  if (diaAberto() === CERVEJARIA_DESDE) dica('cervejaria', 'New: the Brewing vat (Shop, Workshop). It makes big batches of ale and stout, and wheat beer and honey ale too. Your own barley, wheat and honey make them cheaper.', CERVEJARIA_DESDE)
   if (s.dia === CHUVA_DESDE) dica('chuva', 'Rain can bring muddy footprints. Click each one and Henridu will clean it.', CHUVA_DESDE)
   if (diaAberto() === TAPETE_DESDE) dica('tapete', 'New: the Rug (Shop, Utility). Put it at the door to keep the mud out on rainy days.', TAPETE_DESDE)
   if (especialHoje()) avisarImportante(`A stall is on the street selling ${especialHoje()!.nome}, a special famous guests love!`)

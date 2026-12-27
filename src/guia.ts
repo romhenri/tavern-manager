@@ -259,8 +259,9 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div><em class="grupo">${svg(icone('trigo'), 32)}${svg(icone('uva'), 32)}${svg(icone('mel'), 32)}${svg(icone('ovo'), 32)}</em><span>Raw material</span><p>Barley, wheat and grapes grow on crop fields. Bees make honey and chickens lay eggs on their own plots.</p></div><i>→</i>
       <div>${svg(BAU_G, 40)}<span>Pantry</span><p>${DESPENSA} of each, plus ${MAX_DEPOSITO} for every Food storage.</p></div><i>→</i>
-      <div><em class="grupo">${svg(icone('pao'), 32)}${svg(icone('vinho-uva'), 32)}</em><span>Cook it</span><p>Recipes made with your own material cost ${DESCONTO_INSUMO * 100}% less. A supplier cooks and restocks from it.</p></div>
+      <div><em class="grupo">${svg(icone('pao'), 32)}${svg(icone('cerveja-trigo'), 32)}</em><span>Cook it</span><p>Recipes made with your own material cost ${DESCONTO_INSUMO * 100}% less. A supplier cooks and restocks from it.</p></div>
     </div>
+    <p class="nota">Grapes go to the winery: with them in the pantry, a batch of wine comes out double.</p>
     <h2 class="painel-titulo">The farmer</h2>
     <div class="ciclo">
       <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>

@@ -41,10 +41,21 @@ export const RECEITAS: Receita[] = [
   { id: 'omelete', nome: 'Omelette', icone: 'omelete', onde: 'forno', custo: 45, tempo: 30, porcoes: 10, preco: 12, dia: 18, usa: { ovo: 4 }, todos: true },
   { id: 'panqueca', nome: 'Honey pancakes', icone: 'panqueca', onde: 'forno', custo: 60, tempo: 35, porcoes: 12, preco: 14, dia: 18, usa: { trigo: 3, mel: 2, ovo: 2 }, todos: true },
   { id: 'pudim', nome: 'Egg custard', icone: 'pudim', onde: 'forno', custo: 100, tempo: 55, porcoes: 12, preco: 24, dia: 18, fornalha: true, usa: { ovo: 4, mel: 2 } },
-  { id: 'vinho-uva', nome: 'Grape wine', icone: 'vinho-uva', onde: 'barril', custo: 90, tempo: 45, porcoes: 10, preco: 22, dia: 19, alcool: true, usa: { uva: 4 }, todos: true, cervejaria: true },
+  { id: 'cerveja-trigo', nome: 'Wheat beer', icone: 'cerveja-trigo', onde: 'barril', custo: 70, tempo: 40, porcoes: 10, preco: 18, dia: 19, alcool: true, usa: { trigo: 4 }, todos: true, cervejaria: true },
   { id: 'cerveja-mel', nome: 'Honey ale', icone: 'cerveja-mel', onde: 'barril', custo: 50, tempo: 35, porcoes: 10, preco: 14, dia: 19, alcool: true, usa: { cevada: 2, mel: 2 }, todos: true, cervejaria: true },
   { id: 'gemada', nome: 'Honey eggnog', icone: 'gemada', onde: 'barril', custo: 40, tempo: 25, porcoes: 8, preco: 13, dia: 19, usa: { mel: 2, ovo: 2 }, todos: true },
 ]
+
+/** Receitas que saíram do jogo e o que ocupa o lugar delas num save antigo: comida guardada, no fogo e encomendas. */
+const TROCADAS: Record<string, string> = { 'vinho-uva': 'cerveja-trigo' }
+export function trocaReceitas(save: { balcao?: unknown; sobras?: unknown; encomendas?: unknown }) {
+  const novo = (id: unknown) => typeof id === 'string' && Object.hasOwn(TROCADAS, id) ? TROCADAS[id] : id
+  const linhas = (v: unknown) => Array.isArray(v) ? v : []
+  for (const l of [...linhas(save.balcao), ...linhas((save.sobras as { fogo?: unknown } | undefined)?.fogo)]) if (Array.isArray(l)) l[1] = novo(l[1])
+  for (const e of linhas(save.encomendas)) if (e) e.id = novo(e.id)
+}
+/** Com uvas na despensa, o lote da vinícola sai em dobro: UVAS_POR_LOTE por lote de terreno. */
+export const UVAS_POR_LOTE = 4
 
 /** Barraca da rua: garantida no dia 7, depois aparece 1 dia em 5, sempre com uma especial. */
 export const BARRACA_DESDE = 7

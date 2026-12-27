@@ -1,7 +1,7 @@
 // Taverna em arquivo: o que sai no exportar e a conferência do que entra no importar.
 // O jogo monta tudo a partir do save ao abrir a página: um valor impossível ali deixaria a página quebrada
 // e as outras tavernas fora de alcance. Por isso um arquivo só entra se tudo nele for algo que o jogo grava.
-import { ANEXOS, CORES, CULTURAS, DOS_ANEXOS, ENTRADAS, FRENTE, FUNCAO_DESDE, INSUMOS, lotesDe, MADEIRAS, MOVEIS, PALCOS, PAREDES, PISOS, PLACAS, PLOTS, RECEITAS, TITULO_MAX, type Lado } from './regras.ts'
+import { ANEXOS, CORES, CULTURAS, DOS_ANEXOS, ENTRADAS, FRENTE, FUNCAO_DESDE, INSUMOS, lotesDe, trocaReceitas, MADEIRAS, MOVEIS, PALCOS, PAREDES, PISOS, PLACAS, PLOTS, RECEITAS, TITULO_MAX, type Lado } from './regras.ts'
 
 const JOGO = 'tavern-manager', VERSAO = 1
 /** Folga de sobra: um save com as duas fotos tem bem menos de 1 MB. */
@@ -94,6 +94,7 @@ export function deArquivo(texto: string, conhecidos: Conhecidos): { save: Objeto
   try { v = JSON.parse(texto) } catch { return { erro: 'This file is not a Tavern Manager save.' } }
   if (!objeto(v) || v.jogo !== JOGO || !objeto(v.save)) return { erro: 'This file is not a Tavern Manager save.' }
   if (typeof v.versao === 'number' && v.versao > VERSAO) return { erro: 'This save is from a newer version of the game. Reload the page and try again.' }
+  trocaReceitas(v.save)
   const de = v.save, f = forma(conhecidos), tem = Object.keys(f).filter((k) => Object.hasOwn(de, k))
   if (!['dia', 'ouro', 'pecas'].every((k) => tem.includes(k)) || !tem.every((k) => f[k](de[k]))) return { erro: 'This save file is damaged, so it was not imported.' }
   return { save: Object.fromEntries(tem.map((k) => [k, de[k]])) }
