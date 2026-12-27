@@ -962,6 +962,22 @@ export const ENTRADAS: Record<Entrada, { nome: string; desc: string; preco: numb
 /** Uma porta da rua: linha do alto, altura em tiles e quem passa por ela. */
 export type PortaRua = { y: number; n: number; modo: 'both' | 'in' | 'out' }
 export const PRECO_PORTA_RUA = 800, PRECO_PORTA = 300
+/** Modo Walls: o que mudou nas paredes, em tiles. true: parede erguida num chão; false: parede da planta derrubada. */
+export type Obra = [x: number, y: number, erguida: boolean]
+export const PRECO_PAREDE = 25
+/** Erguer paredes em `novas` deixaria algum chão, que hoje se alcança de `inicio`, sem caminho? Vizinhos são os 4 do lado. */
+export function isolaChao(andavel: (x: number, y: number) => boolean, inicio: [number, number], novas: [number, number][]): boolean {
+  const alcance = (livre: typeof andavel) => {
+    const visto = new Set([inicio.join()]), fila = [inicio]
+    for (let i = 0; i < fila.length; i++) {
+      const [x, y] = fila[i]
+      for (const v of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as [number, number][]) if (!visto.has(v.join()) && livre(...v)) visto.add(v.join()), fila.push(v)
+    }
+    return visto
+  }
+  const nova = new Set(novas.map((n) => n.join())), antes = alcance(andavel), depois = alcance((x, y) => !nova.has(`${x},${y}`) && andavel(x, y))
+  return [...antes].some((k) => !nova.has(k) && !depois.has(k))
+}
 /** As portas da rua como cada entrada vem. */
 export const portasPadrao = (e: Entrada): PortaRua[] => ENTRADAS[e].portas.map((v, i) => ({ y: v[0], n: v.length, modo: e === 'duas' ? (i ? 'out' : 'in') : 'both' }))
 /** Cabe uma porta de `n` tiles na linha `y` da parede da rua, com pelo menos um tile de parede entre ela e as `outras`? */

@@ -10,10 +10,10 @@ import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deU
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica, climaMusica } from './audio.ts'
-import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, PORTA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, COLMEIA_G, ABELHA_VOA_G, GALINHA_G, GALINHA_BICA_G, GALINHEIRO_G, NINHOS_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, MESA_ARREDONDADA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
+import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, PORTA_G, PAREDE_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, COLMEIA_G, ABELHA_VOA_G, GALINHA_G, GALINHA_BICA_G, GALINHEIRO_G, NINHOS_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, MESA_ARREDONDADA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
-  ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, colunasDe, loteDaPorta, cabeNaSala, type Passagem, cabePorta, portasPadrao, faixaDasPortas, PRECO_PORTA, PRECO_PORTA_RUA, type PortaRua, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
+  ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, colunasDe, loteDaPorta, cabeNaSala, type Passagem, cabePorta, portasPadrao, faixaDasPortas, PRECO_PORTA, PRECO_PAREDE, isolaChao, type Obra, PRECO_PORTA_RUA, type PortaRua, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
   INSUMOS, type Insumo, type Despensa, capacidadeDespensa, temInsumos, custoCom, gastaInsumos, CRIACOES, LOTE_CRIACAO, TEMPO_CRIACAO,
   FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, type Encomenda, SAFRA_DESDE, novasSafras, type EncomendaSafra, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, ehCanteiro, CHAOS, type Chao, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, chanceAtrair, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
@@ -66,7 +66,7 @@ const INICIO: Peca[] = [
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
 /** O que fica na taverna de um dia para o outro além dos balcões. fogo: [peça, receita, segundos no fogo]; mesas: [cadeira, louça (0 nada, 1 copo, 2 prato), gorjeta, é de VIP, é leve]; palcos: moedas no tablado. */
 type Sobras = { fogo: [number, string, number][]; mesas: [number, number, number, boolean, boolean][]; palcos: Record<string, number> }
-const s = { portasRua: [] as PortaRua[], portasFundos: [6], passagens: [] as Passagem[], regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], avisos: [] as [number, string][], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, insumos: {} as Despensa, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], safras: [] as EncomendaSafra[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, avancado: false, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, lutadores: [] as string[], devido: 0, sobras: { fogo: [], mesas: [], palcos: {} } as Sobras, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // lutadores: os dois da arena // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { paredes: [] as Obra[], portasRua: [] as PortaRua[], portasFundos: [6], passagens: [] as Passagem[], regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], avisos: [] as [number, string][], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, insumos: {} as Despensa, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], safras: [] as EncomendaSafra[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, avancado: false, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, lutadores: [] as string[], devido: 0, sobras: { fogo: [], mesas: [], palcos: {} } as Sobras, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // lutadores: os dois da arena // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 /** O dia que vale para ferramentas, pratos e painéis: no modo avançado estão todos abertos desde o começo. Os problemas e o público seguem s.dia. */
 const diaAberto = (dia = s.dia) => (s.avancado ? Infinity : dia)
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
@@ -184,6 +184,8 @@ const LADOS: Lado[] = ['cima2', 'baixo2', 'cima', 'baixo', 'oeste'] // as de tr�
 function usosAnexos() { return Object.values(s.anexos).flatMap((l) => l.map((a) => a.uso)) }
 /** Todas as salas dos anexos no mapa, com paredes e portas (ver `comodos`). Refeito em pintaFundo, a cada compra. */
 let salas: Comodo[] = []
+/** As obras do modo Walls por tile (`x,y`). Refeito em refazMapa. */
+let obras = new Map<string, boolean>()
 /** Quanto a segunda fileira fica deslocada da primeira. */
 const DESLOCA: Partial<Record<Lado, number>> = { cima2: -112, baixo2: 112 }
 /** A sala que fica entre o lote k de uma fileira de trás e a taverna. */
@@ -215,12 +217,19 @@ const semSobra = () => salas.map(({ lado, caixa: [x0, y0, x1, y1] }): Caixa => [
 /** A parede que fecha o lote da rua onde ele passa da ponta da taverna (ver tile): fica fora da caixa da sala, mas não é céu aberto. */
 const fechos = () => salas.filter((c) => c.lado !== 'oeste' && !(c.lado in FRENTE) && c.caixa[0] < 160).map(({ lado, caixa: [x0, y0, , y1] }): Caixa => (emCima(lado) ? [x0, y1 + 16, 160, y1 + 32] : [x0, y0 - 16, 160, y0]))
 /** A parede do fundo em x: onde o salão principal cresceu para cima, ela fica 112 px mais longe por fileira. É nela que vão as lanternas e a tabuleta. */
-const fundoEm = (x: number) => (tile(Math.floor(x / 16), 1) === '#' ? 0 : tile(Math.floor(x / 16), -6) === '#' ? -112 : -224)
+const fundoEm = (x: number) => (tileDaPlanta(Math.floor(x / 16), 1) === '#' ? 0 : tileDaPlanta(Math.floor(x / 16), -6) === '#' ? -112 : -224)
 /** Dentro de um prédio já comprado, ou em cima de um terreno novo da fazenda já comprado (com folga para a copa e o tronco), ou na parede que fecha a ala de baixo: ali não tem árvore, poça nem neve. */
 const construido = (x: number, y: number) => !!salaEm(x, y) || (x < 160 && !!salaEm(x, y + 16)) || (x > 72 && x < 168 && portasRua().some((p) => !(p.y === 6 && p.n === 2) && y > p.y * 16 && y < (p.y + p.n) * 16 + 32)) || (x > -8 && x < 48 && salas.some(({ porta: p }) => p !== undefined && y > p * 16 + 4 && y < p * 16 + 48)) || (s.estrada && x > ESTRADA[0] - 36 && x < ESTRADA[1] + 26) || PLOTS.some((k) => k >= 15 && s.fazenda[k] && dentro([x, y], ((c) => [c[0] - 16, c[1], c[2] + 16, c[3] + 36] as Caixa)(caixaArea(k))))
 const naEntrada = (y: number) => portasRua().some((p) => y >= p.y && y < p.y + p.n)
-/** Tile do mundo; `y` pode sair de 0..12 (cenário acima e abaixo da taverna). */
+/** Tile do mundo, já com as obras do modo Walls. Obra que não combina mais com a planta (sala comprada, porta mudada) não vale. */
 const tile = (x: number, y: number) => {
+  const t = tileDaPlanta(x, y), obra = obras.get(`${x},${y}`)
+  return obra === true && t === 'w' ? '#' : obra === false && t === '#' ? 'w' : t
+}
+const derrubada = (x: number, y: number) => obras.get(`${x},${y}`) === false && tileDaPlanta(x, y) === '#'
+const erguida = (x: number, y: number) => obras.get(`${x},${y}`) === true && tileDaPlanta(x, y) === 'w'
+/** Tile do mundo como a planta manda; `y` pode sair de 0..12 (cenário acima e abaixo da taverna). */
+const tileDaPlanta = (x: number, y: number) => {
   if (x < -ESQ / 16 || x >= LARGO / 16) return '#'
   if (laterais.some((p) => x === SLOTS[p.b] && (y === p.y || y === p.y + 1))) return 'p'
   for (const { lado: l, uso, sala, tiles: [a, b, c, d], chao, porta } of salas) {
@@ -284,6 +293,7 @@ const frentesLaterais = (p: Passagem): Caixa[] => { const [x0, y0, x1, y1] = vao
 function refazMapa() {
   salas = LADOS.flatMap((l) => comodos(l, s.anexos[l]))
   laterais = s.passagens.filter((p) => divide(p.lado, p.b))
+  obras = new Map(s.paredes.map(([x, y, erguida]) => [`${x},${y}`, erguida]))
   patio = pisosDePatio()
   POSTES[1][1] = [170, 196, 140, 220].find((y) => portasRua().every((p) => y < p.y * 16 - 4 || y > (p.y + p.n) * 16 + 8)) ?? 220 // o lampião sai do caminho das portas
   const entra = portasRua().find((p) => p.modo !== 'out')!
@@ -600,6 +610,9 @@ function rota(de: Ponto, ate: Ponto, reto = false): Ponto[] {
   const meus = PLOTS.filter((k) => s.fazenda[k]), cima = Math.min(-32, ...meus.map((k) => caixaArea(k)[1] - 8)), baixo = Math.max(240, ...meus.map((k) => caixaArea(k)[3] + 8)) // até onde se anda na fazenda
   const parede = umaVez((cx, cy) => {
     const p: Ponto = [cx * 8 + 4 - oe, cy * 8 + 4 - FORA]
+    const tx = Math.floor(p[0] / 16), ty = Math.floor(p[1] / 16)
+    if (erguida(tx, ty)) return true
+    if (derrubada(tx, ty)) return areaEm(...p) >= 0 && !aberta(...p) // parede derrubada: passa, até para a rua
     if (salaoEm(...p)) return false
     if (p[0] < 0 && !salaEm(...p)) return true // o quintal das casas
     if (p[0] >= 176 && (p[1] < 0 || p[1] >= MH) && (p[0] < MW || p[1] < cima || p[1] >= baixo) && !(s.estrada && p[0] >= ESTRADA[0]) && tile(Math.floor(p[0] / 16), Math.floor(p[1] / 16)) !== 'p') return true // grama atrás da taverna e fora da fazenda (menos a porta entre duas fileiras de salas): ninguém passa, e a busca fica curta
@@ -686,10 +699,14 @@ const frentesDaSala = ({ lado, porta, chao: [, y0, , y1], sala }: Comodo): Caixa
   const dosLados = laterais.filter((p) => p.lado === lado && (sala.slots.includes(p.b - 1) || sala.slots.includes(p.b))).flatMap(frentesLaterais)
   return [...colunasDe(sala).map((x) => faixa(x, !emCima(lado))), ...atras.map((x) => faixa(x, emCima(lado))), ...dosLados]
 }
+/** O pé de uma peça: o que dela ocupa chão. */
+const peDaPeca = (c: Caixa): Caixa => [c[0], Math.max(c[1], c[3] - 14), c[2], c[3]]
 /** Por que a peça não cabe ali (texto para o jogador), ou undefined se cabe. */
 function porQueNao(i: number, pos: Ponto): string | undefined {
   const c = caixaDe(i, pos), plot = areaEm(pos[0], pos[1] - 1), sala = salaoEm(pos[0], pos[1] - 1)
-  const semParede = (y: number) => !!salaoEm(c[0], y) && !!salaoEm(c[2] - 1, y) // ali o salão principal cresceu
+  const aberto = (x: number, y: number) => !!salaoEm(x, y) || derrubada(Math.floor(x / 16), Math.floor(y / 16))
+  const semParede = (y: number) => aberto(c[0], y) && aberto(c[2] - 1, y) // ali o salão principal cresceu, ou a parede foi derrubada
+  if (s.pecas[i].tipo !== 'tapete' && s.paredes.some(([x, y]) => erguida(x, y) && cruza(peDaPeca(c), [x * 16, y * 16, x * 16 + 16, y * 16 + 16]))) return 'There is a wall there'
   if (plot >= PLOT_0 || noPatio(pos[0], pos[1] - 1)) { // fazenda e sala vazia: a peça inteira no chão (só o topo pode passar)
     if (plot >= PLOT_0 && !s.areas.includes(plot)) return diaAberto() < plotDesde(plot) ? 'Off the floor' : s.fazenda[plot] ? 'Only on a patio plot' : 'Buy this plot first'
     for (let x = c[0]; ; x = Math.min(x + 4, c[2] - 1)) { // de 4 em 4 px: nenhum vão (8 px) escapa
@@ -840,7 +857,7 @@ cena.innerHTML = `
       <button class="btn inv-btn" id="henridu" aria-label="Important notices" title="Important notices">${svg(vestir(HENRIDU), 25)}<b id="henridu-n" hidden></b></button>
       <div class="painel cena-ficha oculto"><span id="aviso"></span></div>
     </div>
-    <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="encher" hidden></button><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="portas" aria-pressed="false" aria-label="Doors" title="Doors: move or add them (F)" hidden>${svg(PORTA_G, 11)}</button><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">${svg(VENDER_G, 11)}<span>Sell</span></button><button class="btn" id="arrumar" aria-pressed="false">${svg(ARRUMAR_G, 11)}<span>Arrange</span></button><button class="btn" id="zonas" aria-pressed="false" title="Change or buy rooms, farm plots and the main entry (Z)" hidden>${svg(ZONA_G, 11)}<span>Zone</span></button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button><button class="btn" id="desfazer" aria-label="Undo" title="Undo the last furniture change (Ctrl+Z)" disabled>${svg(ICONE_DESFAZ, 16)}</button><button class="btn" id="refazer" aria-label="Redo" title="Redo what you undid (Ctrl+Shift+Z)" disabled>${svg(ICONE_REFAZ, 16)}</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
+    <div class="linha"><span class="linha" id="selecao" hidden><button class="btn" id="encher" hidden></button><button class="btn" id="girar">Flip</button><button class="btn" id="vender"></button></span><button class="btn" id="portas" aria-pressed="false" aria-label="Doors" title="Doors: move or add them (F)" hidden>${svg(PORTA_G, 11)}</button><button class="btn" id="paredes" aria-pressed="false" aria-label="Walls" title="Walls: knock down or build walls (B)" hidden>${svg(PAREDE_G, 11)}</button><button class="btn" id="vendermodo" aria-pressed="false" title="Sell a piece for half its price (K)">${svg(VENDER_G, 11)}<span>Sell</span></button><button class="btn" id="arrumar" aria-pressed="false">${svg(ARRUMAR_G, 11)}<span>Arrange</span></button><button class="btn" id="zonas" aria-pressed="false" title="Change or buy rooms, farm plots and the main entry (Z)" hidden>${svg(ZONA_G, 11)}<span>Zone</span></button><span class="loja-pilha"><span class="zooms"><button class="btn" id="zoom-mais" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="zoom-menos" aria-label="Zoom out">-</button><button class="btn" id="desfazer" aria-label="Undo" title="Undo the last furniture change (Ctrl+Z)" disabled>${svg(ICONE_DESFAZ, 16)}</button><button class="btn" id="refazer" aria-label="Redo" title="Redo what you undid (Ctrl+Shift+Z)" disabled>${svg(ICONE_REFAZ, 16)}</button></span><button class="btn btn-gold" id="loja" aria-label="Shop" title="Shop">${svg(props.J, 32)}</button></span></div>
   </footer>
   <div class="menu" id="menu" hidden></div>
   <div class="modal" hidden><div class="painel"></div></div>`
@@ -920,8 +937,8 @@ function hud() {
   if (clima !== climaVisto) $('clima').innerHTML = svg((climaVisto = clima), 16)
   $('clima').setAttribute('aria-label', s.neve ? 'Snowy weather' : s.chuva ? 'Rainy weather' : 'Clear weather')
   $('clima').title = s.neve ? (temLareira() ? 'Snowy (the fireplace keeps guests coming)' : `Snowy: ${assentosQuentes()} of ${s.pecas.filter((p) => p.tipo === 'cadeira').length} seats warm. Braziers warm nearby seats, a fireplace warms them all`) : s.chuva ? 'Rainy' : 'Clear'
-  $('zonas').hidden = arrumando || vendendo || portando || !zonas().length // só com o que mudar
-  $('portas').hidden = !portando && (arrumando || vendendo || zonando || diaAberto() < ENTRADA_DESDE)
+  $('zonas').hidden = arrumando || vendendo || portando || murando || !zonas().length // só com o que mudar
+  $('portas').hidden = !portando && (arrumando || vendendo || zonando || murando || diaAberto() < ENTRADA_DESDE)
   escreve('aberto', aberto() ? 'Open' : 'Closed')
   $('aberto').classList.toggle('fechado', !aberto())
   ;($('aberto') as HTMLButtonElement).disabled = relogio >= DIA
@@ -2960,7 +2977,7 @@ function termina(c: Cliente, valor: number, limpo = false) {
     const p = sorteia([c.cadeira, mesaDa(c.cadeira)].filter((i) => i >= 0 && !s.pecas[i].quebrado).map((i) => s.pecas[i]))
     if (p) quebra(p)
   }
-  if (s.dia >= SUJEIRA_DESDE && Math.random() < (s.dicas.includes('mancha') ? 0.25 : 0.5)) sujeira.push(pisa([c.x, c.y + 8])), dica('mancha', 'A spill on the floor! Click it to clean: dirt that stays on the floor spoils the guests\' visit and holds your popularity back.', SUJEIRA_DESDE)
+  if (s.dia >= SUJEIRA_DESDE && Math.random() < (s.dicas.includes('mancha') ? 0.25 : 0.5) && !erguida(Math.floor(c.x / 16), Math.floor((c.y + 8) / 16))) sujeira.push(pisa([c.x, c.y + 8])), dica('mancha', 'A spill on the floor! Click it to clean: dirt that stays on the floor spoils the guests\' visit and holds your popularity back.', SUJEIRA_DESDE)
 }
 /** Começa uma briga: os dois somem na nuvem e ficam congelados até alguém separar. */
 function comecaBriga(a: Cliente, b: Cliente, mesa?: Peca) {
@@ -3365,7 +3382,7 @@ $('aberto').addEventListener('click', () => {
   vazia = 0
   som.sino()
 })
-const parado = () => fimDoDia || arrumando || vendendo || zonando || portando || !!colocando || !modal.hidden || !menu.hidden
+const parado = () => fimDoDia || arrumando || vendendo || zonando || portando || murando || !!colocando || !modal.hidden || !menu.hidden
 function passo(dt: number) {
   if (parado()) return
   relogio += dt
@@ -3725,6 +3742,7 @@ canvas.addEventListener('pointermove', (ev) => {
   if (portando && !toque) return void (canvas.style.cursor = portaEm([x, y]) ? 'grab' : paredeEm([x, y]) ? 'copy' : '')
   if (puxado) return void ((puxado.a.x = x), (puxado.a.y = y))
   if (arrumando && !arrasto && ajudanteEm(x, y)) return void (canvas.style.cursor = 'grab')
+  if (murando) return void (canvas.style.cursor = celulaEm([x, y]) ? 'pointer' : 'not-allowed')
   if (!arrasto) return void (canvas.style.cursor = zonando ? (zonaEm([x, y]) ? 'pointer' : 'not-allowed') : vendendo ? (pecaEm([x, y]) !== undefined ? 'pointer' : 'not-allowed') : arrumando ? (pecaEm([x, y]) !== undefined ? 'grab' : '') : alvo(x, y) ? 'pointer' : '')
   const { dx, dy, de } = arrasto, passo4 = (v: number) => Math.round(v / 4) * 4
   if (arrasto.grupo) leva(passo4(x - dx - de[0]), passo4(y - dy - de[1])) // o grupo anda de 4 em 4 px: cada peça continua alinhada como estava
@@ -3736,7 +3754,7 @@ canvas.addEventListener('pointerup', (ev) => {
   if (puxaPorta) return soltaPorta()
   const igual = t && !t.mexeu && ev.shiftKey && !zonando ? pecaEm(t.ponto) : undefined
   if (igual !== undefined) copia(igual)
-  else if (t && !t.mexeu) (portando ? () => cliqueParede(t.ponto) : zonando ? () => cliqueZona(t.ponto) : macieira(...t.ponto) ?? alvo(...t.ponto))?.()
+  else if (t && !t.mexeu) (murando ? () => cliqueObra(t.ponto) : portando ? () => cliqueParede(t.ponto) : zonando ? () => cliqueZona(t.ponto) : macieira(...t.ponto) ?? alvo(...t.ponto))?.()
   if (puxado) larga()
   if (laco) return (laco.mouse = ev), fechaLaco()
   if (arrasto?.grupo && s.pecas[arrasto.i].x === arrasto.de[0] && s.pecas[arrasto.i].y === arrasto.de[1]) escolhe(arrasto.i) // clique sem arrastar: fica só com esta
@@ -3836,6 +3854,7 @@ function precoDe(p: Peca) {
 function segura(nova: Peca, preco: number) {
   if (vendendo) modoVender(false) // não dá para vender e posicionar ao mesmo tempo
   if (zonando) modoZona(false)
+  if (murando) modoParedes(false)
   if (portando) modoPortas(false)
   colocando = undefined
   if (arrasto?.novo !== undefined) cancelaArrasto()
@@ -3891,7 +3910,7 @@ function refazRotas() { for (const a of [...clientes, henridu]) if (a.rota.lengt
 /** Done com a peça comprada ainda vermelha (não cabe ali): não joga a compra fora, avisa e continua segurando. */
 const novaSemLugar = () => arrasto?.novo !== undefined && !cabe(arrasto.i, [s.pecas[arrasto.i].x, s.pecas[arrasto.i].y])
 const terminaArrumar = () => (novaSemLugar() ? (som.erro(), avisar(`${porQueNao(arrasto!.i, [s.pecas[arrasto!.i].x, s.pecas[arrasto!.i].y])}: click a free spot, or Esc to cancel`)) : modoArrumar(false))
-$('arrumar').addEventListener('click', () => (vendendo && modoVender(false), zonando && modoZona(false), portando && modoPortas(false), arrumando ? terminaArrumar() : modoArrumar(true)))
+$('arrumar').addEventListener('click', () => (vendendo && modoVender(false), zonando && modoZona(false), portando && modoPortas(false), murando && modoParedes(false), arrumando ? terminaArrumar() : modoArrumar(true)))
 
 // ---------------------------------------------------------------- vender e virar a peça escolhida
 let escolhida: number | undefined
@@ -3916,8 +3935,10 @@ function botoes() {
   for (const [id, nome, ligado] of [['vendermodo', 'Sell', vendendo], ['arrumar', 'Arrange', arrumando], ['zonas', 'Zone', zonando], ['portas', 'Doors', portando]] as const) {
     if (id !== 'portas') $(id).lastElementChild!.textContent = ligado ? 'Done' : nome // Doors é só o ícone
     $(id).setAttribute('aria-pressed', String(ligado))
-    $(id).hidden = !ligado && (vendendo || arrumando || zonando || portando || (id === 'zonas' && !zonas().length) || (id === 'portas' && diaAberto() < ENTRADA_DESDE))
+    $(id).hidden = !ligado && (vendendo || arrumando || zonando || portando || murando || (id === 'zonas' && !zonas().length) || (id === 'portas' && diaAberto() < ENTRADA_DESDE))
   }
+  $('paredes').setAttribute('aria-pressed', String(murando))
+  $('paredes').hidden = !murando && (vendendo || arrumando || zonando || portando || nova || diaAberto() < ENTRADA_DESDE)
   if (nova) $('arrumar').hidden = true // o clique no salão é que confirma o lugar
 }
 /** Compra uma cadeira para cada lugar livre em volta das mesas, até acabar o ouro. */
@@ -3955,13 +3976,14 @@ function modoVender(liga: boolean) {
   if (liga && arrumando) cancelaArrasto(), arrumando && modoArrumar(false) // peça ainda na mão: desiste dela antes de vender
   if (liga && zonando) modoZona(false)
   if (liga && portando) modoPortas(false)
+  if (liga && murando) modoParedes(false)
   if (liga) colocando = undefined
   vendendo = liga
   botoes()
   if (liga) avisar('Click a piece to sell it for half its price. Done or Esc to leave.')
 }
 /** Sai do modo vender ou zona pelo botão, Enter ou Esc. */
-const saiDoModo = () => (modoVender(false), modoZona(false), modoPortas(false), avisar(DE_VOLTA))
+const saiDoModo = () => (modoVender(false), modoZona(false), modoPortas(false), modoParedes(false), avisar(DE_VOLTA))
 $('vendermodo').addEventListener('click', () => (vendendo ? saiDoModo() : modoVender(true)))
 // ---------------------------------------------------------------- modo Doors: mudar portas de lugar e abrir novas
 type Porta = { tipo: 'rua'; i: number } | { tipo: 'fundos'; i: number } | { tipo: 'sala'; c: Comodo; i: number } | { tipo: 'lado'; i: number }
@@ -3971,6 +3993,7 @@ function modoPortas(liga: boolean) {
   if (liga && arrumando) cancelaArrasto(), arrumando && modoArrumar(false)
   if (liga && vendendo) modoVender(false)
   if (liga && zonando) modoZona(false)
+  if (liga && murando) modoParedes(false)
   if (liga) colocando = undefined
   portando = liga
   puxaPorta = undefined
@@ -4018,8 +4041,11 @@ function porQueNaoPorta(alvo: { tipo: Porta['tipo']; c?: Comodo; lado?: Lado; b?
     const { lado, b } = alvo as { lado: Lado; b: number }, w = paredesLaterais().find((w) => w.lado === lado && w.b === b)
     if (!w || em * 16 < w.y0 || (em + 2) * 16 > w.y1) return 'A side door goes on the wall between two rooms'
     if (laterais.some((p, k) => k !== i && p.lado === lado && p.b === b && Math.abs(p.y - em) < 3)) return 'Doors need a bit of wall between them'
+    if (derrubada(SLOTS[b], em) || derrubada(SLOTS[b], em + 1)) return 'Build that wall back first (Walls)'
     return semMovel(frentesLaterais({ lado, b, y: em }))
   }
+  const linha = alvo.c ? Math.floor(paredeDaSala(alvo.c)[1] / 16) : 0
+  if (Array.from({ length: n }, (_, k) => em + k).some((v) => alvo.tipo === 'sala' ? derrubada(v, linha) : derrubada(alvo.tipo === 'rua' ? 10 : 29, v))) return 'Build that wall back first (Walls)'
   if (alvo.tipo === 'rua') {
     if (!cabePorta(em, n, portasRua().filter((_, k) => k !== i))) return 'Doors need a bit of wall between them'
     if (![em, em + n - 1].every((y) => aberta(184, y * 16 + 8))) return LOCKED
@@ -4043,8 +4069,8 @@ const portasRuaAMais = () => Math.max(0, portasRua().length - ENTRADAS[s.entrada
 function aplicaPortas() {
   pintaFundo()
   for (const a of [henridu, ...ajudantes, ...clientes]) {
-    if (a.x >= 156 && a.x < 180 && a.y > 32 && a.y < 192 && !naEntrada(Math.floor(a.y / 16))) a.x = 184
-    if (a.x >= 460 && a.x < 484 && a.y > 32 && a.y < 192 && tile(29, Math.floor(a.y / 16)) !== 'p') a.x = 456
+    if (a.x >= 156 && a.x < 180 && a.y > 32 && a.y < 192 && tile(10, Math.floor(a.y / 16)) === '#') a.x = 184
+    if (a.x >= 460 && a.x < 484 && a.y > 32 && a.y < 192 && tile(29, Math.floor(a.y / 16)) === '#') a.x = 456
     if (!salaoEm(a.x, a.y) && a.y < 0 || a.y > MH) { const k = [1, 2].find((b) => Math.abs(a.x - SLOTS[b] * 16 - 8) < 9); if (k && tile(SLOTS[k], Math.floor(a.y / 16)) === '#') a.x = SLOTS[k] * 16 - 8 } // ficou onde a porta de lado fechou
     if (a.rota.length) a.rota = rota([a.x, a.y], a.rota.at(-1)!, (a as { reto?: boolean }).reto)
   }
@@ -4171,12 +4197,97 @@ function desenhaPortas() {
   tituloDoModo('Doors: drag to move, click a wall to add', COR)
 }
 
+// ---------------------------------------------------------------- modo Walls: a taverna como grade de paredes
+let murando = false
+function modoParedes(liga: boolean) {
+  if (liga && arrumando) cancelaArrasto(), arrumando && modoArrumar(false)
+  if (liga && vendendo) modoVender(false)
+  if (liga && zonando) modoZona(false)
+  if (liga && portando) modoPortas(false)
+  if (liga) colocando = undefined
+  murando = liga
+  botoes()
+  if (liga) avisar(`Click a wall to knock it down, or the floor to build one (${PRECO_PAREDE}g). Press the button again or Esc to leave.`)
+}
+$('paredes').addEventListener('click', () => (murando ? saiDoModo() : modoParedes(true)))
+type Tile = [number, number]
+/** Os retângulos, em tiles, onde há obra: a taverna e cada sala, com a parede entre ela e a taverna. */
+const terrenoDeObra = (): Caixa[] => [[10, 0, 29, 12], ...salas.map(({ lado, tiles: [a, b, c, d] }): Caixa => (lado === 'oeste' ? [a, b, c, d] : emCima(lado) ? [a, b, c, d + 2] : [a, b - 1, c, d]))]
+const emObra = (x: number, y: number) => terrenoDeObra().some((c) => dentro([x, y], c)) && ['#', 'w'].includes(tileDaPlanta(x, y))
+/** Os tiles que um clique muda juntos: as paredes do fundo têm 2 de altura. */
+function celulaEm([px, py]: Ponto): Tile[] | undefined {
+  const x = Math.floor(px / 16), y = Math.floor(py / 16)
+  if (!emObra(x, y)) return
+  const topo = [0, ...salas.filter((c) => emCima(c.lado)).flatMap(({ tiles: [, b, , d] }) => [b, d + 1])].find((t) => y === t || y === t + 1)
+  return (topo === undefined ? [y] : [topo, topo + 1]).filter((v) => emObra(x, v) && tileDaPlanta(x, v) === tileDaPlanta(x, y)).map((v): Tile => [x, v])
+}
+const rectDe = ([x, y]: Tile): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]
+const trancado = ([x, y]: Tile) => areaEm(x * 16 + 8, y * 16 + 8) >= 0 && !aberta(x * 16 + 8, y * 16 + 8)
+/** Dá para andar neste tile? (para não fechar chão sem saída) */
+const chaoDeObra = (x: number, y: number) => x >= -ESQ / 16 && x < LARGO / 16 && y >= -FORA / 16 && y < (ALTO - FORA) / 16 && ['w', 'p'].includes(tile(x, y)) && !trancado([x, y])
+function porQueNaoParede(celula: Tile[]): string | undefined {
+  if (celula.some(trancado)) return 'Unlock that area first'
+  const perto = celula.map((t): Caixa => { const [x0, y0, x1, y1] = rectDe(t); return [x0 - 3, y0 - 3, x1 + 3, y1 + 9] }) // folga: quem usa o móvel fica um pouco à frente dele
+  if (s.pecas.some((p, i) => !rasa(p) && perto.some((q) => cruza(peDaPeca(caixaDe(i)), q)))) return 'Move or sell the furniture in the way first'
+  const portas = [...frentes(), ...frentesDosFundos(), ...salas.flatMap(frentesDaSala)]
+  if (celula.some((t) => portas.some((f) => cruza(rectDe(t), f)))) return 'Too close to a door'
+  if ([...sujeira, ...pegadas].some((m) => celula.some((t) => dentro(m, rectDe(t))))) return 'Clean the floor there first'
+  if (isolaChao(chaoDeObra, [3, Math.floor(PORTA[1] / 16)], celula)) return 'That would seal part of the floor off: leave a way through'
+}
+/** O que o clique faz numa célula: derrubar ou erguer, e quanto de ouro sai (negativo: volta). */
+function obraEm(celula: Tile[]) {
+  const derruba = celula.some(([x, y]) => tile(x, y) === '#'), daPlanta = tileDaPlanta(...celula[0]) === '#'
+  return { derruba, daPlanta, custo: daPlanta ? 0 : (derruba ? -1 : 1) * PRECO_PAREDE * celula.length }
+}
+function cliqueObra(ponto: Ponto) {
+  const celula = celulaEm(ponto)
+  if (!celula) return avisar('Click a wall or the floor inside your tavern.')
+  const { derruba, daPlanta, custo } = obraEm(celula)
+  const nao = derruba ? (celula.some(trancado) ? 'Unlock that area first' : undefined) : porQueNaoParede(celula)
+  if (nao) return som.erro(), avisar(nao)
+  if (s.ouro < custo) return som.erro(), avisar('Not enough gold')
+  s.ouro -= custo
+  s.paredes = s.paredes.filter(([x, y]) => !celula.some(([a, b]) => a === x && b === y))
+  if (derruba === daPlanta) s.paredes.push(...celula.map(([x, y]): Obra => [x, y, !derruba]))
+  if (!derruba) for (const a of [henridu, ...ajudantes, ...clientes]) { // quem estava ali sai para o chão ao lado
+    if (!celula.some((t) => dentro([a.x, a.y], rectDe(t)))) continue
+    obras = new Map(s.paredes.map(([x, y, e]) => [`${x},${y}`, e]))
+    const [x, y] = [Math.floor(a.x / 16), Math.floor(a.y / 16)], lado = [[x - 1, y], [x + 1, y], [x, y + 1], [x, y - 1], [x - 2, y], [x + 2, y], [x, y + 2], [x, y - 2]].find(([i, j]) => chaoDeObra(i, j))
+    if (lado) [a.x, a.y] = [lado[0] * 16 + 8, lado[1] * 16 + 8]
+  }
+  aplicaPortas()
+  derruba ? (som.poe(), celula.forEach(([x, y]) => explode(x * 16 + 8, y * 16 + 8, 8, POEIRA, 24))) : som.poe()
+}
+function desenhaParedes() {
+  const feito = new Set<string>()
+  ctx.lineWidth = 1
+  for (const [a, b, c, d] of terrenoDeObra()) for (let x = a; x <= c; x++) for (let y = b; y <= d; y++) {
+    if (feito.has(`${x},${y}`) || !emObra(x, y)) continue
+    feito.add(`${x},${y}`)
+    const parede = tile(x, y) === '#', caiu = derrubada(x, y)
+    ctx.fillStyle = parede ? '#e7bd9970' : '#1a121030'
+    ctx.fillRect(x * 16, y * 16, 16, 16)
+    ctx.strokeStyle = parede ? '#f8f0d7' : caiu ? '#db6b54' : '#e7bd9950'
+    ctx.setLineDash(caiu ? [3, 2] : [])
+    ctx.strokeRect(x * 16 + 0.5, y * 16 + 0.5, 15, 15)
+  }
+  ctx.setLineDash([])
+  const sob = ultimoPonto && celulaEm(ultimoPonto)
+  if (sob) {
+    const { derruba, custo } = obraEm(sob), nao = derruba ? sob.some(trancado) : porQueNaoParede(sob) || s.ouro < custo, cor = nao ? '#db6b54' : '#a8b46a'
+    for (const [x, y] of sob) (ctx.fillStyle = cor + '60'), ctx.fillRect(x * 16, y * 16, 16, 16), (ctx.strokeStyle = cor), ctx.strokeRect(x * 16 + 0.5, y * 16 + 0.5, 15, 15)
+    if (!nao && custo) texto(custo > 0 ? `-${custo}g` : `+${-custo}g`, sob[0][0] * 16 + 8, sob[0][1] * 16 - 3, cor)
+  }
+  tituloDoModo('Walls: click to knock down or build', '#e7bd99')
+}
+
 /** Botão Zone: o próximo clique numa sala ou num terreno abre o painel de trocar o uso. Arrastar continua movendo a câmera. */
 let zonando = false
 function modoZona(liga: boolean) {
   if (liga && arrumando) cancelaArrasto(), arrumando && modoArrumar(false)
   if (liga && vendendo) modoVender(false)
   if (liga && portando) modoPortas(false)
+  if (liga && murando) modoParedes(false)
   if (liga) colocando = undefined
   zonando = liga
   botoes()
@@ -4590,7 +4701,7 @@ function acaoDe(c: Cliente): Acao | undefined {
 // ---------------------------------------------------------------- luz: manhã quente, noite azul, lanternas depois das 18h
 const LANTERNAS = [216, 320, 368, 440] // nos vãos entre as portas dos lotes de cima; ver `fundoEm`
 /** Acesa: em área liberada e sem uma porta mudada para cima dela. */
-const temLanterna = (x: number) => aberta(x, 40) && !portaNaLanterna(x)
+const temLanterna = (x: number) => aberta(x, 40) && !portaNaLanterna(x) && !derrubada(Math.floor(x / 16), fundoEm(x) / 16 + 1)
 const portaNaLanterna = (x: number) => salas.some((c) => c.lado === (fundoEm(x) ? 'cima2' : 'cima') && colunasDe(c.sala).some((k) => k * 16 < x + 6 && k * 16 + 32 > x - 6))
 /** Luz dos terrenos comprados: dois pontos por terreno, nos cantos de cima; vizinhos dividem o do meio. */
 const luzFazenda = (fora = false): Ponto[] => [...new Map(PLOTS.filter((k) => s.fazenda[k]).flatMap((k) => { const [x0, y0, x1] = caixaArea(k); return ([[x0 - 4, y0 + 6, x0 - 12], [x1 + 4, y0 + 6, x1 + 12]]).filter(([, y, vizinho]) => !fora || !s.fazenda[areaEm(vizinho, y)]).map(([x, y]): Ponto => [x, y]) }).filter((p) => !noVao(p)).map((p) => [p.join(), p])).values(), ...(s.estrada ? [-130, -30, 70, 170, 270, 370].map((y): Ponto => [871, y]) : [])] // e os da estrada
@@ -5960,6 +6071,7 @@ function pinta(seg: number, h: number) {
     tituloDoModo('Sell: click a piece for half its price', '#a8b46a')
   }
   if (portando) desenhaPortas()
+  if (murando) desenhaParedes()
   if (zonando) { // modo zona: cada sala e terreno com o nome do que é; borda amarela no que está à venda (o preço já está lá), cinza no que ainda não abriu
     ctx.lineWidth = 1
     for (const { nome, trava, caixa: c } of vagas()) {
@@ -5985,7 +6097,7 @@ function pinta(seg: number, h: number) {
   for (const g of gestos) g.icone ? g.t >= 0 && balao(g.icone as Grid, g.segue!.x, g.segue!.y + g.y) : desenhaGesto(rect, g)
   for (const t of textos) texto(t.txt, t.x, t.y - t.t * 14, t.cor)
   if (cam.x > 40 && s.dia <= 2 && !fimDoDia) texto('◄ A', cam.x + 12, cam.y + 58, '#fdf5dc') // acima da porta
-  if (!aberto() && !fimDoDia) tituloDoModo('Closed: finishing the last guests', '#e5b74b', arrumando || vendendo || zonando || portando ? 1 : 0) // com um modo ligado, desce uma linha para não cobrir o título dele
+  if (!aberto() && !fimDoDia) tituloDoModo('Closed: finishing the last guests', '#e5b74b', arrumando || vendendo || zonando || portando || murando ? 1 : 0) // com um modo ligado, desce uma linha para não cobrir o título dele
 }
 
 const controles = cena.querySelectorAll<HTMLButtonElement>('[data-speed]')
@@ -6190,7 +6302,7 @@ addEventListener('keydown', (e) => {
     if (k === 'escape') return e.preventDefault(), cancelaArrasto() || modoArrumar(false)
   }
   if (k === 'escape' && colocando && !aberto) return e.preventDefault(), (colocando = undefined), avisar('Cancelled.')
-  if ((k === 'escape' || k === 'enter') && (vendendo || zonando || portando) && !aberto) return e.preventDefault(), saiDoModo()
+  if ((k === 'escape' || k === 'enter') && (vendendo || zonando || portando || murando) && !aberto) return e.preventDefault(), saiDoModo()
   if (k === 'escape') return e.preventDefault(), aberto ? (fimDoDia || (modal.hidden = true)) : $('config').click()
   if (k === ' ' && aberto && (e.target as HTMLElement).closest?.('button, a')) return // botão de um painel: o Espaço aperta ele
   if (fimDoDia) return
@@ -6208,6 +6320,7 @@ addEventListener('keydown', (e) => {
   if (k === 'r') $('arrumar').click()
   if (k === 'z' && zonas().length) $('zonas').click()
   if (k === 'f' && diaAberto() >= ENTRADA_DESDE) $('portas').click()
+  if (k === 'b' && diaAberto() >= ENTRADA_DESDE) $('paredes').click()
   if (k === 'k') $('vendermodo').click() // K liga/desliga o modo vender
 })
 requestAnimationFrame(quadro)
