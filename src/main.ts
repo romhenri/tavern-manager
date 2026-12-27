@@ -369,6 +369,13 @@ function refazMapa() {
 }
 /** O tile é parte de uma parede da taverna ou de um anexo? Um 'p' ali é o vão de uma porta, não a calçada. */
 const naParede = (x: number, y: number) => (x >= 10 && x <= 29 && y >= 0 && y <= 12) || salas.some(({ lado, porta, tiles: [a, b, c, d] }) => (lado === 'oeste' ? x === c && y === porta : x >= a && x <= c && y >= b - 1 && y <= d + 2))
+/** Parede em pé com grama ou calçada de um lado e piso do outro: ocupa só a metade de fora do tile. 'esq': a metade esquerda. */
+function meiaParede(x: number, y: number): 'esq' | 'dir' | undefined {
+  const t = (i: number) => { const k = tile(i, y); return k === 'p' && naParede(i, y) ? 'w' : k }
+  if (t(x) !== '#' || !naParede(x, y)) return
+  const fora = (k: string) => k === ',' || k === 'p'
+  return fora(t(x - 1)) && t(x + 1) === 'w' ? 'esq' : fora(t(x + 1)) && t(x - 1) === 'w' ? 'dir' : undefined
+}
 function pintaFundo() {
   refazMapa()
   const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => { const tx = x - ESQ / 16, ty = y - FORA / 16, t = tile(tx, ty); return t === 'p' && naParede(tx, ty) ? 'w' : t })) // todo vão numa parede tem o piso da taverna; pedra só no chão de fora
@@ -377,6 +384,12 @@ function pintaFundo() {
     const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = (tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12) || salas.some(({ lado, tiles: [a, b, c, d] }) => { const f = lado === 'oeste' ? 0 : 1; return tx >= a && tx <= c && ty >= b - f && ty <= d + f }) // só a taverna (e os anexos dela) troca de material, as casas não
     const mat = dentro && t === 'w' ? pisoAtual() : dentro && t === '#' ? PAREDES[s.parede] : undefined
     piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, mapa)
+    const meia = meiaParede(tx, ty)
+    if (!meia) return
+    // a parede encolhe para 8 px do lado de fora; o resto do tile vira piso
+    const px = x * 16, py = y * 16, de = meia === 'esq' ? px : px + 8, parede = c.getImageData(de, py, 8, 16), chao = pisoAtual()
+    piso(pincel(chao, pinta), chao.tile ?? 'w', x, y, mapa)
+    c.putImageData(parede, de, py)
   }))
   // pátios: o mesmo piso da taverna, recortado nos terrenos; vizinhos viram um só, sem borda no meio
   const caixas = patio.map((cx) => cx.map((v, i) => v + (i % 2 ? FORA : ESQ))), mat = pisoAtual()
@@ -677,8 +690,13 @@ function rota(de: Ponto, ate: Ponto, reto = false): Ponto[] {
   const oe = oeste(), faixa = faixaDasPortas(portasRua(), [(salaoEm(...de)?.lado ?? 'oeste') !== 'oeste' ? MW : de[0], de[1]], ate, PORTA[0]) // a sala da esquerda passa da porta, mas quem sai dela sai de dentro
   const meus = PLOTS.filter((k) => s.fazenda[k]), cima = Math.min(-32, ...meus.map((k) => caixaArea(k)[1] - 8)), baixo = Math.max(240, ...meus.map((k) => caixaArea(k)[3] + 8)) // até onde se anda na fazenda
   const parede = umaVez((cx, cy) => {
-    const p: Ponto = [cx * 8 + 4 - oe, cy * 8 + 4 - FORA]
-    const tx = Math.floor(p[0] / 16), ty = Math.floor(p[1] / 16)
+    let p: Ponto = [cx * 8 + 4 - oe, cy * 8 + 4 - FORA]
+    let tx = Math.floor(p[0] / 16)
+    const ty = Math.floor(p[1] / 16), meia = meiaParede(tx, ty)
+    if (meia && (meia === 'esq') === p[0] - tx * 16 >= 8) { // a metade de dentro da parede vale como o piso ao lado
+      tx += meia === 'esq' ? 1 : -1
+      p = [p[0] + (meia === 'esq' ? 8 : -8), p[1]]
+    }
     if (erguida(tx, ty)) return true
     if (derrubada(tx, ty)) return areaEm(...p) >= 0 && !aberta(...p) // parede derrubada: passa, até para a rua
     if (salaoEm(...p)) return false
@@ -4945,9 +4963,14 @@ const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ lengt
   return [x, parede ? y + 4 : y, x + 16, chao]
 }).filter((c) => !!c)
 /** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. As portas para fora ficam em `portasAcesas`. */
-const iluminadas = () => s.areas.filter((k) => k < PLOT_0).map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
+/** A luz de um piso vai até a metade de dentro da parede em pé ao lado. */
+const comMeias = (caixas: Caixa[]) => caixas.concat(caixas.flatMap(([x0, y0, x1, y1]) => Array.from({ length: (y1 - y0) / 16 }, (_, k) => y0 + k * 16).flatMap((y): Caixa[] => [
+  ...(meiaParede(x0 / 16 - 1, y / 16) === 'esq' ? [[x0 - 8, y, x0, y + 16] as Caixa] : []),
+  ...(meiaParede(x1 / 16, y / 16) === 'dir' ? [[x1, y, x1 + 8, y + 16] as Caixa] : []),
+])))
+const iluminadas = () => comMeias(s.areas.filter((k) => k < PLOT_0).map((k): Caixa => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
   salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0, x1, y1], ...paredeAcesa(x0, x1, y0), ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : colunasDe(sala).map((x): Caixa => [x * 16, y1, x * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
-  laterais.map(vaoLateral), foraAtivas.map(vaoDeFora), s.paredes.filter(([x, y]) => derrubada(x, y)).map(([x, y]): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]), patio)
+  laterais.map(vaoLateral), foraAtivas.map(vaoDeFora), s.paredes.filter(([x, y]) => derrubada(x, y)).map(([x, y]): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]), patio))
 /** As portas que dão para fora e para que lado a luz sai (-1: esquerda): as da rua, a dos fundos e as das salas do outro lado da rua. */
 const portasAcesas = (): [Caixa, -1 | 1][] => [
   ...portasDaRua().map((c): [Caixa, -1] => [c, -1]),
