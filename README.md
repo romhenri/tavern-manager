@@ -4,7 +4,7 @@
 
 **[Play it now in your browser](https://tavern-manager-alpha.vercel.app)**. Free, no download, no account.
 
-![A busy tavern on day 17: guests at the tables, full counters, and a singer, a druid and an orc on stage](docs/screenshots/hero.png)
+![A busy tavern on day 31: guests at the tables, full counters, and performers on stage](docs/screenshots/hero.png)
 
 You start with one table, two chairs and a counter of ale. Dwarves walk in off the street looking for their favorite dish. Serve them before they lose patience, and their gold buys the next table, the next counter, the next reason to come back.
 
@@ -26,7 +26,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 
 **Then see it all.** From day 10 you can buy more of the hall, look around outside, and zoom out. Later the tavern grows past its walls: a farm, a winery, a fish farm, guest rooms, and even the houses across the street.
 
-![Zoomed out: the whole tavern, the street and the trees around it](docs/screenshots/zoom-out.png)
+![Zoomed out on day 46: the tavern with its winery, fish farm and guest rooms, the farm and the houses across the street](docs/screenshots/zoom-out.png)
 
 ## Every day is different
 
@@ -50,7 +50,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 
 **Close the day.** See what you earned, how guests rated you, and what unlocks tomorrow.
 
-![Day 14 closed: rating, profit, guests served, and the dishes and furniture that unlock next](docs/screenshots/day-closed.png)
+![Day 11 closed: rating, profit, guests served, and what unlocks next](docs/screenshots/day-closed.png)
 
 **Follow the money.** Profit, tips and guests, day by day, with tabs for what your staff costs and for your prices.
 
