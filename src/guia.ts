@@ -90,7 +90,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(POTES_G[3], 40)}<span>Tips go in</span><p>Guests seated nearby drop their tips in the jar, so nobody else can pocket them. VIPs still leave theirs on the table.</p></div><i>→</i>
       <div>${svg(CURSOR_G, 40)}<span>Click to empty it</span><p>Henridu collects everything at once. A jar with ${POTE_MAX}g is full. What is left goes to you when the day ends.</p></div>
     </div>
-    <p class="nota">Later on, goblin guests may rob the fullest jar. Empty it often, or hire security.</p>`,
+    <p class="nota">Later on, goblin guests may rob the fullest jar. Empty it often, or hire security: with a guard around, the jar is never robbed.</p>`,
   [EXPANSAO_DESDE]: `<h2 class="painel-titulo">Bigger tavern</h2>
     <div class="ciclo">
       <div><span class="area-trancada" aria-hidden="true">${svg(CADEADO, 24)}</span><span>Locked area</span><p>The dark, striped parts of the hall.</p></div><i>→</i>
@@ -273,7 +273,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(PEPITA, 40)}<span>Order in the house</span><p>Security runs to break up fights, wakes a sleeper when a waiting guest needs the seat, and gets back most of what a goblin on your staff pockets.</p></div><i>→</i>
       <div>${ajudante('grumbo')}<span>Grumbo</span><p>The most expensive, and the best: with him at work, no fight even starts.</p></div>
     </div>
-    <p class="nota">From day 20, security also catches goblin guests trying to steal tips.</p>
+    <p class="nota">From day 20, security also stops goblin guests from robbing the tip jar, and often catches them taking tips from tables.</p>
     <h2 class="painel-titulo">The food storage</h2>
     <div class="ciclo">
       <div>${svg(DEPOSITO_G, 40)}<span>One dish, ${MAX_DEPOSITO} servings</span><p>New in the Shop, Utility. When the counter with a dish is full, new batches of it go to the storage: crops, drinks, wine, fish, anything you make.</p></div><i>→</i>

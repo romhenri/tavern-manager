@@ -258,8 +258,10 @@ export const temEfeito = (t: TipoEmpregado, f: Funcao) => !!EMPREGADOS[t].efeito
 export const salarioDe = (t: TipoEmpregado, f: Funcao) => NIVEL[EMPREGADOS[t].habilidades[f]].salario + (temEfeito(t, f) ? EMPREGADOS[t].efeito!.salario : 0)
 /** Pode ser contratado para a função neste dia? */
 export const podeContratar = (t: TipoEmpregado, f: Funcao, dia: number) => dia >= EMPREGADOS[t].desde && dia >= FUNCAO_DESDE[f]
-/** Chance de o segurança pegar o goblin freguês que tenta levar uma gorjeta. */
+/** Chance de o segurança pegar o goblin freguês que tenta levar uma gorjeta da mesa. O pote ele sempre protege: ver goblinFlagrado. */
 export const chanceFlagra = (n: Nivel) => ({ 1: 0.5, 2: 0.8, 3: 1 })[n]
+/** O goblin é pego? Indo ao pote, sempre que há segurança; indo à gorjeta de uma mesa, conforme o nível. */
+export const goblinFlagrado = (noPote: boolean, segurancas: Nivel[], sorte = Math.random) => segurancas.some((n) => noPote || sorte() < chanceFlagra(n))
 /** O relatório de finanças abre neste dia (os dias anteriores já entram nele). */
 export const FINANCAS_DESDE = 8
 /** Políticas: do dia POLITICAS_DESDE dá para proibir públicos e especializar a taverna. Vale para quem ainda vai chegar. */
