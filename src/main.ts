@@ -830,13 +830,21 @@ const frentesDaSala = ({ lado, porta, chao: [, y0, , y1], sala }: Comodo): Caixa
 }
 /** O pé de uma peça: o que dela ocupa chão. */
 const peDaPeca = (c: Caixa): Caixa => [c[0], Math.max(c[1], c[3] - 14), c[2], c[3]]
+/** De 4 em 4 px, com as duas pontas: nenhum vão de 8 px escapa. */
+function* faixaDePontos(de: number, ate: number) { for (let v = de; v < ate; v += 4) yield v; yield ate }
 /** Por que a peça não cabe ali (texto para o jogador), ou undefined se cabe. */
 function porQueNao(i: number, pos: Ponto): string | undefined {
   const c = caixaDe(i, pos), plot = areaEm(pos[0], pos[1] - 1), sala = salaoEm(pos[0], pos[1] - 1)
   const aberto = (x: number, y: number) => !!salaoEm(x, y) || derrubada(Math.floor(x / 16), Math.floor(y / 16))
   const semParede = (y: number) => aberto(c[0], y) && aberto(c[2] - 1, y) // ali o salão principal cresceu, ou a parede foi derrubada
   if (s.pecas[i].tipo !== 'tapete' && s.paredes.some(([x, y]) => erguida(x, y) && cruza(peDaPeca(c), [x * 16, y * 16, x * 16 + 16, y * 16 + 16]))) return 'There is a wall there'
-  if (plot >= PLOT_0 || noPatio(pos[0], pos[1] - 1)) { // fazenda e sala vazia: a peça inteira no chão (só o topo pode passar)
+  // peça com o pé (todo ou parte) onde uma parede saiu: ali é chão como outro qualquer, então vale ponto a ponto em vez das regras de cada área
+  const chaoDeParede = (x: number, y: number) => derrubada(Math.floor(x / 16), Math.floor(y / 16))
+  const pe = peDaPeca(c), xs = [...faixaDePontos(pe[0], pe[2] - 1)], ys = [...faixaDePontos(pe[1], pe[3] - 1)]
+  if (xs.some((x) => ys.some((y) => chaoDeParede(x, y)))) {
+    if (!xs.every((x) => ys.every((y) => chaoDeParede(x, y) || aberta(x, y)))) return 'Off the floor'
+    if (s.pecas[i].tipo !== 'tapete' && [...frentes(), ...frentesDosFundos(), ...salas.flatMap(frentesDaSala), ...foraAtivas.flatMap(frentesDeFora)].some((f) => cruza(c, f))) return 'Too close to the door'
+  } else if (plot >= PLOT_0 || noPatio(pos[0], pos[1] - 1)) { // fazenda e sala vazia: a peça inteira no chão (só o topo pode passar)
     if (plot >= PLOT_0 && !s.areas.includes(plot)) return diaAberto() < plotDesde(plot) ? 'Off the floor' : s.fazenda[plot] ? 'Only on a patio plot' : 'Buy this plot first'
     for (let x = c[0]; ; x = Math.min(x + 4, c[2] - 1)) { // de 4 em 4 px: nenhum vão (8 px) escapa
       for (let y = pos[1] - 8; ; y = Math.min(y + 4, c[3] - 1)) { if (!aberta(x, y)) return `Keep it inside the ${sala ? 'room' : 'patio'}`; if (y >= c[3] - 1) break }
@@ -847,7 +855,7 @@ function porQueNao(i: number, pos: Ponto): string | undefined {
   } else if (s.pecas[i].tipo !== 'tapete' && [...frentes(), ...frentesDosFundos(), ...foraAtivas.flatMap(frentesDeFora)].some((f) => cruza(c, f))) return 'Too close to the door'
   else if (c[0] < CHAO[0] || c[2] > CHAO[2] || (c[1] < CHAO[1] && !semParede(24)) || (pos[1] > CHAO[3] - 4 && !semParede(196))) return 'Off the floor'
   const topo = Math.max(c[1], 32) // o topo do sprite pode encostar na parede de trás
-  if (!sala && pos[0] < MW && ![[c[0], topo], [c[2] - 1, topo], [c[0], c[3] - 1], [c[2] - 1, c[3] - 1]].every(([x, y]) => aberta(x, y))) return 'That area is locked: buy it first' // só em área liberada
+  if (!sala && pos[0] < MW && !xs.some((x) => ys.some((y) => chaoDeParede(x, y))) && ![[c[0], topo], [c[2] - 1, topo], [c[0], c[3] - 1], [c[2] - 1, c[3] - 1]].every(([x, y]) => aberta(x, y))) return 'That area is locked: buy it first' // só em área liberada
   if (s.pecas[i].tipo === 'cadeira' && !semMesa(s.pecas[i]) && indices('mesa').some((m) => ehBar(m) && Math.abs(s.pecas[m].x - pos[0]) <= 8 && s.pecas[m].y + 4 - pos[1] >= 6 && s.pecas[m].y + 4 - pos[1] <= 22)) return "Chairs can't go behind a bar"
   const tapete = s.pecas[i].tipo === 'tapete' // tapete só esbarra em tapete: os móveis ficam por cima dele
   const j = s.pecas.findIndex((o, j) => j !== i && o.k !== 'vaga' && (o.tipo === 'tapete') === tapete && cruza(c, caixaDe(j)))
