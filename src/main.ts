@@ -1764,7 +1764,7 @@ function comprarEstrada() {
 }
 const USOS: [Uso, string, string, Grid][] = [['patio', 'Patio', 'More room for tables, chairs and decor', MESA_G], ['palco', 'Big stage', 'Hire two performers at once', PALCO_G.musica], ['arena', 'Big arena', 'A wide ring for your fighters', PALCO_G.arena], ['horta', 'Crops', 'Food and grain', icone('trigo')], ['apiario', 'Bees', 'Makes honey', icone('abelha')], ['galinheiro', 'Chickens', 'Lay eggs', icone('galinha')]]
 /** As linhas do menu do terreno: usos na mesma linha dividem o botão. */
-const LINHAS_USO: Uso[][] = [['patio'], ['palco', 'arena'], ['horta', 'apiario', 'galinheiro']]
+const LINHAS_USO: Uso[][] = [['patio'], ['palco', 'arena'], ['horta'], ['apiario', 'galinheiro']]
 const NOME_CHAO: Record<Chao, string> = { areia: 'Sand', grama: 'Grass', pedra: 'Stone' }
 /** Cor do chão e dos grãos (escuro e claro) de cada arena. */
 const COR_CHAO: Record<Chao, [string, string, string]> = { areia: ['#b6a386', '#917a63', '#ebc19d'], grama: ['#566e40', '#354b2e', '#7a844d'], pedra: ['#8f7d65', '#765f52', '#b6a386'] }
