@@ -102,7 +102,7 @@
 .modal .avisos li { display: grid; grid-template-columns: 1.6em 4.5em 1fr auto; align-items: center; gap: .6em; padding: .3em .5em; background: #2c1e1b; box-shadow: inset 0 0 0 1px #70594c; }
 .modal .avisos svg { width: 1.6em; height: 1.6em; }
 .modal .avisos .btn { min-height: 0; padding: 0 .4em; }
-#cena .cena-ficha { transition: opacity .4s; } #cena .cena-ficha.oculto { opacity: 0; pointer-events: none; } /* aviso some depois de 6 s */
+#cena .cena-ficha { font-size: .8em; transition: opacity .4s; } #cena .cena-ficha.oculto { opacity: 0; pointer-events: none; } /* aviso some depois de 6 s */
 /* celular em pé: o jogo é 16:9, pede para deitar a tela */
 .girar-celular { display: none; }
 /* tela cheia: só no toque e só dentro do navegador (já em tela cheia ou instalado, some) */
