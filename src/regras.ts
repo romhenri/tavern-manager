@@ -638,9 +638,11 @@ export const PLOTS = Array.from({ length: 35 }, (_, n) => PLOT_0 + n)
 export const ESTRADA_DESDE = 23
 export const PRECO_ESTRADA = 1500
 export const plotDesde = (k: number) => (k < 15 ? FAZENDA_DESDE : k < 29 ? MAIS_PLOTS_DESDE : LINHAS_DESDE)
-export type Uso = 'horta' | 'patio' | 'palco' | 'apiario' | 'galinheiro' | 'arena'
+export type Uso = 'horta' | 'patio' | 'palco' | 'apiario' | 'galinheiro' | 'arena' | 'cogumelos'
 export const CHAOS = ['areia', 'grama', 'pedra'] as const // chão da arena grande
 export type Chao = typeof CHAOS[number]
+/** Canteiros que se plantam: a horta e o de cogumelos, que só dá cogumelo. */
+export const ehCanteiro = (uso: Uso) => uso === 'horta' || uso === 'cogumelos'
 export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; ultima?: string; artistas?: string[]; chao?: Chao } // chao: só a arena // ultima: o que o fazendeiro replanta
 /** Colmeias e galinheiro produzem sozinhos: LOTE_CRIACAO a cada TEMPO_CRIACAO segundos de dia aberto, à espera de quem recolha. */
 export const CRIACOES: Partial<Record<Uso, Insumo>> = { apiario: 'mel', galinheiro: 'ovo' }
@@ -648,7 +650,7 @@ export const LOTE_CRIACAO = 8
 export const TEMPO_CRIACAO = 80
 /** O que há no terreno antes de comprar: plantação podre e cacareco, alternados. */
 export const abandonado = (k: number): 'podre' | 'cacareco' => [9, 12, 13].includes(k) ? 'podre' : 'cacareco'
-export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 300, patio: 300, palco: 650, arena: 850, apiario: 450, galinheiro: 450 })[uso] + 150 * comprados
+export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 300, cogumelos: 300, patio: 300, palco: 650, arena: 850, apiario: 450, galinheiro: 450 })[uso] + 150 * comprados
 /** O que se planta: vira COLHEITA porções do prato, por muito menos do que comprar pronto, ou, com `da`, matéria-prima para a despensa. */
 export const CULTURAS: { id: string; nome: string; custo: number; da?: Insumo }[] = [
   { id: 'maca-crua', nome: 'Apples', custo: 5 },

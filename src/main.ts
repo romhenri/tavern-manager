@@ -15,7 +15,7 @@ import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, ty
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
   INSUMOS, type Insumo, type Despensa, capacidadeDespensa, temInsumos, custoCom, gastaInsumos, CRIACOES, LOTE_CRIACAO, TEMPO_CRIACAO,
-  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, SAFRA_DESDE, novasSafras, type EncomendaSafra, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, CHAOS, type Chao, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, COLHEITA, CRESCE, type Uso, type Plot,
+  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, SAFRA_DESDE, novasSafras, type EncomendaSafra, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, ehCanteiro, CHAOS, type Chao, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, chanceAtrair, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, goblinFlagrado,
   FAMA_MINIMA, FOME_POR_PONTO, PLATEIA_CHEIA, FAMA_BOA, quedaFama, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
@@ -1416,7 +1416,7 @@ const iconeColheita = (p: Plot) => { const k = insumoDe(p); return icone(k ?? RE
 /** Rega, colhe e replanta o que o jogador plantou por último em cada campo. O que está na fila do Henridu fica com ele. */
 const servicosFazenda = () => PLOTS.flatMap((k): Servico[] => {
   const p = s.fazenda[k]
-  if (!p || (p.uso !== 'horta' && !CRIACOES[p.uso]) || [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'horta' && t.k === k)) return []
+  if (!p || (!ehCanteiro(p.uso) && !CRIACOES[p.uso]) || [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'horta' && t.k === k)) return []
   const acao = proximaAcao(p), planta = CULTURAS.find((c) => c.id === p.ultima)
   const cabe = () => acao !== 'colher' || cabeColheita(p)
   if (acao === 'esperar' || (acao === 'escolher' && (!planta || s.ouro < planta.custo)) || !cabe()) return []
@@ -1784,9 +1784,9 @@ function comprarEstrada() {
     },
   })
 }
-const USOS: [Uso, string, string, Grid][] = [['patio', 'Patio', 'More room for tables, chairs and decor', MESA_G], ['palco', 'Big stage', 'Hire two performers at once', PALCO_G.musica], ['arena', 'Big arena', 'A wide ring for your fighters', PALCO_G.arena], ['horta', 'Crops', 'Food and grain', icone('trigo')], ['apiario', 'Bees', 'Makes honey', icone('abelha')], ['galinheiro', 'Chickens', 'Lay eggs', icone('galinha')]]
+const USOS: [Uso, string, string, Grid][] = [['patio', 'Patio', 'More room for tables, chairs and decor', MESA_G], ['palco', 'Big stage', 'Hire two performers at once', PALCO_G.musica], ['arena', 'Big arena', 'A wide ring for your fighters', PALCO_G.arena], ['horta', 'Crops', 'Food and grain', icone('trigo')], ['cogumelos', 'Mushrooms', 'Only grows mushrooms', icone('g')], ['apiario', 'Bees', 'Makes honey', icone('abelha')], ['galinheiro', 'Chickens', 'Lay eggs', icone('galinha')]]
 /** As linhas do menu do terreno: usos na mesma linha dividem o botão. */
-const LINHAS_USO: Uso[][] = [['patio'], ['palco', 'arena'], ['horta'], ['apiario', 'galinheiro']]
+const LINHAS_USO: Uso[][] = [['patio'], ['palco', 'arena'], ['horta', 'cogumelos'], ['apiario', 'galinheiro']]
 const NOME_CHAO: Record<Chao, string> = { areia: 'Sand', grama: 'Grass', pedra: 'Stone' }
 /** Cor do chão e dos grãos (escuro e claro) de cada arena. */
 const COR_CHAO: Record<Chao, [string, string, string]> = { areia: ['#b6a386', '#917a63', '#ebc19d'], grama: ['#566e40', '#354b2e', '#7a844d'], pedra: ['#8f7d65', '#765f52', '#b6a386'] }
@@ -1810,7 +1810,7 @@ function comprarPlot(k: number) {
     som.fanfarra()
     const [x0, y0, x1, y1] = caixa
     explode((x0 + x1) / 2, (y0 + y1) / 2, 30, CONFETE, 60)
-    avisar(uso === 'horta' ? 'Crop field ready! Click it to plant.' : uso === 'apiario' ? 'The hives are up! Click them when the honey is ready.' : uso === 'galinheiro' ? 'The coop is ready! Click it when there are eggs.' : uso === 'patio' ? 'Patio ready! Put tables, chairs and decor on it.' : `${nome} ready! Click it to hire ${uso === 'arena' ? 'your fighters' : 'two performers'}.`)
+    avisar(uso === 'horta' ? 'Crop field ready! Click it to plant.' : uso === 'cogumelos' ? 'Mushroom bed ready! Click it to plant.' : uso === 'apiario' ? 'The hives are up! Click them when the honey is ready.' : uso === 'galinheiro' ? 'The coop is ready! Click it when there are eggs.' : uso === 'patio' ? 'Patio ready! Put tables, chairs and decor on it.' : `${nome} ready! Click it to hire ${uso === 'arena' ? 'your fighters' : 'two performers'}.`)
   }
   const escolheChao = (o: typeof opcoes[number]) => abrir(`<h2 class="painel-titulo">Arena floor</h2><p class="muted small">Pick the ground your fighters stand on. You can change it later for free.</p>
     <div class="lista uma-coluna">${CHAOS.map((c) => `<button class="btn produto" data-a="${c}"><span class="produto-info"><b>${NOME_CHAO[c]}</b></span><span class="produto-preco">${o.preco}g</span>${svg(amostraChao(c), 24)}</button>`).join('')}</div>`,
@@ -1823,7 +1823,7 @@ function comprarPlot(k: number) {
 const E_ISSO = 'What it is now', TROCA_TXT = 'Changing costs half the price of a new one. What is there now is lost.', DEPOIS_TXT = 'The Zone button changes it later for half the price.'
 /** Escolhe a semente: paga agora e o Henridu vai plantar. */
 function painelHorta(k: number) {
-  const acoes = Object.fromEntries(CULTURAS.map((c) => [c.id, () => {
+  const planta = (c: typeof CULTURAS[number]) => {
     if (s.ouro < c.custo) return som.erro()
     gasta(c.custo)
     Object.assign(s.fazenda[k], { cultura: c.id, fase: 'plantar', t: 0 })
@@ -1831,7 +1831,9 @@ function painelHorta(k: number) {
     modal.hidden = true
     som.moeda()
     acenaHenridu()
-  }]))
+  }
+  if (s.fazenda[k].uso === 'cogumelos') return planta(CULTURAS.find((c) => c.id === 'cogumelo')!) // nada a escolher
+  const acoes = Object.fromEntries(CULTURAS.map((c) => [c.id, () => planta(c)]))
   abrir(`<h2 class="painel-titulo">What to plant?</h2>
     <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id); return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${c.da ? "to pantry" : r!.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(c.da ?? r!.icone), 24)}</button>` }).join('')}</div>
     <p class="muted small">Plant, water, wait ${CRESCE}s and harvest. Food goes to a counter; barley, wheat and grapes go to the pantry and make cooking cheaper. Pantry: ${despensaTxt() || 'empty'}.</p>`, acoes)
@@ -2195,7 +2197,7 @@ const paraRecolher = (): Coleta[] => {
   return [
     ...s.pecas.flatMap((p, i): Coleta[] => (cozinha(i) && pronto(vivo[i]) && !estragou(vivo[i]) ? [{ r: vivo[i].receita!, n: rende(i), onde: { forno: 'Oven', barril: 'Barrel', alquimia: 'Alchemy', fornalha: 'Furnace', cervejaria: 'Brewing vat' }[p.tipo as string] ?? '', faz: () => recolhe(i) }] : [])),
     ...salas.filter(lotePronto).map((c): Coleta => ({ r: produto(c)!, n: porcoesLote(c), onde: nomeSala(c), indo: buscando(c), faz: () => cliqueSala(c) })),
-    ...PLOTS.flatMap((k): Coleta[] => (s.fazenda[k]?.uso === 'horta' && !insumoDe(s.fazenda[k]) && proximaAcao(s.fazenda[k]) === 'colher' ? [{ r: pratoDe(s.fazenda[k].cultura!), n: COLHEITA, onde: 'Farm', indo: fila.some((t) => t?.tipo === 'horta' && t.k === k), faz: () => cliquePlot(k)?.() }] : [])),
+    ...PLOTS.flatMap((k): Coleta[] => (s.fazenda[k] && ehCanteiro(s.fazenda[k].uso) && !insumoDe(s.fazenda[k]) && proximaAcao(s.fazenda[k]) === 'colher' ? [{ r: pratoDe(s.fazenda[k].cultura!), n: COLHEITA, onde: 'Farm', indo: fila.some((t) => t?.tipo === 'horta' && t.k === k), faz: () => cliquePlot(k)?.() }] : [])),
   ]
 }
 /** Entrega a encomenda: tira as porções dos estoques, depois dos balcões (do mais vazio ao mais cheio), e recebe. */
@@ -4981,7 +4983,7 @@ function avisosFazenda(fundo: Fila) {
   for (const k of PLOTS) {
     const [x0, y0, x1, y1] = caixaArea(k), p = s.fazenda[k], x = (x0 + x1) / 2, y = (y0 + y1) / 2
     if (!p) { if (diaAberto() >= plotDesde(k)) { const preco = precoPlot('horta', Object.keys(s.fazenda).length); texto(`${preco}g`, x, y + 3, s.ouro >= preco ? '#e5b74b' : '#917b64') } continue }
-    if (p.uso !== 'horta' && !CRIACOES[p.uso]) continue
+    if (!ehCanteiro(p.uso) && !CRIACOES[p.uso]) continue
     fundo.aviso(y1, () => {
     const acao = proximaAcao(p), pula = Math.round(Math.sin(tempo / 200) * 1.5)
     if (acao === 'escolher') balao(BROTO_G, x, y + pula)
