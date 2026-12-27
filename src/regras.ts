@@ -704,6 +704,19 @@ export function caixaArea(k: number): [number, number, number, number] {
   return [x0 + (k % 3) * w, y0 + Math.floor(k / 3) * h, x0 + ((k % 3) + 1) * w, y0 + (Math.floor(k / 3) + 1) * h]
 }
 
+/** Terrenos lado a lado, na mesma linha da fazenda. */
+export const terrenoVizinho = (a: number, b: number) => { const [ax, ay] = caixaArea(a), [bx, by] = caixaArea(b); return ay === by && Math.abs(ax - bx) === 72 }
+/** Os palcos grandes, dados os terrenos deles: dois lado a lado viram um só (no máximo dois), da esquerda para a direita. */
+export function juntaPalcos(plots: readonly number[]): number[][] {
+  const grupos: number[][] = []
+  for (const k of [...plots].sort((a, b) => caixaArea(a)[1] - caixaArea(b)[1] || caixaArea(a)[0] - caixaArea(b)[0])) {
+    const g = grupos.at(-1)
+    if (g?.length === 1 && terrenoVizinho(g[0], k)) g.push(k)
+    else grupos.push([k])
+  }
+  return grupos
+}
+
 /** Experiência (0 a 5) de um anão, dada quando ele vai embora. Não servido: 0. Servido com tudo limpo: 3, e 3,5 se esperou pouco.
  * Do dia ESCOLHA_DESDE, ter escolha soma: 2 favoritos no balcão ao mesmo tempo +1, 3 ou mais +1,5. Bom show no salão: +0,5.
  * A espera desconta aos poucos (ver descontoEspera). A sujeira que ficou no chão conta pelo pior momento da visita; a espera, pela visita inteira. Cada briga que ninguém separou tira 1. */

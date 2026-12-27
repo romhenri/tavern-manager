@@ -20,7 +20,7 @@ import {
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, goblinFlagrado,
   FAMA_MINIMA, FOME_POR_PONTO, PLATEIA_CHEIA, FAMA_BOA, quedaFama, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
   BONUS_CADEIRA, CHUVA_DESDE, TAPETE_DESDE, SUJEIRA_TOLERA, SHOW_BOM, PUBLICO_DESDE, mesasConectadas, publicoDaReceita, type Publico, COMER, DECOR, DIA, ESTRAGA, MOVEIS, PACIENCIA, PACIENCIA_VIP, RECEITAS, VIPS, VIP_DESDE,
-  POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, CONJUNTO_DESDE, PRECO_CONJUNTO, REDE_DESDE, DARDOS_DESDE, PACIENCIA_DARDOS, lugaresDardos, LEITURA_DESDE, PRECO_LEITURA, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, ARENA_DESDE, novaLuta, passoLuta, bolsaDaLuta, PLATEIA_ARENA, cabeNoPalco, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, tamanhoGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
+  POUCO, DEPOSITO_DESDE, MAX_DEPOSITO, lugarDaProducao, semDecor, salarioParcial, POTE_DESDE, POTE_ALCANCE, POTE_MAX, poteDe, noPote, BARRACA_DESDE, ESPECIAIS, PLACAS, PRECO_BAR, PRECO_TRIPLO, TRIPLO_DESDE, LONGA_DESDE, PRECO_LONGA, CONJUNTO_DESDE, PRECO_CONJUNTO, REDE_DESDE, DARDOS_DESDE, PACIENCIA_DARDOS, lugaresDardos, LEITURA_DESDE, PRECO_LEITURA, CANTO_DESDE, PRECO_CANTO, tampos, encosta, ENTRETENIMENTO_DESDE, PALCOS, ARENA_DESDE, novaLuta, passoLuta, bolsaDaLuta, PLATEIA_ARENA, cabeNoPalco, type Licao, efeitoLicao, avancaFogo, FORNALHA_DESDE, ESTOQUE_DESDE, NEVE_DESDE, CHANCE_NEVE, demoraNaNeve, aquecido, CALOR_BRASEIRO, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Recordes, semGente, custoVaga, pisavel, seguraPasso, totaisHistorico, type DiaFechado, corpoLivre, contaDoDia, bordaCamera, limitesCameraY, fechamento, emoteDaNota, emoteDaEspera, nomeCurto, travaDia, novidades, type Novidade, chanceRepetir, gorjetaRodada, gracaDecor, DECOR_DESDE, type Palco, daAlquimia, MAX_BALCAO, ALQUIMIA_DESDE, EMPREGADOS_DESDE, EMPREGADOS, type Funcao, SOZINHO_DESDE, CHANCE_SOZINHO, PREPARO, caminho, caminhoReto, chanceEntrar, chanceVip, temBarraca, fama, gostos, GORJETA_DESDE, maxClientes, SUJEIRA_DESDE, AREAS_INICIAIS, SALAO, areaEm, caixaArea, juntaPalcos, terrenoVizinho, gorjeta, hora, intervalo, exp, ESCOLHA_DESDE, GRUPOS_DESDE, tamanhoGrupo, CHANCE_GRUPO, EXPANSAO_DESDE, precoArea, chanceDesistir, FILA_DESDE, LOTACAO_DESDE, lotado, GORJETA_ALHEIA_DESDE, CHANCE_PEGA_GORJETA, BANCO_DESDE, PACIENCIA_BANCO, precoMovel, precoPronto, type Receita, type Tipo,
   trocaReceitas, UVAS_POR_LOTE } from './regras.ts'
 
 const { props, piso, sprite, arvore } = arteTaverna
@@ -592,7 +592,7 @@ function rota(de: Ponto, ate: Ponto, reto = false): Ponto[] {
     if (p[0] < 0 && !salaEm(...p)) return true // o quintal das casas
     if (p[0] >= 176 && (p[1] < 0 || p[1] >= MH) && (p[0] < MW || p[1] < cima || p[1] >= baixo) && !(s.estrada && p[0] >= ESTRADA[0]) && tile(Math.floor(p[0] / 16), Math.floor(p[1] / 16)) !== 'p') return true // grama atrás da taverna e fora da fazenda (menos a porta entre duas fileiras de salas): ninguém passa, e a busca fica curta
     if (p[0] >= 160 && p[0] < 176 && p[1] !== faixa) return true // na porta só por uma faixa: entrando pela do meio, saindo pela de baixo (mão dupla, sem trombada)
-    return tile(Math.floor(p[0] / 16), Math.floor(p[1] / 16)) === '#' || (areaEm(...p) >= 0 && !aberta(...p) && !naPlateia(...p)) || noVaoDaArena(p) || fora.some((b) => dentro(p, b))
+    return tile(Math.floor(p[0] / 16), Math.floor(p[1] / 16)) === '#' || (areaEm(...p) >= 0 && !aberta(...p) && !naPlateia(...p)) || noVao(p) || fora.some((b) => dentro(p, b))
   })
   const livre = umaVez((cx, cy) => !parede(cx, cy) && !bases.some((b) => dentro([cx * 8 + 4 - oe, cy * 8 + 4 - FORA], b)))
   // a grade começa em y = -FORA (e em x = -oe): entra e sai deslocado
@@ -1612,7 +1612,7 @@ const palcoDe = (k: Palco) => s.pecas.findIndex((p) => p.tipo === 'palco' && p.k
 type LugarPalco = Palco | `g${number}`
 /** Pé do palco, ou undefined se ele não existe mais. */
 function posPalco(l: LugarPalco): Ponto | undefined {
-  if (l[0] === 'g') { const k = Number(l.slice(1)); if (s.fazenda[k]?.uso !== 'palco') return; const [x0, , x1, y1] = caixaArea(k); return [(x0 + x1) / 2, y1 - 24] }
+  if (l[0] === 'g') { const k = Number(l.slice(1)); if (s.fazenda[k]?.uso !== 'palco' || palcoGrandeDe(k)[0] !== k) return; const [x0, , x1, y1] = caixaGrande(k); return [(x0 + x1) / 2, y1 - 24] }
   const g = l === 'arena' ? arenaGrande() : undefined // com a arena grande, é lá que se luta, não na do salão
   if (g !== undefined) { const [x0, , x1, y1] = caixaArena()!; return [(x0 + x1) / 2, y1 - 29] }
   const p = s.pecas[palcoDe(l as Palco)]
@@ -1623,7 +1623,15 @@ const arenas = () => PLOTS.filter((k) => s.fazenda[k]?.uso === 'arena').sort((a,
 /** O terreno da arena grande (o da esquerda), se houver. */
 const arenaGrande = () => arenas()[0]
 const arenaDupla = () => arenas().length > 1
-const terrenoVizinho = (a: number, b: number) => { const [ax, ay] = caixaArea(a), [bx, by] = caixaArea(b); return ay === by && Math.abs(ax - bx) === 72 }
+/** Os palcos grandes da fazenda: cada um é um terreno ou dois lado a lado (o palco gigante). */
+const palcosGrandes = () => juntaPalcos(PLOTS.filter((k) => s.fazenda[k]?.uso === 'palco'))
+/** Os terrenos do palco grande em que `k` está; o primeiro é o que responde por ele (`g` + número). */
+const palcoGrandeDe = (k: number) => palcosGrandes().find((g) => g.includes(k)) ?? [k]
+const artistasDoGrande = (g: number[]) => g.flatMap((k) => s.fazenda[k].artistas ?? [])
+function caixaGrande(k: number): Caixa {
+  const g = palcoGrandeDe(k), [x0, y0, , y1] = caixaArea(g[0])
+  return [x0, y0, caixaArea(g.at(-1)!)[2], y1]
+}
 /** O ringue inteiro: do terreno da esquerda ao da direita. */
 function caixaArena(): Caixa | undefined {
   const a = arenas()
@@ -1631,8 +1639,8 @@ function caixaArena(): Caixa | undefined {
   const [x0, y0, , y1] = caixaArea(a[0])
   return [x0, y0, caixaArea(a.at(-1)!)[2], y1]
 }
-/** O corredor entre os dois terrenos, que agora é ringue: ninguém passa. */
-const noVaoDaArena = (p: Ponto) => { if (!arenaDupla()) return false; const [a, b] = arenas(), [, y0, x1, y1] = caixaArea(a); return dentro(p, [x1, y0, caixaArea(b)[0], y1 - 18]) }
+/** O corredor entre os dois terrenos de um ringue ou palco juntados, que agora faz parte dele: ninguém passa. */
+const noVao = (p: Ponto) => [arenas(), ...palcosGrandes()].some((g) => { if (g.length < 2) return false; const [, y0, x1, y1] = caixaArea(g[0]); return dentro(p, [x1, y0, caixaArea(g[1])[0], y1 - 18]) })
 /** Na arena dupla os lutadores andam pelo ringue; no nocaute, param onde estão. */
 function passeio(): Ponto {
   if (!arenaDupla() || !temLuta() || relogio >= DIA) return [0, 0]
@@ -1644,11 +1652,11 @@ const afastados = () => (arenaGrande() === undefined ? 15 : arenaDupla() ? 20 + 
 const plotDoPalco = (l: LugarPalco) => (l[0] === 'g' ? Number(l.slice(1)) : (l === 'arena' ? arenaGrande() : undefined) ?? -1)
 /** Onde quem recolhe as moedas fica em pé. */
 const pePalco = (l: LugarPalco): Ponto => { const [x, y] = posPalco(l)!, k = plotDoPalco(l); return k >= 0 ? pontoPlot(k) : [x, y + 6] }
-/** Artistas em cena, cada um no seu lugar (vendeu o palco: o artista para de contar e de cobrar). No palco grande cabem dois, lado a lado. */
+/** Artistas em cena, cada um no seu lugar (vendeu o palco: o artista para de contar e de cobrar). No palco grande cabem dois, lado a lado; no gigante, quatro. */
 const emCena = () => [
   ...ARTISTAS.filter((a) => s.artistas[a.palco] === a.id && palcoDe(a.palco) >= 0).map((a) => ({ a, l: a.palco as LugarPalco, dx: 0 })),
   ...naArena().map((a, n) => ({ a, l: 'arena' as LugarPalco, dx: n ? 14 : -14 })),
-  ...PLOTS.flatMap((k) => (s.fazenda[k]?.uso === 'palco' ? s.fazenda[k].artistas ?? [] : []).map((id, n, todos) => ({ a: ARTISTAS.find((a) => a.id === id)!, l: `g${k}` as LugarPalco, dx: todos.length < 2 ? 0 : n ? 14 : -14 }))),
+  ...palcosGrandes().flatMap((g) => artistasDoGrande(g).map((id, n, todos) => ({ a: ARTISTAS.find((a) => a.id === id)!, l: `g${g[0]}` as LugarPalco, dx: (n - (todos.length - 1) / 2) * 28 }))),
 ]
 /** Um bom artista toca no salão agora (o palco grande só tem plateia em pé). */
 const bomShow = () => emCena().some(({ a, l }) => l[0] !== 'g' && gracaDe(a) >= SHOW_BOM)
@@ -1670,6 +1678,15 @@ function tiraDeCena(id: string) {
 const publicoDe = (l: LugarPalco) => clientes.filter((c) => !c.rota.length && (c.estado === 'assistindo' ? c.palco === l : c.estado === 'esperando' && c.vendo ? c.vendo.l === l : plotDoPalco(l) < 0 && c.estado === 'comendo')).length
 /** Gorjeta jogada no palco pela plateia: só os melhores artistas (graça 3) ganham; o clique no palco recolhe. */
 const gorjetaPalco: Partial<Record<LugarPalco, number>> = novo ? {} : { ...s.sobras.palcos }
+/** Dois palcos que se juntaram: as moedas do da direita passam para o gigante. */
+function juntaGorjetas() {
+  for (const g of palcosGrandes()) for (const k of g.slice(1)) {
+    const v = gorjetaPalco[`g${k}`]
+    if (v) gorjetaPalco[`g${g[0]}`] = (gorjetaPalco[`g${g[0]}`] ?? 0) + v
+    delete gorjetaPalco[`g${k}`]
+  }
+}
+juntaGorjetas()
 function plateia(dt: number) {
   for (const { a, l, dx } of emCena()) {
     if (l === 'arena') continue // ali a plateia paga no fim de cada luta
@@ -1759,20 +1776,21 @@ function painelPalco(k: Palco) {
 }
 /** Palco grande da fazenda: até dois artistas, de qualquer tipo. */
 function painelPalcoGrande(k: number) {
-  const acoes: Record<string, () => void> = {}, meus = (s.fazenda[k].artistas ??= [])
+  const grupo = palcoGrandeDe(k), meus = artistasDoGrande(grupo), cabe = grupo.length * 2, nome = grupo.length > 1 ? 'Giant stage' : 'Big stage'
+  const acoes: Record<string, () => void> = {}
   const cartoes = ARTISTAS.filter((a) => a.palco !== 'arena').map((a) => {
     const meu = meus.includes(a.id), outro = !meu && artistasNoPalco().includes(a)
     acoes[a.id] = () => {
-      if (!meu && meus.length >= 2) return som.erro(), avisar('The big stage fits two performers. Dismiss one first.')
+      if (!meu && meus.length >= cabe) return som.erro(), avisar(`The ${nome.toLowerCase()} fits ${cabe} performers. Dismiss one first.`)
       tiraDeCena(a.id)
       if (meu) avisar(`${a.nome} left the stage.`)
-      else s.fazenda[k].artistas!.push(a.id), contratadoEm.set(a.id, relogio), som.moeda(), avisar(`${a.nome} is on the big stage!`)
+      else (s.fazenda[grupo.find((p) => (s.fazenda[p].artistas?.length ?? 0) < 2)!].artistas ??= []).push(a.id), contratadoEm.set(a.id, relogio), som.moeda(), avisar(`${a.nome} is on the ${nome.toLowerCase()}!`)
       painelPalcoGrande(k)
     }
     return `<button class="btn produto${meu ? ' contratado' : ''}" ${meu ? 'data-selo="Hired"' : ''} data-a="${a.id}"><span class="produto-info"><b title="${a.nome}">${nomeCurto(a.nome, 13)}</b><span class="muted">${outro ? 'On another stage' : a.tipo}</span></span><span class="produto-preco">${a.cache}g/day</span>${svg(a.g(), 24)}</button>`
   }).join('')
-  abrir(`<h2 class="painel-titulo">Big stage · ${meus.length}/2</h2><div class="lista">${cartoes}</div>
-    <p class="muted small">Two performers at once, of the same kind or not, paid at the end of each day. Teachers give their lessons here too.</p>`, acoes)
+  abrir(`<h2 class="painel-titulo">${nome} · ${meus.length}/${cabe}</h2><div class="lista">${cartoes}</div>
+    <p class="muted small">${cabe === 2 ? 'Two' : 'Four'} performers at once, of the same kind or not, paid at the end of each day. Teachers give their lessons here too.</p>`, acoes)
   caixa.classList.add('loja-painel')
 }
 
@@ -1810,10 +1828,13 @@ function comprarPlot(k: number) {
   if (!temSaidaNosFundos()) return som.erro(), avisar('No way through yet: unlock the hall area on the middle right first.')
   const n = Object.keys(s.fazenda).length, atual = s.fazenda[k]?.uso, caixa = caixaArea(k)
   const podeJuntar = arenas().length === 1 && terrenoVizinho(k, arenaGrande())
+  const comEste = juntaPalcos([...PLOTS.filter((p) => p !== k && s.fazenda[p]?.uso === 'palco'), k])
+  const juntaPalco = atual !== 'palco' && comEste.some((g) => g.length > 1 && g.includes(k))
+  const palcoCheio = atual !== 'palco' && palcosGrandes().some((g) => g.length > 1 && g.some((p) => terrenoVizinho(p, k)))
   const opcoes = USOS.map(([uso, nome, desc, g]) => {
     const aplica = (chao?: Chao) => { s.fazenda = { ...s.fazenda, [k]: chao ? { uso, chao } : { uso } }; s.areas = uso === 'patio' ? [...s.areas, k] : s.areas.filter((a) => a !== k) }
-    const trava = uso === 'arena' && atual !== uso && diaAberto() < ARENA_DESDE ? `Opens on day ${ARENA_DESDE}` : uso === 'arena' && atual !== uso && arenas().length && !podeJuntar ? (arenaDupla() ? 'Two plots at most' : 'Only right beside your arena') : atual ? travaZona(uso === atual, caixa, () => aplica()) : ''
-    return { uso, nome, g, aplica, trava, desc: trava || (uso === 'arena' && podeJuntar ? 'Joins yours into one wide ring' : desc), preco: atual ? precoTroca(precoPlot(uso, n)) : precoPlot(uso, n) }
+    const trava = uso === 'arena' && atual !== uso && diaAberto() < ARENA_DESDE ? `Opens on day ${ARENA_DESDE}` : uso === 'arena' && atual !== uso && arenas().length && !podeJuntar ? (arenaDupla() ? 'Two plots at most' : 'Only right beside your arena') : uso === 'palco' && palcoCheio ? 'Two plots at most' : atual ? travaZona(uso === atual, caixa, () => aplica()) : ''
+    return { uso, nome, g, aplica, trava, desc: trava || (uso === 'arena' && podeJuntar ? 'Joins yours into one wide ring' : uso === 'palco' && juntaPalco ? 'Joins the one beside it into a giant stage' : desc), preco: atual ? precoTroca(precoPlot(uso, n)) : precoPlot(uso, n) }
   })
   const constroi = ({ uso, nome, aplica, trava, preco }: typeof opcoes[number], chao?: Chao) => {
     if (s.ouro < preco || trava) return som.erro()
@@ -1823,7 +1844,7 @@ function comprarPlot(k: number) {
     som.fanfarra()
     const [x0, y0, x1, y1] = caixa
     explode((x0 + x1) / 2, (y0 + y1) / 2, 30, CONFETE, 60)
-    avisar(uso === 'horta' ? 'Crop field ready! Click it to plant.' : uso === 'cogumelos' ? 'Mushroom bed ready! Click it to plant.' : uso === 'apiario' ? 'The hives are up! Click them when the honey is ready.' : uso === 'galinheiro' ? 'The coop is ready! Click it when there are eggs.' : uso === 'patio' ? 'Patio ready! Put tables, chairs and decor on it.' : `${nome} ready! Click it to hire ${uso === 'arena' ? 'your fighters' : 'two performers'}.`)
+    avisar(uso === 'palco' && juntaPalco ? 'Giant stage ready! Click it to hire up to four performers.' : uso === 'horta' ? 'Crop field ready! Click it to plant.' : uso === 'cogumelos' ? 'Mushroom bed ready! Click it to plant.' : uso === 'apiario' ? 'The hives are up! Click them when the honey is ready.' : uso === 'galinheiro' ? 'The coop is ready! Click it when there are eggs.' : uso === 'patio' ? 'Patio ready! Put tables, chairs and decor on it.' : `${nome} ready! Click it to hire ${uso === 'arena' ? 'your fighters' : 'two performers'}.`)
   }
   const escolheChao = (o: typeof opcoes[number]) => abrir(`<h2 class="painel-titulo">Arena floor</h2><p class="muted small">Pick the ground your fighters stand on. You can change it later for free.</p>
     <div class="lista uma-coluna">${CHAOS.map((c) => `<button class="btn produto" data-a="${c}"><span class="produto-info"><b>${NOME_CHAO[c]}</b></span><span class="produto-preco">${o.preco}g</span>${svg(amostraChao(c), 24)}</button>`).join('')}</div>`,
@@ -1918,7 +1939,7 @@ function cliquePlot(k: number): (() => void) | undefined {
   if (!p) return () => comprarPlot(k)
   if (p.uso === 'patio') return
   if (p.uso === 'arena') return () => (gorjetaPalco.arena ? recolhePalco('arena') : painelArena())
-  if (p.uso === 'palco') return () => (gorjetaPalco[`g${k}`] ? recolhePalco(`g${k}`) : painelPalcoGrande(k))
+  if (p.uso === 'palco') { const c = palcoGrandeDe(k)[0]; return () => (gorjetaPalco[`g${c}`] ? recolhePalco(`g${c}`) : painelPalcoGrande(c)) }
   return () => {
     const acao = proximaAcao(p)
     if ([henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'horta' && t.k === k)) return avisar('Henridu is on his way to the field.')
@@ -2657,8 +2678,8 @@ const temShow = (l: LugarPalco) => emCena().some((e) => e.l === l && (l !== 'are
 function vagaNoShow(l: LugarPalco, quem: Anao, eu?: Cliente): Ponto | undefined {
   const cenas = emCena(), [px, py] = posPalco(l)!, k = plotDoPalco(l)
   // na frente do palco, em filas: no grande, na faixa de pedra e no corredor logo abaixo; no salão, duas filas (quatro com o subtítulo de entretenimento)
-  const [x0, , x1, y1] = k < 0 ? [0, 0, 0, 0] : l === 'arena' ? caixaArena()! : caixaArea(k)
-  const pontos = k >= 0 ? (l === 'arena' ? [-16, -6, 4] : [-10, 3]).flatMap((dy) => (l === 'arena' && arenaDupla() ? [0, -13, 13, -26, 26, -39, 39, -52, 52] : [0, -13, 13, -26, 26]).map((dx): Ponto => [(x0 + x1) / 2 + dx, y1 + dy])) : (s.estilos.includes('entretenimento') ? [14, 28, 42, 56] : [14, 28]).flatMap((dy) => (l === 'arena' ? [0, -14, 14, -28, 28, -42, 42] : [0, -14, 14, -28, 28]).map((dx): Ponto => [px + dx, py + dy]))
+  const [x0, , x1, y1] = k < 0 ? [0, 0, 0, 0] : l === 'arena' ? caixaArena()! : caixaGrande(k)
+  const pontos = k >= 0 ? (l === 'arena' ? [-16, -6, 4] : [-10, 3]).flatMap((dy) => (x1 - x0 > 64 ? [0, -13, 13, -26, 26, -39, 39, -52, 52] : [0, -13, 13, -26, 26]).map((dx): Ponto => [(x0 + x1) / 2 + dx, y1 + dy])) : (s.estilos.includes('entretenimento') ? [14, 28, 42, 56] : [14, 28]).flatMap((dy) => (l === 'arena' ? [0, -14, 14, -28, 28, -42, 42] : [0, -14, 14, -28, 28]).map((dx): Ponto => [px + dx, py + dy]))
   const altura = recorte(rosto(quem, 'neutro')).length
   const tampa = ([x, y]: Ponto) => altura > 16 && y - altura < py - 6 && cenas.some((e) => e.l === l && Math.abs(px + e.dx - x) < 12) // alto (humano, elfo, orc) bem na frente cobriria o artista: fica de lado ou na fila de trás
   return pontos.find((p) => !tampa(p) && (k >= 0 || (aberta(...p) && !colado(p))) && !clientes.some((c) => c !== eu && c.vaga && Math.hypot(c.vaga[0] - p[0], c.vaga[1] - p[1]) < 11))
@@ -4149,8 +4170,9 @@ function mudaZona(caixa: Caixa, aplica: () => void, plot = -1, quartos: number[]
   const hospedes = clientes.filter((c) => c.quarto !== undefined && quartos.includes(c.quarto)).map((c) => ({ c, porta: passagem(doQuarto(c.quarto!)) }))
   for (const g of [...brigas]) if (dentro([g.x, g.y], caixa)) separa(g)
   aplica()
+  juntaGorjetas()
   pintaFundo()
-  const sumiu = (p: Ponto) => dentro(p, caixa) && !aberta(...p), fora = (p: Ponto) => (!sumiu(p) ? p : plot >= 0 ? pontoPlot(s.fazenda[plot]?.uso === 'arena' ? arenaGrande() : plot) : caixa[0] < 0 ? [8, p[1]] as Ponto : pisa(p))
+  const sumiu = (p: Ponto) => dentro(p, caixa) && !aberta(...p), fora = (p: Ponto) => (!sumiu(p) ? p : plot >= 0 ? pontoPlot(s.fazenda[plot]?.uso === 'arena' ? arenaGrande() : s.fazenda[plot]?.uso === 'palco' ? palcoGrandeDe(plot)[0] : plot) : caixa[0] < 0 ? [8, p[1]] as Ponto : pisa(p))
   for (const lista of [sujeira, pegadas]) lista.splice(0, lista.length, ...lista.filter((p) => !sumiu(p)))
   const velha = (t?: Limpeza) => t?.tipo === 'horta' ? t.k === plot : t?.tipo === 'anexo' ? !salas.some((c) => c.sala === t.sala.sala) : (t?.tipo === 'mancha' || t?.tipo === 'pegada') && sumiu(t.ponto)
   limpezas.splice(0, limpezas.length, ...limpezas.filter((t) => !velha(t)))
@@ -4507,7 +4529,7 @@ const LANTERNAS = [216, 320, 368, 440] // nos vãos entre as portas dos lotes de
 const temLanterna = (x: number) => aberta(x, 40) && !portaNaLanterna(x)
 const portaNaLanterna = (x: number) => salas.some((c) => c.lado === (fundoEm(x) ? 'cima2' : 'cima') && colunasDe(c.sala).some((k) => k * 16 < x + 6 && k * 16 + 32 > x - 6))
 /** Luz dos terrenos comprados: dois pontos por terreno, nos cantos de cima; vizinhos dividem o do meio. */
-const luzFazenda = (fora = false): Ponto[] => [...new Map(PLOTS.filter((k) => s.fazenda[k]).flatMap((k) => { const [x0, y0, x1] = caixaArea(k); return ([[x0 - 4, y0 + 6, x0 - 12], [x1 + 4, y0 + 6, x1 + 12]]).filter(([, y, vizinho]) => !fora || !s.fazenda[areaEm(vizinho, y)]).map(([x, y]): Ponto => [x, y]) }).filter((p) => !noVaoDaArena(p)).map((p) => [p.join(), p])).values(), ...(s.estrada ? [-130, -30, 70, 170, 270, 370].map((y): Ponto => [871, y]) : [])] // e os da estrada
+const luzFazenda = (fora = false): Ponto[] => [...new Map(PLOTS.filter((k) => s.fazenda[k]).flatMap((k) => { const [x0, y0, x1] = caixaArea(k); return ([[x0 - 4, y0 + 6, x0 - 12], [x1 + 4, y0 + 6, x1 + 12]]).filter(([, y, vizinho]) => !fora || !s.fazenda[areaEm(vizinho, y)]).map(([x, y]): Ponto => [x, y]) }).filter((p) => !noVao(p)).map((p) => [p.join(), p])).values(), ...(s.estrada ? [-130, -30, 70, 170, 270, 370].map((y): Ponto => [871, y]) : [])] // e os da estrada
 /** Poste de verdade só na beirada: entre dois terrenos comprados fica a luz, sem poste. */
 const postesFazenda = () => luzFazenda(true)
 const ACENDE = 18
@@ -4553,7 +4575,7 @@ function luzes(h: number) {
   ctx.restore()
 }
 /** Meio de cada palco grande: ele também ilumina, para o lado da plateia. */
-const luzPalcos = () => PLOTS.filter((k) => s.fazenda[k]?.uso === 'palco' || s.fazenda[k]?.uso === 'arena').map((k): Ponto => { const [x0, , x1, y1] = caixaArea(k); return [(x0 + x1) / 2, y1 - 28] })
+const luzPalcos = () => PLOTS.filter((k) => s.fazenda[k]?.uso === 'arena' || (s.fazenda[k]?.uso === 'palco' && palcoGrandeDe(k)[0] === k)).map((k): Ponto => { const [x0, , x1, y1] = s.fazenda[k].uso === 'palco' ? caixaGrande(k) : caixaArea(k); return [(x0 + x1) / 2, y1 - 28] })
 /** A fileira de tiles logo acima do chão de uma sala: a luz pega só a face da parede, sem a borda escura de 4 px no alto; passagem e chão aberto acendem inteiros. */
 const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ length: (x1 - x0) / 16 }, (_, k): Caixa => {
   const x = x0 + k * 16, y = chao - 16
@@ -5081,7 +5103,8 @@ function terreno(k: number) {
     return
   }
   if (p.uso === 'patio') return // o piso já está no fundo (pintaFundo)
-  if (p.uso === 'palco') {
+  if (p.uso === 'palco') { // no palco gigante, cada metade desenha o todo
+    const [x0, y0, x1, y1] = caixaGrande(k), w = x1 - x0, h = y1 - y0
     rect('#765f52', x0, y0, w, h)
     for (let y = y0; y < y1; y += 8) for (let x = x0 + ((y / 8) & 1 ? 0 : 6); x < x1; x += 12) rect('#8f7d65', x, y, Math.min(10, x1 - x), 6)
     const y = y1 - 24 // pé do tablado (posPalco)
