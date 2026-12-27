@@ -518,10 +518,15 @@ export const emCima = (l: Lado) => l === 'cima' || l === 'cima2'
 export const passaPor = (frente: UsoAnexo | undefined, uso: UsoAnexo) => !!frente && (uso === 'principal' ? frente === 'principal' : uso !== 'salao' || frente === 'salao' || frente === 'principal')
 export type UsoAnexo = 'vinho' | 'peixe' | 'hospedagem' | 'casais' | 'salao' | 'principal' // salao: sala vazia, com porta; principal: sem parede, é o salão que cresce
 /** Uma sala: um ou mais lotes vizinhos sem parede entre eles. `t`: segundos de produção do lote atual (vinho e peixe); `portas`: os lotes por onde ela tem porta para a taverna. */
-export type Sala = { uso: UsoAnexo; t: number; slots: number[]; portas: number[] }
+/** `portas`: o lote de cada porta. `vaos`: a coluna de cada uma, na mesma ordem, se o modo Doors mexeu (sem ele, a de sempre do lote). `extras`: quantas foram abertas a mais. */
+export type Sala = { uso: UsoAnexo; t: number; slots: number[]; portas: number[]; vaos?: number[]; extras?: number }
 /** Colunas das paredes: o lote k vai de SLOTS[k] a SLOTS[k + 1], e vizinhos dividem a do meio. A primeira fica a 2 tiles da rua; a última, rente à ponta direita da taverna. */
 export const SLOTS = [7, 14, 21, 29]
 export const PORTA_SLOT = [11, 17, 24] // a primeira das 2 colunas da porta de cada lote
+/** A primeira coluna de cada porta da sala. */
+export const colunasDe = (a: Sala) => a.vaos ?? a.portas.map((k) => PORTA_SLOT[k])
+/** O lote onde cabe uma porta que começa na coluna x, sem pegar parede entre lotes nem a ponta da taverna (colunas 11 a 28); -1 se não cabe. */
+export const loteDaPorta = (x: number) => (x < 11 || x > 27 ? -1 : [0, 1, 2].find((k) => x > SLOTS[k] && x + 1 < SLOTS[k + 1]) ?? -1)
 const LINHAS_ANEXO = { cima: [-7, -1], baixo: [13, 19], cima2: [-14, -8], baixo2: [20, 26] }
 /** Os lotes de cada lado. No prédio do oeste contam de cima para baixo a partir de -1: os do meio, 0 a 2, vieram antes. */
 export const lotesDe = (lado: Lado) => lado === 'oeste' ? [-1, 0, 1, 2, 3] : [0, 1, 2]
@@ -546,6 +551,8 @@ export const vizinhas = (salas: Sala[], k: number, uso: UsoAnexo) => salas.filte
 export function compraSlot(salas: Sala[], k: number, uso: UsoAnexo, expande: boolean): Sala[] {
   const [dona, outra] = expande || uso === 'principal' ? vizinhas(salas, k, uso) : []
   if (!dona) return [...salas, { uso, t: 0, slots: [k], portas: uso === 'principal' ? [] : [k] }]
+  if (dona.vaos || outra?.vaos) dona.vaos = [...colunasDe(dona), ...(outra ? colunasDe(outra) : [])]
+  if (outra?.extras) dona.extras = (dona.extras ?? 0) + outra.extras
   dona.slots = [...dona.slots, k, ...(outra?.slots ?? [])].sort()
   dona.portas = [...dona.portas, ...(outra?.portas ?? [])]
   return salas.filter((a) => a !== outra)
@@ -554,8 +561,13 @@ export function compraSlot(salas: Sala[], k: number, uso: UsoAnexo, expande: boo
 export function tiraSlot(salas: Sala[], k: number, abre: (slot: number) => boolean): Sala[] | undefined {
   const dona = salas.find((a) => a.slots.includes(k))!
   const partes = [dona.slots.filter((n) => n < k), dona.slots.filter((n) => n > k)].filter((p) => p.length).map((slots): Sala => {
-    const portas = dona.portas.filter((n) => slots.includes(n))
-    return { ...dona, slots, portas: portas.length || dona.uso === 'principal' ? portas : slots.filter(abre).slice(0, 1) }
+    const ficam = dona.portas.flatMap((n, i) => (slots.includes(n) ? [i] : [])), portas = ficam.map((i) => dona.portas[i])
+    const parte: Sala = { ...dona, slots, portas: portas.length || dona.uso === 'principal' ? portas : slots.filter(abre).slice(0, 1) }
+    delete parte.vaos, delete parte.extras
+    if (dona.vaos && ficam.length) parte.vaos = ficam.map((i) => dona.vaos![i])
+    const extras = Math.min(dona.extras ?? 0, portas.length - 1)
+    if (extras > 0) parte.extras = extras
+    return parte
   })
   return partes.every((p) => p.portas.length || p.uso === 'principal') ? [...salas.filter((a) => a !== dona), ...partes] : undefined
 }
@@ -920,19 +932,31 @@ export const horaReal = (h: number) => (h < 6 ? 22 : Math.min(22, Math.max(8, h)
 /** Quem segura quem no caminho: só cliente andando, que chegou antes, segura outro cliente. Parado é atravessado; equipe (Henridu e ajudantes) nunca segura nem é segurada. */
 export const seguraPasso = (eu: { equipe: boolean }, outro: { equipe: boolean; andando: boolean; antes: boolean }) => !eu.equipe && !outro.equipe && outro.andando && outro.antes
 
-/** Faixa da porta (y do pé): quem entra passa pela do meio, quem sai pela de baixo, e não trombam. `meio` é o x do meio da porta. */
-export const faixaDaPorta = (deX: number, ateX: number, meio = 168, entrada: Entrada = 'dupla', y = 0) => {
-  const [cima, baixo] = ENTRADAS[entrada].faixas[deX >= meio && ateX < meio ? 1 : 0]
-  return y < (cima + baixo) / 2 ? cima : baixo
-}
 /** Entrada da taverna, do dia 24: a porta dupla de sempre, duas portas duplas (uma só para entrar, outra só para sair) ou uma grande de quatro folhas.
- * `portas`: as linhas de cada uma; `faixas`: por onde se passa entrando e saindo (y no meio de uma célula da grade). As maiores têm duas de cada, e cada um usa a mais perto de onde vai ou de onde vem. */
+ * `portas`: as linhas de cada uma; o modo Doors pode mudá-las de lugar (ver `faixaDasPortas`). */
 export const ENTRADA_DESDE = 24
 export type Entrada = 'dupla' | 'duas' | 'grande'
-export const ENTRADAS: Record<Entrada, { nome: string; desc: string; preco: number; portas: number[][]; faixas: [[number, number], [number, number]] }> = {
-  dupla: { nome: 'Double door', desc: 'One door to come in and go out', preco: 0, portas: [[6, 7]], faixas: [[116, 116], [124, 124]] },
-  duas: { nome: 'Two double doors', desc: 'One to come in, one to go out', preco: 800, portas: [[6, 7], [9, 10]], faixas: [[108, 116], [156, 164]] },
-  grande: { nome: 'Big door', desc: 'Four leaves: wide, both ways at once', preco: 800, portas: [[6, 7, 8, 9]], faixas: [[108, 116], [140, 148]] },
+export const ENTRADAS: Record<Entrada, { nome: string; desc: string; preco: number; portas: number[][]}> = {
+  dupla: { nome: 'Double door', desc: 'One door to come in and go out', preco: 0, portas: [[6, 7]] },
+  duas: { nome: 'Two double doors', desc: 'One to come in, one to go out', preco: 800, portas: [[6, 7], [9, 10]] },
+  grande: { nome: 'Big door', desc: 'Four leaves: wide, both ways at once', preco: 800, portas: [[6, 7, 8, 9]] },
+}
+
+/** Uma porta da rua: linha do alto, altura em tiles e quem passa por ela. */
+export type PortaRua = { y: number; n: number; modo: 'both' | 'in' | 'out' }
+export const PRECO_PORTA_RUA = 800, PRECO_PORTA = 300
+/** As portas da rua como cada entrada vem. */
+export const portasPadrao = (e: Entrada): PortaRua[] => ENTRADAS[e].portas.map((v, i) => ({ y: v[0], n: v.length, modo: e === 'duas' ? (i ? 'out' : 'in') : 'both' }))
+/** Cabe uma porta de `n` tiles na linha `y` da parede da rua, com pelo menos um tile de parede entre ela e as `outras`? */
+export const cabePorta = (y: number, n: number, outras: { y: number; n: number }[]) => y >= 2 && y + n <= 12 && outras.every((o) => y + n < o.y || o.y + o.n < y)
+/** Faixa da porta (y do pé) para ir de `de` até `ate`: entre as portas que deixam passar nesse sentido, a de caminho mais curto. Nela, quem entra passa pela faixa do meio e quem sai pela de baixo, e não trombam. */
+export const faixaDasPortas = (portas: PortaRua[], de: P, ate: P, meio = 168) => {
+  const sai = de[0] >= meio && ate[0] < meio, y = de[0] >= meio ? de[1] : ate[1] // y: o do lado de dentro
+  const servem = portas.filter((p) => p.modo !== (sai ? 'in' : 'out'))
+  const volta = (p: PortaRua) => Math.abs((p.y + p.n / 2) * 16 - de[1]) + Math.abs((p.y + p.n / 2) * 16 - ate[1])
+  const p = (servem.length ? servem : portas).reduce((a, b) => (volta(b) < volta(a) ? b : a))
+  if (p.n === 2 && p.modo === 'both') return p.y * 16 + (sai ? 28 : 20)
+  return p.y * 16 + (p.n > 2 && sai ? 44 : 12) + (y < (p.y + p.n / 2) * 16 ? 0 : 8)
 }
 
 /** Custo de um lugar para esperar em pé: perto é melhor, mas a frente de balcão (onde todos passam para pegar comida) e o meio do salão longe de parede e móvel custam caro. */

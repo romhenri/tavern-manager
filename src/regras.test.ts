@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { trocaReceitas, novaLuta, passoLuta, novasSafras, SAFRA_DESDE, MAX_SAFRA, PRECO_SAFRA, DESPENSA, INSUMOS, bolsaDaLuta, DESCANSO_LUTA, ARENA_DESDE, DARDOS_DESDE, lugaresDardos, FILA_DESDE, LEITURA_DESDE, efeitoLicao, avancaFogo, LICAO, lugarDaProducao, MAX_DEPOSITO, DEPOSITO_DESDE, FAZENDA_DESDE as FAZENDA, custoCom, gastaInsumos, capacidadeDespensa, TEMPO_CRIACAO, luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, goblinFlagrado, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, tamanhoGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDaPorta, custoVaga, semGente, quedaFama, QUEDA_MAX, chanceAtrair, PENA_PRATO } from './regras.ts'
+import { trocaReceitas, novaLuta, passoLuta, novasSafras, SAFRA_DESDE, MAX_SAFRA, PRECO_SAFRA, DESPENSA, INSUMOS, bolsaDaLuta, DESCANSO_LUTA, ARENA_DESDE, DARDOS_DESDE, lugaresDardos, FILA_DESDE, LEITURA_DESDE, efeitoLicao, avancaFogo, LICAO, lugarDaProducao, MAX_DEPOSITO, DEPOSITO_DESDE, FAZENDA_DESDE as FAZENDA, custoCom, gastaInsumos, capacidadeDespensa, TEMPO_CRIACAO, luzEstrelas, bonusFesta, semDecor, salarioParcial, poteDe, POTE_ALCANCE, POTE_MAX, REGRAS_DESDE, VARIOS_DESDE, pesoDaEquipe, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, lotesDe, quartosDoLote, FAMA_MINIMA, FILEIRA_DESDE, LINHAS_DESDE, passaPor, ENTRADAS, type Entrada, PREDIO_DESDE, SLOTS, PORTA_SLOT, caixaSlot, compraSlot, tiraSlot, precoTroca, comodos, salasDeAntes, vizinhas, type Sala, MAX_BALCAO, novasEncomendas, ehFino, demoraNaNeve, DECOR, historicoFestas, feriado, proximosFeriados, cumpre, podeFestejar, ritmoFesta, FESTAS, FESTAS_DESDE, plotDesde, ANEXO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, chanceQuarto, quartoLivre, bonusPolitica, FILA_PORTA_DESDE, ESTILO_DESDE, escolheEstilo, PISOS, PAREDES, MADEIRAS, atrai, CORES, FINANCAS_DESDE, POLITICAS_DESDE, implicante, tempoMesa, moedasDoShow, EMPREGADOS, FUNCAO_DESDE, NIVEL, salarioDe, podeContratar, chanceFlagra, goblinFlagrado, type Funcao, type TipoEmpregado, PLOTS, abandonado, precoPlot, proximaAcao, CULTURAS, CRESCE, podeBrigar, precoConserto, lucroAposta, dormeAoBeber, perdaFama, AREAS_INICIAIS, pisavel, precoArea, RECEITAS, mesasConectadas, tampos, encosta, LONGA_DESDE, REDE_DESDE, CANTO_DESDE, SONO_DESDE, SOZINHO_DESDE, publicoDaReceita, experiencia, areaEm, caixaArea, caminho, chanceEntrar, chanceVip, temBarraca, estrelas, gostos, maxClientes, fama, gorjeta, hora, intervalo, exp, chanceDesistir, GRUPOS_DESDE, maxGrupo, tamanhoGrupo, limitesCameraY, caminhoReto, lotado, LOTACAO_DESDE, chanceRepetir, gorjetaRodada, gracaDecor, andando, pratosDe, proximaTarefa, espacos, CHEGA_COM_O_DIA, CONQUISTAS, SEM_RECORDES, juntaRecordes, horaReal, type Fatos, notaDaTaverna, TAPETE_DESDE, CHUVA_DESDE, nomeCurto, travaDia, novidades, emoteDaNota, emoteDaEspera, fechamento, FECHA_FORCADO, DIA, bordaCamera, contaDoDia, corpoLivre, totaisHistorico, seguraPasso, faixaDasPortas, portasPadrao, cabePorta, loteDaPorta, colunasDe, custoVaga, semGente, quedaFama, QUEDA_MAX, chanceAtrair, PENA_PRATO } from './regras.ts'
 import { icone } from './sprites.ts'
 import { HALFLING_G, TABAXI_G, CHANGELING_G, DRACONATO_G, MINOTAURO_G } from './lutadores.ts'
 import { ANOES, CHAPEUS, deFora, trajeLivre, trajesDe, vestido } from './anoes.ts'
@@ -676,14 +676,27 @@ test('engarrafamento: parado e equipe não seguram ninguém; equipe nunca espera
 })
 
 test('porta de mão dupla: entrando pela faixa do meio, saindo pela de baixo', () => {
-  expect(faixaDaPorta(56, 300)).toBe(116) // da rua para dentro
-  expect(faixaDaPorta(300, 56)).toBe(124) // de dentro para a rua
-  expect(faixaDaPorta(300, 200)).toBe(116) // dentro da taverna: a porta nem entra no caminho
-  for (const [e, { portas, faixas }] of Object.entries(ENTRADAS) as [Entrada, (typeof ENTRADAS)[Entrada]][]) {
-    for (const y of faixas.flat()) expect(portas.flat().includes(Math.floor(y / 16)) && y % 8 === 4, `${e} ${y}`).toBe(true) // toda faixa passa por uma porta, no meio da célula
-    for (const y of [40, 190]) expect(faixaDaPorta(300, 56, 168, e, y)).toBeGreaterThan(faixaDaPorta(56, 300, 168, e, y)) // sai sempre por baixo de quem entra
-  }
-  expect([40, 190].map((y) => faixaDaPorta(56, 300, 168, 'duas', y))).toEqual([108, 116]) // cada um pela faixa mais perto
+  const faixa = (e: Entrada, de: number, ate: number, y = 112) => faixaDasPortas(portasPadrao(e), [de, y], [ate, y])
+  expect([faixa('dupla', 56, 300), faixa('dupla', 300, 56), faixa('dupla', 300, 200)]).toEqual([116, 124, 116]) // entra pelo meio, sai por baixo
+  expect([40, 190].map((y) => faixa('duas', 56, 300, y))).toEqual([108, 116])
+  expect([40, 190].map((y) => faixa('duas', 300, 56, y))).toEqual([156, 164]) // sai só pela de baixo
+  expect([40, 190].map((y) => faixa('grande', 56, 300, y))).toEqual([108, 116])
+  expect([40, 190].map((y) => faixa('grande', 300, 56, y))).toEqual([140, 148])
+  const duas = [{ y: 2, n: 2, modo: 'both' as const }, { y: 9, n: 2, modo: 'both' as const }]
+  expect(faixaDasPortas(duas, [56, 40], [300, 40])).toBe(52) // a porta mais perto
+  expect(faixaDasPortas(duas, [56, 170], [300, 170])).toBe(164)
+})
+
+test('a new door needs wall around it, and keeps its column through room changes', () => {
+  expect([cabePorta(2, 2, []), cabePorta(1, 2, []), cabePorta(11, 2, [])]).toEqual([true, false, false])
+  expect([cabePorta(8, 2, [{ y: 6, n: 2 }]), cabePorta(9, 2, [{ y: 6, n: 2 }])]).toEqual([false, true])
+  expect([10, 11, 13, 15, 27, 28].map(loteDaPorta)).toEqual([-1, 0, -1, 1, 2, -1])
+  const duas: Sala[] = [{ uso: 'salao', t: 0, slots: [0], portas: [0], vaos: [12] }, { uso: 'salao', t: 0, slots: [2], portas: [2, 2], vaos: [22, 26], extras: 1 }]
+  const junta = compraSlot(duas, 1, 'salao', true)
+  expect(junta).toEqual([{ uso: 'salao', t: 0, slots: [0, 1, 2], portas: [0, 2, 2], vaos: [12, 22, 26], extras: 1 }])
+  const partes = tiraSlot(junta, 1, () => true)!
+  expect(partes.map(colunasDe)).toEqual([[12], [22, 26]])
+  expect(partes[1].extras).toBe(1)
 })
 
 test('quem espera em pé sai do caminho: frente de balcão e meio do salão perdem para um canto um pouco mais longe', () => {

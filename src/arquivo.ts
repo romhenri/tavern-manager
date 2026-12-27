@@ -1,7 +1,7 @@
 // Taverna em arquivo: o que sai no exportar e a conferência do que entra no importar.
 // O jogo monta tudo a partir do save ao abrir a página: um valor impossível ali deixaria a página quebrada
 // e as outras tavernas fora de alcance. Por isso um arquivo só entra se tudo nele for algo que o jogo grava.
-import { ANEXOS, CORES, CULTURAS, DOS_ANEXOS, ENTRADAS, FRENTE, FUNCAO_DESDE, INSUMOS, lotesDe, trocaReceitas, MADEIRAS, MOVEIS, PALCOS, PAREDES, PISOS, PLACAS, PLOTS, RECEITAS, TITULO_MAX, type Lado } from './regras.ts'
+import { ANEXOS, CORES, CULTURAS, DOS_ANEXOS, ENTRADAS, FRENTE, FUNCAO_DESDE, INSUMOS, lotesDe, trocaReceitas, MADEIRAS, MOVEIS, PALCOS, PAREDES, PISOS, PLACAS, PLOTS, RECEITAS, TITULO_MAX, loteDaPorta, type Lado } from './regras.ts'
 
 const JOGO = 'tavern-manager', VERSAO = 1
 /** Folga de sobra: um save com as duas fotos tem bem menos de 1 MB. */
@@ -34,12 +34,12 @@ const margens = (item: Confere) => campos({ food: item, alcool: item, show: item
 function salasDe(lado: Lado): Confere {
   const usos = ANEXOS.filter((a) => a.lado === lado).map((a) => a.uso), lote = um(lotesDe(lado))
   const antiga = campos({ uso: um(usos), t: numero, ala: (v) => v === undefined || v === true || campos({ uso: um(usos), t: numero })(v) }) // save de antes dos lotes: um prédio só
-  const sala = campos({ uso: um(usos), t: numero, slots: lista(lote, 5), portas: lista(lote, 5) })
+  const sala = campos({ uso: um(usos), t: numero, slots: lista(lote, 5), portas: lista(lote, 9), vaos: talvez(lista(inteiro(11, 27), 9)), extras: talvez(inteiro(0, 9)) })
   return (v) => {
     if (!Array.isArray(v)) return (lado === 'cima' || lado === 'baixo') && antiga(v)
     if (!v.every(sala)) return false
-    const salas = v as { uso: string; slots: number[]; portas: number[] }[], todos = salas.flatMap((a) => a.slots)
-    return new Set(todos).size === todos.length && salas.every((a) => a.slots.length > 0 && a.portas.every((k) => a.slots.includes(k)) && (a.portas.length > 0 || a.uso === 'principal'))
+    const salas = v as { uso: string; slots: number[]; portas: number[]; vaos?: number[] }[], todos = salas.flatMap((a) => a.slots)
+    return new Set(todos).size === todos.length && salas.every((a) => a.slots.length > 0 && a.portas.every((k) => a.slots.includes(k)) && (!a.vaos || (a.vaos.length === a.portas.length && a.vaos.every((x, i) => loteDaPorta(x) === a.portas[i]))) && (a.portas.length > 0 || a.uso === 'principal'))
   }
 }
 /** A segunda fileira só existe atrás de um lote já comprado na da frente. */
@@ -66,7 +66,7 @@ const forma = (c: Conhecidos): Record<string, Confere> => ({
   cor, corPalco: cor, corTapete: cor, corCama: cor, corLuz: cor, chapeu: id, chapeus: lista(id),
   piso: inteiro(0, PISOS.length - 1), parede: inteiro(0, PAREDES.length - 1), madeira: inteiro(0, MADEIRAS.length - 1), placa: inteiro(0, PLACAS.length - 1),
   manchas: lista(ponto), areas: lista(inteiro(0, PLOTS.at(-1)!)), dicas: lista(id), avisos: lista(tupla(numero, (v) => typeof v === 'string' && v.length <= 300), 30), chuva: sim, neve: sim, barraca: id,
-  anexos, entrada: um(Object.keys(ENTRADAS)), estrada: sim, avancado: sim, gratis: sim,
+  anexos, entrada: um(Object.keys(ENTRADAS)), portasRua: lista(campos({ y: inteiro(2, 10), n: um([2, 4] as never), modo: um(['both', 'in', 'out']) }), 5), portasFundos: lista(inteiro(2, 10), 5), estrada: sim, avancado: sim, gratis: sim,
   fazenda: mapa((k) => PLOTS.some((n) => String(n) === k), campos({ uso: um(['horta', 'patio', 'palco', 'apiario', 'galinheiro', 'arena', 'cogumelos']), chao: talvez(um(['areia', 'grama', 'pedra'])), cultura: talvez(cultura), ultima: talvez(cultura), fase: talvez(um(['plantar', 'seca', 'crescendo'])), t: talvez(numero), artistas: talvez(lista((v) => typeof v === 'string' && c.artista(v), 10)) })),
   insumos: mapa((k) => Object.hasOwn(INSUMOS, k), inteiro(0, 100_000)),
   banidos: lista(id), estilos: lista(um(['bar', 'restaurante', 'entretenimento', 'apostas', 'culturas']), 5),

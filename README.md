@@ -125,6 +125,7 @@ Everything works with the mouse. On a phone, turn it sideways and drag to move t
 | `Q`, then `1` to `5` | Switch the quick shop's category, then buy from it |
 | `R` | Arrange furniture. Drag over the floor to select several pieces and move them together |
 | `K` | Sell |
+| `F` | Doors (from day 24): drag a door to move it, click a wall to open a new one, click a door to make it way in or way out only |
 | `W` `A` `S` `D` or arrows | Move the camera (up and down from day 10) |
 | `-` / `+` | Zoom out / in, in 6 steps (2 from the start, 2 more on day 10, then 1 on day 18 and 1 on day 22) |
 | `Space` | Pause |
