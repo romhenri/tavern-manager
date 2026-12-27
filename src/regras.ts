@@ -534,6 +534,8 @@ export const loteDaPorta = (x: number) => (x > SLOTS[0] && x < SLOTS[3] - 1 ? [2
 export const cabeNaSala = (x: number, slots: number[]) => x > SLOTS[slots[0]] && x + 1 < SLOTS[slots.at(-1)! + 1]
 /** Uma porta na parede entre duas salas vizinhas da mesma fileira: a parede `b` (entre os lotes b - 1 e b), na linha `y`. */
 export type Passagem = { lado: Lado; b: number; y: number }
+/** Uma porta numa parede de fora, do salão ou de uma sala: o primeiro tile dela na parede; `v`: parede de pé (o vão tem 2 de altura), senão deitada (2 de largura). */
+export type PortaFora = { x: number; y: number; v: boolean }
 const LINHAS_ANEXO = { cima: [-7, -1], baixo: [13, 19], cima2: [-14, -8], baixo2: [20, 26] }
 /** Os lotes de cada lado. No prédio do oeste contam de cima para baixo a partir de -1: os do meio, 0 a 2, vieram antes. */
 export const lotesDe = (lado: Lado) => lado === 'oeste' ? [-1, 0, 1, 2, 3] : [0, 1, 2]
