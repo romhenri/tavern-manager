@@ -421,7 +421,9 @@ function pintaFundo() {
   mapa.forEach((linha, y) => linha.forEach((t, x) => {
     const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = (tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12) || salas.some(({ lado, tiles: [a, b, c, d] }) => { const f = lado === 'oeste' ? 0 : 1; return tx >= a && tx <= c && ty >= b - f && ty <= d + f }) // só a taverna (e os anexos dela) troca de material, as casas não
     const mat = dentro && t === 'w' ? pisoAtual() : dentro && t === '#' ? PAREDES[s.parede] : undefined
-    piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, mapa)
+    const sobre = t !== '#' ? meia(tx, ty - 1) : undefined // embaixo da ponta de uma meia parede a sombra tem a largura dela, não a do tile
+    piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, sobre ? semSombra : mapa)
+    if (sobre) pinta('#2e1f1c50', x * 16 + (sobre < 0 ? 0 : 8), y * 16, 8, 3)
     const lado = meia(tx, ty)
     const desce = meia(tx, ty + 1)
     if (!lado && desce && (tile(tx - 1, ty) === '#' || tile(tx + 1, ty) === '#')) { // encontro em T ou +: a parede deitada segue inteira e só a meia parede desce por ela
@@ -438,7 +440,7 @@ function pintaFundo() {
     pinta('#2c1e1b', lado < 0 ? px + 7 : px + 8, py, 1, 16)
     const chaoX = tx * 16 + (lado < 0 ? 8 : 0), vizinho: Ponto = [(tx - lado) * 16 + 8, ty * 16 + 8]
     // qualquer anexo tem penumbra, não só o salão: a mesma conta de `iluminadas`
-    if (!(aberta(...vizinho) || sobraDeParede(tx - lado, ty) || salas.some(({ chao: q, vao }) => [q, vao].some((r) => r && vizinho[0] >= r[0] && vizinho[0] < r[2] && vizinho[1] >= r[1] && vizinho[1] < r[3])))) return
+    if (!(aberta(...vizinho) || derrubada(tx - lado, ty) || sobraDeParede(tx - lado, ty) || salas.some(({ chao: q, vao }) => [q, vao].some((r) => r && vizinho[0] >= r[0] && vizinho[0] < r[2] && vizinho[1] >= r[1] && vizinho[1] < r[3])))) return
     meiasAcesas.push([chaoX, ty * 16, chaoX + 8, ty * 16 + 16])
     // o canto da parede do fundo, logo acima: sem isto a face dele fica sem a penumbra, mais clara que o resto
     if (tile(tx, ty - 1) === '#' && !meia(tx, ty - 1)) meiasAcesas.push([chaoX, ty * 16 - 12, chaoX + 8, ty * 16])
@@ -5051,6 +5053,11 @@ const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ lengt
 }).filter((c) => !!c)
 /** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. As portas para fora ficam em `portasAcesas`. */
 const iluminadas = () => s.areas.filter((k) => k < PLOT_0).map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
+  s.areas.filter((k) => k < PLOT_0).flatMap((k): Caixa[] => { // lateral derrubada: o canto da parede do fundo que sobra entra inteiro na penumbra
+    const [x0, y0, x1] = caixaArea(k)
+    if (y0 !== SALAO[1]) return []
+    return [...(x0 === SALAO[0] && derrubada(x0 / 16 - 1, y0 / 16) ? [[x0 - 16, y0 - 16, x0, y0] as Caixa] : []), ...(x1 === SALAO[2] && derrubada(x1 / 16, y0 / 16) ? [[x1, y0 - 16, x1 + 16, y0] as Caixa] : [])]
+  }),
   salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0, x1, y1], ...paredeAcesa(x0, x1, y0), ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : vaosDe(sala).map((x): Caixa => [x * 16, y1, x * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
   laterais.map(vaoLateral), foraAtivas.map(vaoDeFora), s.paredes.filter(([x, y]) => derrubada(x, y)).map(([x, y]): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]), meiasAcesas, patio)
 /** As portas que dão para fora e para que lado a luz sai (-1: esquerda): as da rua, a dos fundos e as das salas do outro lado da rua. */
@@ -5110,13 +5117,13 @@ function velaDeMesa(x: number, y: number, k: number) {
   rect(Math.floor(tempo / 160 + k) % 3 ? '#ffd23b' : '#ff9a3a', x, y - 5, 1, 2)
 }
 /** As fontes de chama: meio, alcance da poça de luz e força. A lareira manda; as velas fazem poças pequenas. */
-function chamas(h: number): [x: number, y: number, r: number, forca: number][] {
+function chamas(h: number): [x: number, y: number, r: number, forca: number, corte?: number][] {
   return [
     ...s.pecas.flatMap((p, i): [number, number, number, number][] => p.tipo === 'lareira' && !p.quebrado ? [[p.x, p.y - 4, 92 + chama(i) * 1.5, 1]]
       : p.k === 'braseiro' ? [[p.x, p.y - 8, 52 + chama(i), 0.8]]
       : p.tipo === 'forno' && vivo[i].receita ? [[p.x, p.y - 8, 40 + chama(i), 0.6]] : []),
     ...velasDeMesa().map(({ i, x, y }): [number, number, number, number] => [x, y - 2, 36 + chama(i) * 0.6, 0.7]),
-    ...lanternasDaParede().flatMap((x, k): [number, number, number, number][] => acende(h) && temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7]] : []),
+    ...lanternasDaParede().flatMap((x, k): [number, number, number, number, number][] => acende(h) && temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7, fundoEm(x) + 16]] : []),
   ]
 }
 /** Salão na penumbra o dia todo, mais escuro à noite, com as poças de luz das chamas. */
@@ -5165,7 +5172,12 @@ function escuridao(h: number) {
   for (const [x, y] of luzPalcos()) furo(x, y, 80) // mais fraca que a dos terrenos: o palco se destaca sem clarear a fazenda
   nctx.fillStyle = 'rgba(0,0,0,0.7)'
   for (const c of casas) nctx.fillRect(-64, c.y * 16 + 32, 48, 48), furo(-40, c.y * 16 + 50, 34) // casas acesas por dentro
-  for (const [x, y, r, forca] of fontes) furo(x, y, r, forca)
+  // a lanterna está na face da parede: o clarão dela não sobe para a grama de trás (a parede tem um tile só)
+  const semPassar = (c: CanvasRenderingContext2D, corte: number | undefined, pinta: () => void) => {
+    if (corte === undefined) return pinta()
+    c.save(), c.beginPath(), c.rect(-ESQ, corte, TOTAL, ALTO), c.clip(), pinta(), c.restore()
+  }
+  for (const [x, y, r, forca, corte] of fontes) semPassar(nctx, corte, () => furo(x, y, r, forca))
   nctx.restore()
   ctx.save()
   ctx.beginPath()
@@ -5175,14 +5187,14 @@ function escuridao(h: number) {
   // cor de fogo nas poças (com a cor de luz escolhida, ela no lugar do laranja)
   const cor = corLuz() ?? '#ff9a30'
   ctx.globalCompositeOperation = 'soft-light'
-  for (const [x, y, r, forca] of fontes) {
+  for (const [x, y, r, forca, corte] of fontes) semPassar(ctx, corte, () => {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r)
     g.addColorStop(0, cor)
     g.addColorStop(1, `${cor}00`)
     ctx.globalAlpha = forca * (0.4 + noiteCheia * 0.2)
     ctx.fillStyle = g
     ctx.fillRect(x - r, y - r, r * 2, r * 2)
-  }
+  })
   ctx.restore()
   if (corLuz() || !escuro) return // a luz colorida entra no lugar do tom de lanterna
   for (const [x, y] of luzPalcos()) { // luz de ribalta: sai do palco grande e se espalha na plateia
