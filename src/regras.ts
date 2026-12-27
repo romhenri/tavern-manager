@@ -638,12 +638,12 @@ export const MAX_SAFRA = 3
 export type EncomendaSafra = { id: Insumo; n: number; paga: number }
 /** Ouro por unidade de cada matéria-prima numa encomenda da safra. */
 export const PRECO_SAFRA: Record<Insumo, number> = { cevada: 10, trigo: 8, uva: 15, mel: 12, ovo: 10 }
-/** Toda manhã, MAX_SAFRA matérias-primas diferentes. As quantidades são colheitas ou lotes inteiros e cabem na despensa sem estoque. */
+/** Toda manhã, MAX_SAFRA matérias-primas diferentes. De 2 a 4 colheitas ou lotes: as maiores pedem um estoque de comida para caber na despensa. */
 export function novasSafras(sorte: () => number = Math.random): EncomendaSafra[] {
   const livres = Object.keys(INSUMOS) as Insumo[]
   return Array.from({ length: MAX_SAFRA }, () => {
     const id = livres.splice(Math.floor(sorte() * livres.length), 1)[0]
-    const tamanhos = id === 'mel' || id === 'ovo' ? [LOTE_CRIACAO, 2 * LOTE_CRIACAO, 3 * LOTE_CRIACAO] : [COLHEITA, COLHEITA * 1.5, COLHEITA * 2]
+    const tamanhos = id === 'mel' || id === 'ovo' ? [2 * LOTE_CRIACAO, 3 * LOTE_CRIACAO, 4 * LOTE_CRIACAO] : [2 * COLHEITA, 3 * COLHEITA, 4 * COLHEITA]
     const n = tamanhos[Math.floor(sorte() * tamanhos.length)]
     return { id, n, paga: n * PRECO_SAFRA[id] }
   })
