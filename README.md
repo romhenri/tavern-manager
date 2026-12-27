@@ -125,7 +125,7 @@ Everything works with the mouse. On a phone, turn it sideways and drag to move t
 | `Q`, then `1` to `5` | Switch the quick shop's category, then buy from it |
 | `R` | Arrange furniture. Drag over the floor to select several pieces and move them together |
 | `K` | Sell |
-| `F` | Doors (from day 24): drag a door to move it, click a + on a wall to open a new one (also between two rooms side by side, and on the outer walls), click a door to make it way in or way out only |
+| `F` | Doors (from day 24): drag a door to move it, click a + on a wall to open a new one (also between two rooms side by side, and on the outer walls), click a door to wall it up (any door, even the last one: nobody goes where no door leads) or to make a street door way in or way out only |
 | `B` | Walls (from day 24): whole walls between rooms and zones. Click one to knock it all down, or a dashed line to build one (25g a tile, with an opening in the middle) |
 | `W` `A` `S` `D` or arrows | Move the camera (up and down from day 10) |
 | `-` / `+` | Zoom out / in, in 6 steps (2 from the start, 2 more on day 10, then 1 on day 18 and 1 on day 22) |

@@ -522,12 +522,14 @@ export const passaPor = (frente: UsoAnexo | undefined, uso: UsoAnexo) => !!frent
 export type UsoAnexo = 'vinho' | 'peixe' | 'hospedagem' | 'casais' | 'salao' | 'principal' // salao: sala vazia, com porta; principal: sem parede, é o salão que cresce
 /** Uma sala: um ou mais lotes vizinhos sem parede entre eles. `t`: segundos de produção do lote atual (vinho e peixe); `portas`: os lotes por onde ela tem porta para a taverna. */
 /** `portas`: o lote de cada porta. `vaos`: a coluna de cada uma, na mesma ordem, se o modo Doors mexeu (sem ele, a de sempre do lote). `extras`: quantas foram abertas a mais. */
-export type Sala = { uso: UsoAnexo; t: number; slots: number[]; portas: number[]; vaos?: number[]; extras?: number }
+export type Sala = { uso: UsoAnexo; t: number; slots: number[]; portas: number[]; vaos?: number[]; extras?: number; fechada?: boolean }
 /** Colunas das paredes: o lote k vai de SLOTS[k] a SLOTS[k + 1], e vizinhos dividem a do meio. A primeira fica a 2 tiles da rua; a última, rente à ponta direita da taverna. */
 export const SLOTS = [7, 14, 21, 29]
 export const PORTA_SLOT = [11, 17, 24] // a primeira das 2 colunas da porta de cada lote
 /** A primeira coluna de cada porta da sala. */
 export const colunasDe = (a: Sala) => a.vaos ?? a.portas.map((k) => PORTA_SLOT[k])
+/** As portas que a sala mostra: `fechada` é a que ficou sem nenhuma (`portas` e `vaos` guardam a última, por onde ela se liga ao resto). */
+export const vaosDe = (a: Sala) => (a.fechada ? [] : colunasDe(a))
 /** O lote da porta que começa na coluna x; -1 fora dos lotes. */
 export const loteDaPorta = (x: number) => (x > SLOTS[0] && x < SLOTS[3] - 1 ? [2, 1, 0].find((k) => x >= SLOTS[k])! : -1)
 /** Cabe uma porta na coluna x no chão de uma sala com esses lotes? Entre lotes da mesma sala não há parede. */
@@ -560,10 +562,12 @@ export const vizinhas = (salas: Sala[], k: number, uso: UsoAnexo) => salas.filte
 export function compraSlot(salas: Sala[], k: number, uso: UsoAnexo, expande: boolean): Sala[] {
   const [dona, outra] = expande || uso === 'principal' ? vizinhas(salas, k, uso) : []
   if (!dona) return [...salas, { uso, t: 0, slots: [k], portas: uso === 'principal' ? [] : [k] }]
-  if (dona.vaos || outra?.vaos) dona.vaos = [...colunasDe(dona), ...(outra ? colunasDe(outra) : [])]
+  const abertas = [...vaosDe(dona), ...(outra ? vaosDe(outra) : [])], emendadas = !!(dona.fechada || outra?.fechada)
+  if (emendadas && abertas.length) delete dona.fechada, (dona.vaos = abertas), (dona.portas = abertas.map(loteDaPorta)) // uma das duas estava sem porta: valem as da outra
+  else if (dona.vaos || outra?.vaos) dona.vaos = [...colunasDe(dona), ...(outra ? colunasDe(outra) : [])]
   if (outra?.extras) dona.extras = (dona.extras ?? 0) + outra.extras
   dona.slots = [...dona.slots, k, ...(outra?.slots ?? [])].sort()
-  dona.portas = [...dona.portas, ...(outra?.portas ?? [])]
+  if (!emendadas || !abertas.length) dona.portas = [...dona.portas, ...(outra?.portas ?? [])]
   return salas.filter((a) => a !== outra)
 }
 /** Tira o lote k da sala dele, para virar outra coisa. O que sobra de cada lado vira sala à parte, e a que ficou sem porta ganha uma no primeiro lote que `abre` deixar; se nenhum deixar, undefined: não dá para mexer. */
@@ -1039,6 +1043,7 @@ export const cabePorta = (y: number, n: number, outras: { y: number; n: number }
 /** Faixa da porta (y do pé) para ir de `de` até `ate`: entre as portas que deixam passar nesse sentido, a de caminho mais curto. Nela, quem entra passa pela faixa do meio e quem sai pela de baixo, e não trombam. */
 export const faixaDasPortas = (portas: PortaRua[], de: P, ate: P, meio = 168) => {
   const sai = de[0] >= meio && ate[0] < meio, y = de[0] >= meio ? de[1] : ate[1] // y: o do lado de dentro
+  if (!portas.length) return de[1]
   const servem = portas.filter((p) => p.modo !== (sai ? 'in' : 'out'))
   const volta = (p: PortaRua) => Math.abs((p.y + p.n / 2) * 16 - de[1]) + Math.abs((p.y + p.n / 2) * 16 - ate[1])
   const p = (servem.length ? servem : portas).reduce((a, b) => (volta(b) < volta(a) ? b : a))

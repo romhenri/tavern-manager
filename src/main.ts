@@ -13,7 +13,7 @@ import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica
 import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, PORTA_G, PAREDE_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, COLMEIA_G, ABELHA_VOA_G, GALINHA_G, GALINHA_BICA_G, GALINHEIRO_G, NINHOS_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, MESA_ARREDONDADA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
-  ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, colunasDe, loteDaPorta, cabeNaSala, type Passagem, type PortaFora, cabePorta, portasPadrao, faixaDasPortas, PRECO_PORTA, PRECO_PAREDE, isolaChao, trechos, acertaObras, type Trecho, type Obra, PRECO_PORTA_RUA, type PortaRua, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
+  ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, colunasDe, vaosDe, loteDaPorta, cabeNaSala, type Passagem, type PortaFora, cabePorta, portasPadrao, faixaDasPortas, PRECO_PORTA, PRECO_PAREDE, isolaChao, trechos, acertaObras, type Trecho, type Obra, PRECO_PORTA_RUA, type PortaRua, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
   INSUMOS, type Insumo, type Despensa, capacidadeDespensa, temInsumos, custoCom, gastaInsumos, CRIACOES, LOTE_CRIACAO, TEMPO_CRIACAO,
   FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, type Encomenda, SAFRA_DESDE, novasSafras, type EncomendaSafra, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, ehCanteiro, CHAOS, type Chao, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, chanceAtrair, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
@@ -66,7 +66,7 @@ const INICIO: Peca[] = [
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
 /** O que fica na taverna de um dia para o outro além dos balcões. fogo: [peça, receita, segundos no fogo]; mesas: [cadeira, louça (0 nada, 1 copo, 2 prato), gorjeta, é de VIP, é leve]; palcos: moedas no tablado. */
 type Sobras = { fogo: [number, string, number][]; mesas: [number, number, number, boolean, boolean][]; palcos: Record<string, number> }
-const s = { paredes: [] as Obra[], portasRua: [] as PortaRua[], portasFundos: [6], passagens: [] as Passagem[], portasFora: [] as PortaFora[], regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], avisos: [] as [number, string][], placa: 0, chuva: false, barraca: '', fama: 0, famaDesconto: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, insumos: {} as Despensa, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], safras: [] as EncomendaSafra[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, avancado: false, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, lutadores: [] as string[], devido: 0, sobras: { fogo: [], mesas: [], palcos: {} } as Sobras, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // lutadores: os dois da arena // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { semRua: false, paredes: [] as Obra[], portasRua: [] as PortaRua[], portasFundos: [6], passagens: [] as Passagem[], portasFora: [] as PortaFora[], regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], avisos: [] as [number, string][], placa: 0, chuva: false, barraca: '', fama: 0, famaDesconto: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, insumos: {} as Despensa, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], safras: [] as EncomendaSafra[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, avancado: false, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, lutadores: [] as string[], devido: 0, sobras: { fogo: [], mesas: [], palcos: {} } as Sobras, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // lutadores: os dois da arena // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 /** O dia que vale para ferramentas, pratos e painéis: no modo avançado estão todos abertos desde o começo. Os problemas e o público seguem s.dia. */
 const diaAberto = (dia = s.dia) => (s.avancado ? Infinity : dia)
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
@@ -165,7 +165,7 @@ const naCasa = (c: { x: number; y: number }) => (c.x >= SALAO[0] && c.x < 856) |
 const PORTA: Ponto = [168, 112] // a porta de entrada: refazMapa a leva para onde ela estiver
 const QUADRO: Ponto = [146, 90] // cardápio da porta, logo acima dela
 /** As portas da rua: as da entrada comprada, onde o modo Doors as deixou. */
-const portasRua = (e = s.entrada) => (e === s.entrada && s.portasRua.length ? s.portasRua : portasPadrao(e))
+const portasRua = (e = s.entrada) => (e === s.entrada && s.semRua ? [] : e === s.entrada && s.portasRua.length ? s.portasRua : portasPadrao(e))
 /** As portas da rua, em pixels, e o chão logo depois delas, que ninguém bloqueia. */
 const portasDaRua = (e = s.entrada) => portasRua(e).map(({ y, n }): Caixa => [160, y * 16, 176, (y + n) * 16])
 /** A porta dos fundos só dá em algum lugar com um terreno da fazenda ou com a estrada. */
@@ -258,7 +258,7 @@ const tileInteiro = (x: number, y: number) => {
     if (emCima(l) ? y === d + 1 || y === d + 2 : y === b - 1) { // a parede entre a sala e a taverna, ou a sala da frente
       if (uso === 'principal' && x > (l in FRENTE ? a : Math.max(a, 10)) && x < c) return 'w' // saiu inteira
       if (emCima(l) && y === d + 1 && x >= a && x <= c) return x === a || x === c ? '#' : 'w' // em cima, a parede com as portas é só a linha de baixo: a outra é chão da sala
-      if (colunasDe(sala).some((k) => x === k || x === k + 1)) return 'p'
+      if (vaosDe(sala).some((k) => x === k || x === k + 1)) return 'p'
       if (!(l in FRENTE) && x >= a && x < 10) return '#' // o lote da rua passa da ponta da taverna: fecha a parede dele
     }
   }
@@ -357,6 +357,20 @@ function grossura({ x, y, v }: PortaFora): number | undefined {
 }
 /** Os ícones de porta nova, guardados até o mapa mudar: varrer as paredes de fora a cada quadro pesaria. */
 let lugares: { w: Vago; x: number; y: number }[] | undefined
+/** Os tiles a que se chega a partir do salão, passando pelas portas que há. Refeito em refazMapa. */
+let alcancados: Set<string> | undefined
+/** Chão a que nenhuma porta leva: ninguém vai lá, e o que está lá fica de fora. */
+function isolado([x, y]: Ponto) {
+  const i = Math.floor(x / 16), j = Math.floor(y / 16)
+  return !!alcancados && chaoDeObra(i, j) && !alcancados.has(`${i},${j}`)
+}
+function refazAlcance() {
+  const fila: [number, number][] = []
+  alcancados = new Set()
+  const visita = (i: number, j: number) => { if (chaoDeObra(i, j) && !alcancados!.has(`${i},${j}`)) alcancados!.add(`${i},${j}`), fila.push([i, j]) }
+  for (let i = 11; i <= 28; i++) for (let j = 2; j <= 11; j++) visita(i, j)
+  for (let k = 0; k < fila.length; k++) { const [i, j] = fila[k]; visita(i + 1, j), visita(i - 1, j), visita(i, j + 1), visita(i, j - 1) }
+}
 function refazMapa() {
   lugares = undefined
   salas = LADOS.flatMap((l) => comodos(l, s.anexos[l]))
@@ -377,10 +391,10 @@ function refazMapa() {
   }
   patio = pisosDePatio()
   POSTES[1][1] = [170, 196, 140, 220].find((y) => portasRua().every((p) => y < p.y * 16 - 4 || y > (p.y + p.n) * 16 + 8)) ?? 220 // o lampião sai do caminho das portas
-  const entra = portasRua().find((p) => p.modo !== 'out')!
-  PORTA[1] = entra.y * 16 + 16
-  QUADRO[1] = entra.y * 16 - 6
+  const entra = portasRua().find((p) => p.modo !== 'out')
+  if (entra) PORTA[1] = entra.y * 16 + 16, QUADRO[1] = entra.y * 16 - 6
   casas = CASAS.filter((_, k) => !s.anexos.oeste?.some((a) => a.slots.includes(k - 1)))
+  refazAlcance()
 }
 /** O tile é parte de uma parede da taverna ou de um anexo? Um 'p' ali é o vão de uma porta, não a calçada. */
 const naParede = (x: number, y: number) => (x >= 10 && x <= 29 && y >= 0 && y <= 12) || salas.some(({ lado, porta, tiles: [a, b, c, d] }) => (lado === 'oeste' ? x === c && y === porta : x >= a && x <= c && y >= b - 1 && y <= d + 2))
@@ -545,7 +559,7 @@ for (const [i, id, porcoes] of novo ? [[0, 'cerveja', 5] as const] : s.balcao) {
 }
 for (const [i, id, t] of novo ? [] : s.sobras.fogo) { const receita = RECEITAS.find((r) => r.id === id); if (receita && vivo[i]) vivo[i].receita = receita, vivo[i].t = t }
 for (const [i, louca, gorjeta, vip, leve] of novo ? [] : s.sobras.mesas) if (vivo[i]) vivo[i].resto = { louca: [null, COPO_VAZIO, PRATO_VAZIO][louca] ?? null, gorjeta, vip, leve, limpar: false }
-const indices = (tipo: Tipo) => s.pecas.flatMap((p, i) => (p.tipo === tipo ? [i] : []))
+const indices = (tipo: Tipo) => s.pecas.flatMap((p, i) => (p.tipo === tipo && !isolado([p.x, p.y - 4]) ? [i] : []))
 
 /** A cadeira pode estar em qualquer lado da mesa. */
 /** Banco de beber: senta sem mesa, só quem pediu bebida. */
@@ -824,9 +838,9 @@ function aberta(x: number, y: number) { return s.areas.includes(areaEm(x, y)) ||
 const frentesDaSala = ({ lado, porta, chao: [, y0, , y1], sala }: Comodo): Caixa[] => {
   if (porta !== undefined) return [[-32, porta * 16 - 2, -16, porta * 16 + 18]]
   const faixa = (x: number, noAlto: boolean): Caixa => [x * 16, noAlto ? y0 : y1 - 12, x * 16 + 32, noAlto ? y0 + 12 : y1]
-  const atras = salas.filter((o) => FRENTE[o.lado] === lado).flatMap((o) => colunasDe(o.sala).filter((x) => sala.slots.includes(loteDaPorta(x))))
+  const atras = salas.filter((o) => FRENTE[o.lado] === lado).flatMap((o) => vaosDe(o.sala).filter((x) => sala.slots.includes(loteDaPorta(x))))
   const dosLados = laterais.filter((p) => p.lado === lado && (sala.slots.includes(p.b - 1) || sala.slots.includes(p.b))).flatMap(frentesLaterais)
-  return [...colunasDe(sala).map((x) => faixa(x, !emCima(lado))), ...atras.map((x) => faixa(x, emCima(lado))), ...dosLados, ...foraAtivas.flatMap(frentesDeFora)]
+  return [...vaosDe(sala).map((x) => faixa(x, !emCima(lado))), ...atras.map((x) => faixa(x, emCima(lado))), ...dosLados, ...foraAtivas.flatMap(frentesDeFora)]
 }
 /** O pé de uma peça: o que dela ocupa chão. */
 const peDaPeca = (c: Caixa): Caixa => [c[0], Math.max(c[1], c[3] - 14), c[2], c[3]]
@@ -1399,7 +1413,7 @@ const contratado = (id: string) => ajudantes.some((a) => a.quem.id === id)
 /** Os que não são o primeiro da função deles (do dia VARIOS_DESDE): esperam depois dos primeiros. */
 const extras = () => ajudantes.filter((a, i) => ajudantes.findIndex((o) => o.funcao === a.funcao) < i)
 const chaveCasa = (a: Ajudante) => (extras().includes(a) ? a.quem.id : a.funcao)
-const casaDe = (a: Ajudante) => { const c = s.casas[chaveCasa(a)]; return c && corpoLivre(c[0], c[1], s.areas) ? c : casaPadrao(a) }
+const casaDe = (a: Ajudante) => { const c = s.casas[chaveCasa(a)], casa = c && corpoLivre(c[0], c[1], s.areas) ? c : casaPadrao(a); return casa && !isolado(casa) ? casa : undefined }
 for (const m of Object.keys(s.margens) as Margem[]) s.margens[m] = Math.max(MARGEM.min, s.margens[m]), s.picos[m] = Math.max(PICO[0], s.picos[m]) // save antigo tinha desconto
 for (const [f, v] of Object.entries(s.equipe) as [Funcao, string | string[]][]) { // save antigo: um id só; ajudante que não existe mais, ou que não faz mais essa função: vaga livre
   s.equipe[f] = [v].flat().filter((id) => CANDIDATOS.some((c) => c.id === id && (s.gratis || podeContratar(c.empregado!.tipo, f, diaAberto()))))
@@ -1674,7 +1688,7 @@ function trabalha(a: Ajudante, dt: number) {
     const custo = (p: Ponto) => Math.hypot(p[0] - a.x, p[1] - a.y) - urgente(p)
     const perto = <T,>(xs: T[], pos: (x: T) => Ponto) => xs.sort((p, q) => custo(pos(p)) - custo(pos(q)))[0]
     if (a.funcao === 'limpeza') {
-      const sujos = [...(s.dia >= SUJEIRA_DESDE ? sujeira.map((p) => ({ tipo: 'mancha' as const, ponto: p })) : []), ...pegadas.map((p) => ({ tipo: 'pegada' as const, ponto: p }))].filter((x) => !jaTem(x.ponto))
+      const sujos = [...(s.dia >= SUJEIRA_DESDE ? sujeira.map((p) => ({ tipo: 'mancha' as const, ponto: p })) : []), ...pegadas.map((p) => ({ tipo: 'pegada' as const, ponto: p }))].filter((x) => !jaTem(x.ponto) && !isolado(x.ponto))
       a.alvo = perto(sujos, (x) => x.ponto)
     } else {
       const deOutro = ajudantes.flatMap((o) => (o.alvo?.tipo === 'mesa' ? daMesa(o.alvo.cadeira) : [])) // outro coletor já vai levar a mesa inteira
@@ -2084,12 +2098,15 @@ const produto = (c: Comodo) => DOS_ANEXOS.find((r) => r.id === c.uso)
 /** As uvas que o lote desta sala usa, se a despensa tem todas: aí o vinho sai em dobro. */
 const uvasDoLote = (c: Comodo) => c.uso === 'vinho' && (s.insumos.uva ?? 0) >= UVAS_POR_LOTE * c.sala.slots.length ? UVAS_POR_LOTE * c.sala.slots.length : 0
 const porcoesLote = (c: Comodo) => produto(c)!.porcoes * c.sala.slots.length * (uvasDoLote(c) ? 2 : 1)
-const lotePronto = (c: Comodo) => c.sala.t >= (produto(c)?.tempo ?? Infinity)
+/** Dá para chegar à porta da sala? As do outro lado da rua têm a delas na calçada. */
+const acessivel = (c: Comodo) => c.porta !== undefined || (!c.sala.fechada && !isolado(passagem(c)))
+const lotePronto = (c: Comodo) => c.sala.t >= (produto(c)?.tempo ?? Infinity) && acessivel(c)
 const buscando = (c: Comodo) => [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'anexo' && t.sala.sala === c.sala)
 function cliqueSala(c: Comodo) {
   if (c.quartos.length) { const { tempo: t, preco: cheio } = ESTADIA[c.uso as Hospeda], preco = Math.round(cheio * (1 + s.margens.show / 100)), livres = c.quartos.filter((k) => !clientes.some((o) => o.quarto === k)).length; return avisar(`${livres} of ${c.quartos.length} rooms free. ${preco}g per guest, ${t}s each visit.`) }
   if (buscando(c)) return avisar('Henridu is on his way.')
   const r = produto(c)!
+  if (!acessivel(c)) return avisar('No door leads there.')
   if (!lotePronto(c)) return avisar(`${r.nome}: next batch in ${Math.ceil(r.tempo - c.sala.t)}s`)
   limpezas.push({ tipo: 'anexo', sala: c })
   som.serve()
@@ -2147,7 +2164,7 @@ function cuidaHorta(k: number, fazendeiro = false) {
 function cresce(dt: number) {
   for (const c of salas) {
     const r = produto(c)
-    if (r && relogio < DIA && !lotePronto(c) && (c.sala.t += dt) >= r.tempo) som.pronto(), flutua(`${r.nome} ready!`, avisoX(c), c.chao[3] - 40, '#a8b46a')
+    if (r && relogio < DIA && c.sala.t < r.tempo && (c.sala.t += dt) >= r.tempo) som.pronto(), flutua(`${r.nome} ready!`, avisoX(c), c.chao[3] - 40, '#a8b46a')
   }
   for (const k of PLOTS) {
     const p = s.fazenda[k]
@@ -2883,6 +2900,7 @@ function entraPlateia(so?: LugarPalco) {
 }
 /** Chega pela rua (ou é um passante que gostou do cardápio). Primeiro pega a comida, depois senta. */
 function entra(de?: Passante) {
+  if (!portasRua().some((p) => p.modo !== 'out') || isolado([56, 2])) return false // sem porta para a rua, ninguém entra
   if (hoje.chegaram >= maxClientes(s.avancado ? Math.max(2, s.dia) : s.dia)) return false
   // Cada cliente entra apenas se seu prato estiver no balcão.
   const noBalcao = new Set(vivo.flatMap((v) => (v.prato ? [v.prato.receita] : [])))
@@ -2912,7 +2930,7 @@ function entra(de?: Passante) {
     if (entraPlateia()) return true
   }
   if (!de && !vip) for (const sala of salas) {
-    const quarto = quartoLivre(clientes.map((c) => c.quarto), sala.quartos)
+    const quarto = acessivel(sala) ? quartoLivre(clientes.map((c) => c.quarto), sala.quartos) : undefined
     if (quarto !== undefined && Math.random() < chanceQuarto(sala.uso as Hospeda, emCena().length > 0, sala.sala.slots.length) && entraGrupo(todos, recusa, quarto)) return true
   }
   const fregueses = COMUNS.filter((a) => temGosto(a).length)
@@ -3438,6 +3456,7 @@ function limpador(dt: number) {
     const tarefa = proximaTarefa(limpezas, (t) => { const [x, y] = destinoDe(t); return Math.hypot(x - henridu.x, y - henridu.y) })
     if (!tarefa) return
     henridu.tarefa = tarefa
+    if (isolado(destinoDe(tarefa))) return void (som.erro(), avisar('No door leads there.'))
     henridu.rota = rota([henridu.x, henridu.y], destinoDe(tarefa))
     return
   }
@@ -4165,7 +4184,7 @@ function caixaPorta(p: Porta, em = posicaoDe(p), parede?: { lado: Lado; b: numbe
 const todasAsPortas = (): Porta[] => [
   ...portasRua().map((_, i): Porta => ({ tipo: 'rua', i })),
   ...(temFundos() ? s.portasFundos.map((_, i): Porta => ({ tipo: 'fundos', i })) : []),
-  ...salasComPorta().flatMap((c) => colunasDe(c.sala).map((_, i): Porta => ({ tipo: 'sala', c, i }))),
+  ...salasComPorta().flatMap((c) => vaosDe(c.sala).map((_, i): Porta => ({ tipo: 'sala', c, i }))),
   ...laterais.map((_, i): Porta => ({ tipo: 'lado', i })),
   ...foraAtivas.map((_, i): Porta => ({ tipo: 'fora', i })),
 ]
@@ -4229,7 +4248,7 @@ function porQueNaoPorta(alvo: { tipo: Porta['tipo']; c?: Comodo; lado?: Lado; b?
   const c = alvo.c!, lote = loteDaPorta(em), tras = c.lado in FRENTE
   const na = tras ? daFrente(c.lado, lote) : undefined // a sala da frente, por onde a de trás entra
   if (!cabeNaSala(em, c.sala.slots) || (tras ? !na || !cabeNaSala(em, na.sala.slots) : em < 11 || em > 27)) return tras ? 'A door needs a clear stretch of wall, with one room in front' : 'A door needs a clear stretch of wall, facing the tavern'
-  if (colunasDe(c.sala).some((x, k) => k !== i && Math.abs(x - em) < 3)) return 'Doors need a bit of wall between them'
+  if (vaosDe(c.sala).some((x, k) => k !== i && Math.abs(x - em) < 3)) return 'Doors need a bit of wall between them'
   const [, y0, , y1] = paredeDaSala(c), x = em * 16, fora: Caixa = emCima(c.lado) ? [x, y1, x + 32, y1 + 12] : [x, y0 - 12, x + 32, y0], dela: Caixa = emCima(c.lado) ? [x, y0 - 12, x + 32, y0] : [x, y1, x + 32, y1 + 12]
   if (tras ? !passaPor(na!.uso, c.uso) : ![8, 24].every((dx) => aberta(x + dx, emCima(c.lado) ? 40 : 186))) return tras ? 'No way through the room in front there' : LOCKED
   return semMovel([fora, dela])
@@ -4238,6 +4257,13 @@ const portasRuaAMais = () => Math.max(0, portasRua().length - ENTRADAS[s.entrada
 /** Depois de mexer nas portas: redesenha, tira quem ficou dentro da parede e todos refazem o caminho. */
 function aplicaPortas() {
   pintaFundo()
+  const semRua = isolado([56, 2]) // nenhuma porta liga o salão à rua: os clientes vão todos embora, menos quem está no quarto
+  for (const c of [...clientes]) { // e também quem estava onde a última porta fechou
+    if (c.estado === 'quarto' || (!semRua && !isolado([c.x, c.y]))) continue
+    if (c.cadeira >= 0 && vivo[c.cadeira]?.cliente === c) vivo[c.cadeira].cliente = undefined
+    explode(c.x, c.y, 6, POEIRA, 20), clientes.splice(clientes.indexOf(c), 1)
+  }
+  for (const a of [henridu, ...ajudantes]) if (isolado([a.x, a.y])) explode(a.x, a.y, 6, POEIRA, 20), ([a.x, a.y] = inicioAjudante()), (a.rota = []) // a equipe volta para o salão
   for (const a of [henridu, ...ajudantes, ...clientes]) {
     if (a.x >= 156 && a.x < 180 && a.y > 32 && a.y < 192 && tile(10, Math.floor(a.y / 16)) === '#') a.x = 184
     if (a.x >= 460 && a.x < 484 && a.y > 32 && a.y < 192 && tile(29, Math.floor(a.y / 16)) === '#') a.x = 456
@@ -4247,10 +4273,11 @@ function aplicaPortas() {
   }
 }
 /** Troca as portas da rua, em ordem de cima para baixo. */
-const poeRua = (portas: PortaRua[]) => (s.portasRua = [...portas].sort((a, b) => a.y - b.y))
+const poeRua = (portas: PortaRua[]) => ((s.semRua = !portas.length), (s.portasRua = [...portas].sort((a, b) => a.y - b.y)))
 /** Troca as portas de uma sala; `vaos` são as colunas. */
 function poeVaos(c: Comodo, vaos: number[], extras = c.sala.extras ?? 0) {
-  Object.assign(c.sala, { vaos, portas: vaos.map(loteDaPorta), extras })
+  if (vaos.length) delete c.sala.fechada, Object.assign(c.sala, { vaos, portas: vaos.map(loteDaPorta), extras })
+  else Object.assign(c.sala, { fechada: true, extras }) // sem porta nenhuma: a última fica guardada
 }
 function movePorta(p: Porta, em: number, parede?: { lado: Lado; b: number }) {
   if (p.tipo === 'fora') { const de = foraAtivas[p.i]; s.portasFora = s.portasFora.map((o) => (o.x === de.x && o.y === de.y && o.v === de.v ? naLinha(o, em) : o)) }
@@ -4293,25 +4320,28 @@ const mesmoLugar = (p: Porta, em: number, parede?: { lado: Lado; b: number }) =>
 /** Por que a porta puxada não pode cair ali. */
 const naoVai = (p: Porta, em: number, parede?: { lado: Lado; b: number }) => porQueNaoPorta(p.tipo === 'lado' ? { ...laterais[p.i], ...parede, tipo: 'lado' } : p, em, p.i, p.tipo === 'rua' ? portasRua()[p.i].n : 2)
 const PAPEL: Record<PortaRua['modo'], [string, string]> = { both: ['In and out', 'Anyone passes, whichever way'], in: ['Way in only', 'People only come in through it'], out: ['Way out only', 'People only leave through it'] }
-/** Se a porta pode sair de onde está (as que vieram com a casa ou com a sala ficam): quanto ela devolve e como tirar. */
-function fechavel(p: Porta): { preco: number; tira: () => void } | undefined {
+/** Toda porta pode sair: quanto ela devolve (só as abertas a mais; as que vieram com a casa ou com a sala, nada) e como tirar. */
+function fechavel(p: Porta): { preco: number; tira: () => void } {
   if (p.tipo === 'rua') {
-    const portas = portasRua(), outras = portas.filter((_, i) => i !== p.i)
-    return portasRuaAMais() && portas[p.i].n === 2 && outras.some((o) => o.modo !== 'out') && outras.some((o) => o.modo !== 'in') ? { preco: PRECO_PORTA_RUA, tira: () => poeRua(outras) } : undefined
+    const portas = portasRua()
+    return { preco: portasRuaAMais() && portas[p.i].n === 2 ? PRECO_PORTA_RUA : 0, tira: () => poeRua(portas.filter((_, i) => i !== p.i)) }
   }
-  if (p.tipo === 'fundos') return s.portasFundos.length > 1 ? { preco: PRECO_PORTA, tira: () => (s.portasFundos = s.portasFundos.filter((_, i) => i !== p.i)) } : undefined
+  if (p.tipo === 'fundos') return { preco: s.portasFundos.length > 1 ? PRECO_PORTA : 0, tira: () => (s.portasFundos = s.portasFundos.filter((_, i) => i !== p.i)) }
   if (p.tipo === 'fora') { const de = foraAtivas[p.i]; return { preco: PRECO_PORTA, tira: () => (s.portasFora = s.portasFora.filter((o) => !(o.x === de.x && o.y === de.y && o.v === de.v))) } }
   if (p.tipo === 'lado') { const de = laterais[p.i]; return { preco: PRECO_PORTA, tira: () => (s.passagens = s.passagens.filter((o) => o !== de)) } }
-  return p.c.sala.extras ? { preco: PRECO_PORTA, tira: () => poeVaos(p.c, colunasDe(p.c.sala).filter((_, i) => i !== p.i), p.c.sala.extras! - 1) } : undefined
+  const extras = p.c.sala.extras ?? 0
+  return { preco: extras ? PRECO_PORTA : 0, tira: () => poeVaos(p.c, vaosDe(p.c.sala).filter((_, i) => i !== p.i), Math.max(0, extras - 1)) }
 }
 const precoDaPorta = (tipo: Porta['tipo']) => (tipo === 'rua' ? PRECO_PORTA_RUA : PRECO_PORTA)
+/** Sala de produção ou de quartos: uma porta só, a não ser que esteja sem nenhuma. */
+const umaPortaSo = (c: Comodo) => c.uso !== 'salao' && !c.sala.fechada
 /** Abre a porta nova na parede `w`. */
 function poePorta(w: Vago) {
   if (w.tipo === 'rua') poeRua([...portasRua(), { y: w.em, n: 2, modo: 'both' }])
   else if (w.tipo === 'fundos') s.portasFundos = [...s.portasFundos, w.em]
   else if (w.tipo === 'fora') s.portasFora = [...s.portasFora, { x: w.x, y: w.y, v: w.v }]
   else if (w.tipo === 'lado') s.passagens = [...s.passagens, { lado: w.lado, b: w.b, y: w.em }]
-  else { const c = salas.find((o) => o.lado === w.c.lado && o.sala.slots.join() === w.c.sala.slots.join())!; poeVaos(c, [...colunasDe(c.sala), w.em], (c.sala.extras ?? 0) + 1) }
+  else { const c = salas.find((o) => o.lado === w.c.lado && o.sala.slots.join() === w.c.sala.slots.join())!; poeVaos(c, [...vaosDe(c.sala), w.em], (c.sala.extras ?? 0) + 1) }
 }
 /** É outra parede, e não a mesma em que a porta já corre? */
 function outraParede(p: Porta, w: Vago) {
@@ -4329,14 +4359,13 @@ function caixaVaga(w: Vago): Caixa {
 /** Tira a porta `p` e experimenta abrir em `w`. Sem `fica`, tudo volta ao que era. Devolve por que não dá. */
 function viraPorta(p: Porta, w: Vago, fica: boolean): string | undefined {
   const f = fechavel(p)
-  if (!f) return 'This door came with the place: it stays on its wall. Add a new one instead.'
   const custo = precoDaPorta(w.tipo) - f.preco
   if (s.ouro < custo) return `Not enough gold: moving it there costs ${custo}g`
-  const antes = structuredClone({ portasRua: s.portasRua, portasFundos: s.portasFundos, passagens: s.passagens, portasFora: s.portasFora, anexos: s.anexos })
+  const antes = structuredClone({ semRua: s.semRua, portasRua: s.portasRua, portasFundos: s.portasFundos, passagens: s.passagens, portasFora: s.portasFora, anexos: s.anexos })
   f.tira()
   refazMapa()
   const alvo = w.tipo === 'sala' ? { ...w, c: salas.find((o) => o.lado === w.c.lado && o.sala.slots.join() === w.c.sala.slots.join())! } : w
-  const nao = alvo.tipo === 'sala' && alvo.c.uso !== 'salao' ? 'This room keeps one door' : porQueNaoPorta(alvo, alvo.em)
+  const nao = alvo.tipo === 'sala' && umaPortaSo(alvo.c) ? 'This room keeps one door' : porQueNaoPorta(alvo, alvo.em)
   if (nao || !fica) Object.assign(s, antes), refazMapa()
   else poePorta(alvo), (s.ouro -= custo), aplicaPortas(), som.poe()
   return nao
@@ -4346,7 +4375,7 @@ function opcoesPorta(p: Porta) {
   const botao = (a: string, nome: string, desc: string, preco = '', trava = false) => `<button class="btn produto" data-a="${a}" ${trava ? 'disabled' : ''}><span class="produto-info"><b>${nome}</b><span class="muted">${desc}</span></span><span class="produto-preco">${preco}</span></button>`
   const acoes: Record<string, () => void> = {}, botoesDele: string[] = []
   const fecha = (preco: number, tira: () => void) => {
-    botoesDele.push(botao('fecha', 'Wall it up', 'Close this door and get its price back', `+${preco}g`))
+    botoesDele.push(botao('fecha', 'Wall it up', preco ? 'Close this door and get its price back' : 'Close this door: it came with the place, so no gold back', preco ? `+${preco}g` : ''))
     acoes.fecha = () => (tira(), (s.ouro += preco), (modal.hidden = true), aplicaPortas(), som.moeda())
   }
   if (p.tipo === 'rua') {
@@ -4356,18 +4385,16 @@ function opcoesPorta(p: Porta) {
       botoesDele.push(botao(modo, nome, serve(nova) ? desc : 'Another door must take the other way', atual ? 'Now' : '', atual || !serve(nova)))
       acoes[modo] = () => (poeRua(nova), (modal.hidden = true), aplicaPortas(), som.poe())
     }
-    const f = fechavel(p)
-    if (f) fecha(f.preco, f.tira)
   }
-  if (p.tipo !== 'rua') { const f = fechavel(p); if (f) fecha(f.preco, f.tira) }
-  if (!botoesDele.length) return avisar('Drag it along the wall to move it.')
+  const f = fechavel(p)
+  fecha(f.preco, f.tira)
   abrir(`<h2 class="painel-titulo">${p.tipo === 'rua' ? 'Street door' : p.tipo === 'fundos' ? 'Back door' : p.tipo === 'lado' ? 'Door between rooms' : p.tipo === 'fora' ? 'Outside door' : `${nomeSala(p.c)} door`}</h2><p class="muted small">Drag a door along its wall to move it.</p><div class="lista uma-coluna">${botoesDele.join('')}</div>`, acoes)
 }
 /** Clique numa parede sem porta: oferece abrir uma ali. */
 function cliqueParede(ponto: Ponto) {
   const w = lugaresDePorta().find((l) => Math.abs(ponto[0] - l.x) <= 8 && Math.abs(ponto[1] - l.y) <= 8)?.w ?? paredeEm(ponto)
   if (!w) return avisar('Drag a door to move it, or click a wall to open a new one.')
-  if (w.tipo === 'sala' && w.c.uso !== 'salao') return avisar('This room keeps one door: drag it to move it.')
+  if (w.tipo === 'sala' && umaPortaSo(w.c)) return avisar('This room keeps one door: drag it to move it.')
   const nao = porQueNaoPorta(w, w.em)
   if (nao) return som.erro(), avisar(nao)
   const preco = w.tipo === 'rua' ? PRECO_PORTA_RUA : PRECO_PORTA
@@ -4463,9 +4490,9 @@ function paredeSob([px, py]: Ponto): Trecho | undefined {
   }
 }
 const rectDe = ([x, y]: Tile): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]
-const trancado = ([x, y]: Tile) => areaEm(x * 16 + 8, y * 16 + 8) >= 0 && !aberta(x * 16 + 8, y * 16 + 8)
+function trancado([x, y]: Tile) { return areaEm(x * 16 + 8, y * 16 + 8) >= 0 && !aberta(x * 16 + 8, y * 16 + 8) }
 /** Dá para andar neste tile? (para não fechar chão sem saída) */
-const chaoDeObra = (x: number, y: number) => x >= -ESQ / 16 && x < LARGO / 16 && y >= -FORA / 16 && y < (ALTO - FORA) / 16 && ['w', 'p'].includes(tile(x, y)) && !trancado([x, y])
+function chaoDeObra(x: number, y: number) { return x >= -ESQ / 16 && x < LARGO / 16 && y >= -FORA / 16 && y < (ALTO - FORA) / 16 && ['w', 'p'].includes(tile(x, y)) && !trancado([x, y]) }
 function porQueNaoParede(celula: Tile[]): string | undefined {
   if (celula.some(trancado)) return 'Unlock that area first'
   const perto = celula.map((t): Caixa => { const [x0, y0, x1, y1] = rectDe(t); return [x0 - 3, y0 - 3, x1 + 3, y1 + 9] }) // folga: quem usa o móvel fica um pouco à frente dele
@@ -4553,7 +4580,7 @@ $('zonas').addEventListener('click', () => (zonando ? saiDoModo() : modoZona(tru
 const caixaZona = (l: Lado, k: number): Caixa => { const [x0, y0, x1, y1] = caixaSlot(l, k), v = l === 'oeste' ? 8 : 0; return [x0 + 8 - v, y0 + v, x1 - 8 + v, y1 - v] }
 /** Tudo que já tem um uso: cada lote de sala, cada terreno comprado e a entrada. */
 /** A entrada inteira (uma ou duas portas) numa zona só, com meio tile de folga em volta: a porta sozinha é um alvo pequeno. */
-const caixaEntrada = (): Caixa => { const p = portasDaRua(); return [p[0][0] - 8, p[0][1] - 8, p[0][2] + 8, p.at(-1)![3] + 8] }
+const caixaEntrada = (): Caixa => { const abertas = portasDaRua(), p: Caixa[] = abertas.length ? abertas : [[160, PORTA[1] - 16, 176, PORTA[1] + 16]]; return [p[0][0] - 8, p[0][1] - 8, p[0][2] + 8, p.at(-1)![3] + 8] }
 const zonas = (): Vaga[] => [
   ...salas.flatMap((c) => c.sala.slots.map((k) => ({ nome: nomeSala(c), caixa: caixaZona(c.lado, k), abre: () => comprarSlot(c.lado, k) }))),
   ...PLOTS.filter((k) => s.fazenda[k]).map((k) => ({ nome: USOS.find(([uso]) => uso === s.fazenda[k].uso)![1], caixa: caixaArea(k), abre: () => comprarPlot(k) })),
@@ -4637,7 +4664,7 @@ function melhoraEntrada() {
     if (trava || s.ouro < preco) return som.erro()
     s.ouro += portasRuaAMais() * PRECO_PORTA_RUA - preco // a entrada nova vem no lugar dela: as portas abertas a mais são devolvidas
     s.entrada = e
-    s.portasRua = []
+    s.portasRua = [], s.semRua = false
     aplicaPortas()
     modal.hidden = true
     som.fanfarra()
@@ -4960,7 +4987,7 @@ const LANTERNAS_NOS_VAOS = [216, 320, 368, 440] // com porta no fundo, nos vãos
 const lanternasDaParede = () => (LANTERNAS_IGUAIS.some(portaNaLanterna) ? LANTERNAS_NOS_VAOS : LANTERNAS_IGUAIS)
 /** Acesa: em área liberada e sem uma porta mudada para cima dela. */
 const temLanterna = (x: number) => aberta(x, 40) && !portaNaLanterna(x) && !derrubada(Math.floor(x / 16), fundoEm(x) / 16 + 1)
-const portaNaLanterna = (x: number) => salas.some((c) => c.lado === (fundoEm(x) ? 'cima2' : 'cima') && colunasDe(c.sala).some((k) => k * 16 < x + 6 && k * 16 + 32 > x - 6)) || foraAtivas.some((p) => !p.v && p.y * 16 < fundoEm(x) + 32 && (p.y + p.d) * 16 > fundoEm(x) && p.x * 16 < x + 6 && (p.x + 2) * 16 > x - 6)
+const portaNaLanterna = (x: number) => salas.some((c) => c.lado === (fundoEm(x) ? 'cima2' : 'cima') && vaosDe(c.sala).some((k) => k * 16 < x + 6 && k * 16 + 32 > x - 6)) || foraAtivas.some((p) => !p.v && p.y * 16 < fundoEm(x) + 32 && (p.y + p.d) * 16 > fundoEm(x) && p.x * 16 < x + 6 && (p.x + 2) * 16 > x - 6)
 /** Luz dos terrenos comprados: dois pontos por terreno, nos cantos de cima; vizinhos dividem o do meio. */
 const luzFazenda = (fora = false): Ponto[] => [...new Map(PLOTS.filter((k) => s.fazenda[k]).flatMap((k) => { const [x0, y0, x1] = caixaArea(k); return ([[x0 - 4, y0 + 6, x0 - 12], [x1 + 4, y0 + 6, x1 + 12]]).filter(([, y, vizinho]) => !fora || !s.fazenda[areaEm(vizinho, y)]).map(([x, y]): Ponto => [x, y]) }).filter((p) => !noVao(p)).map((p) => [p.join(), p])).values(), ...(s.estrada ? [-130, -30, 70, 170, 270, 370].map((y): Ponto => [871, y]) : [])] // e os da estrada
 /** Poste de verdade só na beirada: entre dois terrenos comprados fica a luz, sem poste. */
@@ -5019,7 +5046,7 @@ const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ lengt
 }).filter((c) => !!c)
 /** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. As portas para fora ficam em `portasAcesas`. */
 const iluminadas = () => s.areas.filter((k) => k < PLOT_0).map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
-  salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0, x1, y1], ...paredeAcesa(x0, x1, y0), ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : colunasDe(sala).map((x): Caixa => [x * 16, y1, x * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
+  salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0, x1, y1], ...paredeAcesa(x0, x1, y0), ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : vaosDe(sala).map((x): Caixa => [x * 16, y1, x * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
   laterais.map(vaoLateral), foraAtivas.map(vaoDeFora), s.paredes.filter(([x, y]) => derrubada(x, y)).map(([x, y]): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]), meiasAcesas, patio)
 /** As portas que dão para fora e para que lado a luz sai (-1: esquerda): as da rua, a dos fundos e as das salas do outro lado da rua. */
 const portasAcesas = (): [Caixa, -1 | 1][] => [
@@ -5726,7 +5753,7 @@ function vinicola({ lado, chao, sala: { slots } }: Comodo, cheio: number) {
   }
 }
 /** Nenhuma porta da fileira de trás se abre neste pedaço da parede do fundo: dá para pendurar coisas nele. */
-const paredeLivre = (lado: Lado, x: number, w: number) => !salas.some((o) => FRENTE[o.lado] === lado && colunasDe(o.sala).some((k) => k * 16 < x + w && k * 16 + 32 > x))
+const paredeLivre = (lado: Lado, x: number, w: number) => !salas.some((o) => FRENTE[o.lado] === lado && vaosDe(o.sala).some((k) => k * 16 < x + w && k * 16 + 32 > x))
 /** Viveiro: tanque de pedra com fundo de areia, algas, vitórias-régias e bica; em volta, redes, varas, balde e caixas de peixe no gelo. */
 function viveiro({ lado, chao: [x0, , x1], sala: { slots, portas } }: Comodo, cheio: number) {
   const K = '#2c1e1b', M = '#ae7740', E = '#795129', C = '#a56c52', tem = (k: number) => slots.includes(k)
