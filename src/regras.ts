@@ -632,7 +632,7 @@ export const LOTE_CRIACAO = 8
 export const TEMPO_CRIACAO = 80
 /** O que há no terreno antes de comprar: plantação podre e cacareco, alternados. */
 export const abandonado = (k: number): 'podre' | 'cacareco' => [9, 12, 13].includes(k) ? 'podre' : 'cacareco'
-export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 300, patio: 300, palco: 650, arena: 850, apiario: 450, galinheiro: 450 })[uso] + 150 * comprados
+export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 300, patio: 300, palco: 650, arena: 850, apiario: 400, galinheiro: 400 })[uso] + 150 * comprados
 /** O que se planta: vira COLHEITA porções do prato, por muito menos do que comprar pronto, ou, com `da`, matéria-prima para a despensa. */
 export const CULTURAS: { id: string; nome: string; custo: number; da?: Insumo }[] = [
   { id: 'maca-crua', nome: 'Apples', custo: 5 },
