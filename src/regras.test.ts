@@ -838,6 +838,7 @@ test('estoque: recebe o que sobra do balcão, um prato só, até 64 porções', 
   expect(lugarDaProducao([balcao(0, 'vinho', 24), balcao(1), estoque(2), estoque(3, 'vinho', 36)], 'vinho', 12)).toBe(3) // cheio: junta no estoque do mesmo prato
   expect(lugarDaProducao([balcao(0, 'vinho', 24), balcao(1), estoque(2), estoque(3, 'vinho', 53)], 'vinho', 12)).toBe(2) // não passa de 64
   expect(lugarDaProducao([balcao(0, 'vinho', 24), estoque(1, 'peixe', 6)], 'vinho', 4)).toBeUndefined() // um prato por estoque
+  expect(lugarDaProducao([balcao(0, 'vinho', 13), balcao(1)], 'vinho', 12)).toBeUndefined() // o mesmo prato nunca abre outro balcão: espera
   expect(lugarDaProducao([estoque(0, 'vinho', 8), balcao(1)], 'vinho', 4)).toBe(1) // ninguém serve ainda: o balcão vazio vem antes, para vender
 })
 test('estoque: o fazendeiro nunca ocupa um balcão vazio, mas pode encher um estoque vazio', () => {

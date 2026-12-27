@@ -1370,7 +1370,7 @@ function cuidaCerveja(a: Ajudante): Servico[] {
   })
   for (const b of indices('balcao')) {
     const r = vivo[b].prato?.receita ?? a.lembra.get(b)
-    if (!r || !r.cervejaria || (vivo[b].prato?.porcoes ?? 0) > POUCO) continue
+    if (!r || !r.cervejaria || (vivo[b].prato?.porcoes ?? 0) > POUCO || repetiria(b, r)) continue
     const de = depositoCom(r), balcao = s.pecas[b]
     if (de !== undefined) {
       const p = s.pecas[de], onde = () => [s.pecas.indexOf(p), s.pecas.indexOf(balcao)]
@@ -1422,10 +1422,11 @@ function fornece(a: Ajudante, dt: number) {
   // lembra o prato de cada balcão que viu com comida; balcão que já estava vazio quando foi contratado fica vazio
   a.lembra ??= new Map()
   for (const b of indices('balcao')) { const r = vivo[b].prato?.receita; if (r) semReposicao(r.id) && depositoCom(r) === undefined ? a.lembra.delete(b) : a.lembra.set(b, r) } // balcão que passou a servir vinho ou peixe fica vago para o próximo lote, a não ser que haja mais no estoque
+  for (const [b, r] of a.lembra) if (repetiria(b, r)) a.lembra.delete(b) // outro balcão já serve o prato: este fica vago
   const pratoDe = (b: number) => vivo[b].prato?.receita ?? a.lembra!.get(b)
   if (!a.estoque) {
     const outros = ajudantes.flatMap((o) => (o !== a && o.estoque ? [o.estoque] : [])) // o que outro fornecedor já foi buscar
-    const pronta = s.pecas.map((_, i) => i).filter((i) => !outros.some((e) => e.tipo === 'entrega' && e.est === i) && pronto(vivo[i]) && !estragou(vivo[i]) && (comPreparo(i) || (!!vivo[i].receita!.usa && lugarPara(vivo[i].receita!, rende(i)) !== undefined))).sort((p, q) => longe(p) - longe(q))[0]
+    const pronta = s.pecas.map((_, i) => i).filter((i) => !outros.some((e) => e.tipo === 'entrega' && e.est === i) && pronto(vivo[i]) && !estragou(vivo[i]) && (comPreparo(i) || !!vivo[i].receita!.usa) && lugarPara(vivo[i].receita!, rende(i)) !== undefined).sort((p, q) => longe(p) - longe(q))[0]
     const sobra = (b: number) => vivo[b].prato?.porcoes ?? 0
     const baixo = indices('balcao').filter((b) => pratoDe(b) && sobra(b) <= POUCO && !outros.some((e) => (e.tipo === 'repor' || e.tipo === 'guardado') && e.b === b) && (!semReposicao(pratoDe(b)!.id) || depositoCom(pratoDe(b)!) !== undefined)).sort((p, q) => sobra(p) - sobra(q))
     const lote = salas.find((c) => lotePronto(c) && !outros.some((e) => e.tipo === 'lote' && e.sala.sala === c.sala) && !(henridu.tarefa?.tipo === 'anexo' && henridu.tarefa.sala.sala === c.sala) && lugarPara(produto(c)!, porcoesLote(c)) !== undefined) // vinho ou peixe pronto e com lugar que caiba
@@ -1469,7 +1470,7 @@ function fornece(a: Ajudante, dt: number) {
   }
   if (e.tipo === 'repor') {
     const pr = vivo[e.b]?.prato, r = pr?.receita ?? a.lembra.get(e.b)
-    if (!r || semReposicao(r.id) || soAlquimia(r)) return // no caminho, outro prato ocupou o balcão: este não se compra pronto
+    if (!r || semReposicao(r.id) || soAlquimia(r) || repetiria(e.b, r)) return // no caminho, outro prato ocupou o balcão (este não se compra pronto) ou outro balcão recebeu o prato
     const n = Math.max(0, Math.min(r.porcoes, MAX_BALCAO - (pr?.porcoes ?? 0))), custa = (precoLoja(r) * n) / r.porcoes, preco = Math.ceil(custa * (goblin ? 1.3 : 1)) // goblin embolsa o troco
     if (!n || s.ouro < preco) return
     gasta(preco)
@@ -2382,7 +2383,7 @@ function inventario() {
     <h3 class="ouro">Ready to collect</h3>${colher.length ? `<div class="inv-grade">${colher.map(({ r, n, onde, indo, faz }, k) => {
       const cabe = lugarPara(r, n) !== undefined
       acoes[`colhe-${k}`] = () => (faz(), inventario())
-      return `<button class="btn inv-slot" data-a="colhe-${k}" ${indo || !cabe ? 'disabled' : ''}>${svg(icone(r.icone), 32)}<b>${n}</b><span>${r.nome}</span><span class="muted">${indo ? 'On the way' : cabe ? onde : 'No free counter'}</span></button>`
+      return `<button class="btn inv-slot" data-a="colhe-${k}" ${indo || !cabe ? 'disabled' : ''}>${svg(icone(r.icone), 32)}<b>${n}</b><span>${r.nome}</span><span class="muted">${indo ? 'On the way' : cabe ? onde : 'No room for it'}</span></button>`
     }).join('')}</div>` : '<p class="muted small">Nothing is ready right now.</p>'}`
   }
   const encomendas = () => `<p class="muted small">Deliver before closing time. New orders come every morning.</p>
@@ -3521,11 +3522,15 @@ const lugarPara = (r: Receita, porcoes: number, semBalcaoVazio = false) => lugar
   ...indices('balcao').map((i) => ({ i, id: vivo[i].prato?.receita.id, porcoes: vivo[i].prato?.porcoes ?? 0 })),
   ...indices('deposito').map((i) => ({ i, deposito: true, id: vivo[i].guardado?.receita.id, porcoes: vivo[i].guardado?.porcoes ?? 0 })),
 ], r.id, porcoes, semBalcaoVazio)
-const semLugar = () => `Every counter is full: buy another one${diaAberto() >= DEPOSITO_DESDE ? ' or a Food storage' : ''}`
+/** Este balcão está vazio e outro já serve o prato: pôr aqui ocuparia dois balcões com a mesma comida. Só o jogador, comprando na loja, faz isso. */
+const repetiria = (b: number, r: Receita) => !vivo[b]?.prato && indices('balcao').some((o) => vivo[o].prato?.receita === r)
+const semLugar = (r: Receita) => indices('balcao').some((b) => vivo[b].prato?.receita === r)
+  ? `No room on the ${r.nome} counter: wait for guests to eat${diaAberto() >= DEPOSITO_DESDE ? ' or buy a Food storage' : ''}`
+  : `Every counter is full: buy another one${diaAberto() >= DEPOSITO_DESDE ? ' or a Food storage' : ''}`
 /** Põe as porções no lugar delas e diz onde ficaram; sem lugar, avisa e não põe nada. */
 function guarda(r: Receita, porcoes: number, semBalcaoVazio = false): 'on the counter' | 'in storage' | undefined {
   const i = lugarPara(r, porcoes, semBalcaoVazio)
-  if (i === undefined) return void avisar(indices('balcao').length ? semLugar() : 'Buy a counter: guests take food from there')
+  if (i === undefined) return void avisar(indices('balcao').length ? semLugar(r) : 'Buy a counter: guests take food from there')
   const onde = s.pecas[i].tipo === 'deposito' ? 'guardado' : 'prato'
   vivo[i][onde] = { receita: r, porcoes: (vivo[i][onde]?.porcoes ?? 0) + porcoes }
   return onde === 'prato' ? 'on the counter' : 'in storage'
@@ -3535,7 +3540,7 @@ const depositoCom = (r: Receita): number | undefined => indices('deposito').filt
 /** Passa do estoque para o balcão o que couber; devolve quantas porções foram. */
 function tiraDoDeposito(d: number, b: number) {
   const g = vivo[d]?.guardado, p = vivo[b]?.prato
-  if (!g || s.pecas[b]?.tipo !== 'balcao' || (p && p.receita !== g.receita)) return 0
+  if (!g || s.pecas[b]?.tipo !== 'balcao' || (p && p.receita !== g.receita) || repetiria(b, g.receita)) return 0
   const n = Math.max(0, Math.min(g.porcoes, MAX_BALCAO - (p?.porcoes ?? 0)))
   if (!n) return 0
   vivo[b].prato = { receita: g.receita, porcoes: (p?.porcoes ?? 0) + n }
@@ -3547,7 +3552,7 @@ function painelDeposito(d: number) {
   const g = vivo[d].guardado
   if (!g) return avisar('The storage is empty. When the counter with a dish is full, new batches of it come here.')
   const r = g.receita, cheio = (b: number) => vivo[b].prato?.porcoes ?? 0
-  const b = indices('balcao').filter((b) => vivo[b].prato?.receita === r && cheio(b) < MAX_BALCAO).sort((a, b) => cheio(a) - cheio(b))[0] ?? balcoesVazios()[0]
+  const b = indices('balcao').filter((b) => vivo[b].prato?.receita === r && cheio(b) < MAX_BALCAO).sort((a, b) => cheio(a) - cheio(b))[0] ?? balcoesVazios().find((b) => !repetiria(b, r))
   const n = b === undefined ? 0 : Math.min(g.porcoes, MAX_BALCAO - cheio(b))
   abrir(`<h2 class="painel-titulo">${r.nome}</h2>
     <p class="muted">${g.porcoes} / ${MAX_DEPOSITO} servings in this storage</p>
@@ -5173,7 +5178,7 @@ function macieira(x: number, y: number): (() => void) | undefined {
   if (k < 0 || (lugarPara(MACA, MACAS_POR_ARVORE) === undefined && alvo(x, y))) return // sem balcão para as maçãs, a árvore não fica na frente do lote à venda
   return () => {
     if (indoColher(k)) return avisar('Henridu is on his way to the tree.')
-    if (lugarPara(MACA, MACAS_POR_ARVORE) === undefined) return som.erro(), avisar(semLugar())
+    if (lugarPara(MACA, MACAS_POR_ARVORE) === undefined) return som.erro(), avisar(semLugar(MACA))
     if (!alcanca(k)) return som.erro(), avisar('Henridu can\'t get to that tree.')
     limpezas.push({ tipo: 'maca', k })
     som.serve()

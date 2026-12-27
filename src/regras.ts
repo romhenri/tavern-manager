@@ -212,14 +212,14 @@ export const DEPOSITO_DESDE = 19
 export const MAX_DEPOSITO = 64
 /** Um balcão ou estoque (`deposito`), com o prato que tem agora. */
 export type Lugar = { i: number; deposito?: boolean; id?: string; porcoes: number }
-/** Onde pôr um lote inteiro: primeiro o balcão que já serve o prato. Com ele cheio, o estoque (um com o prato, depois um vazio) e só então outro balcão.
+/** Onde pôr um lote inteiro: primeiro o balcão que já serve o prato. Com ele cheio, só o estoque (um com o prato, depois um vazio): o mesmo prato nunca abre outro balcão, e sem lugar o lote espera.
  * Sem nenhum balcão servindo o prato, um balcão vazio vem antes, para dar para vender. `semBalcaoVazio`: o fazendeiro deixa os balcões vazios para o fornecedor. */
 export function lugarDaProducao(lugares: Lugar[], id: string, n: number, semBalcaoVazio = false): number | undefined {
   const balcoes = lugares.filter((l) => !l.deposito), depositos = lugares.filter((l) => l.deposito)
   const mesmo = balcoes.find((l) => l.id === id && (l.porcoes + n <= MAX_BALCAO || l.porcoes <= POUCO))
   const vazio = semBalcaoVazio ? undefined : balcoes.find((l) => !l.id)
   const guarda = depositos.find((l) => l.id === id && l.porcoes + n <= MAX_DEPOSITO) ?? depositos.find((l) => !l.id)
-  return (mesmo ?? (balcoes.some((l) => l.id === id) ? guarda ?? vazio : vazio ?? guarda))?.i
+  return (mesmo ?? (balcoes.some((l) => l.id === id) ? guarda : vazio ?? guarda))?.i
 }
 export const ALQUIMIA_DESDE = 13
 /** Dias de neve: do dia NEVE_DESDE, 1 dia em 4. Sem lareira, a freguesia cai muito (as chegadas demoram NEVE_SEM_LAREIRA vezes mais). */

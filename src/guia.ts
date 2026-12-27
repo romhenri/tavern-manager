@@ -216,7 +216,7 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${svg(BALCAO_G, 40)}<span>Running low</span><p>The Staff panel's Supply tab opens today. The supplier watches the counters and restocks them before they run out.</p></div><i>→</i>
       <div>${svg(FORNALHA_G, 40)}<span>Fancy orders</span><p>Drinks and furnace dishes can't be bought ready, so the supplier orders them from Henridu or the cook, then carries them to a counter.</p></div><i>→</i>
-      <div>${svg(icone('B'), 40)}<span>Never empty</span><p>A counter that empties while the supplier works gets the same dish again. One that was already empty only gets a dish from Food storage that no other counter has.</p></div>
+      <div>${svg(icone('B'), 40)}<span>Never empty</span><p>A counter that empties while the supplier works gets the same dish again, unless another counter already has it. One that was already empty only gets a dish from Food storage that no other counter has.</p></div>
     </div>
     <p class="nota">Restocks are paid from your gold, so keep some coins in the till.</p>
     <h2 class="painel-titulo">Groups of up to 4</h2>
@@ -267,7 +267,7 @@ const DIAS: Record<string, string> = {
       <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>
       <div>${svg(icone('g'), 40)}<span>The field runs itself</span><p>Plant a field once. The farmer waters it, harvests it and plants the same crop again, paying for the seeds.</p></div>
     </div>
-    <p class="nota">When you harvest, the food needs a free counter, or one with the same dish and room for it. The farmer never takes a free counter: without one that already has the dish and room, the crop waits in the field until you harvest it. From day ${DEPOSITO_DESDE}, a Food storage can take it too. Performers can't be on stage and on staff at once.</p>`,
+    <p class="nota">When you harvest, the food goes to the counter that already has the dish, if it has room. A free counter only gets a dish that no other counter has. The farmer never takes a free counter: without one that already has the dish and room, the crop waits in the field until you harvest it. From day ${DEPOSITO_DESDE}, a Food storage can take it too. Performers can't be on stage and on staff at once.</p>`,
   [APOSTAS_DESDE]: `<h2 class="painel-titulo">The gambling table</h2>
     <div class="ciclo">
       <div>${svg(APOSTAS_G, 40)}<span>Buy the table</span><p>It is in the Shop's Activities tab. Put chairs around it, up to 4.</p></div><i>→</i>
@@ -283,7 +283,7 @@ const DIAS: Record<string, string> = {
     <p class="nota">From day 20, security also stops goblin guests from robbing the tip jar, and often catches them taking tips from tables.</p>
     <h2 class="painel-titulo">The food storage</h2>
     <div class="ciclo">
-      <div>${svg(DEPOSITO_G, 40)}<span>One dish, ${MAX_DEPOSITO} servings</span><p>New in the Shop, Utility. When the counter with a dish is full, new batches of it go to the storage: crops, drinks, wine, fish, anything you make.</p></div><i>→</i>
+      <div>${svg(DEPOSITO_G, 40)}<span>One dish, ${MAX_DEPOSITO} servings</span><p>New in the Shop, Utility. When the counter with a dish is full, new batches of it go to the storage: crops, drinks, wine, fish, anything you make. Without a storage, the batch waits for room.</p></div><i>→</i>
       <div>${svg(BALCAO_G, 40)}<span>Back to a counter</span><p>Guests only take food from counters. Click the storage to move servings to one. A supplier does it for you, for free, before buying more.</p></div>
     </div>
     <p class="nota">The farmer also harvests into a storage, even an empty one.</p>
