@@ -333,7 +333,7 @@ function paredesDoMapa(): { paredes: Trecho[]; pontos: Ponto[] } {
 /** A sala que tem o lote k nesse lado. */
 const salaDoLote = (l: Lado, k: number) => salas.find((c) => c.lado === l && c.sala.slots.includes(k))
 /** A parede `b` divide duas salas em que se anda? Só nelas há porta de lado. */
-const divide = (l: Lado, b: number) => { const a = salaDoLote(l, b - 1), d = salaDoLote(l, b); return !!a && !!d && a !== d && ehSalao(a) && ehSalao(d) }
+const divide = (l: Lado, b: number) => { const a = salaDoLote(l, b - 1), d = salaDoLote(l, b); return !!a && !!d && a !== d }
 /** As portas de lado que valem hoje (as de uma parede que sumiu esperam ela voltar). Refeito em refazMapa. */
 let laterais: Passagem[] = []
 /** O vão de uma porta de lado, em pixels. */
@@ -347,7 +347,7 @@ const frentesDeFora = (p: PortaFora & { d: number }): Caixa[] => { const [x0, y0
 /** Cabe uma porta ali: parede com chão liberado de um lado, chão ou o lado de fora do outro e um tile de parede de cada ponta. Devolve a grossura da parede. */
 function grossura({ x, y, v }: PortaFora): number | undefined {
   const centro = (i: number, j: number): Ponto => [i * 16 + 8, j * 16 + 8]
-  const chao = (i: number, j: number) => tile(i, j) === 'w' && (!!salaoEm(...centro(i, j)) || derrubada(i, j) || (!salaEm(...centro(i, j)) && aberta(...centro(i, j))))
+  const chao = (i: number, j: number) => tile(i, j) === 'w' && (!!salaEm(...centro(i, j)) || derrubada(i, j) || aberta(...centro(i, j)))
   const fora = (i: number, j: number) => i >= 2 && (aparado(i, j) || (!(i >= 10 && i <= 29 && j >= 0 && j <= 12) && !salaEm(...centro(i, j)))) && [',', 'p'].includes(tile(i, j)) && (areaEm(...centro(i, j)) < 0 || aberta(...centro(i, j)))
   const liga = (a: [number, number][], b: [number, number][]) => { const de = (c: [number, number]) => chao(...c), la = (c: [number, number]) => fora(...c); return (a.every(de) && (b.every(de) || b.every(la))) || (a.every(la) && b.every(de)) } // chão dos dois lados, ou de um lado e a rua do outro
   if (v) {
@@ -369,7 +369,9 @@ function isolado([x, y]: Ponto) {
 function refazAlcance() {
   const fila: [number, number][] = []
   alcancados = new Set()
-  const visita = (i: number, j: number) => { if (chaoDeObra(i, j) && !alcancados!.has(`${i},${j}`)) alcancados!.add(`${i},${j}`), fila.push([i, j]) }
+  // como em `rota`: com porta de fora aberta, não se atravessa uma sala de produção ou de quartos
+  const vedado = (i: number, j: number) => { const p: Ponto = [i * 16 + 8, j * 16 + 8]; return !!foraAtivas.length && !!salaEm(...p) && !salaoEm(...p) && tile(i, j) !== 'p' }
+  const visita = (i: number, j: number) => { if (chaoDeObra(i, j) && !vedado(i, j) && !alcancados!.has(`${i},${j}`)) alcancados!.add(`${i},${j}`), fila.push([i, j]) }
   for (let i = 11; i <= 28; i++) for (let j = 2; j <= 11; j++) visita(i, j)
   for (let k = 0; k < fila.length; k++) { const [i, j] = fila[k]; visita(i + 1, j), visita(i - 1, j), visita(i, j + 1), visita(i, j - 1) }
 }
@@ -4253,7 +4255,7 @@ function porQueNaoPorta(alvo: { tipo: Porta['tipo']; c?: Comodo; lado?: Lado; b?
   if (!cabeNaSala(em, c.sala.slots) || (tras ? !na || !cabeNaSala(em, na.sala.slots) : em < 11 || em > 27)) return tras ? 'A door needs a clear stretch of wall, with one room in front' : 'A door needs a clear stretch of wall, facing the tavern'
   if (vaosDe(c.sala).some((x, k) => k !== i && Math.abs(x - em) < 3)) return 'Doors need a bit of wall between them'
   const [, y0, , y1] = paredeDaSala(c), x = em * 16, fora: Caixa = emCima(c.lado) ? [x, y1, x + 32, y1 + 12] : [x, y0 - 12, x + 32, y0], dela: Caixa = emCima(c.lado) ? [x, y0 - 12, x + 32, y0] : [x, y1, x + 32, y1 + 12]
-  if (tras ? !passaPor(na!.uso, c.uso) : ![8, 24].every((dx) => aberta(x + dx, emCima(c.lado) ? 40 : 186))) return tras ? 'No way through the room in front there' : LOCKED
+  if (tras ? (i >= 0 || !vaosDe(c.sala).length) && !passaPor(na!.uso, c.uso) : ![8, 24].every((dx) => aberta(x + dx, emCima(c.lado) ? 40 : 186))) return tras ? 'No way through the room in front there' : LOCKED
   return semMovel([fora, dela])
 }
 const portasRuaAMais = () => Math.max(0, portasRua().length - ENTRADAS[s.entrada].portas.length)
@@ -4336,8 +4338,6 @@ function fechavel(p: Porta): { preco: number; tira: () => void } {
   return { preco: extras ? PRECO_PORTA : 0, tira: () => poeVaos(p.c, vaosDe(p.c.sala).filter((_, i) => i !== p.i), Math.max(0, extras - 1)) }
 }
 const precoDaPorta = (tipo: Porta['tipo']) => (tipo === 'rua' ? PRECO_PORTA_RUA : PRECO_PORTA)
-/** Sala de produção ou de quartos: uma porta só, a não ser que esteja sem nenhuma. */
-const umaPortaSo = (c: Comodo) => c.uso !== 'salao' && !c.sala.fechada
 /** Abre a porta nova na parede `w`. */
 function poePorta(w: Vago) {
   if (w.tipo === 'rua') poeRua([...portasRua(), { y: w.em, n: 2, modo: 'both' }])
@@ -4368,7 +4368,7 @@ function viraPorta(p: Porta, w: Vago, fica: boolean): string | undefined {
   f.tira()
   refazMapa()
   const alvo = w.tipo === 'sala' ? { ...w, c: salas.find((o) => o.lado === w.c.lado && o.sala.slots.join() === w.c.sala.slots.join())! } : w
-  const nao = alvo.tipo === 'sala' && umaPortaSo(alvo.c) ? 'This room keeps one door' : porQueNaoPorta(alvo, alvo.em)
+  const nao = porQueNaoPorta(alvo, alvo.em)
   if (nao || !fica) Object.assign(s, antes), refazMapa()
   else poePorta(alvo), (s.ouro -= custo), aplicaPortas(), som.poe()
   return nao
@@ -4397,7 +4397,6 @@ function opcoesPorta(p: Porta) {
 function cliqueParede(ponto: Ponto) {
   const w = lugaresDePorta().find((l) => Math.abs(ponto[0] - l.x) <= 8 && Math.abs(ponto[1] - l.y) <= 8)?.w ?? paredeEm(ponto)
   if (!w) return avisar('Drag a door to move it, or click a wall to open a new one.')
-  if (w.tipo === 'sala' && umaPortaSo(w.c)) return avisar('This room keeps one door: drag it to move it.')
   const nao = porQueNaoPorta(w, w.em)
   if (nao) return som.erro(), avisar(nao)
   const preco = w.tipo === 'rua' ? PRECO_PORTA_RUA : PRECO_PORTA
@@ -4450,7 +4449,7 @@ function procuraLugares(): { w: Vago; x: number; y: number }[] {
   return [
     ...varre(2, 10, (em) => ({ tipo: 'rua', em }), (em) => [168, em * 16 + 16]),
     ...(temFundos() ? varre(2, 10, (em) => ({ tipo: 'fundos', em }), (em) => [472, em * 16 + 16]) : []),
-    ...salasComPorta().filter((c) => c.uso === 'salao').flatMap((c) => { const [, y0, , y1] = paredeDaSala(c); return varre(c.chao[0] / 16, c.chao[2] / 16 - 2, (em) => ({ tipo: 'sala', c, em }), (em) => [em * 16 + 16, (y0 + y1) / 2]) }),
+    ...salasComPorta().flatMap((c) => { const [, y0, , y1] = paredeDaSala(c); return varre(c.chao[0] / 16, c.chao[2] / 16 - 2, (em) => ({ tipo: 'sala', c, em }), (em) => [em * 16 + 16, (y0 + y1) / 2]) }),
     ...lugaresDeFora(),
     ...paredesLaterais().flatMap(({ lado, b, x, y0, y1 }) => varre(y0 / 16, y1 / 16 - 2, (em) => ({ tipo: 'lado', lado, b, em }), (em) => [x + 8, em * 16 + 16])),
   ]
