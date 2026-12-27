@@ -4147,6 +4147,8 @@ function rect(c: string, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = c
   ctx.fillRect(Math.round(x), Math.round(y), w, h)
 }
+/** O zoom mais distante: de tão longe, preços, números, emotes, avisos dos terrenos e barras de produção só tapam o mapa, então não aparecem. */
+const mapaInteiro = () => W >= ZOOMS.at(-1)![0]
 /** Escala das letras no mundo: com o zoom afastado a letra dobra no mundo e fica do mesmo tamanho na tela, legível; no mais longe para aí, senão um número cobre o outro. */
 const letra = () => Math.min(2, W / 320)
 function texto(txt: string, x: number, y: number, cor: string) {
@@ -4935,6 +4937,7 @@ function peDaHorta(cultura: string, x: number, y: number, f: number, n: number) 
 }
 /** Avisos por cima dos terrenos (acima da luz da noite): preço, pedido de água, progresso e ponto de colheita. */
 function avisosFazenda(fundo: Fila) {
+  if (mapaInteiro()) return
   if (!s.estrada && diaAberto() >= ESTRADA_DESDE) { const cor = s.ouro >= PRECO_ESTRADA ? '#e5b74b' : '#917b64'; texto('Road', MEIO_ESTRADA, 105 - 8 * letra(), cor), texto(`${PRECO_ESTRADA}g`, MEIO_ESTRADA, 107, cor) }
   for (const k of PLOTS) {
     const [x0, y0, x1, y1] = caixaArea(k), p = s.fazenda[k], x = (x0 + x1) / 2, y = (y0 + y1) / 2
@@ -5149,7 +5152,7 @@ function coberta(cx: number, cy: number, w: number) {
 /** Onde fica o balão de pronto: na coluna da porta. */
 const avisoX = (c: Comodo) => (c.lado === 'oeste' ? -80 : (PORTA_SLOT[c.sala.portas[0]] + 1) * 16)
 function avisosAnexo(fundo: Fila) {
-  for (const { lado, caixa: [x0, y0, x1, y1] } of slotsAVenda()) {
+  if (!mapaInteiro()) for (const { lado, caixa: [x0, y0, x1, y1] } of slotsAVenda()) {
     const preco = Math.min(...ANEXOS.filter((a) => a.lado === lado).map((a) => a.preco))
     texto(`${preco}g`, lado === 'oeste' ? -40 : (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= preco ? '#e5b74b' : '#917b64')
   }
@@ -5159,7 +5162,7 @@ function avisosAnexo(fundo: Fila) {
     const x = avisoX(c), y = c.chao[3]
     fundo.aviso(y, () => {
     if (lotePronto(c)) balao(icone(r.icone), x, y - 66 + Math.round(Math.sin(tempo / 200) * 1.5))
-    else rect('#2c1e1b', x - 13, y - 83, 26, 5), rect('#a8b46a', x - 12, y - 82, Math.round(24 * c.sala.t / r.tempo), 3)
+    else if (!mapaInteiro()) rect('#2c1e1b', x - 13, y - 83, 26, 5), rect('#a8b46a', x - 12, y - 82, Math.round(24 * c.sala.t / r.tempo), 3)
     })
   }
 }
@@ -5174,7 +5177,7 @@ function areaTrancada(k: number) {
     ctx.lineTo(x0 + Math.min(d, x1 - x0), y0 + Math.max(0, d - (x1 - x0)))
     ctx.stroke()
   }
-  if (diaAberto() >= EXPANSAO_DESDE) texto(`${precoProxArea()}g`, (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= precoProxArea() ? '#e5b74b' : '#917b64')
+  if (diaAberto() >= EXPANSAO_DESDE && !mapaInteiro()) texto(`${precoProxArea()}g`, (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= precoProxArea() ? '#e5b74b' : '#917b64')
 }
 
 /** Nuvem de poeira da briga, com pés, estrelas e quanto tempo falta para dar errado. */
@@ -5489,8 +5492,7 @@ function pinta(seg: number, h: number) {
   avisosFazenda(objs)
   for (const [p, v] of potes) objs.aviso(baseDe(s.pecas.indexOf(p)), () => texto(v >= POTE_MAX ? 'Full' : `${v}g`, p.x, p.y - 15, '#e5b74b'))
 
-  const mapaInteiro = W >= ZOOMS.at(-1)![0] // de tão longe, os números e os emotes só tapam a taverna
-  if (!mapaInteiro) selosBalcao(objs)
+  if (!mapaInteiro()) selosBalcao(objs)
   s.pecas.forEach((p, i) => {
     const v = vivo[i]
     const r = v.receita
@@ -5505,7 +5507,7 @@ function pinta(seg: number, h: number) {
       ctx.fillRect(p.x - 22, p.y - 32, 44, 44)
       })
     }
-    if (pronto(v)) return
+    if (pronto(v) || mapaInteiro()) return
     if (p.tipo === 'alquimia' || p.tipo === 'cervejaria') return objs.aviso(baseDe(i), () => barraAlquimia(p.x, topo, r, v.t))
     objs.aviso(baseDe(i), () => {
       rect('#2c1e1b', p.x - 11, topo - 5, 22, 5)
@@ -5540,7 +5542,7 @@ function pinta(seg: number, h: number) {
     const limite = c.estado === 'fila' ? PACIENCIA_FILA : c.pedido ? PACIENCIA_VIP : PACIENCIA
     const espera = (c.estado === 'esperando' || c.estado === 'fila') && !c.rota.length
     const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera && !c.vendo ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera
-    if (humor && !mapaInteiro) emote(humor, c.x, c.y - (espera ? 28 : 19) - alto)
+    if (humor && !mapaInteiro()) emote(humor, c.x, c.y - (espera ? 28 : 19) - alto)
     if (!espera) return
     const resta = 1 - c.t / limite
     // de baixo para cima, sem encostar: coroa, paciência, balão do pedido
