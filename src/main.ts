@@ -186,6 +186,8 @@ function usosAnexos() { return Object.values(s.anexos).flatMap((l) => l.map((a) 
 let salas: Comodo[] = []
 /** As obras do modo Walls por tile (`x,y`). Refeito em refazMapa. */
 let obras = new Map<string, boolean>()
+/** O chão que as paredes em pé deixaram. Refeito em pintaFundo. */
+let meiasAcesas: Caixa[] = []
 /** Quanto a segunda fileira fica deslocada da primeira. */
 const DESLOCA: Partial<Record<Lado, number>> = { cima2: -112, baixo2: 112 }
 /** A sala que fica entre o lote k de uma fileira de trás e a taverna. */
@@ -369,14 +371,44 @@ function refazMapa() {
 }
 /** O tile é parte de uma parede da taverna ou de um anexo? Um 'p' ali é o vão de uma porta, não a calçada. */
 const naParede = (x: number, y: number) => (x >= 10 && x <= 29 && y >= 0 && y <= 12) || salas.some(({ lado, porta, tiles: [a, b, c, d] }) => (lado === 'oeste' ? x === c && y === porta : x >= a && x <= c && y >= b - 1 && y <= d + 2))
+/** Parede em pé da taverna ou de um anexo ocupa só meia largura do tile, do lado de fora (entre dois pisos, o mais longe do meio do salão). -1: a metade esquerda; 1: a direita. */
+function meia(x: number, y: number): -1 | 1 | undefined {
+  const k = (i: number, j: number) => { const v = tile(i, j); return v === 'p' && naParede(i, j) ? 'w' : v }
+  if (!naParede(x, y) || k(x, y) !== '#' || (k(x, y - 1) !== '#' && k(x, y + 1) !== '#')) return
+  const e = k(x - 1, y), d = k(x + 1, y)
+  if (e === '#' || d === '#') return // cantos e encontros com paredes deitadas seguem cheios
+  if (e === 'w' && d === 'w') return x <= 19 ? -1 : 1
+  return d === 'w' ? -1 : e === 'w' ? 1 : undefined
+}
 function pintaFundo() {
   refazMapa()
+  meiasAcesas = []
   const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => { const tx = x - ESQ / 16, ty = y - FORA / 16, t = tile(tx, ty); return t === 'p' && naParede(tx, ty) ? 'w' : t })) // todo vão numa parede tem o piso da taverna; pedra só no chão de fora
   const c = fundo.getContext('2d')!, pinta = (cor: string, x: number, y: number, w: number, h: number) => ((c.fillStyle = cor), c.fillRect(x, y, w, h))
+  const semSombra = mapa.map((linha, y) => linha.map((t, x) => (meia(x - ESQ / 16, y - FORA / 16) ? 'w' : t))) // a parede encolhida não faz sombra no chão que deixou, tile abaixo de tile
   mapa.forEach((linha, y) => linha.forEach((t, x) => {
     const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = (tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12) || salas.some(({ lado, tiles: [a, b, c, d] }) => { const f = lado === 'oeste' ? 0 : 1; return tx >= a && tx <= c && ty >= b - f && ty <= d + f }) // só a taverna (e os anexos dela) troca de material, as casas não
     const mat = dentro && t === 'w' ? pisoAtual() : dentro && t === '#' ? PAREDES[s.parede] : undefined
     piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, mapa)
+    const lado = meia(tx, ty)
+    const desce = meia(tx, ty + 1)
+    if (!lado && desce && (tile(tx - 1, ty) === '#' || tile(tx + 1, ty) === '#')) { // encontro em T ou +: a parede deitada segue inteira e só a meia parede desce por ela
+      const px = x * 16 + (desce < 0 ? 0 : 8), py = y * 16, meio = c.getImageData(px, py, 8, 16)
+      piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, semSombra)
+      c.putImageData(meio, px, py)
+      pinta('#2c1e1b', desce < 0 ? px + 7 : px, py + 4, 1, 12)
+    }
+    if (!lado) return
+    // a parede encolhe para 8 px do lado de fora; o resto do tile vira piso
+    const px = x * 16, py = y * 16, parede = c.getImageData(lado < 0 ? px : px + 8, py, 8, 16), chao = pisoAtual()
+    piso(pincel(chao, pinta), chao.tile ?? 'w', x, y, semSombra)
+    c.putImageData(parede, lado < 0 ? px : px + 8, py)
+    pinta('#2c1e1b', lado < 0 ? px + 7 : px + 8, py, 1, 16)
+    const chaoX = tx * 16 + (lado < 0 ? 8 : 0), vizinho: Ponto = [(tx - lado) * 16 + 8, ty * 16 + 8]
+    if (!(aberta(...vizinho) || salaoEm(...vizinho))) return
+    meiasAcesas.push([chaoX, ty * 16, chaoX + 8, ty * 16 + 16])
+    // o canto da parede do fundo, logo acima: sem isto a face dele fica sem a penumbra, mais clara que o resto
+    if (tile(tx, ty - 1) === '#' && !meia(tx, ty - 1)) meiasAcesas.push([chaoX, ty * 16 - 12, chaoX + 8, ty * 16])
   }))
   // pátios: o mesmo piso da taverna, recortado nos terrenos; vizinhos viram um só, sem borda no meio
   const caixas = patio.map((cx) => cx.map((v, i) => v + (i % 2 ? FORA : ESQ))), mat = pisoAtual()
@@ -677,8 +709,14 @@ function rota(de: Ponto, ate: Ponto, reto = false): Ponto[] {
   const oe = oeste(), faixa = faixaDasPortas(portasRua(), [(salaoEm(...de)?.lado ?? 'oeste') !== 'oeste' ? MW : de[0], de[1]], ate, PORTA[0]) // a sala da esquerda passa da porta, mas quem sai dela sai de dentro
   const meus = PLOTS.filter((k) => s.fazenda[k]), cima = Math.min(-32, ...meus.map((k) => caixaArea(k)[1] - 8)), baixo = Math.max(240, ...meus.map((k) => caixaArea(k)[3] + 8)) // até onde se anda na fazenda
   const parede = umaVez((cx, cy) => {
-    const p: Ponto = [cx * 8 + 4 - oe, cy * 8 + 4 - FORA]
-    const tx = Math.floor(p[0] / 16), ty = Math.floor(p[1] / 16)
+    let p: Ponto = [cx * 8 + 4 - oe, cy * 8 + 4 - FORA]
+    let tx = Math.floor(p[0] / 16)
+    const ty = Math.floor(p[1] / 16)
+    const lado = meia(tx, ty)
+    if (lado && (lado < 0) === p[0] - tx * 16 >= 8) { // a metade de dentro vale como o piso ao lado
+      tx -= lado
+      p = [p[0] - lado * 8, p[1]]
+    }
     if (erguida(tx, ty)) return true
     if (derrubada(tx, ty)) return areaEm(...p) >= 0 && !aberta(...p) // parede derrubada: passa, até para a rua
     if (salaoEm(...p)) return false
@@ -4884,7 +4922,9 @@ function acaoDe(c: Cliente): Acao | undefined {
 }
 
 // ---------------------------------------------------------------- luz: manhã quente, noite azul, lanternas depois das 18h
-const LANTERNAS = [216, 320, 368, 440] // nos vãos entre as portas dos lotes de cima; ver `fundoEm`
+const LANTERNAS_IGUAIS = [206, 282, 358, 434] // a mesma distância entre elas e metade disso até as paredes dos lados (168 e 472)
+const LANTERNAS_NOS_VAOS = [216, 320, 368, 440] // com porta no fundo, nos vãos entre as portas dos lotes de cima; ver `fundoEm`
+const lanternasDaParede = () => (LANTERNAS_IGUAIS.some(portaNaLanterna) ? LANTERNAS_NOS_VAOS : LANTERNAS_IGUAIS)
 /** Acesa: em área liberada e sem uma porta mudada para cima dela. */
 const temLanterna = (x: number) => aberta(x, 40) && !portaNaLanterna(x) && !derrubada(Math.floor(x / 16), fundoEm(x) / 16 + 1)
 const portaNaLanterna = (x: number) => salas.some((c) => c.lado === (fundoEm(x) ? 'cima2' : 'cima') && colunasDe(c.sala).some((k) => k * 16 < x + 6 && k * 16 + 32 > x - 6)) || foraAtivas.some((p) => !p.v && p.y * 16 < fundoEm(x) + 32 && (p.y + p.d) * 16 > fundoEm(x) && p.x * 16 < x + 6 && (p.x + 2) * 16 > x - 6)
@@ -4900,7 +4940,7 @@ const nctx = noite.getContext('2d')!
 nctx.translate(ESQ, FORA)
 const chama = (k: number) => Math.sin(tempo / 90 + k * 1.7) * 2
 function lanternas(h: number) {
-  LANTERNAS.forEach((x, k) => {
+  lanternasDaParede().forEach((x, k) => {
     if (derrubada(Math.floor(x / 16), fundoEm(x) / 16 + 1)) return // sem parede, sem lanterna
     if (portaNaLanterna(x)) return
     const acesa = acende(h) && temLanterna(x) // lanterna sobre área trancada fica apagada
@@ -4930,7 +4970,7 @@ function luzes(h: number) {
     ctx.fillStyle = g
     ctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
-  LANTERNAS.forEach((x, k) => { if (temLanterna(x)) brilho(x, fundoEm(x) + 26, 44 + chama(k), 0.4) })
+  lanternasDaParede().forEach((x, k) => { if (temLanterna(x)) brilho(x, fundoEm(x) + 26, 44 + chama(k), 0.4) })
   for (const [x, y] of luzFazenda()) brilho(x, y - 10, 70, 0.4)
   for (const [x, y] of luzPalcos()) brilho(x, y, 70, 0.12)
   ctx.restore()
@@ -4947,7 +4987,7 @@ const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ lengt
 /** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. As portas para fora ficam em `portasAcesas`. */
 const iluminadas = () => s.areas.filter((k) => k < PLOT_0).map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
   salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0, x1, y1], ...paredeAcesa(x0, x1, y0), ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : colunasDe(sala).map((x): Caixa => [x * 16, y1, x * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
-  laterais.map(vaoLateral), foraAtivas.map(vaoDeFora), s.paredes.filter(([x, y]) => derrubada(x, y)).map(([x, y]): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]), patio)
+  laterais.map(vaoLateral), foraAtivas.map(vaoDeFora), s.paredes.filter(([x, y]) => derrubada(x, y)).map(([x, y]): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]), meiasAcesas, patio)
 /** As portas que dão para fora e para que lado a luz sai (-1: esquerda): as da rua, a dos fundos e as das salas do outro lado da rua. */
 const portasAcesas = (): [Caixa, -1 | 1][] => [
   ...portasDaRua().map((c): [Caixa, -1] => [c, -1]),
@@ -5005,13 +5045,13 @@ function velaDeMesa(x: number, y: number, k: number) {
   rect(Math.floor(tempo / 160 + k) % 3 ? '#ffd23b' : '#ff9a3a', x, y - 5, 1, 2)
 }
 /** As fontes de chama: meio, alcance da poça de luz e força. A lareira manda; as velas fazem poças pequenas. */
-function chamas(): [x: number, y: number, r: number, forca: number][] {
+function chamas(h: number): [x: number, y: number, r: number, forca: number][] {
   return [
     ...s.pecas.flatMap((p, i): [number, number, number, number][] => p.tipo === 'lareira' && !p.quebrado ? [[p.x, p.y - 4, 92 + chama(i) * 1.5, 1]]
       : p.k === 'braseiro' ? [[p.x, p.y - 8, 52 + chama(i), 0.8]]
       : p.tipo === 'forno' && vivo[i].receita ? [[p.x, p.y - 8, 40 + chama(i), 0.6]] : []),
     ...velasDeMesa().map(({ i, x, y }): [number, number, number, number] => [x, y - 2, 36 + chama(i) * 0.6, 0.7]),
-    ...LANTERNAS.flatMap((x, k): [number, number, number, number][] => temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7]] : []),
+    ...lanternasDaParede().flatMap((x, k): [number, number, number, number][] => acende(h) && temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7]] : []),
   ]
 }
 /** Salão na penumbra o dia todo, mais escuro à noite, com as poças de luz das chamas. */
@@ -5021,7 +5061,7 @@ function escuridao(h: number) {
   const noiteCheia = Math.min(1, Math.max(0, (h - ACENDE) / 3.5))
   const escuro = noiteCheia * 0.6, dentro = 0.2 + noiteCheia * 0.16 // dentro de casa nunca é claro como a rua
   const vx = Math.floor(cam.x) - 1, vy = Math.floor(cam.y) - 1 // só o pedaço que a câmera vê: o mundo inteiro pesa na placa de vídeo
-  const fontes = chamas().filter(([x, y, r]) => naTela([x - r, y - r, x + r, y + r]))
+  const fontes = chamas(h).filter(([x, y, r]) => naTela([x - r, y - r, x + r, y + r]))
   nctx.save()
   nctx.beginPath()
   nctx.rect(vx, vy, W + 3, H + 3)
@@ -5808,7 +5848,11 @@ function avisosAnexo(fundo: Fila) {
 }
 /** Área ainda não comprada: chão escurecido com hachura diagonal; do dia da expansão em diante mostra o preço. */
 function areaTrancada(k: number) {
-  const [x0, y0, x1, y1] = caixaArea(k).map(Math.round)
+  let [x0, y0, x1, y1] = caixaArea(k).map(Math.round)
+  const preco: Ponto = [(x0 + x1) / 2, (y0 + y1) / 2 + 3], linha = Math.floor(y0 / 16) + 1
+  // o chão que a parede em pé deixou escurece junto, senão sobra uma tira clara ao lado da área
+  if (x0 === SALAO[0] && meia(x0 / 16 - 1, linha) === -1) x0 -= 8
+  if (x1 === SALAO[2] && meia(x1 / 16, linha) === 1) x1 += 8
   rect('#2e201dd8', x0, y0, x1 - x0, y1 - y0)
   ctx.strokeStyle = '#4c3933'
   for (let d = 0; d < x1 - x0 + y1 - y0; d += 8) {
@@ -5817,7 +5861,7 @@ function areaTrancada(k: number) {
     ctx.lineTo(x0 + Math.min(d, x1 - x0), y0 + Math.max(0, d - (x1 - x0)))
     ctx.stroke()
   }
-  if (diaAberto() >= EXPANSAO_DESDE && !mapaInteiro()) texto(`${precoProxArea()}g`, (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= precoProxArea() ? '#e5b74b' : '#917b64')
+  if (diaAberto() >= EXPANSAO_DESDE && !mapaInteiro()) texto(`${precoProxArea()}g`, ...preco, s.ouro >= precoProxArea() ? '#e5b74b' : '#917b64')
 }
 
 /** Nuvem de poeira da briga, com pés, estrelas e quanto tempo falta para dar errado. */
