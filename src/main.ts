@@ -5040,13 +5040,13 @@ function velaDeMesa(x: number, y: number, k: number) {
   rect(Math.floor(tempo / 160 + k) % 3 ? '#ffd23b' : '#ff9a3a', x, y - 5, 1, 2)
 }
 /** As fontes de chama: meio, alcance da poça de luz e força. A lareira manda; as velas fazem poças pequenas. */
-function chamas(): [x: number, y: number, r: number, forca: number][] {
+function chamas(h: number): [x: number, y: number, r: number, forca: number][] {
   return [
     ...s.pecas.flatMap((p, i): [number, number, number, number][] => p.tipo === 'lareira' && !p.quebrado ? [[p.x, p.y - 4, 92 + chama(i) * 1.5, 1]]
       : p.k === 'braseiro' ? [[p.x, p.y - 8, 52 + chama(i), 0.8]]
       : p.tipo === 'forno' && vivo[i].receita ? [[p.x, p.y - 8, 40 + chama(i), 0.6]] : []),
     ...velasDeMesa().map(({ i, x, y }): [number, number, number, number] => [x, y - 2, 36 + chama(i) * 0.6, 0.7]),
-    ...LANTERNAS.flatMap((x, k): [number, number, number, number][] => temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7]] : []),
+    ...LANTERNAS.flatMap((x, k): [number, number, number, number][] => acende(h) && temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7]] : []),
   ]
 }
 /** Salão na penumbra o dia todo, mais escuro à noite, com as poças de luz das chamas. */
@@ -5056,7 +5056,7 @@ function escuridao(h: number) {
   const noiteCheia = Math.min(1, Math.max(0, (h - ACENDE) / 3.5))
   const escuro = noiteCheia * 0.6, dentro = 0.2 + noiteCheia * 0.16 // dentro de casa nunca é claro como a rua
   const vx = Math.floor(cam.x) - 1, vy = Math.floor(cam.y) - 1 // só o pedaço que a câmera vê: o mundo inteiro pesa na placa de vídeo
-  const fontes = chamas().filter(([x, y, r]) => naTela([x - r, y - r, x + r, y + r]))
+  const fontes = chamas(h).filter(([x, y, r]) => naTela([x - r, y - r, x + r, y + r]))
   nctx.save()
   nctx.beginPath()
   nctx.rect(vx, vy, W + 3, H + 3)
