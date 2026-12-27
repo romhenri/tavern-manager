@@ -216,7 +216,7 @@ const DIAS: Record<string, string> = {
     <div class="ciclo">
       <div>${svg(BALCAO_G, 40)}<span>Running low</span><p>The Staff panel's Supply tab opens today. The supplier watches the counters and restocks them before they run out.</p></div><i>→</i>
       <div>${svg(FORNALHA_G, 40)}<span>Fancy orders</span><p>Drinks and furnace dishes can't be bought ready, so the supplier orders them from Henridu or the cook, then carries them to a counter.</p></div><i>→</i>
-      <div>${svg(icone('B'), 40)}<span>Never empty</span><p>A counter that empties while the supplier works gets the same dish again. One that was already empty stays empty.</p></div>
+      <div>${svg(icone('B'), 40)}<span>Never empty</span><p>A counter that empties while the supplier works gets the same dish again. One that was already empty only gets a dish from Food storage that no other counter has.</p></div>
     </div>
     <p class="nota">Restocks are paid from your gold, so keep some coins in the till.</p>
     <h2 class="painel-titulo">Groups of up to 4</h2>

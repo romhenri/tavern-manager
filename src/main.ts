@@ -1293,7 +1293,7 @@ function cozinha2(a: Ajudante, dt: number) {
   som.borbulha()
   gesto('fumaca', p.x, p.y - 18, { cor: p.tipo === 'fornalha' ? '#b9a689' : '#85a9b5' })
 }
-/** Fornecedor: repõe o balcão perto de acabar (do estoque, se tiver o prato; senão compra pronto), pede ao cozinheiro bebida e prato complexo, e leva o que ficou pronto (vinho e peixe do prédio de cima também) para o balcão. Balcão vazio: nada. */
+/** Fornecedor: repõe o balcão perto de acabar (do estoque, se tiver o prato; senão compra pronto), pede ao cozinheiro bebida e prato complexo, e leva o que ficou pronto (vinho e peixe do prédio de cima também) para o balcão. Balcão vazio: só recebe do estoque um prato que nenhum balcão serve. */
 function fornece(a: Ajudante, dt: number) {
   const k = rapidez(a), goblin = ehGoblin(a.quem)
   const estacoes = (r: Receita) => (r.fornalha ? ['fornalha'] : [...(deCevada(r) ? ['cervejaria'] : []), ...(daAlquimia(r) ? ['alquimia'] : [])]) // na ordem de preferência
@@ -1321,6 +1321,11 @@ function fornece(a: Ajudante, dt: number) {
       const est = estacoes(r).flatMap((tipo) => s.pecas.flatMap((p, i) => (p.tipo === tipo ? [i] : []))).find((i) => !vivo[i].receita && !vivo[i].espera && !outros.some((e) => e.tipo === 'encomenda' && e.est === i))
       if (est !== undefined && s.ouro >= custoEm(s.pecas[est].tipo, r)) { a.estoque = { tipo: 'encomenda', est, r }; break }
       if (!soAlquimia(r)) { a.estoque = { tipo: 'repor', b }; break } // cervejaria ocupada: compra pronta
+    }
+    if (!a.estoque) { // prato do estoque que nenhum balcão serve: vai para um balcão que está vazio desde antes
+      const b = balcoesVazios().find((b) => !a.lembra!.has(b) && !outros.some((e) => (e.tipo === 'repor' || e.tipo === 'guardado') && e.b === b))
+      const de = indices('deposito').find((d) => { const r = vivo[d].guardado?.receita; return !!r && !indices('balcao').some((i) => pratoDe(i) === r) && !outros.some((e) => e.tipo === 'guardado' && vivo[e.de]?.guardado?.receita === r) })
+      if (b !== undefined && de !== undefined) a.estoque = { tipo: 'guardado', de, b }
     }
     if (!a.estoque) {
       const casa = casaDe(a)
