@@ -234,13 +234,18 @@ const tile = (x: number, y: number) => {
 }
 const derrubada = (x: number, y: number) => obras.get(`${x},${y}`) === false && tileDaPlanta(x, y) === '#'
 const erguida = (x: number, y: number) => obras.get(`${x},${y}`) === true && tileDaPlanta(x, y) === 'w'
+/** Sala do prédio do oeste cuja parede de cima ocupava 2 linhas (os quartos, com o corredor no alto, já tinham uma). */
+const paredeDupla = (c: Comodo) => c.lado === 'oeste' && c.chao[1] / 16 === c.tiles[1] + 2
+/** A linha de cima dessa parede, onde há outra sala acima: agora é o chão dela. */
+const sobraDeParede = (x: number, y: number) => salas.some((o) => paredeDupla(o) && y === o.tiles[1] && x > o.tiles[0] && x < o.tiles[2] && salas.some((c) => c.lado === 'oeste' && c.tiles[3] === y))
 /** A parede do fundo que dá para fora tem um tile só, como as outras: a linha de cima dela é grama. */
-const aparado = (x: number, y: number) => ((y === 0 && x >= 10 && x <= 29) || salas.some(({ lado, tiles: [a, b, c] }) => emCima(lado) && y === b && x >= a && x <= c))
+const aparado = (x: number, y: number) => ((y === 0 && x >= 10 && x <= 29) || salas.some((o) => { const [a, b, c] = o.tiles; return (emCima(o.lado) || paredeDupla(o)) && y === b && x >= a && x <= c }))
   && tileInteiro(x, y) === '#' && tileInteiro(x, y - 1) === ','
 /** Tile do mundo como a planta manda; `y` pode sair de 0..12 (cenário acima e abaixo da taverna). */
 const tileDaPlanta = (x: number, y: number) => (aparado(x, y) ? ',' : tileInteiro(x, y))
 const tileInteiro = (x: number, y: number) => {
   if (x < -ESQ / 16 || x >= LARGO / 16) return '#'
+  if (sobraDeParede(x, y)) return 'w'
   if (foraAtivas.some((p) => (p.v ? x === p.x && (y === p.y || y === p.y + 1) : (x === p.x || x === p.x + 1) && y >= p.y && y < p.y + p.d))) return 'p'
   if (laterais.some((p) => x === SLOTS[p.b] && (y === p.y || y === p.y + 1))) return 'p'
   for (const { lado: l, uso, sala, tiles: [a, b, c, d], chao, porta } of salas) {
@@ -299,9 +304,13 @@ function paredesDoMapa(): { paredes: Trecho[]; pontos: Ponto[] } {
   const deitada = (x0: number, x1: number, ...ys: number[]) => linhas.push(faixa(x0, x1).map((x) => ys.map((y): Ponto => [x, y])))
   const empe = (x: number, y0: number, y1: number) => linhas.push(faixa(y0, y1).map((y): Ponto[] => [[x, y]]))
   const cantos = (xs: number[], ys: number[]) => xs.forEach((x) => ys.forEach((y) => pontos.push([x, y])))
-  for (const { lado, sala, tiles: [a, b, c, d] } of salas) {
+  for (const comodo of salas) {
+    const { lado, sala, tiles: [a, b, c, d] } = comodo
     if (lado === 'oeste') {
-      deitada(a + 1, c - 1, b), deitada(a + 1, c - 1, d), empe(a, b + 1, d - 1), empe(c, b + 1, d - 1), cantos([a, c], [b, d])
+      const alto = paredeDupla(comodo) ? b + 1 : b // a parede de cima ficou só na linha de baixo das duas
+      deitada(a + 1, c - 1, alto)
+      if (!sobraDeParede(a + 1, d)) deitada(a + 1, c - 1, d) // a de baixo é a de cima da próxima
+      empe(a, alto + 1, d - 1), empe(c, alto + 1, d - 1), cantos([a, c], [b, alto, d])
       continue
     }
     for (const k of sala.slots) {
@@ -351,6 +360,8 @@ let lugares: { w: Vago; x: number; y: number }[] | undefined
 function refazMapa() {
   lugares = undefined
   salas = LADOS.flatMap((l) => comodos(l, s.anexos[l]))
+  // no prédio do oeste a parede entre duas salas vazias ou oficinas tinha 2 tiles: agora tem 1, e a linha de cima é chão da sala de cima
+  for (const c of salas) if (c.lado === 'oeste' && ehSalao(c) && salas.some((o) => paredeDupla(o) && o.tiles[1] === c.tiles[3])) c.chao[3] += 16
   laterais = s.passagens.filter((p) => divide(p.lado, p.b))
   obras = new Map(s.paredes.map(([x, y, erguida]) => [`${x},${y}`, erguida]))
   s.portasFora = s.portasFora.map((p) => (!p.v && aparado(p.x, p.y) ? { ...p, y: p.y + 1 } : p)) // porta aberta quando a parede do fundo tinha 2 tiles: desce junto com ela
@@ -376,7 +387,8 @@ const naParede = (x: number, y: number) => (x >= 10 && x <= 29 && y >= 0 && y <=
 /** Parede em pé da taverna ou de um anexo ocupa só meia largura do tile, do lado de fora (entre dois pisos, o mais longe do meio do salão). -1: a metade esquerda; 1: a direita. */
 function meia(x: number, y: number): -1 | 1 | undefined {
   const k = (i: number, j: number) => { const v = tile(i, j); return v === 'p' && naParede(i, j) ? 'w' : v }
-  if (!naParede(x, y) || k(x, y) !== '#' || (k(x, y - 1) !== '#' && k(x, y + 1) !== '#')) return
+  const noOesteDe = salas.some(({ lado, tiles: [a, b, c, d] }) => lado === 'oeste' && x >= a && x <= c && y >= b && y <= d)
+  if (!(naParede(x, y) || noOesteDe) || k(x, y) !== '#' || (k(x, y - 1) !== '#' && k(x, y + 1) !== '#')) return
   const e = k(x - 1, y), d = k(x + 1, y)
   if (e === '#' || d === '#') return // cantos e encontros com paredes deitadas seguem cheios
   if (e === 'w' && d === 'w') return x <= 19 ? -1 : 1
@@ -407,11 +419,14 @@ function pintaFundo() {
     c.putImageData(parede, lado < 0 ? px : px + 8, py)
     pinta('#2c1e1b', lado < 0 ? px + 7 : px + 8, py, 1, 16)
     const chaoX = tx * 16 + (lado < 0 ? 8 : 0), vizinho: Ponto = [(tx - lado) * 16 + 8, ty * 16 + 8]
-    if (!(aberta(...vizinho) || salaoEm(...vizinho))) return
+    // qualquer anexo tem penumbra, não só o salão: a mesma conta de `iluminadas`
+    if (!(aberta(...vizinho) || sobraDeParede(tx - lado, ty) || salas.some(({ chao: q, vao }) => [q, vao].some((r) => r && vizinho[0] >= r[0] && vizinho[0] < r[2] && vizinho[1] >= r[1] && vizinho[1] < r[3])))) return
     meiasAcesas.push([chaoX, ty * 16, chaoX + 8, ty * 16 + 16])
     // o canto da parede do fundo, logo acima: sem isto a face dele fica sem a penumbra, mais clara que o resto
     if (tile(tx, ty - 1) === '#' && !meia(tx, ty - 1)) meiasAcesas.push([chaoX, ty * 16 - 12, chaoX + 8, ty * 16])
   }))
+  // a linha que a parede dupla deixou nas salas que não esticam o chão (o salão estica, em refazMapa) também tem penumbra
+  for (const c of salas) if (c.lado === 'oeste' && !ehSalao(c) && sobraDeParede(c.tiles[0] + 1, c.tiles[3])) meiasAcesas.push([c.chao[0], c.tiles[3] * 16, c.chao[2], c.tiles[3] * 16 + 16])
   // pátios: o mesmo piso da taverna, recortado nos terrenos; vizinhos viram um só, sem borda no meio
   const caixas = patio.map((cx) => cx.map((v, i) => v + (i % 2 ? FORA : ESQ))), mat = pisoAtual()
   c.fillStyle = '#2c1e1b'
