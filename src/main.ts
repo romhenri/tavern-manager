@@ -4798,7 +4798,7 @@ function rect(c: string, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = c
   ctx.fillRect(Math.round(x), Math.round(y), w, h)
 }
-/** O zoom mais distante: de tão longe, preços, números, emotes, avisos dos terrenos e barras de produção só tapam o mapa, então não aparecem. */
+/** O zoom mais distante: de tão longe, preços, números, emotes, Zzz, avisos dos terrenos e barras de produção só tapam o mapa, então não aparecem. */
 const mapaInteiro = () => W >= ZOOMS.at(-1)![0]
 /** Escala das letras no mundo: com o zoom afastado a letra dobra no mundo e fica do mesmo tamanho na tela, legível; no mais longe para aí, senão um número cobre o outro. */
 const letra = () => Math.min(2, W / 320)
@@ -6245,7 +6245,7 @@ function pinta(seg: number, h: number) {
     if (c.pedido) rect('#e5b74b', c.x - 2, c.y - 17 - alto, 5, 1), rect('#e5b74b', c.x - 2, c.y - 19 - alto, 1, 2), rect('#e5b74b', c.x, c.y - 19 - alto, 1, 2), rect('#e5b74b', c.x + 2, c.y - 19 - alto, 1, 2) // coroa na cabeça
     if (c.estado === 'brigando') return
     if (c.estado === 'quarto' && doQuarto(c.quarto!).uso === 'casais') return
-    if (c.estado === 'dormindo' || c.estado === 'quarto') texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - (c.estado === 'dormindo' && !c.deitado ? alto : 0) - Math.floor(tempo / 250) % 3, '#84a9b5')
+    if ((c.estado === 'dormindo' || c.estado === 'quarto') && !mapaInteiro()) texto('Zzz'.slice(0, 1 + Math.floor(tempo / 500) % 3), c.x + 6, c.y - 16 - (c.estado === 'dormindo' && !c.deitado ? alto : 0) - Math.floor(tempo / 250) % 3, '#84a9b5')
     const limite = c.estado === 'fila' ? PACIENCIA_FILA : c.pedido ? PACIENCIA_VIP : PACIENCIA
     const espera = (c.estado === 'esperando' || c.estado === 'fila') && !c.rota.length
     const humor: Emote | undefined = c.emoteT ? c.emote : espera && c.sozinho ? 'sozinho' : espera && !c.vendo ? emoteDaEspera(c.t, limite) : undefined // quem quer ficar sozinho mostra isso enquanto espera
