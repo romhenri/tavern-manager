@@ -4370,16 +4370,16 @@ const portasAcesas = (): [Caixa, -1 | 1][] => [
   ...salas.flatMap(({ porta }): [Caixa, 1][] => porta === undefined ? [] : [[[-16, porta * 16, 0, porta * 16 + 16], 1]])]
 const VAO = 16, DERRAMA = 36 // fundura da porta e até onde a luz dela chega lá fora
 const luzesDePorta = new Map<string, HTMLCanvasElement>()
-/** A luz que sai por uma porta de altura `alto`, para a direita: cheia do lado de dentro, some aos poucos e abre em leque lá fora. */
-function luzDePorta(alto: number, cor: string) {
-  const chave = `${alto} ${cor}`, pronta = luzesDePorta.get(chave)
+/** A luz que sai por uma porta de altura `alto`, para a direita: cheia do lado de dentro, some aos poucos e abre em leque lá fora. `curta`: some já na soleira. */
+function luzDePorta(alto: number, cor: string, curta = false) {
+  const chave = `${alto} ${cor} ${curta}`, pronta = luzesDePorta.get(chave)
   if (pronta) return pronta
   const tela = Object.assign(document.createElement('canvas'), { width: VAO + DERRAMA, height: alto + 2 * DERRAMA }), c = tela.getContext('2d')!
   const img = c.createImageData(tela.width, tela.height)
   for (let y = 0; y < tela.height; y++) for (let x = 0; x < tela.width; x++) {
     const fora = x + 0.5 - VAO, desvio = Math.max(0, DERRAMA - y - 0.5, y + 0.5 - DERRAMA - alto) // quanto passou da soleira e do vão
     if (fora < 0 && desvio) continue // a parede em volta da porta
-    const perto = Math.max(0, 1 - (VAO + Math.hypot(Math.max(0, fora), desvio) + Math.min(0, fora)) / (VAO + DERRAMA))
+    const perto = curta ? Math.max(0, -fora / VAO) : Math.max(0, 1 - (VAO + Math.hypot(Math.max(0, fora), desvio) + Math.min(0, fora)) / (VAO + DERRAMA))
     const leque = Math.max(0, 1 - desvio / (Math.max(0, fora) + 4))
     img.data[(y * tela.width + x) * 4 + 3] = 255 * perto * perto * (3 - 2 * perto) * leque
   }
@@ -4394,11 +4394,15 @@ function luzDePorta(alto: number, cor: string) {
 function enche(c: CanvasRenderingContext2D, cor: string) {
   c.fillStyle = cor
   for (const [x0, y0, x1, y1] of iluminadas()) c.fillRect(x0, y0, x1 - x0, y1 - y0)
+  enchePortas(c, cor)
+}
+/** Só o degradê das portas para fora. */
+function enchePortas(c: CanvasRenderingContext2D, cor: string, curta = false) {
   for (const [[x0, y0, x1, y1], lado] of portasAcesas()) {
     c.save()
     c.translate(lado < 0 ? x1 : x0, y0 - DERRAMA)
     c.scale(lado, 1)
-    c.drawImage(luzDePorta(y1 - y0, cor), 0, 0)
+    c.drawImage(luzDePorta(y1 - y0, cor, curta), 0, 0)
     c.restore()
   }
 }
@@ -4450,9 +4454,16 @@ function escuridao(h: number) {
     nctx.fillStyle = g
     nctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
-  // portas abertas derramam luz na rua; as salas trocam o escuro da noite pela penumbra de dentro
-  nctx.globalAlpha = 0.85
-  enche(nctx, '#2e1f1c')
+  // o pátio só clareia; as salas trocam o escuro da noite pela penumbra de dentro
+  nctx.fillStyle = 'rgba(0,0,0,0.85)'
+  for (const [x0, y0, x1, y1] of patio) nctx.fillRect(x0, y0, x1 - x0, y1 - y0)
+  // nas portas, a penumbra de dentro vira aos poucos a luz de fora, partindo do mesmo tom do salão: à noite se espalha pela rua; de dia acaba na soleira, para não sombrear a calçada
+  enchePortas(nctx, '#000')
+  nctx.globalCompositeOperation = 'lighter'
+  nctx.globalAlpha = dentro * noiteCheia
+  enchePortas(nctx, 'rgb(20,10,28)')
+  nctx.globalAlpha = dentro * (1 - noiteCheia)
+  enchePortas(nctx, 'rgb(20,10,28)', true)
   nctx.globalAlpha = 1
   const salao = iluminadas().slice(0, -patio.length || undefined) // o pátio é a céu aberto
   nctx.globalCompositeOperation = 'source-over'
