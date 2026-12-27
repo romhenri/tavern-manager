@@ -1759,7 +1759,7 @@ function comprarPlot(k: number) {
   }]))
   abrir(`<h2 class="painel-titulo">${atual ? 'Change this' : k < 15 ? 'Abandoned' : 'Empty'} plot</h2><p class="muted small">${atual ? TROCA_TXT : 'Clear it and choose what to build.'}</p>
     <div class="lista uma-coluna">${opcoes.map(({ uso, nome, desc, g, trava, preco }) => `<button class="btn produto" data-a="${uso}" ${s.ouro < preco || trava ? 'disabled' : ''}><span class="produto-info"><b>${nome}</b><span class="muted">${desc}</span></span><span class="produto-preco">${uso === atual ? '' : `${preco}g`}</span>${svg(g, 24)}</button>`).join('')}</div>
-    ${atual ? '' : `<p class="muted small">Each plot you own makes the next one cost 100g more. ${DEPOIS_TXT}</p>`}`, acoes)
+    `, acoes)
 }
 const E_ISSO = 'What it is now', TROCA_TXT = 'Changing costs half the price of a new one. What is there now is lost.', DEPOIS_TXT = 'The Zone button changes it later for half the price.'
 /** Escolhe a semente: paga agora e o Henridu vai plantar. */
