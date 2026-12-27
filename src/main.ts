@@ -5835,7 +5835,11 @@ function avisosAnexo(fundo: Fila) {
 }
 /** Área ainda não comprada: chão escurecido com hachura diagonal; do dia da expansão em diante mostra o preço. */
 function areaTrancada(k: number) {
-  const [x0, y0, x1, y1] = caixaArea(k).map(Math.round)
+  let [x0, y0, x1, y1] = caixaArea(k).map(Math.round)
+  const preco: Ponto = [(x0 + x1) / 2, (y0 + y1) / 2 + 3], linha = Math.floor(y0 / 16) + 1
+  // o chão que a parede em pé deixou escurece junto, senão sobra uma tira clara ao lado da área
+  if (x0 === SALAO[0] && meia(x0 / 16 - 1, linha) === -1) x0 -= 8
+  if (x1 === SALAO[2] && meia(x1 / 16, linha) === 1) x1 += 8
   rect('#2e201dd8', x0, y0, x1 - x0, y1 - y0)
   ctx.strokeStyle = '#4c3933'
   for (let d = 0; d < x1 - x0 + y1 - y0; d += 8) {
@@ -5844,7 +5848,7 @@ function areaTrancada(k: number) {
     ctx.lineTo(x0 + Math.min(d, x1 - x0), y0 + Math.max(0, d - (x1 - x0)))
     ctx.stroke()
   }
-  if (diaAberto() >= EXPANSAO_DESDE && !mapaInteiro()) texto(`${precoProxArea()}g`, (x0 + x1) / 2, (y0 + y1) / 2 + 3, s.ouro >= precoProxArea() ? '#e5b74b' : '#917b64')
+  if (diaAberto() >= EXPANSAO_DESDE && !mapaInteiro()) texto(`${precoProxArea()}g`, ...preco, s.ouro >= precoProxArea() ? '#e5b74b' : '#917b64')
 }
 
 /** Nuvem de poeira da briga, com pés, estrelas e quanto tempo falta para dar errado. */
