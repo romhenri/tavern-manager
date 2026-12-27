@@ -4713,6 +4713,7 @@ function tabuleta() {
   if (!s.titulo) return
   ctx.font = '10px VT323, monospace'
   const w = 6 + Math.ceil(ctx.measureText(s.titulo).width), longe = fundoEm(248), x = longe ? 242 : 226, y = 21 + longe // no vão livre entre as portas dos lotes de cima
+  for (let t = Math.floor(x / 16); t <= Math.floor((x + w) / 16); t++) if (derrubada(t, longe / 16 + 1)) return // sem parede, sem tabuleta
   ctx.fillStyle = '#2c1e1b'
   ctx.fillRect(x - 1, y - 1, w + 2, 13)
   ctx.fillStyle = corDaCasa()
