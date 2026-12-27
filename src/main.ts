@@ -1810,7 +1810,7 @@ function painelHorta(k: number) {
     acenaHenridu()
   }]))
   abrir(`<h2 class="painel-titulo">What to plant?</h2>
-    <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id); return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${c.da ? `${INSUMOS[c.da]} (pantry)` : r!.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(c.da ?? r!.icone), 24)}</button>` }).join('')}</div>
+    <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id); return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${c.da ? "to pantry" : r!.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(c.da ?? r!.icone), 24)}</button>` }).join('')}</div>
     <p class="muted small">Plant, water, wait ${CRESCE}s and harvest. Food goes to a counter; barley, wheat and grapes go to the pantry and make cooking cheaper. Pantry: ${despensaTxt() || 'empty'}.</p>`, acoes)
 }
 type Hospeda = keyof typeof ESTADIA
