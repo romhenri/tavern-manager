@@ -228,8 +228,12 @@ const tile = (x: number, y: number) => {
 }
 const derrubada = (x: number, y: number) => obras.get(`${x},${y}`) === false && tileDaPlanta(x, y) === '#'
 const erguida = (x: number, y: number) => obras.get(`${x},${y}`) === true && tileDaPlanta(x, y) === 'w'
+/** A parede do fundo que dá para fora tem um tile só, como as outras: a linha de cima dela é grama. */
+const aparado = (x: number, y: number) => ((y === 0 && x >= 10 && x <= 29) || salas.some(({ lado, tiles: [a, b, c] }) => emCima(lado) && y === b && x >= a && x <= c))
+  && tileInteiro(x, y) === '#' && tileInteiro(x, y - 1) === ','
 /** Tile do mundo como a planta manda; `y` pode sair de 0..12 (cenário acima e abaixo da taverna). */
-const tileDaPlanta = (x: number, y: number) => {
+const tileDaPlanta = (x: number, y: number) => (aparado(x, y) ? ',' : tileInteiro(x, y))
+const tileInteiro = (x: number, y: number) => {
   if (x < -ESQ / 16 || x >= LARGO / 16) return '#'
   if (foraAtivas.some((p) => (p.v ? x === p.x && (y === p.y || y === p.y + 1) : (x === p.x || x === p.x + 1) && y >= p.y && y < p.y + p.d))) return 'p'
   if (laterais.some((p) => x === SLOTS[p.b] && (y === p.y || y === p.y + 1))) return 'p'
@@ -327,7 +331,7 @@ const frentesDeFora = (p: PortaFora & { d: number }): Caixa[] => { const [x0, y0
 function grossura({ x, y, v }: PortaFora): number | undefined {
   const centro = (i: number, j: number): Ponto => [i * 16 + 8, j * 16 + 8]
   const chao = (i: number, j: number) => tile(i, j) === 'w' && ((i >= 11 && i <= 28 && j >= 2 && j <= 11 && aberta(...centro(i, j))) || !!salaoEm(...centro(i, j)))
-  const fora = (i: number, j: number) => i >= 2 && !(i >= 10 && i <= 29 && j >= 0 && j <= 12) && !salaEm(...centro(i, j)) && [',', 'p'].includes(tile(i, j)) && (areaEm(...centro(i, j)) < 0 || aberta(...centro(i, j)))
+  const fora = (i: number, j: number) => i >= 2 && (aparado(i, j) || (!(i >= 10 && i <= 29 && j >= 0 && j <= 12) && !salaEm(...centro(i, j)))) && [',', 'p'].includes(tile(i, j)) && (areaEm(...centro(i, j)) < 0 || aberta(...centro(i, j)))
   const liga = (a: [number, number][], b: [number, number][]) => (a.every((c) => chao(...c)) && b.every((c) => fora(...c))) || (a.every((c) => fora(...c)) && b.every((c) => chao(...c)))
   if (v) {
     if (x === 10 && y >= 1 && y <= 11) return // a parede da rua é das portas da rua
@@ -343,6 +347,7 @@ function refazMapa() {
   salas = LADOS.flatMap((l) => comodos(l, s.anexos[l]))
   laterais = s.passagens.filter((p) => divide(p.lado, p.b))
   obras = new Map(s.paredes.map(([x, y, erguida]) => [`${x},${y}`, erguida]))
+  s.portasFora = s.portasFora.map((p) => (!p.v && aparado(p.x, p.y) ? { ...p, y: p.y + 1 } : p)) // porta aberta quando a parede do fundo tinha 2 tiles: desce junto com ela
   const portasDeFora = () => ((foraAtivas = []), (foraAtivas = s.portasFora.flatMap((p) => { const d = grossura(p); return d ? [{ ...p, d }] : [] })))
   portasDeFora()
   // paredes sempre inteiras: derrubar pode desligar uma porta de fora, que volta a ser parede e cai junto, por isso duas voltas
@@ -4927,10 +4932,12 @@ function luzes(h: number) {
 /** Meio de cada palco grande: ele também ilumina, para o lado da plateia. */
 const luzPalcos = () => PLOTS.filter((k) => s.fazenda[k]?.uso === 'arena' || (s.fazenda[k]?.uso === 'palco' && palcoGrandeDe(k)[0] === k)).map((k): Ponto => { const [x0, , x1, y1] = s.fazenda[k].uso === 'palco' ? caixaGrande(k) : caixaArea(k); return [(x0 + x1) / 2, y1 - 28] })
 /** A fileira de tiles logo acima do chão de uma sala: a luz pega só a face da parede, sem a borda escura de 4 px no alto; passagem e chão aberto acendem inteiros. */
-const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ length: (x1 - x0) / 16 }, (_, k): Caixa => {
-  const x = x0 + k * 16, y = chao - 16
-  return [x, tile(x / 16, y / 16) === '#' ? y + 4 : y, x + 16, chao]
-})
+const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ length: (x1 - x0) / 16 + 2 }, (_, k): Caixa | undefined => {
+  const x = x0 + (k - 1) * 16, y = chao - 16, parede = tile(x / 16, y / 16) === '#'
+  // nas colunas dos lados só acende o que mostra a face: sem a parede de baixo (derrubada), o canto ficava mais claro que o resto
+  if ((x < x0 || x >= x1) && !(parede && ['w', 'p'].includes(tile(x / 16, chao / 16)))) return
+  return [x, parede ? y + 4 : y, x + 16, chao]
+}).filter((c) => !!c)
 /** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. As portas para fora ficam em `portasAcesas`. */
 const iluminadas = () => s.areas.filter((k) => k < PLOT_0).map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
   salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0, x1, y1], ...paredeAcesa(x0, x1, y0), ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : colunasDe(sala).map((x): Caixa => [x * 16, y1, x * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
@@ -5286,7 +5293,7 @@ function caindo(n: number, pos: (k: number) => Ponto, desenhaUm: (x: number, y: 
     if (ceuAberto(x, y)) desenhaUm(x, y, k)
   }
 }
-const ceuAberto = (x: number, y: number) => (x < 160 && !emCasa(x, y) && !salaEm(x, y) && !fechos().some((c) => dentro([x, y], c))) || x >= MW || (x >= 160 && (y < -4 || y >= MH) && !construido(x, y))
+const ceuAberto = (x: number, y: number) => (x < 160 && !emCasa(x, y) && !salaEm(x, y) && !fechos().some((c) => dentro([x, y], c))) || x >= MW || (x >= 160 && (y < -4 || y >= MH || (y < 16 && tileDaPlanta(Math.floor(x / 16), 0) === ',')) && !construido(x, y))
 
 // ---------------------------------------------------------------- vida lá fora: tudo sai do relógio do desenho (`tempo`), sem guardar estado; só o passarinho lembra que se assustou
 /** No alto da parede, acima de cada fogo da taverna, e nas casas da rua. `acesa`: solta fumaça agora. */
