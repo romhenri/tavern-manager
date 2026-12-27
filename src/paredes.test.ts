@@ -16,6 +16,10 @@ const paredes = trechos([passos((i) => [i, 0]), passos((i) => [i, 5]), passos((i
 const cantos: [number, number][] = [[0, 0], [5, 0], [0, 5], [5, 5]]
 
 describe('paredes inteiras', () => {
+  it('parede já contada não abre uma linha nova no chão ao lado', () => {
+    const altas = passos((i) => [i, 0]).map(([[x, y]]): [number, number][] => [[x, y + 1], [x, y]])
+    expect(trechos([passos((i) => [i, 0]), altas], planta)).toHaveLength(1)
+  })
   it('a parede nova tem um vão no meio', () => expect(paredes[4]).toEqual({ nova: true, tiles: [[2, 1], [2, 4]] }))
   it('um tile derrubado (save antigo) leva a parede toda, sem o canto que ainda segura outra', () => {
     const { obras } = acertaObras([[2, 0, false]], paredes, cantos, planta)

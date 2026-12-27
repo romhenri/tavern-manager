@@ -979,7 +979,7 @@ export function trechos(linhas: Ladrilho[][][], planta: (x: number, y: number) =
   return linhas.flatMap((linha): Trecho[] => {
     const so = (t: string) => linha.map((passo) => passo.filter(([x, y]) => planta(x, y) === t && !usados.has(`${x},${y}`))).filter((p) => p.length)
     let passos = so('#')
-    const nova = !passos.length
+    const nova = !linha.some((passo) => passo.some(([x, y]) => planta(x, y) === '#')) // parede já contada noutra não vira linha nova ao lado
     if (nova) {
       passos = so('w')
       if (passos.length < 2) return []
