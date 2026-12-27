@@ -429,7 +429,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(CHANGELING_G, 40)}<span>The changeling's trick</span><p>The changeling turns into its rival. It costs less than the big fighters and fights as well as whoever is on the other side.</p></div></div>`,
   [SAFRA_DESDE]: `<h2 class="painel-titulo">Harvest orders</h2>
     <div class="ciclo">
-      <div>${svg(BAU_G, 40)}<span>Open the chest</span><p>A new Harvest tab, with ${MAX_SAFRA} orders a day. They are good until closing time, and every morning brings new ones.</p></div><i>→</i>
+      <div>${svg(BAU_G, 40)}<span>Open the chest</span><p>A new Harvest orders tab, with ${MAX_SAFRA} orders a day. They are good until closing time, and every morning brings new ones.</p></div><i>→</i>
       <div><em class="grupo">${(['cevada', 'trigo', 'uva', 'mel', 'ovo'] as const).map((i) => svg(icone(i), 32)).join('')}</em><span>Fill the pantry</span><p>They ask for barley, wheat, grapes, honey or eggs, just as they come from the farm.</p></div><i>→</i>
       <div>${svg(PEPITA, 40)}<span>Deliver</span><p>Click an order when your pantry has enough: the goods go and the gold comes at once.</p></div>
     </div>`,
