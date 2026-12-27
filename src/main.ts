@@ -2099,23 +2099,24 @@ function cliquePlot(k: number): (() => void) | undefined {
 /** Henridu chegou no campo: planta, rega ou colhe, o que estiver na vez. */
 function cuidaHorta(k: number, fazendeiro = false) {
   const p = s.fazenda[k], acao = proximaAcao(p), [x0, y0, x1, y1] = caixaArea(k), x = (x0 + x1) / 2, y = (y0 + y1) / 2
-  if (acao === 'plantar') p.fase = 'seca', som.poe(), explode(x, y, 10, POEIRA, 25), flutua('Planted! Now water it', x, y - 10, '#a8b46a')
+  if (acao === 'plantar') p.fase = 'seca', som.poe(), explode(x, y, 10, POEIRA, 25)
   else if (acao === 'regar') p.fase = 'crescendo', p.t = 0, som.limpa(), explode(x, y, 16, AGUA, 35), gesto('brilho', x, y - 8, { cor: '#8aaeba' })
   else if (acao === 'colher') {
     const k = insumoDe(p)
-    let nome: string, n: number
+    const colhido = iconeColheita(p)
+    let n: number
     if (k) {
-      nome = INSUMOS[k], n = Math.min(CRIACOES[p.uso] ? LOTE_CRIACAO : COLHEITA, cabeNaDespensa(k))
-      if (!n) return void avisar(`No room for more ${nome}: cook some or buy a Food storage`) // espera no pé
+      n = Math.min(CRIACOES[p.uso] ? LOTE_CRIACAO : COLHEITA, cabeNaDespensa(k))
+      if (!n) return void avisar(`No room for more ${INSUMOS[k]}: cook some or buy a Food storage`) // espera no pé
       s.insumos[k] = (s.insumos[k] ?? 0) + n
     } else {
       const r = RECEITAS.find((c) => c.id === p.cultura)!
-      nome = r.nome, n = COLHEITA
+      n = COLHEITA
       if (!guarda(r, n, fazendeiro)) return // sem lugar: espera no pé
     }
     if (p.cultura) p.ultima = p.cultura
     p.cultura = p.fase = p.t = undefined
-    som.pronto(), explode(x, y, 16, OURO, 35), flutua(`+${n} ${nome}`, x, y - 10, '#a8b46a')
+    som.pronto(), explode(x, y, 16, OURO, 35), gesto('item', 0, 0, { segue: { x, y }, icone: colhido }) // o que saiu do campo, num balão
   }
 }
 function cresce(dt: number) {
@@ -2128,7 +2129,7 @@ function cresce(dt: number) {
     if (!p) continue
     const k2 = CRIACOES[p.uso], meta = k2 ? TEMPO_CRIACAO : CRESCE
     if (k2 ? relogio >= DIA || (p.t ?? 0) >= meta : p.fase !== 'crescendo' || p.t! >= meta) continue
-    if ((p.t = (p.t ?? 0) + dt) >= meta) { const [x0, y0, x1] = caixaArea(k); som.pronto(), flutua(k2 ? `${INSUMOS[k2]} ready!` : 'Ready to harvest!', (x0 + x1) / 2, y0 + 30, '#a8b46a') }
+    if ((p.t = (p.t ?? 0) + dt) >= meta) som.pronto() // o balão do terreno já mostra o que está pronto
   }
 }
 let abaEquipe: Funcao = 'limpeza'
