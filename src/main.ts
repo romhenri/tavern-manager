@@ -220,6 +220,8 @@ const fechos = () => salas.filter((c) => c.lado !== 'oeste' && !(c.lado in FRENT
 const fundoEm = (x: number) => (['#', 'p'].includes(tileDaPlanta(Math.floor(x / 16), 1)) ? 0 : tileDaPlanta(Math.floor(x / 16), -6) === '#' ? -112 : -224)
 /** Dentro de um prédio já comprado, ou em cima de um terreno novo da fazenda já comprado (com folga para a copa e o tronco), ou na parede que fecha a ala de baixo: ali não tem árvore, poça nem neve. */
 const construido = (x: number, y: number) => foraAtivas.some((p) => frentesDeFora(p).some(([x0, y0, x1, y1]) => x > x0 - 16 && x < x1 + 16 && y > y0 - 8 && y < y1 + 32)) || !!salaEm(x, y) || (x < 160 && !!salaEm(x, y + 16)) || (x > 72 && x < 168 && portasRua().some((p) => !(p.y === 6 && p.n === 2) && y > p.y * 16 && y < (p.y + p.n) * 16 + 32)) || (x > -8 && x < 48 && salas.some(({ porta: p }) => p !== undefined && y > p * 16 + 4 && y < p * 16 + 48)) || (s.estrada && x > ESTRADA[0] - 36 && x < ESTRADA[1] + 26) || PLOTS.some((k) => k >= 15 && s.fazenda[k] && dentro([x, y], ((c) => [c[0] - 16, c[1], c[2] + 16, c[3] + 36] as Caixa)(caixaArea(k))))
+/** Onde não nasce árvore: além do que já é construído, o pé logo abaixo ou ao lado de uma parede, que a copa (32x36) cobriria. */
+const semArvore = (x: number, y: number) => construido(x, y) || [[160, 0, MW, MH] as Caixa, ...salas.map((c) => c.caixa), ...fechos()].some(([x0, y0, x1, y1]) => x > x0 - 14 && x < x1 + 14 && y > y0 && y < y1 + 36)
 const naEntrada = (y: number) => portasRua().some((p) => y >= p.y && y < p.y + p.n)
 /** Tile do mundo, já com as obras do modo Walls. Obra que não combina mais com a planta (sala comprada, porta mudada) não vale. */
 const tile = (x: number, y: number) => {
@@ -662,7 +664,7 @@ function rota(de: Ponto, ate: Ponto, reto = false): Ponto[] {
   if (salaoEm(ate[0], ate[1] - 12) || (ate[0] >= SALAO[0] && (ate[0] < MW || areaEm(...ate) >= 0) && !naPlateia(...ate))) ate = pisa(ate) // os corredores da fazenda são livres; destino do lado de dentro nunca cai em área trancada nem na parede (a rua, à esquerda, continua valendo)
   // área ocupada de cada móvel: a base inteira (até 14 px de altura) e 3 px de folga dos lados, para nenhum anão atravessar a mesa
   // lá fora: pé de poste, arbusto, tronco, placa, quadro e a barraca (quando tem) também bloqueiam, como parede
-  const fora: Caixa[] = [...POSTES, ...CANTEIROS.map(([, p]) => p), ...ARVORES].filter(([x, y]) => x > -8 && (x < 168 || foraAtivas.length > 0) && !construido(x, y)) // o resto fica onde ninguém anda
+  const fora: Caixa[] = [...POSTES, ...CANTEIROS.map(([, p]) => p), ...ARVORES.filter(([x, y]) => !semArvore(x, y))].filter(([x, y]) => x > -8 && (x < 168 || foraAtivas.length > 0) && !construido(x, y)) // o resto fica onde ninguém anda
     .map(([x, y]): Caixa => [x - 7, y - 9, x + 7, y + 2])
   fora.push([QUADRO[0] - 11, QUADRO[1] - 9, QUADRO[0] + 11, QUADRO[1] + 2]) // quadro da porta, mais largo
   if (s.barraca) fora.push([BANCA[0] - 18, BANCA[1] - 12, BANCA[0] + 18, BANCA[1] + 2])
@@ -5149,7 +5151,7 @@ const TRONCOS = COM_MACA.map((maca) => (maca ? arvore(true) : SEM_MACA))
 const colhidas = new Set<number>() // macieiras já colhidas hoje: voltam a dar no dia seguinte
 const MACAS_POR_ARVORE = 2
 const MACA = RECEITAS.find((r) => r.id === 'maca-crua')!
-const temMaca = (k: number) => COM_MACA[k] && !colhidas.has(k) && !construido(...ARVORES[k])
+const temMaca = (k: number) => COM_MACA[k] && !colhidas.has(k) && !semArvore(...ARVORES[k])
 /** Onde se fica em pé para colher. */
 const peDaArvore = (k: number): Ponto => [ARVORES[k][0], ARVORES[k][1] + 6]
 const indoColher = (k: number) => [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'maca' && t.k === k)
@@ -6016,7 +6018,7 @@ function pinta(seg: number, h: number) {
   s.pecas.forEach((p, i) => { if (rasa(p) || p.tipo === 'mesa' || p.tipo === 'cadeira' || p.tipo === 'balcao') return; const [x0, , x1] = caixaDe(i); sombra((x0 + x1) / 2, p.y, (x1 - x0) * 0.9) })
   for (const c of clientes) if (!sentou(c) && c.estado !== 'brigando' && c.estado !== 'quarto') sombra(c.x, c.y, 10) // sentado, a cadeira já cobre
   for (const a of [henridu, ...ajudantes, ...passantes]) sombra(a.x, a.y, 10)
-  for (const [x, y] of [...ARVORES, ...POSTES, ...postesFazenda(), QUADRO, ...(s.barraca ? [BANCA] : [])]) if (!construido(x, y)) sombra(x, y, 14)
+  for (const [x, y] of [...ARVORES.filter((p) => !semArvore(...p)), ...POSTES, ...postesFazenda(), QUADRO, ...(s.barraca ? [BANCA] : [])]) if (!construido(x, y)) sombra(x, y, 14)
 
   const objs = fila()
   // o fogo da lareira se mexe sempre (cada uma num quadro); fornalha muda de cara: apagada, cozinhando (fogo) e pronta (brasa)
@@ -6084,7 +6086,7 @@ function pinta(seg: number, h: number) {
     if (leito) objs.objeto(baseDoCliente(c), CAMADA.coberta, () => coberta(...leito))
   }
   CASAS.forEach((c, k) => { if (casas.includes(c)) for (const [g, x, y] of MOVEIS_CASA[k % MOVEIS_CASA.length]) objs.objeto(pisoDe(g, c.y * 16 + y), CAMADA.movel, () => desenha(g, x - 80, c.y * 16 + y)) })
-  ARVORES.forEach(([x, y], k) => construido(x, y) || objs.objeto(y, CAMADA.movel, () => ctx.drawImage(colhidas.has(k) ? SEM_MACA : TRONCOS[k], x - 16, y - TRONCOS[k].height)))
+  ARVORES.forEach(([x, y], k) => semArvore(x, y) || objs.objeto(y, CAMADA.movel, () => ctx.drawImage(colhidas.has(k) ? SEM_MACA : TRONCOS[k], x - 16, y - TRONCOS[k].height)))
   for (const [k, [x, y]] of CANTEIROS) if (!construido(x, y)) objs.objeto(pisoDe(props[k], y), CAMADA.movel, () => desenha(props[k], x, y))
   for (const [x, y] of POSTES) objs.objeto(y, CAMADA.movel, () => poste(x, y, h >= ACENDE))
   for (const [x, y] of postesFazenda()) objs.objeto(y, CAMADA.movel, () => poste(x, y, acende(h), corLuz()))
