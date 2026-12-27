@@ -178,6 +178,9 @@ export const FAMA_BOA = { vip: 1, festa: 3, plateia: 2 } // cada um vale uma vez
 /** Quanto da queda pedida vale de fato: respeita o máximo do dia e a fama mínima. */
 export const quedaFama = (pedida: number, jaCaiu: number, fama: number) => Math.max(0, Math.min(pedida, QUEDA_MAX - jaCaiu, fama - FAMA_MINIMA))
 
+/** Quanto do que a fama perdeu volta no fim do dia, pela nota dele (null: ninguém avaliou). Um dia bom devolve mais do que um dia consegue tirar; um dia ruim, nada. */
+export const voltaFama = (nota: number | null) => nota === null ? 3 : nota >= 3 ? QUEDA_MAX + 1 : nota >= 2 ? 3 : 0
+
 /** Segundos entre clientes: cai com a fama e com os dias. O mínimo desce aos poucos do dia 5 ao 8 e, na rampa, espalha o limite do dia por uns 100 s. */
 export const intervalo = (fama: number, dia: number) => Math.max(dia <= 4 ? 8 : dia <= 8 ? 11 - dia : dia < 9 + RAMPA.length ? Math.min(3, 100 / maxClientes(dia)) : 1.2, 9 / (1 + fama / 20 + (dia - 1) * 0.15))
 

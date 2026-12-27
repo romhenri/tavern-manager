@@ -61,7 +61,7 @@ function pecas({ decor }: Conhecidos): Confere {
 
 /** Cada campo do save. Os que faltam são de versão antiga, e o jogo completa; os que não estão aqui ficam de fora (som e música são preferência do aparelho). */
 const forma = (c: Conhecidos): Record<string, Confere> => ({
-  dia: inteiro(2, DIA_MAX), ouro: numero, pecas: pecas(c), sat: numero, fama: numero, famaPerdida: numero, servidos: numero, recorde: numero,
+  dia: inteiro(2, DIA_MAX), ouro: numero, pecas: pecas(c), sat: numero, fama: numero, famaDesconto: numero, servidos: numero, recorde: numero,
   regraGorjeta: um(['livre', 'taxa', 'sem']), margens: margens(numero), picos: margens(numero),
   cor, corPalco: cor, corTapete: cor, corCama: cor, corLuz: cor, chapeu: id, chapeus: lista(id),
   piso: inteiro(0, PISOS.length - 1), parede: inteiro(0, PAREDES.length - 1), madeira: inteiro(0, MADEIRAS.length - 1), placa: inteiro(0, PLACAS.length - 1),

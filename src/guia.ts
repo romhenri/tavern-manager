@@ -35,7 +35,7 @@ const DIAS: Record<string, string> = {
     </div>
     <p class="nota">${svg(COPO_VAZIO, 28)} Beer and mead leave an empty cup. Click it. Henridu will clear it so another guest can sit.</p>
     <p class="nota">${svg(ESTRELA, 28)} Fights, thefts, a day rated below 1 star and every ${FOME_POR_PONTO} guests who give up cost 1% of popularity, up to ${QUEDA_MAX}% a day. Break up a fight before furniture breaks and nobody talks about it.</p>
-    <p class="nota">${svg(ESTRELA, 28)} A happy VIP, a party or ${PLATEIA_CHEIA} people watching one show win popularity. Days with no losses let it grow back, and it never drops below ${FAMA_MINIMA}%.</p>`,
+    <p class="nota">${svg(ESTRELA, 28)} A happy VIP, a party or ${PLATEIA_CHEIA} people watching one show win popularity. A day rated 3 stars or more wins back everything it lost and a bit more, and it never drops below ${FAMA_MINIMA}%.</p>`,
   2: `<h2 class="painel-titulo">More counters, more guests</h2>
     <div class="ciclo">
       <div>${svg(BALCAO_G, 40)}<span>Buy a counter</span><p>Each counter holds one kind of dish.</p></div><i>→</i>
