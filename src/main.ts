@@ -1658,7 +1658,10 @@ function tiraDeCena(id: string) {
 const publicoDe = (l: LugarPalco) => clientes.filter((c) => !c.rota.length && (c.estado === 'assistindo' ? c.palco === l : c.estado === 'esperando' && c.vendo ? c.vendo.l === l : plotDoPalco(l) < 0 && c.estado === 'comendo')).length
 /** Gorjeta jogada no palco pela plateia: só os melhores artistas (graça 3) ganham; o clique no palco recolhe. */
 const gorjetaPalco: Partial<Record<LugarPalco, number>> = novo ? {} : { ...s.sobras.palcos }
+let daEstrada = 0
 function plateia(dt: number) {
+  const grandes = emCena().filter((e) => e.l[0] === 'g') // o palco grande, como a arena, puxa gente própria pela estrada
+  if (s.estrada && grandes.length && !fechada && !banido('show') && (daEstrada += dt * topam('show')) >= PLATEIA_ARENA) daEstrada = 0, entraPlateia(sorteia(grandes).l)
   for (const { a, l, dx } of emCena()) {
     if (l === 'arena') continue // ali a plateia paga no fim de cada luta
     if (gracaDe(a) < 3 || Math.random() >= (dt / 12) * Math.min(3, publicoDe(l)) * (l[0] === 'g' ? 1 : topam('show'))) continue // mais gente assistindo, mais moedas; no salão quem vê é quem já veio comer, e o preço do show pesa aqui

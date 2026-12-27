@@ -634,7 +634,7 @@ export const PLOT_0 = 9
 export const MAIS_PLOTS_DESDE = 22
 export const LINHAS_DESDE = 44
 export const PLOTS = Array.from({ length: 35 }, (_, n) => PLOT_0 + n)
-/** Estrada na ponta direita, depois da fazenda: a plateia dos shows passa a chegar e ir embora por ela. Não traz mais gente. */
+/** Estrada na ponta direita, depois da fazenda: a plateia dos shows passa a chegar e ir embora por ela. Com ela, o palco grande também puxa plateia própria, como a arena. */
 export const ESTRADA_DESDE = 23
 export const PRECO_ESTRADA = 1500
 export const plotDesde = (k: number) => (k < 15 ? FAZENDA_DESDE : k < 29 ? MAIS_PLOTS_DESDE : LINHAS_DESDE)

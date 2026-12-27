@@ -335,7 +335,7 @@ const DIAS: Record<string, string> = {
       <div>${svg(BAU_G, 40)}<span>The chest</span><p>A new button at the left, below your gold. It shows all the food on your counters and in storage, and what is ready to collect from your stations, your farm and the building above. Click a dish there to collect it.</p></div>
     </div>`,
   [ESTRADA_DESDE]: `<h2 class="painel-titulo">East road</h2>
-    <p class="nota">Build a road at the far right, past the farm. Guests who come for the show arrive and leave by it, through your back door. It does not bring more guests.</p>
+    <p class="nota">Build a road at the far right, past the farm. Guests who come for the show arrive and leave by it, through your back door. With a road, big stages also draw their own crowd from it, as the arena does.</p>
     <h2 class="painel-titulo">The corner bar</h2>
     <div class="ciclo">
       <div>${svg(cantoG(), 40)}<span>Turn the corner</span><p>New in the Shop, Furniture, for ${PRECO_CANTO}g. Put it at the end of a Bar. Flip it to turn the other way.</p></div><i>→</i>
