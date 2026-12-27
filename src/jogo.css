@@ -373,3 +373,5 @@
   #cena :is(.cena-tempo .btn, .inv-btn)::after { content: ''; position: absolute; inset: -.25em 0; }
 }
 @media (pointer: coarse) and (display-mode: browser) { #cena .cena-tempo #tela { display: inline-grid; } }
+/* Doors e Walls são só ícone: um texto vazio dá a eles a mesma altura dos botões com nome */
+#cena #portas::after, #cena #paredes::after { content: '\200b'; margin-left: -.35em; }

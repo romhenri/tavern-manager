@@ -939,6 +939,7 @@ function hud() {
   $('clima').title = s.neve ? (temLareira() ? 'Snowy (the fireplace keeps guests coming)' : `Snowy: ${assentosQuentes()} of ${s.pecas.filter((p) => p.tipo === 'cadeira').length} seats warm. Braziers warm nearby seats, a fireplace warms them all`) : s.chuva ? 'Rainy' : 'Clear'
   $('zonas').hidden = arrumando || vendendo || portando || murando || !zonas().length // só com o que mudar
   $('portas').hidden = !portando && (arrumando || vendendo || zonando || murando || diaAberto() < ENTRADA_DESDE)
+  $('paredes').hidden = !murando && (arrumando || vendendo || zonando || portando || arrasto?.novo !== undefined || diaAberto() < ENTRADA_DESDE)
   escreve('aberto', aberto() ? 'Open' : 'Closed')
   $('aberto').classList.toggle('fechado', !aberto())
   ;($('aberto') as HTMLButtonElement).disabled = relogio >= DIA
