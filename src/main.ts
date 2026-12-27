@@ -4268,9 +4268,9 @@ function desenhaParedes() {
     if (feito.has(`${x},${y}`) || !emObra(x, y)) continue
     feito.add(`${x},${y}`)
     const parede = tile(x, y) === '#', caiu = derrubada(x, y)
-    ctx.fillStyle = parede ? '#e7bd9970' : '#1a121030'
+    ctx.fillStyle = parede ? '#c49ad070' : '#1a121030'
     ctx.fillRect(x * 16, y * 16, 16, 16)
-    ctx.strokeStyle = parede ? '#f8f0d7' : caiu ? '#db6b54' : '#e7bd9950'
+    ctx.strokeStyle = parede ? '#ead6f0' : caiu ? '#db6b54' : '#c49ad050'
     ctx.setLineDash(caiu ? [3, 2] : [])
     ctx.strokeRect(x * 16 + 0.5, y * 16 + 0.5, 15, 15)
   }
@@ -4281,7 +4281,7 @@ function desenhaParedes() {
     for (const [x, y] of sob) (ctx.fillStyle = cor + '60'), ctx.fillRect(x * 16, y * 16, 16, 16), (ctx.strokeStyle = cor), ctx.strokeRect(x * 16 + 0.5, y * 16 + 0.5, 15, 15)
     if (!nao && custo) texto(custo > 0 ? `-${custo}g` : `+${-custo}g`, sob[0][0] * 16 + 8, sob[0][1] * 16 - 3, cor)
   }
-  tituloDoModo('Walls: click to knock down or build', '#e7bd99')
+  tituloDoModo('Walls: click to knock down or build', '#c49ad0')
 }
 
 /** Botão Zone: o próximo clique numa sala ou num terreno abre o painel de trocar o uso. Arrastar continua movendo a câmera. */

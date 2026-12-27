@@ -205,7 +205,7 @@
 /* ícones de pixel no HUD (pausa, velocidades, configuração, clima) */
 #cena .cena-tempo .btn svg, #cena #clima svg { width: 1.2em; height: 1.2em; display: block; }
 /* modo ligado: texto e borda na cor do ícone (vender verde, arrumar azul, zona amarela) */
-#cena #vendermodo { --modo: #a8b46a; } #cena #arrumar { --modo: #89aeba; } #cena #zonas { --modo: #e5b74b; } #cena #portas { --modo: #e7bd99; } #cena #paredes { --modo: #e7bd99; }
+#cena #vendermodo { --modo: #a8b46a; } #cena #arrumar { --modo: #89aeba; } #cena #zonas { --modo: #e5b74b; } #cena #portas { --modo: #e7bd99; } #cena #paredes { --modo: #c49ad0; }
 #cena :is(#vendermodo, #arrumar, #zonas, #portas, #paredes)[aria-pressed="true"] { color: var(--modo); box-shadow: 0 0 0 2px var(--modo); }
 /* velocidade/pausa ativa: ícone e borda amarelos */
 #cena .cena-tempo .btn[data-speed] { color: #fdf5dc; }
