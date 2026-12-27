@@ -4051,7 +4051,7 @@ $('vendermodo').addEventListener('click', () => (vendendo ? saiDoModo() : modoVe
 // ---------------------------------------------------------------- modo Doors: mudar portas de lugar e abrir novas
 type Porta = { tipo: 'rua'; i: number } | { tipo: 'fundos'; i: number } | { tipo: 'sala'; c: Comodo; i: number } | { tipo: 'lado'; i: number } | { tipo: 'fora'; i: number }
 /** Onde a porta vai: a primeira linha (rua e fundos) ou a primeira coluna (sala). */
-let portando = false, puxaPorta: { porta: Porta; de: Ponto; em?: number; parede?: { lado: Lado; b: number }; mexeu: boolean } | undefined
+let portando = false, puxaPorta: { porta: Porta; de: Ponto; em?: number; parede?: { lado: Lado; b: number }; vira?: { w: Vago; nao?: string; caixa: Caixa }; mexeu: boolean } | undefined
 function modoPortas(liga: boolean) {
   if (liga && arrumando) cancelaArrasto(), arrumando && modoArrumar(false)
   if (liga && vendendo) modoVender(false)
@@ -4181,17 +4181,25 @@ function puxaPortaPara([x, y]: Ponto) {
   const a = puxaPorta!, p = a.porta
   if (Math.hypot(x - a.de[0], y - a.de[1]) > 6) a.mexeu = true
   if (!a.mexeu) return
+  const w = paredeEm([x, y])
+  if (w && outraParede(p, w)) { // por cima de outra parede: a porta vira para caber nela
+    const caixa = caixaVaga(w)
+    if (a.vira?.caixa.join() !== caixa.join()) a.vira = { w, caixa }, (a.vira.nao = viraPorta(p, w, false))
+    return
+  }
+  a.vira = undefined
   a.em = posicaoDe(p) + Math.round((p.tipo === 'sala' ? x - a.de[0] : y - a.de[1]) / 16)
   if (p.tipo === 'fora') a.em = posicaoDe(p) + Math.round((foraAtivas[p.i].v ? y - a.de[1] : x - a.de[0]) / 16)
   if (p.tipo !== 'lado') return
-  const w = paredeLateralEm([x, y]) // a porta de lado pode ir para outra parede entre salas
-  a.parede = w && { lado: w.lado, b: w.b }
-  if (w) a.em = Math.max(w.y0 / 16, Math.min(w.y1 / 16 - 2, Math.round(y / 16) - 1))
+  const lateral = paredeLateralEm([x, y]) // a porta de lado pode ir para outra parede entre salas
+  a.parede = lateral && { lado: lateral.lado, b: lateral.b }
+  if (lateral) a.em = Math.max(lateral.y0 / 16, Math.min(lateral.y1 / 16 - 2, Math.round(y / 16) - 1))
 }
 function soltaPorta() {
-  const { porta, em, parede, mexeu } = puxaPorta!
+  const { porta, em, parede, vira, mexeu } = puxaPorta!
   puxaPorta = undefined
   if (!mexeu) return opcoesPorta(porta)
+  if (vira) { const nao = viraPorta(porta, vira.w, true); return nao ? (som.erro(), avisar(nao)) : undefined }
   if (em === undefined || mesmoLugar(porta, em, parede)) return
   const nao = naoVai(porta, em, parede)
   if (nao) return som.erro(), avisar(nao)
@@ -4201,6 +4209,54 @@ const mesmoLugar = (p: Porta, em: number, parede?: { lado: Lado; b: number }) =>
 /** Por que a porta puxada não pode cair ali. */
 const naoVai = (p: Porta, em: number, parede?: { lado: Lado; b: number }) => porQueNaoPorta(p.tipo === 'lado' ? { ...laterais[p.i], ...parede, tipo: 'lado' } : p, em, p.i, p.tipo === 'rua' ? portasRua()[p.i].n : 2)
 const PAPEL: Record<PortaRua['modo'], [string, string]> = { both: ['In and out', 'Anyone passes, whichever way'], in: ['Way in only', 'People only come in through it'], out: ['Way out only', 'People only leave through it'] }
+/** Se a porta pode sair de onde está (as que vieram com a casa ou com a sala ficam): quanto ela devolve e como tirar. */
+function fechavel(p: Porta): { preco: number; tira: () => void } | undefined {
+  if (p.tipo === 'rua') {
+    const portas = portasRua(), outras = portas.filter((_, i) => i !== p.i)
+    return portasRuaAMais() && portas[p.i].n === 2 && outras.some((o) => o.modo !== 'out') && outras.some((o) => o.modo !== 'in') ? { preco: PRECO_PORTA_RUA, tira: () => poeRua(outras) } : undefined
+  }
+  if (p.tipo === 'fundos') return s.portasFundos.length > 1 ? { preco: PRECO_PORTA, tira: () => (s.portasFundos = s.portasFundos.filter((_, i) => i !== p.i)) } : undefined
+  if (p.tipo === 'fora') { const de = foraAtivas[p.i]; return { preco: PRECO_PORTA, tira: () => (s.portasFora = s.portasFora.filter((o) => !(o.x === de.x && o.y === de.y && o.v === de.v))) } }
+  if (p.tipo === 'lado') { const de = laterais[p.i]; return { preco: PRECO_PORTA, tira: () => (s.passagens = s.passagens.filter((o) => o !== de)) } }
+  return p.c.sala.extras ? { preco: PRECO_PORTA, tira: () => poeVaos(p.c, colunasDe(p.c.sala).filter((_, i) => i !== p.i), p.c.sala.extras! - 1) } : undefined
+}
+const precoDaPorta = (tipo: Porta['tipo']) => (tipo === 'rua' ? PRECO_PORTA_RUA : PRECO_PORTA)
+/** Abre a porta nova na parede `w`. */
+function poePorta(w: Vago) {
+  if (w.tipo === 'rua') poeRua([...portasRua(), { y: w.em, n: 2, modo: 'both' }])
+  else if (w.tipo === 'fundos') s.portasFundos = [...s.portasFundos, w.em]
+  else if (w.tipo === 'fora') s.portasFora = [...s.portasFora, { x: w.x, y: w.y, v: w.v }]
+  else if (w.tipo === 'lado') s.passagens = [...s.passagens, { lado: w.lado, b: w.b, y: w.em }]
+  else { const c = salas.find((o) => o.lado === w.c.lado && o.sala.slots.join() === w.c.sala.slots.join())!; poeVaos(c, [...colunasDe(c.sala), w.em], (c.sala.extras ?? 0) + 1) }
+}
+/** É outra parede, e não a mesma em que a porta já corre? */
+function outraParede(p: Porta, w: Vago) {
+  if (p.tipo === 'fora') { const de = foraAtivas[p.i]; return !(w.tipo === 'fora' && w.v === de.v && (de.v ? w.x === de.x : w.y === de.y)) }
+  if (p.tipo === 'sala') return !(w.tipo === 'sala' && w.c.lado === p.c.lado && w.c.sala === p.c.sala)
+  return w.tipo !== p.tipo // entre salas, a porta de lado já anda de parede em parede
+}
+function caixaVaga(w: Vago): Caixa {
+  if (w.tipo === 'fora') return vaoDeFora({ ...w, d: grossura(w) ?? 1 })
+  if (w.tipo === 'lado') return vaoLateral({ lado: w.lado, b: w.b, y: w.em })
+  if (w.tipo === 'sala') { const [, y0, , y1] = paredeDaSala(w.c); return [w.em * 16, y0, w.em * 16 + 32, y1] }
+  const x = w.tipo === 'rua' ? 160 : 464
+  return [x, w.em * 16, x + 16, w.em * 16 + 32]
+}
+/** Tira a porta `p` e experimenta abrir em `w`. Sem `fica`, tudo volta ao que era. Devolve por que não dá. */
+function viraPorta(p: Porta, w: Vago, fica: boolean): string | undefined {
+  const f = fechavel(p)
+  if (!f) return 'This door came with the place: it stays on its wall. Add a new one instead.'
+  const custo = precoDaPorta(w.tipo) - f.preco
+  if (s.ouro < custo) return `Not enough gold: moving it there costs ${custo}g`
+  const antes = structuredClone({ portasRua: s.portasRua, portasFundos: s.portasFundos, passagens: s.passagens, portasFora: s.portasFora, anexos: s.anexos })
+  f.tira()
+  refazMapa()
+  const alvo = w.tipo === 'sala' ? { ...w, c: salas.find((o) => o.lado === w.c.lado && o.sala.slots.join() === w.c.sala.slots.join())! } : w
+  const nao = alvo.tipo === 'sala' && alvo.c.uso !== 'salao' ? 'This room keeps one door' : porQueNaoPorta(alvo, alvo.em)
+  if (nao || !fica) Object.assign(s, antes), refazMapa()
+  else poePorta(alvo), (s.ouro -= custo), aplicaPortas(), som.poe()
+  return nao
+}
 /** O painel de uma porta: na da rua, o sentido; nas abertas a mais, fechar e receber o que custou. */
 function opcoesPorta(p: Porta) {
   const botao = (a: string, nome: string, desc: string, preco = '', trava = false) => `<button class="btn produto" data-a="${a}" ${trava ? 'disabled' : ''}><span class="produto-info"><b>${nome}</b><span class="muted">${desc}</span></span><span class="produto-preco">${preco}</span></button>`
@@ -4216,12 +4272,10 @@ function opcoesPorta(p: Porta) {
       botoesDele.push(botao(modo, nome, serve(nova) ? desc : 'Another door must take the other way', atual ? 'Now' : '', atual || !serve(nova)))
       acoes[modo] = () => (poeRua(nova), (modal.hidden = true), aplicaPortas(), som.poe())
     }
-    if (portasRuaAMais() && portas[p.i].n === 2 && serve(outras)) fecha(PRECO_PORTA_RUA, () => poeRua(outras))
-  } else if (p.tipo === 'fundos') {
-    if (s.portasFundos.length > 1) fecha(PRECO_PORTA, () => (s.portasFundos = s.portasFundos.filter((_, i) => i !== p.i)))
-  } else if (p.tipo === 'fora') fecha(PRECO_PORTA, () => { const de = foraAtivas[p.i]; s.portasFora = s.portasFora.filter((o) => !(o.x === de.x && o.y === de.y && o.v === de.v)) })
-  else if (p.tipo === 'lado') fecha(PRECO_PORTA, () => { const de = laterais[p.i]; s.passagens = s.passagens.filter((o) => o !== de) })
-  else if (p.c.sala.extras) fecha(PRECO_PORTA, () => poeVaos(p.c, colunasDe(p.c.sala).filter((_, i) => i !== p.i), p.c.sala.extras! - 1))
+    const f = fechavel(p)
+    if (f) fecha(f.preco, f.tira)
+  }
+  if (p.tipo !== 'rua') { const f = fechavel(p); if (f) fecha(f.preco, f.tira) }
   if (!botoesDele.length) return avisar('Drag it along the wall to move it.')
   abrir(`<h2 class="painel-titulo">${p.tipo === 'rua' ? 'Street door' : p.tipo === 'fundos' ? 'Back door' : p.tipo === 'lado' ? 'Door between rooms' : p.tipo === 'fora' ? 'Outside door' : `${nomeSala(p.c)} door`}</h2><p class="muted small">Drag a door along its wall to move it.</p><div class="lista uma-coluna">${botoesDele.join('')}</div>`, acoes)
 }
@@ -4238,11 +4292,7 @@ function cliqueParede(ponto: Ponto) {
     abre: () => {
       if (s.ouro < preco) return som.erro()
       s.ouro -= preco
-      if (w.tipo === 'rua') poeRua([...portasRua(), { y: w.em, n: 2, modo: 'both' }])
-      else if (w.tipo === 'fundos') s.portasFundos = [...s.portasFundos, w.em]
-      else if (w.tipo === 'fora') s.portasFora = [...s.portasFora, { x: w.x, y: w.y, v: w.v }]
-      else if (w.tipo === 'lado') s.passagens = [...s.passagens, { lado: w.lado, b: w.b, y: w.em }]
-      else poeVaos(w.c, [...colunasDe(w.c.sala), w.em], (w.c.sala.extras ?? 0) + 1)
+      poePorta(w)
       modal.hidden = true
       aplicaPortas()
       som.fanfarra()
@@ -4298,7 +4348,8 @@ function desenhaPortas() {
     rect('#2c1e1b', x - 6, y - 6, 13, 13), rect(sob ? '#a8b46a' : COR, x - 5, y - 5, 11, 11)
     rect('#2c1e1b', x, y - 3, 1, 7), rect('#2c1e1b', x - 3, y, 7, 1)
   }
-  if (puxaPorta?.em !== undefined) {
+  if (puxaPorta?.vira) contorna(puxaPorta.vira.nao ? '#db6b54' : '#a8b46a', puxaPorta.vira.caixa)
+  else if (puxaPorta?.em !== undefined) {
     const { porta, em, parede } = puxaPorta, nao = !mesmoLugar(porta, em, parede) && naoVai(porta, em, parede)
     contorna(nao ? '#db6b54' : '#a8b46a', caixaPorta(porta, em, parede))
   }
