@@ -205,8 +205,8 @@ export const MOVEIS = [
 /** Bebidas que saem da mesa de alquimia (levam o tempo da receita): todas menos a cerveja, que vem pronta da loja. */
 /** Porções que cabem num balcão. */
 export const MAX_BALCAO = 24
-/** Balcão com isto ou menos está acabando: o fornecedor repõe, e um lote inteiro cabe mesmo passando um pouco do máximo. */
-export const POUCO = 3
+/** Balcão com isto ou menos (metade) já pede reposição: o fornecedor e o cozinheiro começam com folga, e um lote inteiro cabe mesmo passando um pouco do máximo. */
+export const POUCO = 12
 /** Estoque de comida: até MAX_DEPOSITO porções de um prato só. Freguês não pega dali. Abre no dia seguinte ao da fazenda, a primeira produção que se acumula. */
 export const DEPOSITO_DESDE = 19
 export const MAX_DEPOSITO = 64

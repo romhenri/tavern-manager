@@ -1401,7 +1401,7 @@ function fornece(a: Ajudante, dt: number) {
   if (e.tipo === 'repor') {
     const pr = vivo[e.b]?.prato, r = pr?.receita ?? a.lembra.get(e.b)
     if (!r || semReposicao(r.id) || soAlquimia(r)) return // no caminho, outro prato ocupou o balcão: este não se compra pronto
-    const n = Math.min(r.porcoes, MAX_BALCAO - (pr?.porcoes ?? 0)), custa = (precoLoja(r) * n) / r.porcoes, preco = Math.ceil(custa * (goblin ? 1.3 : 1)) // goblin embolsa o troco
+    const n = Math.max(0, Math.min(r.porcoes, MAX_BALCAO - (pr?.porcoes ?? 0))), custa = (precoLoja(r) * n) / r.porcoes, preco = Math.ceil(custa * (goblin ? 1.3 : 1)) // goblin embolsa o troco
     if (!n || s.ouro < preco) return
     gasta(preco)
     if (goblin) a.roubado = (a.roubado ?? 0) + preco - Math.ceil(custa) // dá para cobrar dele, como nas gorjetas
@@ -3504,7 +3504,7 @@ function painelDeposito(d: number) {
 }
 /** Balcão com comida: painel só com aquele prato, para comprar mais (até MAX_BALCAO porções; o último lote sai proporcional). */
 function reabastece(b: number) {
-  const pr = vivo[b].prato!, r = pr.receita, cabe = MAX_BALCAO - pr.porcoes
+  const pr = vivo[b].prato!, r = pr.receita, cabe = Math.max(0, MAX_BALCAO - pr.porcoes) // um lote inteiro pode passar do máximo
   const n = Math.min(r.porcoes, cabe), preco = Math.ceil((precoLoja(r) * n) / r.porcoes)
   const especial = semReposicao(r.id) // especial da barraca só se compra na barraca
   const ok = n > 0 && preco <= s.ouro && !especial && !soAlquimia(r)
