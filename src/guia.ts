@@ -258,10 +258,10 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">From the farm to the counter</h2>
     <div class="ciclo">
       <div><em class="grupo">${svg(icone('trigo'), 32)}${svg(icone('uva'), 32)}${svg(icone('mel'), 32)}${svg(icone('ovo'), 32)}</em><span>Raw material</span><p>Barley, wheat and grapes grow on crop fields. Bees make honey and chickens lay eggs on their own plots.</p></div><i>→</i>
-      <div>${svg(BAU_G, 40)}<span>Pantry</span><p>${DESPENSA} of each, plus ${MAX_DEPOSITO} for every Food storage.</p></div><i>→</i>
+      <div>${svg(BAU_G, 40)}<span>Storage</span><p>Room for ${DESPENSA} of each, plus ${MAX_DEPOSITO} for every Food storage.</p></div><i>→</i>
       <div><em class="grupo">${svg(icone('pao'), 32)}${svg(icone('cerveja-trigo'), 32)}</em><span>Cook it</span><p>Recipes made with your own material cost ${DESCONTO_INSUMO * 100}% less. A supplier cooks and restocks from it.</p></div>
     </div>
-    <p class="nota">Grapes go to the winery: with them in the pantry, a batch of wine comes out double.</p>
+    <p class="nota">Grapes go to the winery: with them in storage, a batch of wine comes out double.</p>
     <h2 class="painel-titulo">The farmer</h2>
     <div class="ciclo">
       <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>
@@ -290,8 +290,8 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">The brewing vat</h2>
     <div class="ciclo">
       <div>${svg(CERVEJARIA_G, 40)}<span>Brew your own beer</span><p>New in the Shop, Workshop. It makes Ale and Dwarven stout, ${LOTE_CERVEJARIA} batches at a time.</p></div><i>→</i>
-      <div>${svg(icone('cevada'), 40)}<span>Grow barley</span><p>Harvested barley goes to the pantry. Ale and Dwarven stout made with it cost ${DESCONTO_INSUMO * 100}% less.</p></div><i>→</i>
-      <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('S'), 32)}</em><span>Stock the counters</span><p>The cook or your supplier brews from the pantry and carries it over.</p></div>
+      <div>${svg(icone('cevada'), 40)}<span>Grow barley</span><p>Harvested barley goes to storage. Ale and Dwarven stout made with it cost ${DESCONTO_INSUMO * 100}% less.</p></div><i>→</i>
+      <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('S'), 32)}</em><span>Stock the counters</span><p>The cook or your supplier brews from storage and carries it over.</p></div>
     </div>
     <p class="nota">Henridu or the cook prepares it, like the Alchemy table. When ale or stout runs low on a counter, the cook brews more without being asked and carries it over. If you also have a supplier, the supplier orders it from the vat and does the carrying.</p>`,
   [FUNCAO_DESDE.conserto]: `<h2 class="painel-titulo">Repairs</h2>
@@ -430,8 +430,8 @@ const DIAS: Record<string, string> = {
   [SAFRA_DESDE]: `<h2 class="painel-titulo">Harvest orders</h2>
     <div class="ciclo">
       <div>${svg(BAU_G, 40)}<span>Open the chest</span><p>A new Harvest tab, with ${MAX_SAFRA} orders a day. They are good until closing time, and every morning brings new ones.</p></div><i>→</i>
-      <div><em class="grupo">${(['cevada', 'trigo', 'uva', 'mel', 'ovo'] as const).map((i) => svg(icone(i), 32)).join('')}</em><span>Fill the pantry</span><p>They ask for barley, wheat, grapes, honey or eggs, just as they come from the farm.</p></div><i>→</i>
-      <div>${svg(PEPITA, 40)}<span>Deliver</span><p>Click an order when your pantry has enough: the goods go and the gold comes at once.</p></div>
+      <div><em class="grupo">${(['cevada', 'trigo', 'uva', 'mel', 'ovo'] as const).map((i) => svg(icone(i), 32)).join('')}</em><span>Fill your storage</span><p>They ask for barley, wheat, grapes, honey or eggs, just as they come from the farm.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Deliver</span><p>Click an order when your storage has enough: the goods go and the gold comes at once.</p></div>
     </div>`,
   [FILEIRA_DESDE]: `<h2 class="painel-titulo">A second row of rooms</h2>
     <p class="nota">Three more plots above and three more below, right behind the ones you already have, with the same uses and prices. A plot goes on sale once you own the one in front of it.</p>

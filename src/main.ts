@@ -857,7 +857,7 @@ const ICONES_AVISO: [RegExp, () => Grid][] = [
   [/Tip jar/, () => POTES_G[4]], [/Fireplace/, () => LAREIRA_G], [/Furnace/, () => FORNALHA_G], [/Brewing vat/, () => CERVEJARIA_G], [/Food storage/, () => DEPOSITO_G],
   [/the chest/, () => BAU_G], [/Rug/, () => tapeteG()], [/Dart board/, () => DARDOS_G], [/Reading chair/, () => LEITURA_G], [/Hammock/, () => REDE_G],
   [/Long table/, () => MESA_LONGA_G], [/Corner bar/, () => cantoG()], [/Triple counter/, () => BALCAO_TRIPLO_G], [/Gambling/, () => APOSTAS_G],
-  [/farm|crop|hives|coop|pantry/i, () => BROTO_G], [/stage|Arena/, () => PALCO_G.magia], [/stall/, () => MOEDAS], [/bench|Decor/, () => MESA_G],
+  [/farm|crop|hives|coop/i, () => BROTO_G], [/stage|Arena/, () => PALCO_G.magia], [/stall/, () => MOEDAS], [/bench|Decor/, () => MESA_G],
 ]
 const iconeAviso = (txt: string) => ICONES_AVISO.find(([re]) => re.test(txt))?.[1]() ?? ICONE_LIVRO
 function painelAvisos() {
@@ -957,7 +957,7 @@ function cardapio(i: number) {
     {
     return `<button class="btn" data-a="${r.id}" ${r.dia > diaAberto() || custoEm(e.tipo, r) > s.ouro ? 'disabled' : ''}>${svg(icone(r.icone), 24)}
       <span><b>${r.nome}</b><br><span class="muted">${r.dia > diaAberto() ? travaDia(r.dia) : `${custoEm(e.tipo, r)}g · ${noFogo(r.tempo)}s · ${r.porcoes * lotesEm(e.tipo)} servings × ${precoVenda(r)}g`}</span>${r.usa && r.dia <= diaAberto() ? `<br><span class="muted">${temInsumos(r, s.insumos, lotesEm(e.tipo)) ? 'Uses your' : 'Cheaper with'} ${usaTxt(r, lotesEm(e.tipo))}</span>` : ''}</span></button>`
-  }).join('')}</div>${temFazenda() ? `<p class="muted small">Pantry: ${despensaTxt() || 'empty'}.</p>` : ''}`, acoes)
+  }).join('')}</div>${temFazenda() ? `<p class="muted small">In storage: ${despensaTxt() || 'no farm goods'}.</p>` : ''}`, acoes)
 }
 
 
@@ -1836,8 +1836,8 @@ function painelHorta(k: number) {
   if (s.fazenda[k].uso === 'cogumelos') return planta(CULTURAS.find((c) => c.id === 'cogumelo')!) // nada a escolher
   const acoes = Object.fromEntries(CULTURAS.map((c) => [c.id, () => planta(c)]))
   abrir(`<h2 class="painel-titulo">What to plant?</h2>
-    <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id); return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${c.da ? "to pantry" : r!.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(c.da ?? r!.icone), 24)}</button>` }).join('')}</div>
-    <p class="muted small">Plant, water, wait ${CRESCE}s and harvest. Food goes to a counter; barley, wheat and grapes go to the pantry and make cooking cheaper. Pantry: ${despensaTxt() || 'empty'}.</p>`, acoes)
+    <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id); return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${c.da ? "to storage" : r!.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(c.da ?? r!.icone), 24)}</button>` }).join('')}</div>
+    <p class="muted small">Plant, water, wait ${CRESCE}s and harvest. Food goes to a counter; barley, wheat and grapes go to storage and make cooking cheaper. In storage: ${despensaTxt() || 'no farm goods'}.</p>`, acoes)
 }
 type Hospeda = keyof typeof ESTADIA
 const ICONE_ANEXO: Record<UsoAnexo, Grid> = { vinho: icone('V'), peixe: icone('X'), hospedagem: props.k, casais: PALCO_G.musica, salao: MESA_G, principal: LAREIRA_G }
@@ -1911,7 +1911,7 @@ function cliquePlot(k: number): (() => void) | undefined {
     const acao = proximaAcao(p)
     if ([henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'horta' && t.k === k)) return avisar('Henridu is on his way to the field.')
     if (acao === 'escolher') return painelHorta(k)
-    if (acao === 'esperar') return avisar(`${CRIACOES[p.uso] ? INSUMOS[CRIACOES[p.uso]!] : 'Harvest'} ready in ${Math.ceil((CRIACOES[p.uso] ? TEMPO_CRIACAO : CRESCE) - (p.t ?? 0))}s. Pantry: ${despensaTxt() || 'empty'}`)
+    if (acao === 'esperar') return avisar(`${CRIACOES[p.uso] ? INSUMOS[CRIACOES[p.uso]!] : 'Harvest'} ready in ${Math.ceil((CRIACOES[p.uso] ? TEMPO_CRIACAO : CRESCE) - (p.t ?? 0))}s. In storage: ${despensaTxt() || 'no farm goods'}`)
     limpezas.push({ tipo: 'horta', k })
     som.serve()
     acenaHenridu()
@@ -2245,8 +2245,7 @@ function inventario() {
     const lugares = indices('balcao').map((b) => vivo[b].prato).sort((a, b) => (b?.receita.preco ?? 0) - (a?.receita.preco ?? 0)) // um cartão por lugar de balcão (o triplo tem três), os vazios no fim
     const colher = paraRecolher()
     return `<h3 class="ouro">On your counters</h3>${lugares.length ? `<div class="inv-grade">${lugares.map((p) => p ? `<div class="inv-slot">${svg(icone(p.receita.icone), 32)}<b>${p.porcoes}</b><span>${p.receita.nome}</span></div>` : '<div class="inv-slot vazio" role="img" aria-label="Empty counter"></div>').join('')}</div>` : '<p class="muted small">No counters yet.</p>'}
-    ${indices('deposito').length ? `<h3 class="ouro">In storage</h3><div class="inv-grade">${indices('deposito').map((d) => vivo[d].guardado).map((p) => p ? `<div class="inv-slot">${svg(icone(p.receita.icone), 32)}<b>${p.porcoes}</b><span>${p.receita.nome}</span></div>` : '<div class="inv-slot vazio" role="img" aria-label="Empty storage"></div>').join('')}</div>` : ''}
-    ${temFazenda() ? `<h3 class="ouro">Pantry</h3>${despensaTxt() ? `<div class="inv-grade">${(Object.keys(INSUMOS) as Insumo[]).filter((k) => s.insumos[k]).map((k) => `<div class="inv-slot">${svg(icone(k), 32)}<b>${s.insumos[k]}</b><span>${INSUMOS[k]}</span></div>`).join('')}</div>` : '<p class="muted small">Empty. Grow barley, wheat or grapes, keep bees or chickens.</p>'}` : ''}
+    ${indices('deposito').length || despensaTxt() ? `<h3 class="ouro">In storage</h3><div class="inv-grade">${indices('deposito').map((d) => vivo[d].guardado).map((p) => p ? `<div class="inv-slot">${svg(icone(p.receita.icone), 32)}<b>${p.porcoes}</b><span>${p.receita.nome}</span></div>` : '<div class="inv-slot vazio" role="img" aria-label="Empty storage"></div>').join('')}${(Object.keys(INSUMOS) as Insumo[]).filter((k) => s.insumos[k]).map((k) => `<div class="inv-slot">${svg(icone(k), 32)}<b>${s.insumos[k]}</b><span>${INSUMOS[k]}</span></div>`).join('')}</div>` : ''}
     <h3 class="ouro">Ready to collect</h3>${colher.length ? `<div class="inv-grade">${colher.map(({ r, n, onde, indo, faz }, k) => {
       const cabe = lugarPara(r, n) !== undefined
       acoes[`colhe-${k}`] = () => (faz(), inventario())
@@ -2259,7 +2258,7 @@ function inventario() {
       acoes[`entrega-${k}`] = () => (entrega(e), inventario())
       return `<button class="btn produto encomenda${ok ? ' contratado' : ''}" data-a="entrega-${k}" ${ok ? '' : 'disabled'}><span class="produto-info"><b>${e.n} ${r.nome}</b><span class="muted">${ok ? 'Click to deliver' : `You have ${tem}`}</span></span><span class="produto-preco">${e.paga}g</span>${svg(icone(r.icone), 24)}<span class="produto-nota">Pays ${bonusEncomenda(r)}x</span></button>`
     }).join('')}</div>` : '<p>All orders delivered! New ones come tomorrow morning.</p>'}`
-  const safra = () => `<p class="muted small">Raw goods straight from your pantry. Deliver before closing time: new orders come every morning.</p>
+  const safra = () => `<p class="muted small">Raw goods straight from your storage. Deliver before closing time: new orders come every morning.</p>
     ${s.safras.length ? `<div class="lista uma-coluna">${s.safras.map((e, k) => {
       const tem = s.insumos[e.id] ?? 0, ok = tem >= e.n
       acoes[`safra-${k}`] = () => (entregaSafra(e), inventario())
@@ -2385,7 +2384,7 @@ function anunciaDia() {
   if (diaAberto() === DOIS_ESTILOS_DESDE) dica('doisEstilos', 'New in Customize: your tavern can now have two subtitles!', DOIS_ESTILOS_DESDE)
   if (diaAberto() === INVENTARIO_DESDE) dica('inventario', 'New: the chest at the left, below your gold. It shows all the food you have and what is ready to collect.', INVENTARIO_DESDE)
   if (diaAberto() === ENCOMENDAS_DESDE) dica('encomendas', 'New: food orders, in the chest at the left! Hand over a batch of servings for a lot of gold. Fine food pays best.', ENCOMENDAS_DESDE)
-  if (diaAberto() === SAFRA_DESDE) dica('safra', 'New: harvest orders, a new tab in the chest at the left! Sell barley, wheat, grapes, honey and eggs straight from your pantry.', SAFRA_DESDE)
+  if (diaAberto() === SAFRA_DESDE) dica('safra', 'New: harvest orders, a new tab in the chest at the left! Sell barley, wheat, grapes, honey and eggs straight from your storage.', SAFRA_DESDE)
   if (diaAberto() === ANEXO_DESDE) dica('anexos', 'New: build above and below the tavern! Click the empty land: wine or fish above, guest rooms or a couples lounge below, or just more tavern floor. Three plots on each side.', ANEXO_DESDE)
   if (s.dia === BRIGA_DESDE) dica('briga', 'Drinkers may now start fights! Click the dust cloud fast, before they break your furniture: Henridu drops everything to break it up.', BRIGA_DESDE)
   if (s.dia === SONO_DESDE) dica('sono', 'Some drinkers now fall asleep at the table. Click to wake them (no tip), or let them nap for a double tip.', SONO_DESDE)

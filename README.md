@@ -91,7 +91,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 16 | Stages and performers, a teaching stage with three teachers, and the supplier |
 | 17 | Tavern fights and the cook, and the long table for groups |
 | 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, bee hives, chicken coops, patios and a big stage, wheat bread and other farm dishes, with an even wider camera and a farmer |
-| 19 | The gambling table and security, the brewing vat for ale and stout, and the food storage for up to 64 servings of one dish and more room in the pantry |
+| 19 | The gambling table and security, the brewing vat for ale and stout, and the food storage for up to 64 servings of one dish and more room for farm goods |
 | 20 | Goblins, orcs and other outsiders as guests, a repair helper, and policies to choose who gets in |
 | 21 | A line at the door when the tavern is full, and the hammock for sleepy guests |
 | 22 | A name for your tavern, a subtitle that brings in the guests you want, 14 more farm plots, the inventory and a view of the whole map |
@@ -106,7 +106,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 31 | House rules for tips |
 | 32 | Building above and below the tavern: a winery, a fish farm, guest rooms, a couples lounge, or just more floor |
 | 33 | The arena: hire two of eight fighters and a crowd comes to watch and tip |
-| 38 | Harvest orders: sell barley, wheat, grapes, honey and eggs from the pantry |
+| 38 | Harvest orders: sell barley, wheat, grapes, honey and eggs from storage |
 | 42 | A second row of rooms, behind the first |
 | 44 | 15 more farm plots |
 | 45 | The five houses across the street, for sale one by one |
