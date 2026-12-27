@@ -15,7 +15,7 @@ import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, ty
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
   INSUMOS, type Insumo, type Despensa, capacidadeDespensa, temInsumos, custoCom, gastaInsumos, CRIACOES, LOTE_CRIACAO, TEMPO_CRIACAO,
-  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, CHAOS, type Chao, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, COLHEITA, CRESCE, type Uso, type Plot,
+  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, SAFRA_DESDE, novasSafras, type EncomendaSafra, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, CHAOS, type Chao, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, chanceAtrair, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, goblinFlagrado,
   FAMA_MINIMA, FOME_POR_PONTO, PLATEIA_CHEIA, FAMA_BOA, quedaFama, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
@@ -66,7 +66,7 @@ const INICIO: Peca[] = [
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
 /** O que fica na taverna de um dia para o outro além dos balcões. fogo: [peça, receita, segundos no fogo]; mesas: [cadeira, louça (0 nada, 1 copo, 2 prato), gorjeta, é de VIP, é leve]; palcos: moedas no tablado. */
 type Sobras = { fogo: [number, string, number][]; mesas: [number, number, number, boolean, boolean][]; palcos: Record<string, number> }
-const s = { regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], avisos: [] as [number, string][], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, insumos: {} as Despensa, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, avancado: false, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, lutadores: [] as string[], devido: 0, sobras: { fogo: [], mesas: [], palcos: {} } as Sobras, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // lutadores: os dois da arena // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], avisos: [] as [number, string][], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, insumos: {} as Despensa, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], safras: [] as EncomendaSafra[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, avancado: false, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, lutadores: [] as string[], devido: 0, sobras: { fogo: [], mesas: [], palcos: {} } as Sobras, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // lutadores: os dois da arena // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 /** O dia que vale para ferramentas, pratos e painéis: no modo avançado estão todos abertos desde o começo. Os problemas e o público seguem s.dia. */
 const diaAberto = (dia = s.dia) => (s.avancado ? Infinity : dia)
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
@@ -77,6 +77,7 @@ if (!novo) {
   Object.assign(s, salvo)
   for (const l of ['cima', 'baixo'] as const) if (s.anexos[l] && !Array.isArray(s.anexos[l])) s.anexos[l] = salasDeAntes(s.anexos[l] as never) // save de antes dos lotes
   if (diaAberto() >= ENCOMENDAS_DESDE && (!s.encomendas.length || s.encomendas.length > MAX_ENCOMENDAS)) s.encomendas = novasEncomendas(diaAberto(), usosAnexos()) // save de antes das encomendas, ou de quando eram 4
+  if (diaAberto() >= SAFRA_DESDE && !s.safras.length) s.safras = novasSafras()
   if (salvo.corTapete === undefined) s.corTapete = s.corPalco // antes os tapetes seguiam a cor dos palcos
   if (salvo.corCama === undefined) s.corCama = s.cor // e as camas, a do uniforme
   if (s.chapeu && !s.chapeus.includes(s.chapeu)) s.chapeus.push(s.chapeu) // vestido quando ainda era grátis
@@ -92,6 +93,7 @@ if (!novo) {
 else if (modo === 'avancado') {
   s.avancado = true
   s.encomendas = novasEncomendas(diaAberto())
+  s.safras = novasSafras()
 }
 /** Salva só no fim do dia: recarregar no meio do dia recomeça o dia do zero, com o que se tinha ao abrir. */
 const salvar = (estado = s) => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); return true } catch { return false } } // false: modo privado ou sem espaço
@@ -904,7 +906,7 @@ function hud() {
   $('equipe').classList.toggle('trancado', equipeTrancada)
   $('equipe').title = equipeTrancada ? `Staff · ${travaDia(EMPREGADOS_DESDE)}` : 'Staff'
   for (const [id, nome, dia] of [['financas', 'Finances', FINANCAS_DESDE], ['politicas', 'Policies', POLITICAS_DESDE], ['estilo', 'Customize', ESTILO_DESDE], ['festas', 'Parties', FESTAS_DESDE], ['inventario', 'Inventory', INVENTARIO_DESDE]] as const) $(id).classList.toggle('trancado', diaAberto() < dia), $(id).title = diaAberto() < dia ? `${nome} · ${travaDia(dia)}` : nome
-  const prontas = diaAberto() < ENCOMENDAS_DESDE ? 0 : s.encomendas.filter((e) => porcoesDe(pratoDe(e.id)) >= e.n).length // selo: encomendas que já dá para entregar
+  const prontas = diaAberto() < ENCOMENDAS_DESDE ? 0 : s.encomendas.filter((e) => porcoesDe(pratoDe(e.id)) >= e.n).length + (diaAberto() < SAFRA_DESDE ? 0 : s.safras.filter((e) => (s.insumos[e.id] ?? 0) >= e.n).length) // selo: encomendas que já dá para entregar
   escreve('inv-n', String(prontas))
   $('inv-n').hidden = !prontas
   const maisLonge = ZOOMS[nivelZoom + 1]?.[3] ?? 0, zoomTrancado = diaAberto() < maisLonge
@@ -966,7 +968,7 @@ type ItemMovel = { id: string; nome: string; peca: Peca }
 const NOVIDADE: Record<Novidade, [string, Grid]> = {
   areas: ['New areas', ESTRELA], grupos: ['Groups (2)', ESTRELA], grupos3: ['Groups (2-3)', ESTRELA], grupos4: ['Groups (2-4)', ESTRELA], banco: ['Drinking bench', BANCO_G], equipe: ['Staff: Cleaner', ESTRELA],
   neve: ['Snow days', ESTRELA], lareira: ['Fireplace', LAREIRA_G], decor: ['Decor', ESTRELA], cozinheiro: ['Staff: Cook', ESTRELA], coleta: ['Staff: Collector', ESTRELA], fazendeiro: ['Staff: Farmer', ESTRELA], seguranca: ['Staff: Security', ESTRELA], conserto: ['Staff: Repairs', ESTRELA], financas: ['Finances', ESTRELA], politicas: ['Policies', ESTRELA], fila: ['A line at the door', ESTRELA], estilo: ['Name and subtitle', ESTRELA], uniforme: ['Staff uniform', ESTRELA], chapeus: ['Staff hats', CHAPEUS[0].g], cor: ['Tavern colors', ESTRELA], materiais: ['Floor, walls and furniture', ESTRELA], anexos: ['Tavern expansions', ESTRELA], predio: ['Houses for sale', ESTRELA], entrada: ['Bigger main entry', ESTRELA], fileira: ['A second row of rooms', ESTRELA], linhas: ['Even more farm plots', ESTRELA], taxas: ['Taxes: set your prices', PEPITA], varios: ['Several helpers per job', ESTRELA], regras: ['House rules: tips', ESTRELA], doisEstilos: ['A second subtitle', ESTRELA],
-  palcos: ['Stages', PALCO_G.musica], arena: ['Arena', PALCO_G.arena], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], maisPlots: ['More farm plots', ESTRELA], estrada: ['East road', ESTRELA], festas: ['Parties', FESTA_G.baloes], inventario: ['Inventory', BAU_G], encomendas: ['Food orders', BAU_G], tapete: ['Rug', tapeteG()], deposito: ['Food storage', DEPOSITO_G], pote: ['Tip jar', POTES_G[3]], triplo: ['Triple counter', BALCAO_TRIPLO_G], longa: ['Long table', MESA_LONGA_G], rede: ['Hammock', REDE_G], dardos: ['Dart board', DARDOS_G], leitura: ['Reading chair', LEITURA_G], canto: ['Corner bar', cantoG()], cervejaria: ['Brewing vat', CERVEJARIA_G], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA], conjunto: ['Table set', CONJUNTO_G],
+  palcos: ['Stages', PALCO_G.musica], arena: ['Arena', PALCO_G.arena], estoque: ['Staff: Supplier', ESTRELA], brigas: ['Tavern fights', ESTRELA], dorminhocos: ['Sleepy drinkers', ESTRELA], fazenda: ['Abandoned farm', ESTRELA], maisPlots: ['More farm plots', ESTRELA], estrada: ['East road', ESTRELA], festas: ['Parties', FESTA_G.baloes], inventario: ['Inventory', BAU_G], encomendas: ['Food orders', BAU_G], safra: ['Harvest orders', BAU_G], tapete: ['Rug', tapeteG()], deposito: ['Food storage', DEPOSITO_G], pote: ['Tip jar', POTES_G[3]], triplo: ['Triple counter', BALCAO_TRIPLO_G], longa: ['Long table', MESA_LONGA_G], rede: ['Hammock', REDE_G], dardos: ['Dart board', DARDOS_G], leitura: ['Reading chair', LEITURA_G], canto: ['Corner bar', cantoG()], cervejaria: ['Brewing vat', CERVEJARIA_G], apostas: ['Gambling table', APOSTAS_G], forasteiros: ['Outside guests', ESTRELA], conjunto: ['Table set', CONJUNTO_G],
 }
 const ITENS_ABA: Record<AbaMovel, ItemMovel[]> = {
   moveis: [{ id: 'mesa', nome: 'Table', peca: { tipo: 'mesa', x: 0, y: 0 } }, { id: 'bar', nome: 'Bar', peca: { tipo: 'mesa', k: 'bar', x: 0, y: 0 } }, { id: 'cadeira', nome: 'Chair', peca: { tipo: 'cadeira', x: 0, y: 0 } }, { id: 'banco', nome: 'Drinking bench', peca: { tipo: 'cadeira', k: 'banco', x: 0, y: 0 } }, { id: 'conjunto', nome: 'Table set', peca: { tipo: 'mesa', k: 'conjunto', x: 0, y: 0 } }, { id: 'longa', nome: 'Long table', peca: { tipo: 'mesa', k: 'longa', x: 0, y: 0 } }, { id: 'canto', nome: 'Corner bar', peca: { tipo: 'mesa', k: 'canto', x: 0, y: 0 } }],
@@ -2197,9 +2199,20 @@ function entrega(e: Encomenda) {
   explode(cam.x + W / 2, cam.y + 40, 30, OURO, 70)
   avisar(`Order delivered: ${e.n} ${r.nome} for ${e.paga}g!`)
 }
-let abaInventario: 'comida' | 'encomendas' = 'comida'
+/** Entrega a encomenda da safra: a matéria-prima sai da despensa. */
+function entregaSafra(e: EncomendaSafra) {
+  if ((s.insumos[e.id] ?? 0) < e.n) return som.erro()
+  s.insumos[e.id]! -= e.n
+  s.safras = s.safras.filter((x) => x !== e)
+  s.ouro += e.paga
+  hoje.vendas += e.paga
+  som.moeda()
+  explode(cam.x + W / 2, cam.y + 40, 30, OURO, 70)
+  avisar(`Order delivered: ${e.n} ${INSUMOS[e.id]} for ${e.paga}g!`)
+}
+let abaInventario: 'comida' | 'encomendas' | 'safra' = 'comida'
 function inventario() {
-  const acoes: Record<string, () => void> = { 'aba-comida': () => ((abaInventario = 'comida'), inventario()), 'aba-encomendas': () => ((abaInventario = 'encomendas'), inventario()) }
+  const acoes: Record<string, () => void> = { 'aba-comida': () => ((abaInventario = 'comida'), inventario()), 'aba-encomendas': () => ((abaInventario = 'encomendas'), inventario()), 'aba-safra': () => ((abaInventario = 'safra'), inventario()) }
   const comida = () => {
     const lugares = indices('balcao').map((b) => vivo[b].prato).sort((a, b) => (b?.receita.preco ?? 0) - (a?.receita.preco ?? 0)) // um cartão por lugar de balcão (o triplo tem três), os vazios no fim
     const colher = paraRecolher()
@@ -2218,10 +2231,16 @@ function inventario() {
       acoes[`entrega-${k}`] = () => (entrega(e), inventario())
       return `<button class="btn produto encomenda${ok ? ' contratado' : ''}" data-a="entrega-${k}" ${ok ? '' : 'disabled'}><span class="produto-info"><b>${e.n} ${r.nome}</b><span class="muted">${ok ? 'Click to deliver' : `You have ${tem}`}</span></span><span class="produto-preco">${e.paga}g</span>${svg(icone(r.icone), 24)}<span class="produto-nota">Pays ${bonusEncomenda(r)}x</span></button>`
     }).join('')}</div>` : '<p>All orders delivered! New ones come tomorrow morning.</p>'}`
-  if (diaAberto() < ENCOMENDAS_DESDE) abaInventario = 'comida'
-  const corpo = { comida, encomendas }[abaInventario]()
+  const safra = () => `<p class="muted small">Raw goods straight from your pantry. Deliver before closing time: new orders come every morning.</p>
+    ${s.safras.length ? `<div class="lista uma-coluna">${s.safras.map((e, k) => {
+      const tem = s.insumos[e.id] ?? 0, ok = tem >= e.n
+      acoes[`safra-${k}`] = () => (entregaSafra(e), inventario())
+      return `<button class="btn produto encomenda${ok ? ' contratado' : ''}" data-a="safra-${k}" ${ok ? '' : 'disabled'}><span class="produto-info"><b>${e.n} ${INSUMOS[e.id]}</b><span class="muted">${ok ? 'Click to deliver' : `You have ${tem}`}</span></span><span class="produto-preco">${e.paga}g</span>${svg(icone(e.id), 24)}</button>`
+    }).join('')}</div>` : '<p>All orders delivered! New ones come tomorrow morning.</p>'}`
+  if (diaAberto() < ENCOMENDAS_DESDE || (abaInventario === 'safra' && diaAberto() < SAFRA_DESDE)) abaInventario = 'comida'
+  const corpo = { comida, encomendas, safra }[abaInventario]()
   abrir(`<h2 class="painel-titulo">Inventory</h2>
-    ${abas([['comida', 'Food', INVENTARIO_DESDE], ['encomendas', 'Orders', ENCOMENDAS_DESDE]], abaInventario)}
+    ${abas([['comida', 'Food', INVENTARIO_DESDE], ['encomendas', 'Orders', ENCOMENDAS_DESDE], ['safra', 'Harvest', SAFRA_DESDE]], abaInventario)}
     ${corpo}`, acoes)
   caixa.classList.add('loja-painel')
 }
@@ -2338,6 +2357,7 @@ function anunciaDia() {
   if (diaAberto() === DOIS_ESTILOS_DESDE) dica('doisEstilos', 'New in Customize: your tavern can now have two subtitles!', DOIS_ESTILOS_DESDE)
   if (diaAberto() === INVENTARIO_DESDE) dica('inventario', 'New: the chest at the left, below your gold. It shows all the food you have and what is ready to collect.', INVENTARIO_DESDE)
   if (diaAberto() === ENCOMENDAS_DESDE) dica('encomendas', 'New: food orders, in the chest at the left! Hand over a batch of servings for a lot of gold. Fine food pays best.', ENCOMENDAS_DESDE)
+  if (diaAberto() === SAFRA_DESDE) dica('safra', 'New: harvest orders, a new tab in the chest at the left! Sell barley, wheat, grapes, honey and eggs straight from your pantry.', SAFRA_DESDE)
   if (diaAberto() === ANEXO_DESDE) dica('anexos', 'New: build above and below the tavern! Click the empty land: wine or fish above, guest rooms or a couples lounge below, or just more tavern floor. Three plots on each side.', ANEXO_DESDE)
   if (s.dia === BRIGA_DESDE) dica('briga', 'Drinkers may now start fights! Click the dust cloud fast, before they break your furniture: Henridu drops everything to break it up.', BRIGA_DESDE)
   if (s.dia === SONO_DESDE) dica('sono', 'Some drinkers now fall asleep at the table. Click to wake them (no tip), or let them nap for a double tip.', SONO_DESDE)
@@ -2368,7 +2388,7 @@ function resumo() {
   for (const e of cena.children) (e as HTMLElement).inert = e !== modal // nem o teclado aciona um botão que ficou focado
   feitos = [], refeitos = []
   const neve = s.dia + 1 === NEVE_DESDE || feriado(s.dia + 1)?.id === 'natal' || (s.dia + 1 > NEVE_DESDE && Math.random() < CHANCE_NEVE) // o primeiro dia de neve e o Natal são certos
-  const amanha = { neve, chuva: !neve && (s.dia + 1 === CHUVA_DESDE || (s.dia + 1 > CHUVA_DESDE && Math.random() < 0.3)), barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: diaAberto(s.dia + 1) >= ENCOMENDAS_DESDE ? novasEncomendas(diaAberto(s.dia + 1), usosAnexos()) : [] } // eventos do próximo dia: chuva (certa no primeiro dia dela) e barraca na rua
+  const amanha = { neve, chuva: !neve && (s.dia + 1 === CHUVA_DESDE || (s.dia + 1 > CHUVA_DESDE && Math.random() < 0.3)), barraca: temBarraca(s.dia + 1) ? sorteia(ESPECIAIS).id : '', encomendas: diaAberto(s.dia + 1) >= ENCOMENDAS_DESDE ? novasEncomendas(diaAberto(s.dia + 1), usosAnexos()) : [], safras: diaAberto(s.dia + 1) >= SAFRA_DESDE ? novasSafras() : [] } // eventos do próximo dia: chuva (certa no primeiro dia dela) e barraca na rua
   const novas = RECEITAS.filter((r) => r.dia === diaAberto(s.dia + 1))
   const media = hoje.avaliados ? hoje.exp / hoje.avaliados : 0, acesas = luzEstrelas(Math.round(media * 10) / 10), n = acesas.filter(Boolean).length, total = hoje.vendas + hoje.gorjetas, recorde = total > s.recorde && s.dia > 1
   if (total > s.recorde) s.recorde = total
@@ -2415,6 +2435,7 @@ function resumo() {
       s.neve = amanha.neve
       s.barraca = amanha.barraca
       s.encomendas = amanha.encomendas
+      s.safras = amanha.safras
       sorteGoblin = Math.floor(Math.random() * 4)
       anunciaDia()
       colhidas.clear()

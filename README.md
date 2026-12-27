@@ -106,6 +106,7 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 31 | House rules for tips |
 | 32 | Building above and below the tavern: a winery, a fish farm, guest rooms, a couples lounge, or just more floor |
 | 33 | The arena: hire two of eight fighters and a crowd comes to watch and tip |
+| 38 | Harvest orders: sell barley, wheat, grapes, honey and eggs from the pantry |
 | 42 | A second row of rooms, behind the first |
 | 44 | 15 more farm plots |
 | 45 | The five houses across the street, for sale one by one |

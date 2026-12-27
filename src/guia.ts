@@ -5,7 +5,7 @@ import { CHANGELING_G, DRACONATO_G, MINOTAURO_G } from './lutadores.ts'
 import { ANOES, SO_AJUDANTES, HENRIDU, CHAPEUS, comChapeu, spriteDe, type Anao } from './anoes.ts'
 import { DEPOSITO_G, POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, CERVEJARIA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, DARDOS_G, LEITURA_G, cantoG } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { PALCOS, ARENA_DESDE, DEPOSITO_DESDE, MAX_DEPOSITO, PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FOME_POR_PONTO, QUEDA_MAX, PLATEIA_CHEIA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_INSUMO, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos, DESPENSA } from './regras.ts'
+import { PALCOS, ARENA_DESDE, DEPOSITO_DESDE, MAX_DEPOSITO, PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FOME_POR_PONTO, QUEDA_MAX, PLATEIA_CHEIA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_INSUMO, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos, DESPENSA, SAFRA_DESDE, MAX_SAFRA } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -426,6 +426,12 @@ const DIAS: Record<string, string> = {
     </div>
     <div class="ciclo">
       <div>${svg(CHANGELING_G, 40)}<span>The changeling's trick</span><p>The changeling turns into its rival. It costs less than the big fighters and fights as well as whoever is on the other side.</p></div></div>`,
+  [SAFRA_DESDE]: `<h2 class="painel-titulo">Harvest orders</h2>
+    <div class="ciclo">
+      <div>${svg(BAU_G, 40)}<span>Open the chest</span><p>A new Harvest tab, with ${MAX_SAFRA} orders a day. They are good until closing time, and every morning brings new ones.</p></div><i>→</i>
+      <div><em class="grupo">${(['cevada', 'trigo', 'uva', 'mel', 'ovo'] as const).map((i) => svg(icone(i), 32)).join('')}</em><span>Fill the pantry</span><p>They ask for barley, wheat, grapes, honey or eggs, just as they come from the farm.</p></div><i>→</i>
+      <div>${svg(PEPITA, 40)}<span>Deliver</span><p>Click an order when your pantry has enough: the goods go and the gold comes at once.</p></div>
+    </div>`,
   [FILEIRA_DESDE]: `<h2 class="painel-titulo">A second row of rooms</h2>
     <p class="nota">Three more plots above and three more below, right behind the ones you already have, with the same uses and prices. A plot goes on sale once you own the one in front of it.</p>
     <p class="nota">Wine, fish and guest rooms work behind anything. An empty room needs an empty room or the main room in front, so people can walk to its door. The main room only grows from the main room: use the Zone button to turn an empty room into it.</p>`,
