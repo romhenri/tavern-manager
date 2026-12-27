@@ -1,26 +1,49 @@
 // Regras puras da taverna: o que cozinha, quanto custa e como a fama puxa clientes.
 
-export type Receita = { id: string; nome: string; icone: string; onde: 'forno' | 'barril'; custo: number; tempo: number; porcoes: number; preco: number; dia: number; alcool?: true; fornalha?: true } // fornalha: só sai da fornalha (dia 15)
+export type Receita = { id: string; nome: string; icone: string; onde: 'forno' | 'barril'; custo: number; tempo: number; porcoes: number; preco: number; dia: number; alcool?: true; fornalha?: true; usa?: Partial<Record<Insumo, number>>; todos?: true; cervejaria?: true } // fornalha: só sai da fornalha (dia 15) // usa: matéria-prima que, se houver na despensa, barateia o preparo // todos: qualquer freguês aceita // cervejaria: sai também da cervejaria
+
+/** Matéria-prima da fazenda: fica na despensa até virar prato ou bebida. */
+export const INSUMOS = { cevada: 'Barley', trigo: 'Wheat', uva: 'Grapes', mel: 'Honey', ovo: 'Eggs' } as const
+export type Insumo = keyof typeof INSUMOS
+export type Despensa = Partial<Record<Insumo, number>>
+/** Cabem DESPENSA de cada matéria-prima, e mais MAX_DEPOSITO por estoque de comida. */
+export const DESPENSA = 24
+export const capacidadeDespensa = (estoques: number) => DESPENSA + MAX_DEPOSITO * estoques
+/** Quanto do custo do lote se poupa usando a própria matéria-prima. */
+export const DESCONTO_INSUMO = 0.6
+/** A despensa tem tudo para `lotes` lotes desta receita? */
+export const temInsumos = (r: Receita, despensa: Despensa, lotes = 1) => !!r.usa && Object.entries(r.usa).every(([k, n]) => (despensa[k as Insumo] ?? 0) >= n * lotes)
+export const custoCom = (r: Receita, despensa: Despensa, lotes = 1) => temInsumos(r, despensa, lotes) ? Math.ceil(r.custo * lotes * (1 - DESCONTO_INSUMO)) : r.custo * lotes
+/** Tira a matéria-prima de um preparo, só quando há toda ela. */
+export const gastaInsumos = (r: Receita, despensa: Despensa, lotes = 1): Despensa => temInsumos(r, despensa, lotes) ? { ...despensa, ...Object.fromEntries(Object.entries(r.usa!).map(([k, n]) => [k, despensa[k as Insumo]! - n * lotes])) } : despensa
 
 /** Tempo em segundos de jogo. Cada receita destrava num dia. */
 export const RECEITAS: Receita[] = [
   { id: 'maca-crua', nome: 'Apple', icone: 'a', onde: 'forno', custo: 2, tempo: 4, porcoes: 6, preco: 3, dia: 1 }, // a mais barata
-  { id: 'cerveja', nome: 'Ale', icone: 'B', onde: 'barril', custo: 5, tempo: 6, porcoes: 6, preco: 4, dia: 1, alcool: true },
+  { id: 'cerveja', nome: 'Ale', icone: 'B', onde: 'barril', custo: 5, tempo: 6, porcoes: 6, preco: 4, dia: 1, alcool: true, usa: { cevada: 2 }, cervejaria: true },
   { id: 'cogumelo', nome: 'Mushroom stew', icone: 'g', onde: 'forno', custo: 8, tempo: 10, porcoes: 8, preco: 5, dia: 1 },
   { id: 'torta', nome: 'Berry pie', icone: 'b', onde: 'forno', custo: 25, tempo: 25, porcoes: 10, preco: 7, dia: 2 },
-  { id: 'hidromel', nome: 'Honey mead', icone: 'm', onde: 'barril', custo: 20, tempo: 20, porcoes: 8, preco: 7, dia: 3, alcool: true },
+  { id: 'hidromel', nome: 'Honey mead', icone: 'm', onde: 'barril', custo: 20, tempo: 20, porcoes: 8, preco: 7, dia: 3, alcool: true, usa: { mel: 3 } },
   { id: 'maca', nome: 'Roast apple', icone: 'T', onde: 'forno', custo: 40, tempo: 40, porcoes: 12, preco: 10, dia: 4 },
   { id: 'nozes', nome: 'Coal-roasted nuts', icone: 'z', onde: 'forno', custo: 30, tempo: 30, porcoes: 10, preco: 8, dia: 5 },
-  { id: 'cerveja-preta', nome: 'Dwarven stout', icone: 'S', onde: 'barril', custo: 35, tempo: 35, porcoes: 10, preco: 10, dia: 5, alcool: true },
-  { id: 'ovos', nome: 'Scrambled eggs', icone: 'o', onde: 'forno', custo: 60, tempo: 50, porcoes: 14, preco: 13, dia: 6 },
+  { id: 'cerveja-preta', nome: 'Dwarven stout', icone: 'S', onde: 'barril', custo: 35, tempo: 35, porcoes: 10, preco: 10, dia: 5, alcool: true, usa: { cevada: 4 }, cervejaria: true },
+  { id: 'ovos', nome: 'Scrambled eggs', icone: 'o', onde: 'forno', custo: 60, tempo: 50, porcoes: 14, preco: 13, dia: 6, usa: { ovo: 4 } },
   { id: 'pera', nome: 'Baked pear', icone: 'P', onde: 'forno', custo: 45, tempo: 35, porcoes: 12, preco: 11, dia: 7 },
   { id: 'suco', nome: 'Berry juice', icone: 'J', onde: 'barril', custo: 30, tempo: 25, porcoes: 10, preco: 9, dia: 7 }, // bebida sem álcool: conta como comida
   { id: 'ensopado-amanita', nome: 'Amanita stew', icone: 'e', onde: 'forno', custo: 80, tempo: 60, porcoes: 14, preco: 15, dia: 8 },
-  { id: 'pao-cevada', nome: 'Black barley bread', icone: 'c', onde: 'forno', custo: 100, tempo: 70, porcoes: 16, preco: 17, dia: 9 },
+  { id: 'pao-cevada', nome: 'Black barley bread', icone: 'c', onde: 'forno', custo: 100, tempo: 70, porcoes: 16, preco: 17, dia: 9, usa: { cevada: 4 } },
   // pratos da fornalha (dia 15): só se cozinham lá, levam preparo e rendem bem mais por porção do que comprar pronto
-  { id: 'bolo', nome: 'Honey cake', icone: 'L', onde: 'forno', custo: 120, tempo: 60, porcoes: 12, preco: 26, dia: 15, fornalha: true },
-  { id: 'macarrao', nome: 'Mushroom pasta', icone: 'N', onde: 'forno', custo: 100, tempo: 50, porcoes: 12, preco: 22, dia: 15, fornalha: true },
+  { id: 'bolo', nome: 'Honey cake', icone: 'L', onde: 'forno', custo: 120, tempo: 60, porcoes: 12, preco: 26, dia: 15, fornalha: true, usa: { trigo: 2, mel: 2, ovo: 2 } },
+  { id: 'macarrao', nome: 'Mushroom pasta', icone: 'N', onde: 'forno', custo: 100, tempo: 50, porcoes: 12, preco: 22, dia: 15, fornalha: true, usa: { trigo: 3, ovo: 2 } },
   { id: 'assado', nome: 'Roast boar', icone: 'Q', onde: 'forno', custo: 160, tempo: 80, porcoes: 14, preco: 30, dia: 15, fornalha: true },
+  // da fazenda (dia 18): todo freguês aceita, e a própria matéria-prima barateia
+  { id: 'pao', nome: 'Wheat bread', icone: 'pao', onde: 'forno', custo: 30, tempo: 20, porcoes: 12, preco: 8, dia: 18, usa: { trigo: 4 }, todos: true },
+  { id: 'omelete', nome: 'Omelette', icone: 'omelete', onde: 'forno', custo: 45, tempo: 30, porcoes: 10, preco: 12, dia: 18, usa: { ovo: 4 }, todos: true },
+  { id: 'panqueca', nome: 'Honey pancakes', icone: 'panqueca', onde: 'forno', custo: 60, tempo: 35, porcoes: 12, preco: 14, dia: 18, usa: { trigo: 3, mel: 2, ovo: 2 }, todos: true },
+  { id: 'pudim', nome: 'Egg custard', icone: 'pudim', onde: 'forno', custo: 100, tempo: 55, porcoes: 12, preco: 24, dia: 18, fornalha: true, usa: { ovo: 4, mel: 2 } },
+  { id: 'vinho-uva', nome: 'Grape wine', icone: 'vinho-uva', onde: 'barril', custo: 90, tempo: 45, porcoes: 10, preco: 22, dia: 19, alcool: true, usa: { uva: 4 }, todos: true, cervejaria: true },
+  { id: 'cerveja-mel', nome: 'Honey ale', icone: 'cerveja-mel', onde: 'barril', custo: 50, tempo: 35, porcoes: 10, preco: 14, dia: 19, alcool: true, usa: { cevada: 2, mel: 2 }, todos: true, cervejaria: true },
+  { id: 'gemada', nome: 'Honey eggnog', icone: 'gemada', onde: 'barril', custo: 40, tempo: 25, porcoes: 8, preco: 13, dia: 19, usa: { mel: 2, ovo: 2 }, todos: true },
 ]
 
 /** Barraca da rua: garantida no dia 7, depois aparece 1 dia em 5, sempre com uma especial. */
@@ -172,7 +195,7 @@ export const MAX_BALCAO = 24
 export const POUCO = 3
 /** Estoque de comida: até MAX_DEPOSITO porções de um prato só. Freguês não pega dali. Abre no dia seguinte ao da fazenda, a primeira produção que se acumula. */
 export const DEPOSITO_DESDE = 19
-export const MAX_DEPOSITO = 48
+export const MAX_DEPOSITO = 64
 /** Um balcão ou estoque (`deposito`), com o prato que tem agora. */
 export type Lugar = { i: number; deposito?: boolean; id?: string; porcoes: number }
 /** Onde pôr um lote inteiro: primeiro o balcão que já serve o prato. Com ele cheio, o estoque (um com o prato, depois um vazio) e só então outro balcão.
@@ -217,14 +240,6 @@ export const FORNALHA_DESDE = 15
 /** Cervejaria: do dia CERVEJARIA_DESDE, um dia depois da fazenda. Faz LOTE_CERVEJARIA vezes a receita de uma só vez, pelo mesmo custo por porção e no mesmo tempo. */
 export const CERVEJARIA_DESDE = 19
 export const LOTE_CERVEJARIA = 2
-/** Bebidas feitas de cevada: saem da cervejaria e ficam mais baratas com cevada plantada. */
-export const deCevada = (r: Receita) => r.id === 'cerveja' || r.id === 'cerveja-preta'
-/** Cada campo de cevada regado (até a colheita) desconta DESCONTO_CEVADA das bebidas de cevada, prontas ou feitas em casa; contam até CEVADA_MAX campos. */
-export const DESCONTO_CEVADA = 0.25
-export const CEVADA_MAX = 2
-export const camposDeCevada = (fazenda: Record<number, Plot>) => Object.values(fazenda).filter((p) => p.uso === 'horta' && p.cultura === 'pao-cevada' && p.fase === 'crescendo').length
-export const descontoCevada = (campos: number) => DESCONTO_CEVADA * Math.min(CEVADA_MAX, campos)
-export const comCevada = (r: Receita, preco: number, campos: number) => (deCevada(r) ? Math.ceil(preco * (1 - descontoCevada(campos))) : preco)
 /** Do dia EMPREGADOS_DESDE dá para contratar ajudantes, um para cada função (ver FUNCAO_DESDE). */
 export const EMPREGADOS_DESDE = 14
 /** Vários ajudantes na mesma função, e quatro candidatos novos. */
@@ -450,10 +465,10 @@ export function estrelas(o: { servidos: number; bravos: number }, dia: number) {
 }
 
 /** Cada anão comum gosta de dois pratos: o primeiro em rodízio pelas receitas, o segundo meia lista adiante, então nunca repete. */
-const BASE_GOSTOS = RECEITAS.filter((r) => !r.fornalha) // pratos da fornalha ficam de fora: os favoritos de quem já existe não mudam
+const BASE_GOSTOS = RECEITAS.filter((r) => !r.fornalha && !r.todos) // pratos da fornalha e da fazenda ficam de fora: os favoritos de quem já existe não mudam
 export const gostos = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, [BASE_GOSTOS[i % BASE_GOSTOS.length].id, BASE_GOSTOS[(i + Math.ceil(BASE_GOSTOS.length / 2)) % BASE_GOSTOS.length].id]]))
-/** O que um freguês aceita comer: os favoritos dele, qualquer prato da fornalha e o que sai dos anexos (ninguém recusa um prato fino). */
-export const pratosDe = (favoritos: string[]): Receita[] => [...RECEITAS.filter((r) => favoritos.includes(r.id) || r.fornalha), ...DOS_ANEXOS]
+/** O que um freguês aceita comer: os favoritos dele, o que vem da fazenda, qualquer prato da fornalha e o que sai dos anexos (ninguém recusa um prato fino). */
+export const pratosDe = (favoritos: string[]): Receita[] => [...RECEITAS.filter((r) => favoritos.includes(r.id) || r.fornalha || r.todos), ...DOS_ANEXOS]
 /** Limite diário do dia 9 em diante: sobe aos poucos até sumir. */
 const RAMPA = [28, 38, 50, 65, 80]
 /** Limite diário cresce gradualmente após o tutorial, segue a RAMPA a partir do dia 9 e desaparece depois dela. */
@@ -607,21 +622,27 @@ export const PLOTS = Array.from({ length: 35 }, (_, n) => PLOT_0 + n)
 export const ESTRADA_DESDE = 23
 export const PRECO_ESTRADA = 1500
 export const plotDesde = (k: number) => (k < 15 ? FAZENDA_DESDE : k < 29 ? MAIS_PLOTS_DESDE : LINHAS_DESDE)
-export type Uso = 'horta' | 'patio' | 'palco'
+export type Uso = 'horta' | 'patio' | 'palco' | 'apiario' | 'galinheiro'
 export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; ultima?: string; artistas?: string[] } // ultima: o que o fazendeiro replanta
+/** Colmeias e galinheiro produzem sozinhos: LOTE_CRIACAO a cada TEMPO_CRIACAO segundos de dia aberto, à espera de quem recolha. */
+export const CRIACOES: Partial<Record<Uso, Insumo>> = { apiario: 'mel', galinheiro: 'ovo' }
+export const LOTE_CRIACAO = 8
+export const TEMPO_CRIACAO = 80
 /** O que há no terreno antes de comprar: plantação podre e cacareco, alternados. */
 export const abandonado = (k: number): 'podre' | 'cacareco' => [9, 12, 13].includes(k) ? 'podre' : 'cacareco'
-export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 200, patio: 200, palco: 450 })[uso] + 100 * comprados
-/** O que se planta: vira COLHEITA porções do prato, por muito menos do que comprar pronto. */
-export const CULTURAS = [
+export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 200, patio: 200, palco: 450, apiario: 300, galinheiro: 300 })[uso] + 100 * comprados
+/** O que se planta: vira COLHEITA porções do prato, por muito menos do que comprar pronto, ou, com `da`, matéria-prima para a despensa. */
+export const CULTURAS: { id: string; nome: string; custo: number; da?: Insumo }[] = [
   { id: 'maca-crua', nome: 'Apples', custo: 5 },
   { id: 'cogumelo', nome: 'Mushrooms', custo: 9 },
   { id: 'torta', nome: 'Berries', custo: 16 },
-  { id: 'pao-cevada', nome: 'Barley', custo: 40 },
+  { id: 'pao-cevada', nome: 'Barley', custo: 20, da: 'cevada' }, // o id é o de antes: os campos já plantados continuam valendo
+  { id: 'trigo', nome: 'Wheat', custo: 15, da: 'trigo' },
+  { id: 'uva', nome: 'Grapes', custo: 30, da: 'uva' },
 ]
 export const COLHEITA = 12
 export const CRESCE = 45 // segundos depois de regar
-export const proximaAcao = (p: Plot) => !p.cultura ? 'escolher' as const : p.fase === 'plantar' ? 'plantar' as const : p.fase === 'seca' ? 'regar' as const : (p.t ?? 0) < CRESCE ? 'esperar' as const : 'colher' as const
+export const proximaAcao = (p: Plot) => CRIACOES[p.uso] ? (p.t ?? 0) < TEMPO_CRIACAO ? 'esperar' as const : 'colher' as const : !p.cultura ? 'escolher' as const : p.fase === 'plantar' ? 'plantar' as const : p.fase === 'seca' ? 'regar' as const : (p.t ?? 0) < CRESCE ? 'esperar' as const : 'colher' as const
 /** Área onde cai o ponto (x, y): 0 a 8 no salão, 9 a 43 na fazenda; -1 fora delas. */
 export function areaEm(x: number, y: number) {
   if (x >= 480) return PLOTS.find((k) => { const [a, b, c, d] = caixaArea(k); return x >= a && x < c && y >= b && y < d }) ?? -1

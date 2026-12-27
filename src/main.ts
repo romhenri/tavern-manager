@@ -14,7 +14,8 @@ import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPL
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
-  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, deCevada, comCevada, camposDeCevada, descontoCevada, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, CRESCE, type Uso, type Plot,
+  INSUMOS, type Insumo, type Despensa, capacidadeDespensa, temInsumos, custoCom, gastaInsumos, CRIACOES, LOTE_CRIACAO, TEMPO_CRIACAO,
+  FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, bonusEncomenda, type Encomenda, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, chanceAtrair, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
   FUNCAO_DESDE, NIVEL, temEfeito, salarioDe, podeContratar, goblinFlagrado,
   FAMA_MINIMA, FOME_POR_PONTO, PLATEIA_CHEIA, FAMA_BOA, quedaFama, luzEstrelas, perdaFama, notaDaTaverna, BRIGA_TEMPO, BRIGA_QUEBRA, CHANCE_BRIGA, podeBrigar, precoConserto, SONO_TEMPO, SONO_DESDE, dormeAoBeber, APOSTAS_DESDE, PRECO_APOSTAS, PARTIDA, COMER_JOGO, CHANCE_BRIGA_JOGO, lucroAposta, BRIGA_DESDE,
@@ -65,7 +66,7 @@ const INICIO: Peca[] = [
 const MANCHAS_INICIAIS: Ponto[] = [[208, 72], [228, 116], [324, 104], [344, 68]]
 /** O que fica na taverna de um dia para o outro além dos balcões. fogo: [peça, receita, segundos no fogo]; mesas: [cadeira, louça (0 nada, 1 copo, 2 prato), gorjeta, é de VIP, é leve]; palcos: moedas no tablado. */
 type Sobras = { fogo: [number, string, number][]; mesas: [number, number, number, boolean, boolean][]; palcos: Record<string, number> }
-const s = { regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], avisos: [] as [number, string][], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, avancado: false, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, lutadores: [] as string[], devido: 0, sobras: { fogo: [], mesas: [], palcos: {} } as Sobras, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // lutadores: os dois da arena // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
+const s = { regraGorjeta: 'livre' as RegraGorjeta, margens: { food: 0, alcool: 0, show: 0 } as Record<Margem, number>, picos: { food: novoPico(), alcool: novoPico(), show: novoPico() } as Record<Margem, number>, corPalco: -1, corTapete: -1, corCama: -1, corLuz: -1, chapeu: '', chapeus: [] as string[], manchas: MANCHAS_INICIAIS.map(([x, y]): Ponto => [x, y]), ouro: 45, dia: 1, pecas: INICIO, sat: 10, mudo: false, musica: true, volEfeitos: 1, volMusica: 1, semDicas: false, dicas: [] as string[], avisos: [] as [number, string][], placa: 0, chuva: false, barraca: '', fama: 0, famaPerdida: 0, anexos: {} as Partial<Record<Lado, Sala[]>>, entrada: 'dupla' as Entrada, banidos: [] as Politica[], estilos: [] as Estilo[], titulo: '', cor: 0, piso: 0, parede: 0, madeira: 0, fazenda: {} as Record<number, Plot>, insumos: {} as Despensa, estrada: false, ultimaFesta: 0, encomendas: [] as Encomenda[], festas: [] as [number, string][], exp: { soma: 0, n: 0 }, recorde: 0, avancado: false, foto: [] as string[], balcao: [] as [number, string, number][], areas: [...AREAS_INICIAIS], bares: 3, equipe: {} as Partial<Record<Funcao, string[]>>, casas: {} as Partial<Record<string, Ponto>>, servidos: 0, neve: false, artistas: {} as Partial<Record<Palco, string>>, lutadores: [] as string[], devido: 0, sobras: { fogo: [], mesas: [], palcos: {} } as Sobras, gratis: false, historico: [] as DiaFechado[] } // gratis: trapaça O+P+E, equipe sem salário e com todas as abas // artistas: id do artista contratado em cada palco // lutadores: os dois da arena // casas: onde o primeiro de cada função (ou, pelo id, cada um dos outros) espera sem serviço (arrastado no modo arrumar) // equipe: ids dos ajudantes contratados em cada função // bares: versão dos balcões de bar iniciais que o save já recebeu // balcao: [peça, receita, porções] no começo do dia
 /** O dia que vale para ferramentas, pratos e painéis: no modo avançado estão todos abertos desde o começo. Os problemas e o público seguem s.dia. */
 const diaAberto = (dia = s.dia) => (s.avancado ? Infinity : dia)
 // o save só existe a partir do fim do dia 1; um save "no dia 1" é de versão antiga e conta como taverna nova
@@ -466,13 +467,18 @@ const temLareira = () => s.pecas.some((p) => p.tipo === 'lareira')
 const soAlquimia = (r: Receita) => (daAlquimia(r) && diaAberto() >= ALQUIMIA_DESDE) || !!r.fornalha // bebida da alquimia e prato da fornalha: não se compram prontos
 /** Estações com preparo: alguém (Henridu ou o cozinheiro) vai até lá antes de começar a contar. */
 const comPreparo = (i: number) => ['alquimia', 'fornalha', 'cervejaria'].includes(s.pecas[i]?.tipo)
-/** Preço da comida pronta hoje, já com o desconto da cevada plantada. */
-const precoLoja = (r: Receita) => comCevada(r, precoPronto(r), camposDeCevada(s.fazenda))
+/** Preço da comida pronta. */
+const precoLoja = (r: Receita) => precoPronto(r)
 /** Ingredientes e porções de um lote nesta estação: a cervejaria faz mais de uma receita por vez. */
 const lotesEm = (tipo: string) => (tipo === 'cervejaria' ? LOTE_CERVEJARIA : 1)
-const custoEm = (tipo: string, r: Receita) => comCevada(r, r.custo * lotesEm(tipo), camposDeCevada(s.fazenda))
+const custoEm = (tipo: string, r: Receita) => custoCom(r, s.insumos, lotesEm(tipo))
+/** Paga um preparo: o ouro (menor com a própria matéria-prima) e o que sai da despensa. */
+const pagaPreparo = (tipo: string, r: Receita) => { gasta(custoEm(tipo, r)); s.insumos = gastaInsumos(r, s.insumos, lotesEm(tipo)) }
+const cabeNaDespensa = (k: Insumo) => Math.max(0, capacidadeDespensa(indices('deposito').length) - (s.insumos[k] ?? 0))
+const despensaTxt = () => (Object.keys(INSUMOS) as Insumo[]).filter((k) => s.insumos[k]).map((k) => `${s.insumos[k]} ${INSUMOS[k]}`).join(' · ')
+/** Matéria-prima da receita, para o cartão: "4 Barley". */
+const usaTxt = (r: Receita, lotes = 1) => Object.entries(r.usa ?? {}).map(([k, n]) => `${n * lotes} ${INSUMOS[k as Insumo]}`).join(', ')
 const rende = (i: number) => vivo[i].receita!.porcoes * lotesEm(s.pecas[i].tipo)
-const avisoCevada = () => { const d = descontoCevada(camposDeCevada(s.fazenda)); return d ? ` Your barley fields make ale and stout ${d * 100}% cheaper.` : '' }
 const temCozinheiro = () => ajudantes.some((a) => a.funcao === 'cozinha')
 const limpezas: Limpeza[] = []
 let relogio = s.dia === 1 && !s.avancado ? DIA / 2 : 0, chegada = 4.5, // o dia 1 (tutorial) já abre no meio do dia, às 15h
@@ -848,7 +854,7 @@ const ICONES_AVISO: [RegExp, () => Grid][] = [
   [/Tip jar/, () => POTES_G[4]], [/Fireplace/, () => LAREIRA_G], [/Furnace/, () => FORNALHA_G], [/Brewing vat/, () => CERVEJARIA_G], [/Food storage/, () => DEPOSITO_G],
   [/the chest/, () => BAU_G], [/Rug/, () => tapeteG()], [/Dart board/, () => DARDOS_G], [/Reading chair/, () => LEITURA_G], [/Hammock/, () => REDE_G],
   [/Long table/, () => MESA_LONGA_G], [/Corner bar/, () => cantoG()], [/Triple counter/, () => BALCAO_TRIPLO_G], [/Gambling/, () => APOSTAS_G],
-  [/farm|crop/i, () => BROTO_G], [/stage|Arena/, () => PALCO_G.magia], [/stall/, () => MOEDAS], [/bench|Decor/, () => MESA_G],
+  [/farm|crop|hives|coop|pantry/i, () => BROTO_G], [/stage|Arena/, () => PALCO_G.magia], [/stall/, () => MOEDAS], [/bench|Decor/, () => MESA_G],
 ]
 const iconeAviso = (txt: string) => ICONES_AVISO.find(([re]) => re.test(txt))?.[1]() ?? ICONE_LIVRO
 function painelAvisos() {
@@ -928,10 +934,10 @@ const especialHoje = () => ESPECIAIS.find((e) => e.id === s.barraca)
 const precoVenda = (r: Receita) => +(r.preco * (1 + s.margens[publicoDaReceita(r)] / 100)).toFixed(1)
 function cardapio(i: number) {
   const e = s.pecas[i], v = vivo[i]
-  const lista = e.tipo === 'alquimia' ? RECEITAS.filter(daAlquimia) : e.tipo === 'fornalha' ? RECEITAS.filter((r) => r.fornalha) : e.tipo === 'cervejaria' ? RECEITAS.filter(deCevada) : RECEITAS.filter((r) => r.onde === e.tipo && !soAlquimia(r)) // do dia 13, o barril só faz cerveja
+  const lista = e.tipo === 'alquimia' ? RECEITAS.filter(daAlquimia) : e.tipo === 'fornalha' ? RECEITAS.filter((r) => r.fornalha) : e.tipo === 'cervejaria' ? RECEITAS.filter((r) => r.cervejaria) : RECEITAS.filter((r) => r.onde === e.tipo && !soAlquimia(r)) // do dia 13, o barril só faz cerveja
   const acoes = Object.fromEntries(lista.map((r) => [r.id, () => {
     if (s.ouro < custoEm(e.tipo, r)) return
-    gasta(custoEm(e.tipo, r))
+    pagaPreparo(e.tipo, r)
     modal.hidden = true
     if (comPreparo(i)) { // alguém vai até lá e prepara; só depois começa a contar
       v.espera = r
@@ -947,8 +953,8 @@ function cardapio(i: number) {
   abrir(`<h2 class="painel-titulo">${e.tipo === 'forno' ? 'Stove' : e.tipo === 'alquimia' ? 'Alchemy table' : e.tipo === 'fornalha' ? 'Furnace' : e.tipo === 'cervejaria' ? 'Brewing vat' : 'Barrel'}</h2><div class="lista">${lista.map((r) =>
     {
     return `<button class="btn" data-a="${r.id}" ${r.dia > diaAberto() || custoEm(e.tipo, r) > s.ouro ? 'disabled' : ''}>${svg(icone(r.icone), 24)}
-      <span><b>${r.nome}</b><br><span class="muted">${r.dia > diaAberto() ? travaDia(r.dia) : `${custoEm(e.tipo, r)}g · ${noFogo(r.tempo)}s · ${r.porcoes * lotesEm(e.tipo)} servings × ${precoVenda(r)}g`}</span></span></button>`
-  }).join('')}</div>${e.tipo === 'cervejaria' ? `<p class="muted small">${avisoCevada() || 'Grow barley on the farm to make these drinks cheaper.'}</p>` : ''}`, acoes)
+      <span><b>${r.nome}</b><br><span class="muted">${r.dia > diaAberto() ? travaDia(r.dia) : `${custoEm(e.tipo, r)}g · ${noFogo(r.tempo)}s · ${r.porcoes * lotesEm(e.tipo)} servings × ${precoVenda(r)}g`}</span>${r.usa && r.dia <= diaAberto() ? `<br><span class="muted">${temInsumos(r, s.insumos, lotesEm(e.tipo)) ? 'Uses your' : 'Cheaper with'} ${usaTxt(r, lotesEm(e.tipo))}</span>` : ''}</span></button>`
+  }).join('')}</div>${temFazenda() ? `<p class="muted small">Pantry: ${despensaTxt() || 'empty'}.</p>` : ''}`, acoes)
 }
 
 
@@ -1250,7 +1256,7 @@ function cuidaCerveja(a: Ajudante): Servico[] {
   })
   for (const b of indices('balcao')) {
     const r = vivo[b].prato?.receita ?? a.lembra.get(b)
-    if (!r || !deCevada(r) || (vivo[b].prato?.porcoes ?? 0) > POUCO) continue
+    if (!r || !r.cervejaria || (vivo[b].prato?.porcoes ?? 0) > POUCO) continue
     const de = depositoCom(r), balcao = s.pecas[b]
     if (de !== undefined) {
       const p = s.pecas[de], onde = () => [s.pecas.indexOf(p), s.pecas.indexOf(balcao)]
@@ -1262,7 +1268,7 @@ function cuidaCerveja(a: Ajudante): Servico[] {
     }
     const livre = indices('cervejaria').find((i) => !vivo[i].receita && !vivo[i].espera), fazendo = s.pecas.some((_, i) => comPreparo(i) && (vivo[i].espera === r || vivo[i].receita === r))
     if (!aberto() || fazendo || livre === undefined || s.ouro < custoEm('cervejaria', r)) continue
-    gasta(custoEm('cervejaria', r))
+    pagaPreparo('cervejaria', r)
     vivo[livre].espera = r // na próxima volta ele vai até lá preparar
   }
   return lista
@@ -1296,8 +1302,8 @@ function cozinha2(a: Ajudante, dt: number) {
 /** Fornecedor: repõe o balcão perto de acabar (do estoque, se tiver o prato; senão compra pronto), pede ao cozinheiro bebida e prato complexo, e leva o que ficou pronto (vinho e peixe do prédio de cima também) para o balcão. Balcão vazio: só recebe do estoque um prato que nenhum balcão serve. */
 function fornece(a: Ajudante, dt: number) {
   const k = rapidez(a), goblin = ehGoblin(a.quem)
-  const estacoes = (r: Receita) => (r.fornalha ? ['fornalha'] : [...(deCevada(r) ? ['cervejaria'] : []), ...(daAlquimia(r) ? ['alquimia'] : [])]) // na ordem de preferência
-  const fazendo = (r: Receita) => s.pecas.some((p, i) => comPreparo(i) && (vivo[i].espera === r || vivo[i].receita === r))
+  const estacoes = (r: Receita): Tipo[] => (r.fornalha ? ['fornalha'] : [...(r.cervejaria ? ['cervejaria' as const] : []), ...(daAlquimia(r) ? ['alquimia' as const] : []), ...(temInsumos(r, s.insumos) && !daAlquimia(r) ? [r.onde] : [])]) // na ordem de preferência; com matéria-prima na despensa, forno e barril também
+  const fazendo = (r: Receita) => s.pecas.some((_, i) => vivo[i].espera === r || vivo[i].receita === r)
   const longe = (i: number) => Math.hypot(s.pecas[i].x - a.x, s.pecas[i].y - a.y)
   // lembra o prato de cada balcão que viu com comida; balcão que já estava vazio quando foi contratado fica vazio
   a.lembra ??= new Map()
@@ -1305,7 +1311,7 @@ function fornece(a: Ajudante, dt: number) {
   const pratoDe = (b: number) => vivo[b].prato?.receita ?? a.lembra!.get(b)
   if (!a.estoque) {
     const outros = ajudantes.flatMap((o) => (o !== a && o.estoque ? [o.estoque] : [])) // o que outro fornecedor já foi buscar
-    const pronta = s.pecas.map((_, i) => i).filter((i) => comPreparo(i) && !outros.some((e) => e.tipo === 'entrega' && e.est === i) && pronto(vivo[i]) && !estragou(vivo[i])).sort((p, q) => longe(p) - longe(q))[0]
+    const pronta = s.pecas.map((_, i) => i).filter((i) => !outros.some((e) => e.tipo === 'entrega' && e.est === i) && pronto(vivo[i]) && !estragou(vivo[i]) && (comPreparo(i) || (!!vivo[i].receita!.usa && lugarPara(vivo[i].receita!, rende(i)) !== undefined))).sort((p, q) => longe(p) - longe(q))[0]
     const sobra = (b: number) => vivo[b].prato?.porcoes ?? 0
     const baixo = indices('balcao').filter((b) => pratoDe(b) && sobra(b) <= POUCO && !outros.some((e) => (e.tipo === 'repor' || e.tipo === 'guardado') && e.b === b) && (!semReposicao(pratoDe(b)!.id) || depositoCom(pratoDe(b)!) !== undefined)).sort((p, q) => sobra(p) - sobra(q))
     const lote = salas.find((c) => lotePronto(c) && !outros.some((e) => e.tipo === 'lote' && e.sala.sala === c.sala) && !(henridu.tarefa?.tipo === 'anexo' && henridu.tarefa.sala.sala === c.sala) && lugarPara(produto(c)!, porcoesLote(c)) !== undefined) // vinho ou peixe pronto e com lugar que caiba
@@ -1316,11 +1322,12 @@ function fornece(a: Ajudante, dt: number) {
     else for (const b of baixo.slice(semBalcao)) {
       const r = pratoDe(b)!, de = depositoCom(r)
       if (de !== undefined) { a.estoque = { tipo: 'guardado', de, b }; break } // já está feito e pago: não compra nem cozinha
-      if (!soAlquimia(r) && !(deCevada(r) && indices('cervejaria').length)) { a.estoque = { tipo: 'repor', b }; break } // com cervejaria, a cerveja também é feita em casa
+      const caseiro = (r.cervejaria && indices('cervejaria').length > 0) || temInsumos(r, s.insumos) // com cervejaria ou matéria-prima, é feito em casa
+      if (!soAlquimia(r) && !caseiro) { a.estoque = { tipo: 'repor', b }; break }
       if (fazendo(r) || outros.some((e) => e.tipo === 'encomenda' && e.r === r)) continue // já está sendo feito
       const est = estacoes(r).flatMap((tipo) => s.pecas.flatMap((p, i) => (p.tipo === tipo ? [i] : []))).find((i) => !vivo[i].receita && !vivo[i].espera && !outros.some((e) => e.tipo === 'encomenda' && e.est === i))
       if (est !== undefined && s.ouro >= custoEm(s.pecas[est].tipo, r)) { a.estoque = { tipo: 'encomenda', est, r }; break }
-      if (!soAlquimia(r)) { a.estoque = { tipo: 'repor', b }; break } // cervejaria ocupada: compra pronta
+      if (!soAlquimia(r)) { a.estoque = { tipo: 'repor', b }; break } // estação ocupada ou não há: compra pronta
     }
     if (!a.estoque) { // prato do estoque que nenhum balcão serve: vai para um balcão que está vazio desde antes
       const b = balcoesVazios().find((b) => !a.lembra!.has(b) && !outros.some((e) => (e.tipo === 'repor' || e.tipo === 'guardado') && e.b === b))
@@ -1369,7 +1376,11 @@ function fornece(a: Ajudante, dt: number) {
     return
   }
   if (!v || v.receita || v.espera || s.ouro < custoEm(p.tipo, e.r)) return
-  gasta(custoEm(p.tipo, e.r))
+  pagaPreparo(p.tipo, e.r)
+  if (!comPreparo(e.est)) { // forno e barril não pedem preparo: já vai ao fogo
+    v.receita = e.r, v.t = 0, som.chiado()
+    return
+  }
   v.espera = e.r
   if (!temCozinheiro()) limpezas.push({ tipo: 'alquimia', peca: e.est }) // sem cozinheiro, o Henridu prepara
   flutua(`${temCozinheiro() ? 'Cook' : 'Henridu'}, make ${e.r.nome}!`, p.x, p.y - 30, '#e5b74b')
@@ -1396,12 +1407,16 @@ function atende(a: Ajudante, dt: number, lista: () => Servico[], passo: number, 
 }
 /** O fazendeiro só colhe para um balcão que já tem o prato ou para o estoque: os balcões vazios ficam para o fornecedor. */
 const temOnde = (r: Receita, porcoes: number) => lugarPara(r, porcoes, true) !== undefined
+/** A matéria-prima que sai deste terreno, se é o que sai dele. */
+const insumoDe = (p: Plot) => CRIACOES[p.uso] ?? CULTURAS.find((c) => c.id === p.cultura)?.da
+const cabeColheita = (p: Plot) => { const k = insumoDe(p); return k ? cabeNaDespensa(k) > 0 : temOnde(RECEITAS.find((r) => r.id === p.cultura)!, COLHEITA) }
+const iconeColheita = (p: Plot) => { const k = insumoDe(p); return icone(k ?? RECEITAS.find((r) => r.id === p.cultura)!.icone) }
 /** Rega, colhe e replanta o que o jogador plantou por último em cada campo. O que está na fila do Henridu fica com ele. */
 const servicosFazenda = () => PLOTS.flatMap((k): Servico[] => {
   const p = s.fazenda[k]
-  if (p?.uso !== 'horta' || [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'horta' && t.k === k)) return []
+  if (!p || (p.uso !== 'horta' && !CRIACOES[p.uso]) || [henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'horta' && t.k === k)) return []
   const acao = proximaAcao(p), planta = CULTURAS.find((c) => c.id === p.ultima)
-  const cabe = () => acao !== 'colher' || temOnde(RECEITAS.find((r) => r.id === p.cultura)!, COLHEITA)
+  const cabe = () => acao !== 'colher' || cabeColheita(p)
   if (acao === 'esperar' || (acao === 'escolher' && (!planta || s.ouro < planta.custo)) || !cabe()) return []
   return [{ onde: pontoPlot(k), vale: () => proximaAcao(p) === acao && cabe(), faz: () => {
     if (acao === 'escolher') { if (s.ouro < planta!.custo) return; gasta(planta!.custo), Object.assign(p, { cultura: planta!.id, fase: 'plantar', t: 0 }) }
@@ -1736,7 +1751,9 @@ function comprarEstrada() {
     },
   })
 }
-const USOS: [Uso, string, string, Grid][] = [['horta', 'Crop field', 'Plant, water and harvest food for your counters', icone('g')], ['patio', 'Patio', 'More room for tables, chairs and decor', MESA_G], ['palco', 'Big stage', 'Hire two performers at once', PALCO_G.musica]]
+const USOS: [Uso, string, string, Grid][] = [['patio', 'Patio', 'More room for tables, chairs and decor', MESA_G], ['palco', 'Big stage', 'Hire two performers at once', PALCO_G.musica], ['horta', 'Crops', 'Food and grain', icone('trigo')], ['apiario', 'Bees', 'Makes honey', icone('abelha')], ['galinheiro', 'Chickens', 'Lay eggs', icone('galinha')]]
+/** As linhas do menu do terreno: usos na mesma linha dividem o botão. */
+const LINHAS_USO: Uso[][] = [['patio'], ['palco'], ['horta', 'apiario', 'galinheiro']]
 /** Compra um terreno ou, se ele já é seu (botão Zone), troca o uso pela metade do preço. */
 function comprarPlot(k: number) {
   if (diaAberto() < FAZENDA_DESDE) return avisar(`An abandoned farm. Its plots go on sale on day ${FAZENDA_DESDE}.`)
@@ -1755,10 +1772,10 @@ function comprarPlot(k: number) {
     som.fanfarra()
     const [x0, y0, x1, y1] = caixa
     explode((x0 + x1) / 2, (y0 + y1) / 2, 30, CONFETE, 60)
-    avisar(uso === 'horta' ? 'Crop field ready! Click it to plant.' : uso === 'patio' ? 'Patio ready! Put tables, chairs and decor on it.' : `${nome} ready! Click it to hire two performers.`)
+    avisar(uso === 'horta' ? 'Crop field ready! Click it to plant.' : uso === 'apiario' ? 'The hives are up! Click them when the honey is ready.' : uso === 'galinheiro' ? 'The coop is ready! Click it when there are eggs.' : uso === 'patio' ? 'Patio ready! Put tables, chairs and decor on it.' : `${nome} ready! Click it to hire two performers.`)
   }]))
   abrir(`<h2 class="painel-titulo">${atual ? 'Change this' : k < 15 ? 'Abandoned' : 'Empty'} plot</h2><p class="muted small">${atual ? TROCA_TXT : 'Clear it and choose what to build.'}</p>
-    <div class="lista uma-coluna">${opcoes.map(({ uso, nome, desc, g, trava, preco }) => `<button class="btn produto" data-a="${uso}" ${s.ouro < preco || trava ? 'disabled' : ''}><span class="produto-info"><b>${nome}</b><span class="muted">${desc}</span></span><span class="produto-preco">${uso === atual ? '' : `${preco}g`}</span>${svg(g, 24)}</button>`).join('')}</div>
+    <div class="lista uma-coluna">${LINHAS_USO.map((linha) => `<div class="dupla">${linha.map((u) => { const { uso, nome, desc, g, trava, preco } = opcoes.find((o) => o.uso === u)!; return `<button class="btn produto" data-a="${uso}" ${s.ouro < preco || trava ? 'disabled' : ''}><span class="produto-info"><b>${nome}</b><span class="muted">${desc}</span></span><span class="produto-preco">${uso === atual ? '' : `${preco}g`}</span>${svg(g, 24)}</button>` }).join('')}</div>`).join('')}</div>
     ${atual ? '' : `<p class="muted small">Each plot you own makes the next one cost 100g more. ${DEPOIS_TXT}</p>`}`, acoes)
 }
 const E_ISSO = 'What it is now', TROCA_TXT = 'Changing costs half the price of a new one. What is there now is lost.', DEPOIS_TXT = 'The Zone button changes it later for half the price.'
@@ -1774,8 +1791,8 @@ function painelHorta(k: number) {
     acenaHenridu()
   }]))
   abrir(`<h2 class="painel-titulo">What to plant?</h2>
-    <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id)!; return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${r.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(r.icone), 24)}</button>` }).join('')}</div>
-    <p class="muted small">Plant, water, wait ${CRESCE}s and harvest. The food goes to a counter. While barley grows, ale and stout cost ${DESCONTO_CEVADA * 100}% less per field, up to ${DESCONTO_CEVADA * CEVADA_MAX * 100}%.</p>`, acoes)
+    <div class="lista">${CULTURAS.map((c) => { const r = RECEITAS.find((x) => x.id === c.id); return `<button class="btn produto" data-a="${c.id}" ${s.ouro < c.custo ? 'disabled' : ''}><span class="produto-info"><b>${c.nome}</b><span class="muted">${COLHEITA} × ${c.da ? `${INSUMOS[c.da]} (pantry)` : r!.nome}</span></span><span class="produto-preco">${c.custo}g</span>${svg(icone(c.da ?? r!.icone), 24)}</button>` }).join('')}</div>
+    <p class="muted small">Plant, water, wait ${CRESCE}s and harvest. Food goes to a counter; barley, wheat and grapes go to the pantry and make cooking cheaper. Pantry: ${despensaTxt() || 'empty'}.</p>`, acoes)
 }
 type Hospeda = keyof typeof ESTADIA
 const ICONE_ANEXO: Record<UsoAnexo, Grid> = { vinho: icone('V'), peixe: icone('X'), hospedagem: props.k, casais: PALCO_G.musica, salao: MESA_G, principal: LAREIRA_G }
@@ -1844,7 +1861,7 @@ function cliquePlot(k: number): (() => void) | undefined {
     const acao = proximaAcao(p)
     if ([henridu.tarefa, ...limpezas].some((t) => t?.tipo === 'horta' && t.k === k)) return avisar('Henridu is on his way to the field.')
     if (acao === 'escolher') return painelHorta(k)
-    if (acao === 'esperar') return avisar(`Ready to harvest in ${Math.ceil(CRESCE - (p.t ?? 0))}s`)
+    if (acao === 'esperar') return avisar(`${CRIACOES[p.uso] ? INSUMOS[CRIACOES[p.uso]!] : 'Harvest'} ready in ${Math.ceil((CRIACOES[p.uso] ? TEMPO_CRIACAO : CRESCE) - (p.t ?? 0))}s. Pantry: ${despensaTxt() || 'empty'}`)
     limpezas.push({ tipo: 'horta', k })
     som.serve()
     acenaHenridu()
@@ -1856,11 +1873,20 @@ function cuidaHorta(k: number, fazendeiro = false) {
   if (acao === 'plantar') p.fase = 'seca', som.poe(), explode(x, y, 10, POEIRA, 25), flutua('Planted! Now water it', x, y - 10, '#a8b46a')
   else if (acao === 'regar') p.fase = 'crescendo', p.t = 0, som.limpa(), explode(x, y, 16, AGUA, 35), gesto('brilho', x, y - 8, { cor: '#8aaeba' })
   else if (acao === 'colher') {
-    const r = RECEITAS.find((c) => c.id === p.cultura)!
-    if (!guarda(r, COLHEITA, fazendeiro)) return // sem lugar: espera no pé
-    p.ultima = p.cultura
+    const k = insumoDe(p)
+    let nome: string, n: number
+    if (k) {
+      nome = INSUMOS[k], n = Math.min(CRIACOES[p.uso] ? LOTE_CRIACAO : COLHEITA, cabeNaDespensa(k))
+      if (!n) return void avisar(`No room for more ${nome}: cook some or buy a Food storage`) // espera no pé
+      s.insumos[k] = (s.insumos[k] ?? 0) + n
+    } else {
+      const r = RECEITAS.find((c) => c.id === p.cultura)!
+      nome = r.nome, n = COLHEITA
+      if (!guarda(r, n, fazendeiro)) return // sem lugar: espera no pé
+    }
+    if (p.cultura) p.ultima = p.cultura
     p.cultura = p.fase = p.t = undefined
-    som.pronto(), explode(x, y, 16, OURO, 35), flutua(`+${COLHEITA} ${r.nome}`, x, y - 10, '#a8b46a')
+    som.pronto(), explode(x, y, 16, OURO, 35), flutua(`+${n} ${nome}`, x, y - 10, '#a8b46a')
   }
 }
 function cresce(dt: number) {
@@ -1870,8 +1896,10 @@ function cresce(dt: number) {
   }
   for (const k of PLOTS) {
     const p = s.fazenda[k]
-    if (p?.fase !== 'crescendo' || p.t! >= CRESCE) continue
-    if ((p.t! += dt) >= CRESCE) { const [x0, y0, x1] = caixaArea(k); som.pronto(), flutua('Ready to harvest!', (x0 + x1) / 2, y0 + 30, '#a8b46a') }
+    if (!p) continue
+    const k2 = CRIACOES[p.uso], meta = k2 ? TEMPO_CRIACAO : CRESCE
+    if (k2 ? relogio >= DIA || (p.t ?? 0) >= meta : p.fase !== 'crescendo' || p.t! >= meta) continue
+    if ((p.t = (p.t ?? 0) + dt) >= meta) { const [x0, y0, x1] = caixaArea(k); som.pronto(), flutua(k2 ? `${INSUMOS[k2]} ready!` : 'Ready to harvest!', (x0 + x1) / 2, y0 + 30, '#a8b46a') }
   }
 }
 let abaEquipe: Funcao = 'limpeza'
@@ -2124,7 +2152,7 @@ const paraRecolher = (): Coleta[] => {
   return [
     ...s.pecas.flatMap((p, i): Coleta[] => (cozinha(i) && pronto(vivo[i]) && !estragou(vivo[i]) ? [{ r: vivo[i].receita!, n: rende(i), onde: { forno: 'Oven', barril: 'Barrel', alquimia: 'Alchemy', fornalha: 'Furnace', cervejaria: 'Brewing vat' }[p.tipo as string] ?? '', faz: () => recolhe(i) }] : [])),
     ...salas.filter(lotePronto).map((c): Coleta => ({ r: produto(c)!, n: porcoesLote(c), onde: nomeSala(c), indo: buscando(c), faz: () => cliqueSala(c) })),
-    ...PLOTS.flatMap((k): Coleta[] => (s.fazenda[k]?.uso === 'horta' && proximaAcao(s.fazenda[k]) === 'colher' ? [{ r: pratoDe(s.fazenda[k].cultura!), n: COLHEITA, onde: 'Farm', indo: fila.some((t) => t?.tipo === 'horta' && t.k === k), faz: () => cliquePlot(k)?.() }] : [])),
+    ...PLOTS.flatMap((k): Coleta[] => (s.fazenda[k]?.uso === 'horta' && !insumoDe(s.fazenda[k]) && proximaAcao(s.fazenda[k]) === 'colher' ? [{ r: pratoDe(s.fazenda[k].cultura!), n: COLHEITA, onde: 'Farm', indo: fila.some((t) => t?.tipo === 'horta' && t.k === k), faz: () => cliquePlot(k)?.() }] : [])),
   ]
 }
 /** Entrega a encomenda: tira as porções dos estoques, depois dos balcões (do mais vazio ao mais cheio), e recebe. */
@@ -2157,6 +2185,7 @@ function inventario() {
     const colher = paraRecolher()
     return `<h3 class="ouro">On your counters</h3>${lugares.length ? `<div class="inv-grade">${lugares.map((p) => p ? `<div class="inv-slot">${svg(icone(p.receita.icone), 32)}<b>${p.porcoes}</b><span>${p.receita.nome}</span></div>` : '<div class="inv-slot vazio" role="img" aria-label="Empty counter"></div>').join('')}</div>` : '<p class="muted small">No counters yet.</p>'}
     ${indices('deposito').length ? `<h3 class="ouro">In storage</h3><div class="inv-grade">${indices('deposito').map((d) => vivo[d].guardado).map((p) => p ? `<div class="inv-slot">${svg(icone(p.receita.icone), 32)}<b>${p.porcoes}</b><span>${p.receita.nome}</span></div>` : '<div class="inv-slot vazio" role="img" aria-label="Empty storage"></div>').join('')}</div>` : ''}
+    ${temFazenda() ? `<h3 class="ouro">Pantry</h3>${despensaTxt() ? `<div class="inv-grade">${(Object.keys(INSUMOS) as Insumo[]).filter((k) => s.insumos[k]).map((k) => `<div class="inv-slot">${svg(icone(k), 32)}<b>${s.insumos[k]}</b><span>${INSUMOS[k]}</span></div>`).join('')}</div>` : '<p class="muted small">Empty. Grow barley, wheat or grapes, keep bees or chickens.</p>'}` : ''}
     <h3 class="ouro">Ready to collect</h3>${colher.length ? `<div class="inv-grade">${colher.map(({ r, n, onde, indo, faz }, k) => {
       const cabe = lugarPara(r, n) !== undefined
       acoes[`colhe-${k}`] = () => (faz(), inventario())
@@ -2303,7 +2332,7 @@ function anunciaDia() {
   if (diaAberto() === MAIS_PLOTS_DESDE) dica('maisPlots', 'More farm plots for sale: a row above, a row below and two new columns to the right. Click a price to buy one. Zoom out once more to see the whole map.', MAIS_PLOTS_DESDE)
   if (diaAberto() === ESTRADA_DESDE) dica('estrada', 'New: build a road at the far right, past the farm. The show crowd will come and go by it.', ESTRADA_DESDE)
   if (diaAberto() === APOSTAS_DESDE) dica('apostas', 'New: the Gambling table (Shop, Activities)! Drinkers play while they drink and the house takes a cut. Watch out for fights.', APOSTAS_DESDE)
-  if (diaAberto() === CERVEJARIA_DESDE) dica('cervejaria', 'New: the Brewing vat (Shop, Workshop). It makes big batches of ale and stout, and barley growing on the farm makes both cheaper.', CERVEJARIA_DESDE)
+  if (diaAberto() === CERVEJARIA_DESDE) dica('cervejaria', 'New: the Brewing vat (Shop, Workshop). It makes big batches of ale and stout, and grape wine and honey ale too. Your own barley, grapes and honey make them cheaper.', CERVEJARIA_DESDE)
   if (s.dia === CHUVA_DESDE) dica('chuva', 'Rain can bring muddy footprints. Click each one and Henridu will clean it.', CHUVA_DESDE)
   if (diaAberto() === TAPETE_DESDE) dica('tapete', 'New: the Rug (Shop, Utility). Put it at the door to keep the mud out on rainy days.', TAPETE_DESDE)
   if (especialHoje()) avisarImportante(`A stall is on the street selling ${especialHoje()!.nome}, a special famous guests love!`)
@@ -3329,7 +3358,7 @@ function reabastece(b: number) {
   abrir(`<h2 class="painel-titulo">${r.nome}</h2>
     <p class="muted">${pr.porcoes} / ${MAX_BALCAO} servings on this counter</p>
     <div class="lista"><button class="btn produto" data-a="mais" ${ok ? '' : 'disabled'}>
-      <span class="produto-info"><b>+${n} servings</b><span class="muted">${n === 0 ? 'Counter is full' : especial ? 'Only at the street stall' : soAlquimia(r) ? deCevada(r) && diaAberto() >= CERVEJARIA_DESDE ? 'Brew more at a vat or an Alchemy table' : 'Brew more at an Alchemy table' : 'Restock'}</span></span>
+      <span class="produto-info"><b>+${n} servings</b><span class="muted">${n === 0 ? 'Counter is full' : especial ? 'Only at the street stall' : soAlquimia(r) ? r.cervejaria && diaAberto() >= CERVEJARIA_DESDE ? 'Brew more at a vat or an Alchemy table' : 'Brew more at an Alchemy table' : 'Restock'}</span></span>
       <span class="produto-preco">${n ? `${preco}g` : ''}</span>${svg(icone(r.icone), 24)}</button></div>
     <div class="linha"><button class="btn btn-descarta" data-a="descarta" title="Empties the counter, no gold back">Discard</button></div>`, {
     descarta: () => { // sem devolver ouro; quem vinha buscar procura outro prato ao chegar
@@ -4749,6 +4778,32 @@ function terreno(k: number) {
     rect('#c2874b', x0 + 2, y - 11, w - 4, 6), rect('#9b6836', x0 + 2, y - 5, w - 4, 7), rect('#795129', x0 + 2, y + 2, w - 4, 1)
     return
   }
+  if (p.uso === 'apiario') { // gramado com flores, quatro colmeias de palha e abelhas voando
+    sulcos('#566e40', '#647a43', '#4c6139')
+    for (let n = 0; n < 14; n++) { const fx = x0 + 4 + ((n * 29 + k * 7) % (w - 8)), fy = y0 + 6 + ((n * 41) % (h - 10)); rect(n % 2 ? '#fbf3da' : '#e5b74b', fx, fy, 2, 2) }
+    for (const [dx, dy] of [[10, 14], [38, 14], [10, 48], [38, 48]]) {
+      const x = x0 + dx, y = y0 + dy
+      rect('#2c1e1b', x + 1, y - 1, 14, 4), rect('#2c1e1b', x - 1, y + 3, 18, 16)
+      for (let n = 0; n < 4; n++) rect('#e2b44d', x + (n ? 0 : 2), y + n * 4, n ? 16 : 12, 3), rect('#be8b31', x + (n ? 0 : 2), y + 3 + n * 4, n ? 16 : 12, 1)
+      rect('#2c1e1b', x + 6, y + 13, 4, 4), rect('#795129', x - 2, y + 19, 20, 3)
+    }
+    for (let n = 0; n < 7; n++) { const a = tempo / 500 + n * 2, bx = x0 + 32 + Math.round(Math.cos(a * (n % 2 ? 1 : -1)) * (10 + n * 2)), by = y0 + 38 + Math.round(Math.sin(a * 1.3) * (14 + n * 3)); rect('#2c1e1b', bx, by, 3, 2), rect('#e5b74b', bx + 1, by, 1, 2), rect('#fbf3da', bx + 1, by - 1, 2, 1) }
+    return
+  }
+  if (p.uso === 'galinheiro') { // terra batida cercada, um abrigo, o ninho e galinhas ciscando
+    sulcos('#7b6356', '#86705f', '#6b5549')
+    rect('#2c1e1b', x0 + 14, y0 + 4, 36, 22), rect('#9b6836', x0 + 16, y0 + 12, 32, 13), rect('#b93f3f', x0 + 12, y0 + 4, 40, 9), rect('#8c2430', x0 + 12, y0 + 11, 40, 2), rect('#2c1e1b', x0 + 27, y0 + 16, 10, 9)
+    rect('#2c1e1b', x0 + 40, y1 - 20, 18, 9), rect('#be8b31', x0 + 41, y1 - 18, 16, 6)
+    for (let n = 0; n < Math.min(3, Math.floor(((p.t ?? 0) / TEMPO_CRIACAO) * 3)); n++) rect('#fbf3da', x0 + 43 + n * 5, y1 - 18, 3, 4)
+    for (let n = 0; n < 4; n++) {
+      const passo = Math.sin(tempo / 1400 + n * 1.7), gx = x0 + [10, 34, 18, 40][n] + Math.round(passo * 5), gy = y0 + [38, 42, 62, 52][n], v = Math.cos(tempo / 1400 + n * 1.7) > 0 ? 1 : -1, bica = Math.floor(tempo / 300 + n) % 5 === 0 ? 2 : 0
+      rect('#2c1e1b', gx - 5, gy - 6, 10, 7), rect(n % 2 ? '#fbf3da' : '#c38150', gx - 4, gy - 5, 8, 5), rect('#2c1e1b', gx + v * 4 - 2, gy - 10 + bica, 5, 6), rect(n % 2 ? '#fbf3da' : '#c38150', gx + v * 4 - 1, gy - 9 + bica, 3, 4)
+      rect('#b93f3f', gx + v * 4 - 1, gy - 11 + bica, 2, 2), rect('#e5b74b', gx + v * 7, gy - 7 + bica, 2, 1), rect('#e5b74b', gx - 2, gy + 1, 1, 2), rect('#e5b74b', gx + 2, gy + 1, 1, 2)
+    }
+    for (let x = x0 + 1; x < x1; x += 8) rect('#c2874b', x, y0 - 2, 2, 6), rect('#c2874b', x, y1 - 7, 2, 7)
+    rect('#9b6836', x0, y1 - 5, w, 1)
+    return
+  }
   // horta: canteiro com moldura de madeira, três camalhões e nove pés
   const molhada = p.fase === 'crescendo'
   const [terra, claro, brilho, fundo] = molhada ? ['#4e3b36', '#54413b', '#7a6356', '#3c2d2a'] : ['#7b6356', '#7b6456', '#a66c51', '#54413c']
@@ -4780,6 +4835,20 @@ function peDaHorta(cultura: string, x: number, y: number, f: number, n: number) 
     }
     return
   }
+  if (f >= 0.3 && cultura === 'trigo') { // trigo: hastes finas com a espiga na ponta
+    const alto = Math.round(5 + f * 9)
+    for (const [i, dx] of [-6, -2, 2, 6].entries()) {
+      const a = alto - (i % 2) * 2, v = vento * (i % 2)
+      rect(pronto ? '#deb051' : C, x + dx, y - a, 1, a)
+      if (f > 0.6) rect(pronto ? '#be8b31' : V, x + dx - 1 + v, y - a - 4, 3, 5), rect(pronto ? '#f2d785' : L, x + dx + v, y - a - 6, 1, 6)
+    }
+    return
+  }
+  if (f >= 0.3 && cultura === 'uva') { // parreira: estaca, folhas e cachos
+    rect(K, x - 1, y - 14, 3, 15), rect('#9b6836', x, y - 13, 1, 13), rect(K, x - 8, y - 17, 17, 7), rect(V, x - 7, y - 16, 15, 5), rect(C, x - 6 + vento, y - 16, 5, 3), rect(L, x + 1, y - 15, 4, 2)
+    if (f > 0.6) for (const dx of [-6, 3]) rect(pronto ? '#60385b' : '#a4b06d', x + dx, y - 10, 4, 3), rect(pronto ? '#60385b' : '#a4b06d', x + dx + 1, y - 7, 2, 2), rect(pronto ? '#895d7e' : L, x + dx, y - 10, 2, 1)
+    return
+  }
   if (f < 0.3) return rect(K, x - 1, y - 5, 3, 6), rect(C, x, y - 4, 1, 4), rect(L, x - 3, y - 6, 3, 2), rect(L, x + 1, y - 6, 3, 2) // broto de duas folhas
   if (cultura === 'pao-cevada') { // cevada: touceira que balança no vento e doura
     const alto = Math.round(4 + f * 9), cana = pronto ? '#be8b31' : f > 0.7 ? '#a5b16d' : C
@@ -4809,13 +4878,13 @@ function avisosFazenda(fundo: Fila) {
   for (const k of PLOTS) {
     const [x0, y0, x1, y1] = caixaArea(k), p = s.fazenda[k], x = (x0 + x1) / 2, y = (y0 + y1) / 2
     if (!p) { if (diaAberto() >= plotDesde(k)) { const preco = precoPlot('horta', Object.keys(s.fazenda).length); texto(`${preco}g`, x, y + 3, s.ouro >= preco ? '#e5b74b' : '#917b64') } continue }
-    if (p.uso !== 'horta') continue
+    if (p.uso !== 'horta' && !CRIACOES[p.uso]) continue
     fundo.aviso(y1, () => {
     const acao = proximaAcao(p), pula = Math.round(Math.sin(tempo / 200) * 1.5)
     if (acao === 'escolher') balao(BROTO_G, x, y + pula)
     else if (acao === 'regar') balao(GOTA_G, x, y + pula)
-    else if (acao === 'colher') balao(icone(RECEITAS.find((r) => r.id === p.cultura)!.icone), x, y + pula)
-    else if (acao === 'esperar') rect('#2c1e1b', x - 13, y - 3, 26, 5), rect('#a8b46a', x - 12, y - 2, Math.round((24 * (p.t ?? 0)) / CRESCE), 3)
+    else if (acao === 'colher') balao(iconeColheita(p), x, y + pula)
+    else if (acao === 'esperar') rect('#2c1e1b', x - 13, y - 3, 26, 5), rect('#a8b46a', x - 12, y - 2, Math.round((24 * (p.t ?? 0)) / (CRIACOES[p.uso] ? TEMPO_CRIACAO : CRESCE)), 3)
     })
   }
 }

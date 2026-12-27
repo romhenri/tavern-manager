@@ -5,7 +5,7 @@ import { CHANGELING_G, DRACONATO_G, MINOTAURO_G } from './lutadores.ts'
 import { ANOES, SO_AJUDANTES, HENRIDU, CHAPEUS, comChapeu, spriteDe, type Anao } from './anoes.ts'
 import { DEPOSITO_G, POTES_G, BALCAO_TRIPLO_G, tapeteG, BAU_G, FESTA_G, APOSTAS_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, CURSOR_G, MANCHA_G, MESA_G, PALCO_G, PEGADAS_G, FORNALHA_G, CERVEJARIA_G, LAREIRA_G, BANCO_G, MESA_LONGA_G, REDE_G, DARDOS_G, LEITURA_G, cantoG } from './arte.ts'
 import { arteTaverna } from './livre.ts'
-import { PALCOS, ARENA_DESDE, DEPOSITO_DESDE, MAX_DEPOSITO, PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FOME_POR_PONTO, QUEDA_MAX, PLATEIA_CHEIA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_CEVADA, CEVADA_MAX, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos } from './regras.ts'
+import { PALCOS, ARENA_DESDE, DEPOSITO_DESDE, MAX_DEPOSITO, PRECO_LONGA, PRECO_CANTO, POTE_MAX, VARIOS_DESDE, REGRAS_DESDE, TAXA_SERVICO, SEM_GORJETA, TAXAS_DESDE, MARGEM, FAMA_MINIMA, FOME_POR_PONTO, QUEDA_MAX, PLATEIA_CHEIA, FILEIRA_DESDE, LINHAS_DESDE, ANEXO_DESDE, ENTRADAS, PREDIO_DESDE, ANEXOS, DOS_ANEXOS, ESTADIA, QUARTOS, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, ESTILO_DESDE, ESTRADA_DESDE, MAX_ENCOMENDAS, NATAL, NATAL_CADA, DESCANSO_FESTA, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, PISOS, PAREDES, MADEIRAS, FINANCAS_DESDE, FUNCAO_DESDE, CRESCE, LOTE_CERVEJARIA, DESCONTO_INSUMO, COLHEITA, BRIGA_DESDE, SONO_DESDE, APOSTAS_DESDE, ALQUIMIA_DESDE, DECOR_DESDE, EMPREGADOS_DESDE, ENTRETENIMENTO_DESDE, BARRACA_DESDE, ESCOLHA_DESDE, EXPANSAO_DESDE, FILA_DESDE, GRUPOS_DESDE, BONUS_CADEIRA, ESPECIAIS, precoPronto, CHUVA_DESDE, PUBLICO_DESDE, RECEITAS, GORJETA_DESDE, SUJEIRA_DESDE, VIPS, VIP_DESDE, gostos, DESPENSA } from './regras.ts'
 import { CADEADO, ESTRELA, PEPITA, compose, dwarfSprite, icone, svg } from './sprites.ts'
 
 const { props, barraca } = arteTaverna
@@ -251,10 +251,16 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">The abandoned farm</h2>
     <div class="ciclo">
       <div>${svg(PEPITA, 40)}<span>Buy a plot</span><p>Six plots to the right of the tavern. A back door opens with the first one. Unlock the middle right hall area to get there.</p></div><i>→</i>
-      <div><em class="grupo">${svg(icone('g'), 32)}${svg(MESA_G, 32)}${svg(PALCO_G.musica, 32)}</em><span>Choose its use</span><p>A crop field, a patio for tables, chairs and decor, or a big stage for two performers of any kind.</p></div><i>→</i>
+      <div><em class="grupo">${svg(icone('g'), 32)}${svg(MESA_G, 32)}${svg(PALCO_G.musica, 32)}</em><span>Choose its use</span><p>A patio for tables, chairs and decor, a big stage for two performers, or a crop field, bee hives or a chicken coop.</p></div><i>→</i>
       <div>${svg(CURSOR_G, 40)}<span>Work the field</span><p>Click to plant, click to water, wait ${CRESCE} seconds, then click to harvest ${COLHEITA} servings onto a counter.</p></div>
     </div>
     <p class="nota">Every plot you own is lit at night, with lamp posts along the outer edge. Patios next to each other join into one floor. Every plot you own makes the next one cost 100g more. The Zone button, next to Sell and Arrange, turns a plot into something else for half the price of a new one. The camera now goes 5 tiles further in every direction, and the - button has one more step that shows almost all your land at once.</p>
+    <h2 class="painel-titulo">From the farm to the counter</h2>
+    <div class="ciclo">
+      <div><em class="grupo">${svg(icone('trigo'), 32)}${svg(icone('uva'), 32)}${svg(icone('mel'), 32)}${svg(icone('ovo'), 32)}</em><span>Raw material</span><p>Barley, wheat and grapes grow on crop fields. Bees make honey and chickens lay eggs on their own plots.</p></div><i>→</i>
+      <div>${svg(BAU_G, 40)}<span>Pantry</span><p>${DESPENSA} of each, plus ${MAX_DEPOSITO} for every Food storage.</p></div><i>→</i>
+      <div><em class="grupo">${svg(icone('pao'), 32)}${svg(icone('vinho-uva'), 32)}</em><span>Cook it</span><p>Recipes made with your own material cost ${DESCONTO_INSUMO * 100}% less. A supplier cooks and restocks from it.</p></div>
+    </div>
     <h2 class="painel-titulo">The farmer</h2>
     <div class="ciclo">
       <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>
@@ -283,8 +289,8 @@ const DIAS: Record<string, string> = {
     <h2 class="painel-titulo">The brewing vat</h2>
     <div class="ciclo">
       <div>${svg(CERVEJARIA_G, 40)}<span>Brew your own beer</span><p>New in the Shop, Workshop. It makes Ale and Dwarven stout, ${LOTE_CERVEJARIA} batches at a time.</p></div><i>→</i>
-      <div>${svg(icone('c'), 40)}<span>Grow barley</span><p>While a field of barley grows on the farm, Ale and Dwarven stout cost ${DESCONTO_CEVADA * 100}% less, brewed or bought ready.</p></div><i>→</i>
-      <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('S'), 32)}</em><span>Two fields, half price</span><p>Each field counts, up to ${DESCONTO_CEVADA * CEVADA_MAX * 100}% off. The discount starts when the field is watered and ends at the harvest.</p></div>
+      <div>${svg(icone('cevada'), 40)}<span>Grow barley</span><p>Harvested barley goes to the pantry. Ale and Dwarven stout made with it cost ${DESCONTO_INSUMO * 100}% less.</p></div><i>→</i>
+      <div><em class="grupo">${svg(icone('B'), 32)}${svg(icone('S'), 32)}</em><span>Stock the counters</span><p>The cook or your supplier brews from the pantry and carries it over.</p></div>
     </div>
     <p class="nota">Henridu or the cook prepares it, like the Alchemy table. When ale or stout runs low on a counter, the cook brews more without being asked and carries it over. If you also have a supplier, the supplier orders it from the vat and does the carrying.</p>`,
   [FUNCAO_DESDE.conserto]: `<h2 class="painel-titulo">Repairs</h2>
