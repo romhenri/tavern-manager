@@ -5560,6 +5560,22 @@ function ladosDaCerca(chao: Chao, x0: number, x1: number, y0: number, y1: number
     else rect(chao === 'grama' ? '#9b6836' : cortina()?.c ?? '#b93e3e', x, y0, 2, y1 - y0), rect(chao === 'grama' ? '#795129' : cortina()?.C ?? '#6d2f23', x + 1, y0, 1, y1 - y0)
   }
 }
+/** A parte parada de um terreno, desenhada uma vez numa tela própria, 1 pixel por pixel do mundo, e depois só copiada. `chave`: tudo que muda o desenho. */
+const assados = new Map<string, HTMLCanvasElement>()
+function assado(chave: string, [x0, y0, x1, y1]: Caixa, pinta: () => void) {
+  const id = `${chave} ${x0} ${y0} ${x1}`, folga = 8
+  let tela = assados.get(id)
+  if (!tela) {
+    tela = Object.assign(document.createElement('canvas'), { width: x1 - x0 + 2 * folga, height: y1 - y0 + 2 * folga })
+    const c = tela.getContext('2d')!, antes = ctx
+    c.translate(folga - x0, folga - y0)
+    c.imageSmoothingEnabled = false
+    ctx = c
+    try { pinta() } finally { ctx = antes }
+    assados.set(id, tela)
+  }
+  ctx.drawImage(tela, x0 - folga, y0 - folga)
+}
 /** Chão e conteúdo de um terreno da fazenda, abandonado ou já comprado. */
 function terreno(k: number) {
   const [x0, y0, x1, y1] = caixaArea(k), p = s.fazenda[k], w = x1 - x0, h = y1 - y0
@@ -5599,6 +5615,7 @@ function terreno(k: number) {
   if (p.uso === 'patio') return // o piso já está no fundo (pintaFundo)
   if (p.uso === 'palco') { // no palco gigante, cada metade desenha o todo
     const [x0, y0, x1, y1] = caixaGrande(k), w = x1 - x0, h = y1 - y0
+    return assado(`palco ${s.corPalco}`, [x0, y0, x1, y1], () => {
     rect('#765f52', x0, y0, w, h)
     for (let y = y0; y < y1; y += 8) for (let x = x0 + ((y / 8) & 1 ? 0 : 6); x < x1; x += 12) rect('#8f7d65', x, y, Math.min(10, x1 - x), 6)
     const y = y1 - 24 // pé do tablado (posPalco)
@@ -5607,10 +5624,11 @@ function terreno(k: number) {
     rect('#e2b54d', x0 + 2, y - 45, w - 4, 2)
     for (let x = x0 + 4; x < x1 - 4; x += 6) rect('#e2b54d', x, y - 43, 4, 2), rect('#f6da89', x + 1, y - 44, 2, 2) // luzinhas na borda, sempre acesas
     rect('#c2874b', x0 + 2, y - 11, w - 4, 6), rect('#9b6836', x0 + 2, y - 5, w - 4, 7), rect('#795129', x0 + 2, y + 2, w - 4, 1)
-    return
+    })
   }
   if (p.uso === 'arena') { // ringue largo: chão escolhido, estrado e a cerca de trás; a da frente passa por cima dos lutadores (pintaArena). Na dupla, cada metade desenha o todo
     const chao = p.chao ?? 'areia', [base, escuro, claro] = COR_CHAO[chao], [x0, y0, x1, y1] = caixaArena()!, w = x1 - x0, h = y1 - y0
+    return assado(`arena ${chao} ${s.corPalco}`, [x0, y0, x1, y1], () => {
     rect('#765f52', x0, y0, w, h)
     for (let y = y1 - 22; y < y1; y += 8) for (let x = x0 + ((y / 8) & 1 ? 0 : 6); x < x1; x += 12) rect('#8f7d65', x, y, Math.min(10, x1 - x), 6) // onde a plateia fica
     rect('#2c1e1b', x0, y0 + 7, w, 54), rect('#c2874b', x0 + 1, y0 + 8, w - 2, 50), rect('#795129', x0 + 1, y0 + 58, w - 2, 2), rect(base, x0 + 3, y0 + 10, w - 6, 46)
@@ -5618,22 +5636,26 @@ function terreno(k: number) {
     for (let n = 0; n < (w > 64 ? 96 : 44); n++) { const x = x0 + 4 + ((n * 23 + n * n) % (w - 10)), y = y0 + 12 + ((n * 37) % 41); if (chao === 'grama') rect(n % 3 ? escuro : claro, x, y, 1, 3), rect(n % 3 ? escuro : claro, x + 2, y + 1, 1, 2); else rect(n % 2 ? escuro : claro, x, y, chao === 'areia' && n % 3 ? 2 : 1, 1) }
     ladosDaCerca(chao, x0, x1, y0 + 18, y1 - 26)
     cercaGrande(chao, x0, x1, y0 + 9)
-    return
+    })
   }
   if (p.uso === 'apiario') { // gramado florido, quatro colmeias de palha e abelhas voando
+    assado('apiario', [x0, y0, x1, y1], () => {
     for (const [n, [dx, dy]] of [[8, 9], [31, 12], [54, 8], [8, 40], [56, 42], [32, 46], [44, 54], [19, 52], [10, 73], [55, 74], [31, 70]].entries()) rect(n % 2 ? '#e5b74b' : '#fbf3da', x0 + dx - 1, y0 + dy, 3, 1), rect(n % 2 ? '#e5b74b' : '#fbf3da', x0 + dx, y0 + dy - 1, 1, 3), rect(n % 2 ? '#b93f3f' : '#e5b74b', x0 + dx, y0 + dy, 1, 1)
     moldura()
     for (const [dx, dy] of [[18, 32], [46, 32], [18, 66], [46, 66]]) sombra(x0 + dx, y0 + dy, 14), desenha(COLMEIA_G, x0 + dx, y0 + dy)
+    })
     for (let n = 0; n < 5; n++) { const a = tempo / 600 + n * 1.9; desenha(ABELHA_VOA_G, x0 + 32 + Math.round(Math.cos(a) * (8 + n * 3)), y0 + 42 + Math.round(Math.sin(a * 1.3) * (10 + n * 4)), Math.sin(a) > 0) }
     return
   }
   if (p.uso === 'galinheiro') { // terra batida, o galinheiro, o ninho e galinhas ciscando
+    const ovos = Math.min(3, Math.floor(((p.t ?? 0) / TEMPO_CRIACAO) * 3))
+    assado(`galinheiro ${ovos}`, [x0, y0, x1, y1], () => {
     rect('#7b6356', x0, y0, w, h)
     for (let n = 0; n < 24; n++) { const fx = x0 + 5 + ((n * 23 + k * 5) % (w - 11)), fy = y0 + 6 + ((n * 37 + k * 11) % (h - 12)); rect(n % 3 ? '#54413c' : '#e2b44d', fx, fy, 2, 1) } // torrões e palha
     moldura()
     sombra(x0 + 32, y0 + 36, 30), desenha(GALINHEIRO_G, x0 + 32, y0 + 36)
-    const ovos = Math.min(3, Math.floor(((p.t ?? 0) / TEMPO_CRIACAO) * 3))
     sombra(x0 + 46, y0 + 72, 16), desenha(NINHOS_G[ovos], x0 + 46, y0 + 72)
+    })
     for (const [n, [dx, dy]] of [[16, 50], [46, 52], [20, 70]].entries()) {
       const a = tempo / 1800 + n * 2.3, gx = x0 + dx + Math.round(Math.sin(a) * 5), bica = Math.floor(tempo / 450 + n * 2) % 5 === 0
       sombra(gx, y0 + dy, 8), desenha((bica ? GALINHA_BICA_G : GALINHA_G)[n % 2], gx, y0 + dy, Math.cos(a) < 0)
@@ -5643,6 +5665,7 @@ function terreno(k: number) {
   // horta: canteiro com moldura de madeira, três camalhões e nove pés
   const molhada = p.fase === 'crescendo'
   const [terra, claro, brilho, fundo] = molhada ? ['#4e3b36', '#54413b', '#7a6356', '#3c2d2a'] : ['#7b6356', '#7b6456', '#a66c51', '#54413c']
+  assado(`horta ${molhada} ${k}`, [x0, y0, x1, y1], () => {
   rect(terra, x0, y0, w, h)
   for (let n = 0; n < 16; n++) rect(n % 2 ? fundo : claro, x0 + 4 + ((n * 23 + k * 5) % (w - 9)), y0 + 5 + ((n * 37 + k * 11) % (h - 10)), n % 3 ? 1 : 2, 1) // torrões
   for (let y = y0 + 12; y < y1 - 10; y += 24) {
@@ -5650,6 +5673,7 @@ function terreno(k: number) {
     for (let x = x0 + 7; x < x1 - 6; x += 7) rect(fundo, x, y + 5 + (x % 2), 2, 1), rect(brilho, x + 3, y + 3, 1, 1)
   }
   moldura()
+  })
   if (!p.cultura) return
   if (p.fase === 'plantar') { for (let n = 0; n < 9; n++) rect(fundo, x0 + 10 + (n % 3) * 20, y0 + 14 + Math.floor(n / 3) * 24, 5, 3); return } // covas abertas
   const f = molhada ? Math.min(1, (p.t ?? 0) / CRESCE) : 0
