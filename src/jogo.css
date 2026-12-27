@@ -32,7 +32,7 @@
 .modal b { font-weight: normal; }
 .modal h3 { margin: .2em 0 0; font-weight: normal; }
 #cena canvas { touch-action: none; } /* arrastar no celular sem rolar a página */
-.cena-rodape .linha { gap: .4em; }
+.cena-rodape .linha { gap: .2em; } /* os botões de modo bem juntos */
 #cena [hidden] { display: none; }
 @keyframes dica { 50% { box-shadow: 0 0 0 3px var(--gold); } }
 .modal .abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3em; overflow: visible; flex: none; } /* sem overflow: com a loja de altura fixa, o .abas com scroll encolhia a altura 0 */
