@@ -3763,10 +3763,9 @@ let toque: { cx: number; cy: number; camx: number; camy: number; ponto: Ponto; m
 canvas.addEventListener('pointerdown', (ev) => {
   if (ev.button) return // só o botão principal (e o toque)
   const [x, y] = ponto(ev)
-  if (vendendo) { // modo vender: o clique vende a peça embaixo do cursor e sai do modo
+  if (vendendo) { // modo vender: o clique vende a peça embaixo do cursor e continua no modo, até Done ou Esc
     const i = pecaEm([x, y])
     if (i === undefined) return avisar('Click a piece to sell it, or Esc to cancel.')
-    modoVender(false)
     escolhida = i
     $('vender').click()
     return escolhe(undefined)
