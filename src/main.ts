@@ -405,7 +405,10 @@ function pintaFundo() {
     c.putImageData(parede, lado < 0 ? px : px + 8, py)
     pinta('#2c1e1b', lado < 0 ? px + 7 : px + 8, py, 1, 16)
     const chaoX = tx * 16 + (lado < 0 ? 8 : 0), vizinho: Ponto = [(tx - lado) * 16 + 8, ty * 16 + 8]
-    if (aberta(...vizinho) || salaoEm(...vizinho)) meiasAcesas.push([chaoX, ty * 16, chaoX + 8, ty * 16 + 16])
+    if (!(aberta(...vizinho) || salaoEm(...vizinho))) return
+    meiasAcesas.push([chaoX, ty * 16, chaoX + 8, ty * 16 + 16])
+    // o canto da parede do fundo, logo acima: sem isto a face dele fica sem a penumbra, mais clara que o resto
+    if (tile(tx, ty - 1) === '#' && !meia(tx, ty - 1)) meiasAcesas.push([chaoX, ty * 16 - 12, chaoX + 8, ty * 16])
   }))
   // pátios: o mesmo piso da taverna, recortado nos terrenos; vizinhos viram um só, sem borda no meio
   const caixas = patio.map((cx) => cx.map((v, i) => v + (i % 2 ? FORA : ESQ))), mat = pisoAtual()
