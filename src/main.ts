@@ -13,7 +13,7 @@ import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica
 import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, PORTA_G, PAREDE_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, COLMEIA_G, ABELHA_VOA_G, GALINHA_G, GALINHA_BICA_G, GALINHEIRO_G, NINHOS_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, MESA_ARREDONDADA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
-  ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, colunasDe, loteDaPorta, cabeNaSala, type Passagem, type PortaFora, cabePorta, portasPadrao, faixaDasPortas, PRECO_PORTA, PRECO_PAREDE, isolaChao, type Obra, PRECO_PORTA_RUA, type PortaRua, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
+  ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, colunasDe, loteDaPorta, cabeNaSala, type Passagem, type PortaFora, cabePorta, portasPadrao, faixaDasPortas, PRECO_PORTA, PRECO_PAREDE, isolaChao, trechos, acertaObras, type Trecho, type Obra, PRECO_PORTA_RUA, type PortaRua, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
   INSUMOS, type Insumo, type Despensa, capacidadeDespensa, temInsumos, custoCom, gastaInsumos, CRIACOES, LOTE_CRIACAO, TEMPO_CRIACAO,
   FAZENDA_DESDE, PLOT_0, PLOTS, MAIS_PLOTS_DESDE, plotDesde, ESTRADA_DESDE, PRECO_ESTRADA, INVENTARIO_DESDE, ENCOMENDAS_DESDE, novasEncomendas, MAX_ENCOMENDAS, type Encomenda, SAFRA_DESDE, novasSafras, type EncomendaSafra, FESTAS_DESDE, FESTAS, bonusFesta, DESCANSO_FESTA, type Festa, feriado, proximosFeriados, historicoFestas, contaDecor, contaComida, cumpre, podeFestejar, ritmoFesta, abandonado, precoPlot, ehCanteiro, CHAOS, type Chao, proximaAcao, CULTURAS, CERVEJARIA_DESDE, LOTE_CERVEJARIA, COLHEITA, CRESCE, type Uso, type Plot,
   ESTILO_DESDE, UNIFORME_DESDE, CHAPEU_DESDE, COR_DESDE, MATERIAL_DESDE, DOIS_ESTILOS_DESDE, TITULO_MAX, escolheEstilo, PISOS, PAREDES, MADEIRAS, type Material, FOCO, PLATEIA_FOCO, atrai, CORES, type Estilo, FINANCAS_DESDE, POLITICAS_DESDE, CHANCE_FAMILIA, bonusPolitica, FILA_PORTA_DESDE, FILA_MAX, PACIENCIA_FILA, CHANCE_PLATEIA, TEMPO_SHOW, moedasDoShow, chanceAtrair, tempoMesa, CHANCE_ROUBO, CHANCE_TROLL_QUEBRA, implicante, type Politica,
@@ -282,6 +282,33 @@ const pisoAtual = (): Material => { const m = PISOS[s.piso], c = CORES[s.corTape
 const fundo = Object.assign(document.createElement('canvas'), { width: TOTAL, height: ALTO }) // começa em x = -ESQ, y = -FORA
 /** O que se pisa fora do salão, conforme o que foi comprado. */
 const POSTES: Ponto[] = [[92, 70], [92, 170], [92, -30], [92, 270], [92, -130], [92, 370], [92, -230]] // lampiões da rua
+/** As linhas onde há (ou cabe) parede, entre salas e zonas, cortadas em paredes inteiras; `pontos`: onde elas se encontram. As das salas vêm antes: são as mais compridas. */
+function paredesDoMapa(): { paredes: Trecho[]; pontos: Ponto[] } {
+  const linhas: Ponto[][][] = [], pontos: Ponto[] = []
+  const faixa = (de: number, ate: number) => Array.from({ length: ate - de + 1 }, (_, i) => de + i)
+  const deitada = (x0: number, x1: number, ...ys: number[]) => linhas.push(faixa(x0, x1).map((x) => ys.map((y): Ponto => [x, y])))
+  const empe = (x: number, y0: number, y1: number) => linhas.push(faixa(y0, y1).map((y): Ponto[] => [[x, y]]))
+  const cantos = (xs: number[], ys: number[]) => xs.forEach((x) => ys.forEach((y) => pontos.push([x, y])))
+  for (const { lado, sala, tiles: [a, b, c, d] } of salas) {
+    if (lado === 'oeste') {
+      deitada(a + 1, c - 1, b), deitada(a + 1, c - 1, d), empe(a, b + 1, d - 1), empe(c, b + 1, d - 1), cantos([a, c], [b, d])
+      continue
+    }
+    for (const k of sala.slots) {
+      const x0 = SLOTS[k], x1 = SLOTS[k + 1], cima = emCima(lado)
+      if (cima) deitada(x0 + 1, x1 - 1, b, b + 1), deitada(x0 + 1, x1 - 1, d + 2)
+      else deitada(x0 + 1, x1 - 1, b - 1), deitada(x0 + 1, x1 - 1, d)
+      for (const x of [x0, x1]) empe(x, cima ? b + 2 : b, cima ? d + 1 : d - 1)
+      cantos([x0, x1], cima ? [b, b + 1, d + 2] : [b - 1, d])
+    }
+  }
+  // a taverna: as quatro paredes, e por dentro as linhas que continuam as dos lotes, mais uma no meio
+  for (const [x0, x1] of [[11, 13], [15, 20], [22, 28]]) deitada(x0, x1, 0, 1), deitada(x0, x1, 7), deitada(x0, x1, 12)
+  for (const x of [10, 29]) empe(x, 2, 11)
+  for (const x of [14, 21]) empe(x, 2, 6), empe(x, 8, 11)
+  cantos([10, 14, 21, 29], [0, 1, 12]), cantos([14, 21], [7])
+  return { paredes: trechos(linhas, tileDaPlanta), pontos }
+}
 /** A sala que tem o lote k nesse lado. */
 const salaDoLote = (l: Lado, k: number) => salas.find((c) => c.lado === l && c.sala.slots.includes(k))
 /** A parede `b` divide duas salas em que se anda? Só nelas há porta de lado. */
@@ -316,8 +343,16 @@ function refazMapa() {
   salas = LADOS.flatMap((l) => comodos(l, s.anexos[l]))
   laterais = s.passagens.filter((p) => divide(p.lado, p.b))
   obras = new Map(s.paredes.map(([x, y, erguida]) => [`${x},${y}`, erguida]))
-  foraAtivas = []
-  foraAtivas = s.portasFora.flatMap((p) => { const d = grossura(p); return d ? [{ ...p, d }] : [] })
+  const portasDeFora = () => ((foraAtivas = []), (foraAtivas = s.portasFora.flatMap((p) => { const d = grossura(p); return d ? [{ ...p, d }] : [] })))
+  portasDeFora()
+  // paredes sempre inteiras: derrubar pode desligar uma porta de fora, que volta a ser parede e cai junto, por isso duas voltas
+  for (let volta = 0; volta < 2 && s.paredes.length; volta++) {
+    const { paredes, pontos } = paredesDoMapa(), { obras: certas, devolve } = acertaObras(s.paredes, paredes, pontos, tileDaPlanta)
+    s.paredes = certas
+    s.ouro += devolve
+    obras = new Map(certas.map(([x, y, erguida]) => [`${x},${y}`, erguida]))
+    portasDeFora()
+  }
   patio = pisosDePatio()
   POSTES[1][1] = [170, 196, 140, 220].find((y) => portasRua().every((p) => y < p.y * 16 - 4 || y > (p.y + p.n) * 16 + 8)) ?? 220 // o lampião sai do caminho das portas
   const entra = portasRua().find((p) => p.modo !== 'out')!
@@ -3768,7 +3803,7 @@ canvas.addEventListener('pointermove', (ev) => {
   if (portando && !toque) return void (canvas.style.cursor = portaEm([x, y]) ? 'grab' : paredeEm([x, y]) ? 'copy' : '')
   if (puxado) return void ((puxado.a.x = x), (puxado.a.y = y))
   if (arrumando && !arrasto && ajudanteEm(x, y)) return void (canvas.style.cursor = 'grab')
-  if (murando) return void (canvas.style.cursor = celulaEm([x, y]) ? 'pointer' : 'not-allowed')
+  if (murando) return void (canvas.style.cursor = paredeSob([x, y]) ? 'pointer' : 'not-allowed')
   if (!arrasto) return void (canvas.style.cursor = zonando ? (zonaEm([x, y]) ? 'pointer' : 'not-allowed') : vendendo ? (pecaEm([x, y]) !== undefined ? 'pointer' : 'not-allowed') : arrumando ? (pecaEm([x, y]) !== undefined ? 'grab' : '') : alvo(x, y) ? 'pointer' : '')
   const { dx, dy, de } = arrasto, passo4 = (v: number) => Math.round(v / 4) * 4
   if (arrasto.grupo) leva(passo4(x - dx - de[0]), passo4(y - dy - de[1])) // o grupo anda de 4 em 4 px: cada peça continua alinhada como estava
@@ -4280,19 +4315,17 @@ function modoParedes(liga: boolean) {
   if (liga) colocando = undefined
   murando = liga
   botoes()
-  if (liga) avisar(`Click a wall to knock it down, or the floor to build one (${PRECO_PAREDE}g). Press the button again or Esc to leave.`)
+  if (liga) avisar(`Click a wall to knock it all down, or a dashed line to build one (${PRECO_PAREDE}g a tile). Press the button again or Esc to leave.`)
 }
 $('paredes').addEventListener('click', () => (murando ? saiDoModo() : modoParedes(true)))
 type Tile = [number, number]
-/** Os retângulos, em tiles, onde há obra: a taverna e cada sala, com a parede entre ela e a taverna. */
-const terrenoDeObra = (): Caixa[] => [[10, 0, 29, 12], ...salas.map(({ lado, tiles: [a, b, c, d] }): Caixa => (lado === 'oeste' ? [a, b, c, d] : emCima(lado) ? [a, b, c, d + 2] : [a, b - 1, c, d]))]
-const emObra = (x: number, y: number) => terrenoDeObra().some((c) => dentro([x, y], c)) && ['#', 'w'].includes(tileDaPlanta(x, y))
-/** Os tiles que um clique muda juntos: as paredes do fundo têm 2 de altura. */
-function celulaEm([px, py]: Ponto): Tile[] | undefined {
-  const x = Math.floor(px / 16), y = Math.floor(py / 16)
-  if (!emObra(x, y)) return
-  const topo = [0, ...salas.filter((c) => emCima(c.lado)).flatMap(({ tiles: [, b, , d] }) => [b, d + 1])].find((t) => y === t || y === t + 1)
-  return (topo === undefined ? [y] : [topo, topo + 1]).filter((v) => emObra(x, v) && tileDaPlanta(x, v) === tileDaPlanta(x, y)).map((v): Tile => [x, v])
+/** A parede inteira sob o ponteiro, com 3 px de folga. */
+function paredeSob([px, py]: Ponto): Trecho | undefined {
+  const { paredes } = paredesDoMapa()
+  for (const [dx, dy] of [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]]) {
+    const x = Math.floor((px + dx) / 16), y = Math.floor((py + dy) / 16), achou = paredes.find((p) => p.tiles.some(([a, b]) => a === x && b === y))
+    if (achou) return achou
+  }
 }
 const rectDe = ([x, y]: Tile): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]
 const trancado = ([x, y]: Tile) => areaEm(x * 16 + 8, y * 16 + 8) >= 0 && !aberta(x * 16 + 8, y * 16 + 8)
@@ -4307,51 +4340,65 @@ function porQueNaoParede(celula: Tile[]): string | undefined {
   if ([...sujeira, ...pegadas].some((m) => celula.some((t) => dentro(m, rectDe(t))))) return 'Clean the floor there first'
   if (isolaChao(chaoDeObra, [3, Math.floor(PORTA[1] / 16)], celula)) return 'That would seal part of the floor off: leave a way through'
 }
-/** O que o clique faz numa célula: derrubar ou erguer, e quanto de ouro sai (negativo: volta). */
-function obraEm(celula: Tile[]) {
-  const derruba = celula.some(([x, y]) => tile(x, y) === '#'), daPlanta = tileDaPlanta(...celula[0]) === '#'
-  return { derruba, daPlanta, custo: daPlanta ? 0 : (derruba ? -1 : 1) * PRECO_PAREDE * celula.length }
+/** O que o clique faz numa parede: derrubar ou erguer, e quanto de ouro sai (negativo: volta). */
+function obraEm({ tiles, nova }: Trecho) {
+  const derruba = tiles.some(([x, y]) => tile(x, y) === '#')
+  return { derruba, custo: nova ? (derruba ? -1 : 1) * PRECO_PAREDE * tiles.length : 0 }
 }
 function cliqueObra(ponto: Ponto) {
-  const celula = celulaEm(ponto)
-  if (!celula) return avisar('Click a wall or the floor inside your tavern.')
-  const { derruba, daPlanta, custo } = obraEm(celula)
-  const nao = derruba ? (celula.some(trancado) ? 'Unlock that area first' : undefined) : porQueNaoParede(celula)
+  const parede = paredeSob(ponto)
+  if (!parede) return avisar('Click a wall, or a dashed line to build one.')
+  const { tiles, nova } = parede, { derruba, custo } = obraEm(parede)
+  const nao = derruba ? (nova ? undefined : tiles.some(trancado) && 'Unlock that area first') : porQueNaoParede(tiles)
   if (nao) return som.erro(), avisar(nao)
-  if (s.ouro < custo) return som.erro(), avisar('Not enough gold')
+  if (s.ouro < custo) return som.erro(), avisar(`Not enough gold: this wall costs ${custo}g`)
   s.ouro -= custo
-  s.paredes = s.paredes.filter(([x, y]) => !celula.some(([a, b]) => a === x && b === y))
-  if (derruba === daPlanta) s.paredes.push(...celula.map(([x, y]): Obra => [x, y, !derruba]))
-  if (!derruba) for (const a of [henridu, ...ajudantes, ...clientes]) { // quem estava ali sai para o chão ao lado
-    if (!celula.some((t) => dentro([a.x, a.y], rectDe(t)))) continue
-    obras = new Map(s.paredes.map(([x, y, e]) => [`${x},${y}`, e]))
-    const [x, y] = [Math.floor(a.x / 16), Math.floor(a.y / 16)], lado = [[x - 1, y], [x + 1, y], [x, y + 1], [x, y - 1], [x - 2, y], [x + 2, y], [x, y + 2], [x, y - 2]].find(([i, j]) => chaoDeObra(i, j))
-    if (lado) [a.x, a.y] = [lado[0] * 16 + 8, lado[1] * 16 + 8]
-  }
+  s.paredes = s.paredes.filter(([x, y]) => !tiles.some(([a, b]) => a === x && b === y))
+  if (derruba !== nova) s.paredes.push(...tiles.map(([x, y]): Obra => [x, y, nova]))
   aplicaPortas()
-  derruba ? (som.poe(), celula.forEach(([x, y]) => explode(x * 16 + 8, y * 16 + 8, 8, POEIRA, 24))) : som.poe()
+  if (!derruba) for (const a of [henridu, ...ajudantes, ...clientes]) { // quem estava ali sai para o chão ao lado
+    const x = Math.floor(a.x / 16), y = Math.floor(a.y / 16)
+    if (!erguida(x, y)) continue
+    const lado = [[x - 1, y], [x + 1, y], [x, y + 1], [x, y - 1], [x - 2, y], [x + 2, y], [x, y + 2], [x, y - 2]].find(([i, j]) => chaoDeObra(i, j))
+    if (lado) [a.x, a.y] = [lado[0] * 16 + 8, lado[1] * 16 + 8], a.rota.length && (a.rota = rota([a.x, a.y], a.rota.at(-1)!, (a as { reto?: boolean }).reto))
+  }
+  som.poe()
+  if (derruba) tiles.forEach(([x, y]) => explode(x * 16 + 8, y * 16 + 8, 4, POEIRA, 24))
 }
+/** Cada parede como uma peça só: cheia se está de pé, tracejada vermelha se caiu, um fio tracejado se dá para erguer. */
 function desenhaParedes() {
-  const feito = new Set<string>()
   ctx.lineWidth = 1
-  for (const [a, b, c, d] of terrenoDeObra()) for (let x = a; x <= c; x++) for (let y = b; y <= d; y++) {
-    if (feito.has(`${x},${y}`) || !emObra(x, y)) continue
-    feito.add(`${x},${y}`)
-    const parede = tile(x, y) === '#', caiu = derrubada(x, y)
-    ctx.fillStyle = parede ? '#c49ad070' : '#1a121030'
-    ctx.fillRect(x * 16, y * 16, 16, 16)
-    ctx.strokeStyle = parede ? '#ead6f0' : caiu ? '#db6b54' : '#c49ad050'
-    ctx.setLineDash(caiu ? [3, 2] : [])
-    ctx.strokeRect(x * 16 + 0.5, y * 16 + 0.5, 15, 15)
+  const contorno = (tiles: Ponto[], cor: string) => { // só as bordas de fora, sem riscar entre os tiles
+    const tem = new Set(tiles.map((t) => t.join()))
+    ctx.fillStyle = cor
+    for (const [x, y] of tiles) {
+      if (!tem.has(`${x},${y - 1}`)) ctx.fillRect(x * 16, y * 16, 16, 1)
+      if (!tem.has(`${x},${y + 1}`)) ctx.fillRect(x * 16, y * 16 + 15, 16, 1)
+      if (!tem.has(`${x - 1},${y}`)) ctx.fillRect(x * 16, y * 16, 1, 16)
+      if (!tem.has(`${x + 1},${y}`)) ctx.fillRect(x * 16 + 15, y * 16, 1, 16)
+    }
   }
-  ctx.setLineDash([])
-  const sob = ultimoPonto && celulaEm(ultimoPonto)
+  const pinta = (tiles: Ponto[], cor: string) => { ctx.fillStyle = cor; for (const [x, y] of tiles) ctx.fillRect(x * 16, y * 16, 16, 16) }
+  const sob = ultimoPonto && paredeSob(ultimoPonto)
+  for (const parede of paredesDoMapa().paredes) {
+    const { tiles, nova } = parede
+    if (tiles.some(([x, y]) => tile(x, y) === '#')) pinta(tiles, '#c49ad070'), contorno(tiles, '#ead6f0')
+    else if (!nova) pinta(tiles, '#db6b5420'), contorno(tiles, '#db6b54')
+    else { // o fio liga os dois pedaços por cima do vão: é uma parede só
+      const xs = tiles.map(([x]) => x * 16 + 8), ys = tiles.map(([, y]) => y * 16 + 8)
+      ctx.strokeStyle = '#c49ad0'
+      ctx.setLineDash([3, 3])
+      ctx.beginPath(), ctx.moveTo(Math.min(...xs), Math.min(...ys)), ctx.lineTo(Math.max(...xs), Math.max(...ys)), ctx.stroke()
+      ctx.setLineDash([])
+    }
+  }
   if (sob) {
-    const { derruba, custo } = obraEm(sob), nao = derruba ? sob.some(trancado) : porQueNaoParede(sob) || s.ouro < custo, cor = nao ? '#db6b54' : '#a8b46a'
-    for (const [x, y] of sob) (ctx.fillStyle = cor + '60'), ctx.fillRect(x * 16, y * 16, 16, 16), (ctx.strokeStyle = cor), ctx.strokeRect(x * 16 + 0.5, y * 16 + 0.5, 15, 15)
-    if (!nao && custo) texto(custo > 0 ? `-${custo}g` : `+${-custo}g`, sob[0][0] * 16 + 8, sob[0][1] * 16 - 3, cor)
+    const { derruba, custo } = obraEm(sob), nao = derruba ? !sob.nova && sob.tiles.some(trancado) : porQueNaoParede(sob.tiles) || s.ouro < custo, cor = nao ? '#db6b54' : '#a8b46a'
+    pinta(sob.tiles, cor + '60'), contorno(sob.tiles, cor)
+    const [x, y] = sob.tiles[0]
+    if (!nao && custo) texto(custo > 0 ? `-${custo}g` : `+${-custo}g`, x * 16 + 8, y * 16 - 3, cor)
   }
-  tituloDoModo('Walls: click to knock down or build', '#c49ad0')
+  tituloDoModo('Walls: click a wall to knock it down or build it', '#c49ad0')
 }
 
 /** Botão Zone: o próximo clique numa sala ou num terreno abre o painel de trocar o uso. Arrastar continua movendo a câmera. */
@@ -4789,6 +4836,7 @@ nctx.translate(ESQ, FORA)
 const chama = (k: number) => Math.sin(tempo / 90 + k * 1.7) * 2
 function lanternas(h: number) {
   LANTERNAS.forEach((x, k) => {
+    if (derrubada(Math.floor(x / 16), fundoEm(x) / 16 + 1)) return // sem parede, sem lanterna
     if (portaNaLanterna(x)) return
     const acesa = acende(h) && temLanterna(x) // lanterna sobre área trancada fica apagada
     const y = fundoEm(x)
@@ -4832,7 +4880,7 @@ const paredeAcesa = (x0: number, x1: number, chao: number) => Array.from({ lengt
 /** Áreas liberadas do salão (e a parede acima delas) e os anexos: o que a luz enche. As portas para fora ficam em `portasAcesas`. */
 const iluminadas = () => s.areas.filter((k) => k < PLOT_0).map((k) => { const [x0, y0, x1, y1] = caixaArea(k); return [x0, y0 === SALAO[1] ? y0 - 16 : y0, x1, y1] }).concat(
   salas.flatMap(({ lado, chao: [x0, y0, x1, y1], vao, sala, porta }): Caixa[] => [[x0, y0, x1, y1], ...paredeAcesa(x0, x1, y0), ...(porta !== undefined || !emCima(lado) ? [] : vao ? [[vao[0], y1, vao[2], y1 + 16] as Caixa] : colunasDe(sala).map((x): Caixa => [x * 16, y1, x * 16 + 32, y1 + 16]))]), // como no salão: o piso, a parede do fundo e a passagem; as outras paredes ficam no escuro
-  laterais.map(vaoLateral), foraAtivas.map(vaoDeFora), patio)
+  laterais.map(vaoLateral), foraAtivas.map(vaoDeFora), s.paredes.filter(([x, y]) => derrubada(x, y)).map(([x, y]): Caixa => [x * 16, y * 16, x * 16 + 16, y * 16 + 16]), patio)
 /** As portas que dão para fora e para que lado a luz sai (-1: esquerda): as da rua, a dos fundos e as das salas do outro lado da rua. */
 const portasAcesas = (): [Caixa, -1 | 1][] => [
   ...portasDaRua().map((c): [Caixa, -1] => [c, -1]),

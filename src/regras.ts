@@ -970,6 +970,55 @@ export const PRECO_PORTA_RUA = 800, PRECO_PORTA = 300
 /** Modo Walls: o que mudou nas paredes, em tiles. true: parede erguida num chão; false: parede da planta derrubada. */
 export type Obra = [x: number, y: number, erguida: boolean]
 export const PRECO_PAREDE = 25
+type Ladrilho = [number, number]
+/** Uma parede inteira, de canto a canto. `nova`: não está na planta, o jogador é quem ergue (com um vão no meio). */
+export type Trecho = { tiles: Ladrilho[]; nova: boolean }
+/** Corta as linhas entre salas e zonas em paredes inteiras. Cada passo de uma linha tem 1 tile (2 na parede do fundo, que é alta); tile de uma parede não entra em outra. */
+export function trechos(linhas: Ladrilho[][][], planta: (x: number, y: number) => string): Trecho[] {
+  const usados = new Set<string>()
+  return linhas.flatMap((linha): Trecho[] => {
+    const so = (t: string) => linha.map((passo) => passo.filter(([x, y]) => planta(x, y) === t && !usados.has(`${x},${y}`))).filter((p) => p.length)
+    let passos = so('#')
+    const nova = !passos.length
+    if (nova) {
+      passos = so('w')
+      if (passos.length < 2) return []
+      const vao = passos.length > 2 ? 2 : 1, de = Math.floor((passos.length - vao) / 2)
+      passos = passos.filter((_, i) => i < de || i >= de + vao)
+    }
+    const tiles = passos.flat()
+    for (const t of tiles) usados.add(t.join())
+    return tiles.length ? [{ tiles, nova }] : []
+  })
+}
+/** Deixa as obras só em paredes inteiras, sem sobras: parede da planta com um tile no chão cai toda; erguida pela metade (save antigo) sai e devolve o ouro.
+ * `pontos`: cantos e cruzamentos. O da planta cai quando nenhuma parede encosta nele; o do chão sobe quando duas erguidas se encontram ali. */
+export function acertaObras(obras: Obra[], paredes: Trecho[], pontos: Ladrilho[], planta: (x: number, y: number) => string): { obras: Obra[]; devolve: number } {
+  const antes = new Map(obras.map(([x, y, e]) => [`${x},${y}`, e])), agora = new Map<string, boolean>(), doTrecho = new Set<string>()
+  for (const { tiles, nova } of paredes) {
+    for (const t of tiles) doTrecho.add(t.join())
+    if (nova ? tiles.every((t) => antes.get(t.join()) === true) : tiles.some((t) => antes.get(t.join()) === false)) for (const t of tiles) agora.set(t.join(), nova)
+  }
+  const cantos = new Map(pontos.filter((p) => !doTrecho.has(p.join()) && ['#', 'w'].includes(planta(...p))).map((p) => [p.join(), p]))
+  const devolve = obras.filter(([x, y, e]) => e && !cantos.has(`${x},${y}`) && !agora.has(`${x},${y}`)).length * PRECO_PAREDE
+  const emPe = (k: string, x: number, y: number) => agora.get(k) ?? planta(x, y) === '#'
+  const vistos = new Set<string>()
+  for (const [chave, ponto] of cantos) {
+    if (vistos.has(chave)) continue
+    vistos.add(chave)
+    const tipo = planta(...ponto), grupo = [ponto], encosta = new Set<string>()
+    for (let i = 0; i < grupo.length; i++) {
+      const [x, y] = grupo[i]
+      for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        const k = `${a},${b}`
+        if (cantos.has(k) && planta(a, b) === tipo) { if (!vistos.has(k)) vistos.add(k), grupo.push([a, b]) }
+        else if (emPe(k, a, b)) encosta.add(k)
+      }
+    }
+    if (tipo === '#' ? !encosta.size : encosta.size >= 2) for (const p of grupo) agora.set(p.join(), tipo === 'w')
+  }
+  return { obras: [...agora].map(([k, e]): Obra => { const [x, y] = k.split(',').map(Number); return [x, y, e] }), devolve }
+}
 /** Erguer paredes em `novas` deixaria algum chão, que hoje se alcança de `inicio`, sem caminho? Vizinhos são os 4 do lado. */
 export function isolaChao(andavel: (x: number, y: number) => boolean, inicio: [number, number], novas: [number, number][]): boolean {
   const alcance = (livre: typeof andavel) => {
