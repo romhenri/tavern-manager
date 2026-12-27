@@ -1802,13 +1802,15 @@ function caixaArena(): Caixa | undefined {
 }
 /** O corredor entre os dois terrenos de um ringue ou palco juntados, que agora faz parte dele: ninguém passa. */
 const noVao = (p: Ponto) => [arenas(), ...palcosGrandes()].some((g) => { if (g.length < 2) return false; const [, y0, x1, y1] = caixaArea(g[0]); return dentro(p, [x1, y0, caixaArea(g[1])[0], y1 - 18]) })
+/** O relógio dos passos: no nocaute ele para, e quem caiu não sai do lugar. */
+const tempoDaLuta = () => (luta.ganhou === undefined ? luta.t : luta.t - luta.golpe)
 /** Na arena dupla os lutadores andam pelo ringue; no nocaute, param onde estão. */
 function passeio(): Ponto {
   if (!arenaDupla() || !temLuta() || relogio >= DIA) return [0, 0]
-  const t = luta.ganhou === undefined ? luta.t : luta.t - luta.golpe
+  const t = tempoDaLuta()
   return [Math.round(Math.sin(t * 0.9) * 30), Math.round(Math.sin(t * 1.7) * 5)]
 }
-const afastados = () => (arenaGrande() === undefined ? 15 : arenaDupla() ? 20 + Math.round(Math.sin(luta.t * 1.3) * 6) : 18)
+const afastados = () => (arenaGrande() === undefined ? 15 : arenaDupla() ? 20 + Math.round(Math.sin(tempoDaLuta() * 1.3) * 6) : 18)
 /** O terreno deste palco; -1 se ele fica no salão. */
 const plotDoPalco = (l: LugarPalco) => (l[0] === 'g' ? Number(l.slice(1)) : (l === 'arena' ? arenaGrande() : undefined) ?? -1)
 /** Onde quem recolhe as moedas fica em pé. */
