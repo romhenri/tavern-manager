@@ -10,7 +10,7 @@ import { ANOES, SO_AJUDANTES, GOBLIN, GOBLIN_CLIENTE_DESDE, HENRIDU, deFora, deU
 import { arteTaverna } from './livre.ts'
 import { ARQUIVO_MAX, deArquivo, nomeDoArquivo, paraArquivo } from './arquivo.ts'
 import { ambiente, audio, musica, som, tocarMusica, atualizarMusica, trocaMusica, climaMusica } from './audio.ts'
-import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, MESA_ARREDONDADA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
+import { DEPOSITO_G, POTES_G, rachado, VENDER_G, ARRUMAR_G, ZONA_G, BALCAO_TRIPLO_G, CERVEJARIA_G, CERVEJARIA_ESTADOS, tapeteG, BAU_G, FESTA_G, BROTO_G, GOTA_G, COLMEIA_G, ABELHA_VOA_G, GALINHA_G, GALINHA_BICA_G, GALINHEIRO_G, NINHOS_G, velho, APOSTAS_G, BALCAO_EMENDADO_G, BALCAO_G, barG, CADEIRA_G, COPO_VAZIO, PRATO_VAZIO, MADEIRA, MESA_G, MESA_REDONDA_G, PALCO_G, palcoG, arenaG, DRUIDA_G, BANCO_G, FORNALHA_G, FORNALHA_ESTADOS, LAREIRA_G, LAREIRA_QUADROS, cantoG, MESA_LONGA_G, CONJUNTO_G, MESA_ARREDONDADA_G, REDE_G, REDE_FRENTE_G, DARDOS_G, LEITURA_G, LIVRO_G } from './arte.ts'
 import { ESTRELA, MARTELOS, PEPITA, MOEDAS, compose, dwarfSprite, icone, svg, type Expressao, type Grid } from './sprites.ts'
 import {
   ANEXO_DESDE, ENTRADA_DESDE, ENTRADAS, type Entrada, PREDIO_DESDE, TAXAS_DESDE, MARGEM, PICO, BOLSO, novoPico, procura, pesoDaEquipe, type Margem, REGRAS_DESDE, VARIOS_DESDE, TAXA_SERVICO, SEM_GORJETA, type RegraGorjeta, FILEIRA_DESDE, LINHAS_DESDE, FRENTE, emCima, passaPor, quartosDoLote, ANEXOS, DOS_ANEXOS, ESTADIA, FOCO_ANEXO, QUARTOS, SLOTS, PORTA_SLOT, lotesDe, caixaSlot, comodos, compraSlot, tiraSlot, precoTroca, vizinhas, salasDeAntes, chanceQuarto, quartoLivre, type Comodo, type Lado, type Sala, type UsoAnexo,
@@ -4831,6 +4831,11 @@ function ladosDaCerca(chao: Chao, x0: number, x1: number, y0: number, y1: number
 /** Chão e conteúdo de um terreno da fazenda, abandonado ou já comprado. */
 function terreno(k: number) {
   const [x0, y0, x1, y1] = caixaArea(k), p = s.fazenda[k], w = x1 - x0, h = y1 - y0
+  const moldura = () => {
+    rect('#2c1e1b', x0, y0, w, 3), rect('#2c1e1b', x0, y1 - 4, w, 4), rect('#2c1e1b', x0, y0, 3, h), rect('#2c1e1b', x1 - 3, y0, 3, h) // moldura
+    rect('#c2874b', x0 + 1, y0 + 1, w - 2, 1), rect('#ae7740', x0 + 1, y1 - 3, w - 2, 2), rect('#ae7740', x0 + 1, y0 + 1, 1, h - 2), rect('#ae7740', x1 - 2, y0 + 1, 1, h - 2)
+    for (const x of [x0, x1 - 4]) for (const y of [y0 - 1, y1 - 6]) rect('#2c1e1b', x, y, 4, 6), rect('#c38150', x + 1, y + 1, 2, 4)
+  }
   const sulcos = (terra: string, claro: string, fundo: string) => {
     rect(terra, x0, y0, w, h)
     for (let y = y0 + 4; y + 18 < y1; y += 24) rect(claro, x0 + 3, y + 10, w - 6, 5), rect(fundo, x0 + 3, y + 15, w - 6, 3)
@@ -4882,30 +4887,26 @@ function terreno(k: number) {
     cercaGrande(chao, x0, x1, y0 + 9)
     return
   }
-  if (p.uso === 'apiario') { // gramado com flores, quatro colmeias de palha e abelhas voando
-    sulcos('#566e40', '#647a43', '#4c6139')
-    for (let n = 0; n < 14; n++) { const fx = x0 + 4 + ((n * 29 + k * 7) % (w - 8)), fy = y0 + 6 + ((n * 41) % (h - 10)); rect(n % 2 ? '#fbf3da' : '#e5b74b', fx, fy, 2, 2) }
-    for (const [dx, dy] of [[10, 14], [38, 14], [10, 48], [38, 48]]) {
-      const x = x0 + dx, y = y0 + dy
-      rect('#2c1e1b', x + 1, y - 1, 14, 4), rect('#2c1e1b', x - 1, y + 3, 18, 16)
-      for (let n = 0; n < 4; n++) rect('#e2b44d', x + (n ? 0 : 2), y + n * 4, n ? 16 : 12, 3), rect('#be8b31', x + (n ? 0 : 2), y + 3 + n * 4, n ? 16 : 12, 1)
-      rect('#2c1e1b', x + 6, y + 13, 4, 4), rect('#795129', x - 2, y + 19, 20, 3)
-    }
-    for (let n = 0; n < 7; n++) { const a = tempo / 500 + n * 2, bx = x0 + 32 + Math.round(Math.cos(a * (n % 2 ? 1 : -1)) * (10 + n * 2)), by = y0 + 38 + Math.round(Math.sin(a * 1.3) * (14 + n * 3)); rect('#2c1e1b', bx, by, 3, 2), rect('#e5b74b', bx + 1, by, 1, 2), rect('#fbf3da', bx + 1, by - 1, 2, 1) }
+  if (p.uso === 'apiario') { // gramado florido, quatro colmeias de palha e abelhas voando
+    rect('#566e40', x0, y0, w, h)
+    for (let n = 0; n < 40; n++) { const fx = x0 + 5 + ((n * 23 + k * 5) % (w - 11)), fy = y0 + 6 + ((n * 37 + k * 11) % (h - 12)); rect(n % 2 ? '#647a43' : '#4c6139', fx, fy, 2, 1) }
+    for (const [dx, dy] of [[8, 40], [56, 42], [32, 46], [10, 73], [55, 74], [31, 12]]) rect('#fbf3da', x0 + dx - 1, y0 + dy, 3, 1), rect('#fbf3da', x0 + dx, y0 + dy - 1, 1, 3), rect('#e5b74b', x0 + dx, y0 + dy, 1, 1)
+    moldura()
+    for (const [dx, dy] of [[18, 32], [46, 32], [18, 66], [46, 66]]) sombra(x0 + dx, y0 + dy, 14), desenha(COLMEIA_G, x0 + dx, y0 + dy)
+    for (let n = 0; n < 5; n++) { const a = tempo / 600 + n * 1.9; desenha(ABELHA_VOA_G, x0 + 32 + Math.round(Math.cos(a) * (8 + n * 3)), y0 + 42 + Math.round(Math.sin(a * 1.3) * (10 + n * 4)), Math.sin(a) > 0) }
     return
   }
-  if (p.uso === 'galinheiro') { // terra batida cercada, um abrigo, o ninho e galinhas ciscando
-    sulcos('#7b6356', '#86705f', '#6b5549')
-    rect('#2c1e1b', x0 + 14, y0 + 4, 36, 22), rect('#9b6836', x0 + 16, y0 + 12, 32, 13), rect('#b93f3f', x0 + 12, y0 + 4, 40, 9), rect('#8c2430', x0 + 12, y0 + 11, 40, 2), rect('#2c1e1b', x0 + 27, y0 + 16, 10, 9)
-    rect('#2c1e1b', x0 + 40, y1 - 20, 18, 9), rect('#be8b31', x0 + 41, y1 - 18, 16, 6)
-    for (let n = 0; n < Math.min(3, Math.floor(((p.t ?? 0) / TEMPO_CRIACAO) * 3)); n++) rect('#fbf3da', x0 + 43 + n * 5, y1 - 18, 3, 4)
-    for (let n = 0; n < 4; n++) {
-      const passo = Math.sin(tempo / 1400 + n * 1.7), gx = x0 + [10, 34, 18, 40][n] + Math.round(passo * 5), gy = y0 + [38, 42, 62, 52][n], v = Math.cos(tempo / 1400 + n * 1.7) > 0 ? 1 : -1, bica = Math.floor(tempo / 300 + n) % 5 === 0 ? 2 : 0
-      rect('#2c1e1b', gx - 5, gy - 6, 10, 7), rect(n % 2 ? '#fbf3da' : '#c38150', gx - 4, gy - 5, 8, 5), rect('#2c1e1b', gx + v * 4 - 2, gy - 10 + bica, 5, 6), rect(n % 2 ? '#fbf3da' : '#c38150', gx + v * 4 - 1, gy - 9 + bica, 3, 4)
-      rect('#b93f3f', gx + v * 4 - 1, gy - 11 + bica, 2, 2), rect('#e5b74b', gx + v * 7, gy - 7 + bica, 2, 1), rect('#e5b74b', gx - 2, gy + 1, 1, 2), rect('#e5b74b', gx + 2, gy + 1, 1, 2)
+  if (p.uso === 'galinheiro') { // terra batida, o galinheiro, o ninho e galinhas ciscando
+    rect('#7b6356', x0, y0, w, h)
+    for (let n = 0; n < 24; n++) { const fx = x0 + 5 + ((n * 23 + k * 5) % (w - 11)), fy = y0 + 6 + ((n * 37 + k * 11) % (h - 12)); rect(n % 3 ? '#54413c' : '#e2b44d', fx, fy, 2, 1) } // torrões e palha
+    moldura()
+    sombra(x0 + 32, y0 + 36, 30), desenha(GALINHEIRO_G, x0 + 32, y0 + 36)
+    const ovos = Math.min(3, Math.floor(((p.t ?? 0) / TEMPO_CRIACAO) * 3))
+    sombra(x0 + 46, y0 + 72, 16), desenha(NINHOS_G[ovos], x0 + 46, y0 + 72)
+    for (const [n, [dx, dy]] of [[16, 50], [46, 52], [20, 70]].entries()) {
+      const a = tempo / 1800 + n * 2.3, gx = x0 + dx + Math.round(Math.sin(a) * 5), bica = Math.floor(tempo / 450 + n * 2) % 5 === 0
+      sombra(gx, y0 + dy, 8), desenha((bica ? GALINHA_BICA_G : GALINHA_G)[n % 2], gx, y0 + dy, Math.cos(a) < 0)
     }
-    for (let x = x0 + 1; x < x1; x += 8) rect('#c2874b', x, y0 - 2, 2, 6), rect('#c2874b', x, y1 - 7, 2, 7)
-    rect('#9b6836', x0, y1 - 5, w, 1)
     return
   }
   // horta: canteiro com moldura de madeira, três camalhões e nove pés
@@ -4917,9 +4918,7 @@ function terreno(k: number) {
     rect(fundo, x0 + 4, y + 2, w - 8, 9), rect(claro, x0 + 4, y + 1, w - 8, 7), rect(brilho, x0 + 5, y + 1, w - 10, 1)
     for (let x = x0 + 7; x < x1 - 6; x += 7) rect(fundo, x, y + 5 + (x % 2), 2, 1), rect(brilho, x + 3, y + 3, 1, 1)
   }
-  rect('#2c1e1b', x0, y0, w, 3), rect('#2c1e1b', x0, y1 - 4, w, 4), rect('#2c1e1b', x0, y0, 3, h), rect('#2c1e1b', x1 - 3, y0, 3, h) // moldura
-  rect('#c2874b', x0 + 1, y0 + 1, w - 2, 1), rect('#ae7740', x0 + 1, y1 - 3, w - 2, 2), rect('#ae7740', x0 + 1, y0 + 1, 1, h - 2), rect('#ae7740', x1 - 2, y0 + 1, 1, h - 2)
-  for (const x of [x0, x1 - 4]) for (const y of [y0 - 1, y1 - 6]) rect('#2c1e1b', x, y, 4, 6), rect('#c38150', x + 1, y + 1, 2, 4)
+  moldura()
   if (!p.cultura) return
   if (p.fase === 'plantar') { for (let n = 0; n < 9; n++) rect(fundo, x0 + 10 + (n % 3) * 20, y0 + 14 + Math.floor(n / 3) * 24, 5, 3); return } // covas abertas
   const f = molhada ? Math.min(1, (p.t ?? 0) / CRESCE) : 0

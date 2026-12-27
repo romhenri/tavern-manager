@@ -314,3 +314,39 @@ export const FESTA_G: Record<string, Grid> = {
 export const BROTO_G: Grid = compose([['................', '................', '................', '..kkk.....kkk...', '.kGGGk...kGGGk..', '.kGgGGk.kGGgGk..', '.kGGgGGkGGgGGk..', '..kGGgGkGgGGk...', '...kkGGgGGkk....', '.....kkgkk......', '......kgk.......', '......kgk.......', '...kkkkgkkkk....', '..kttttttttk....', '...kkkkkkkk.....', '................']], { g: '#546c3d', G: '#a8b46a', t: '#9b6636' })
 /** Baú do inventário: tampa curva, faixa e fecho de latão. */
 export const BAU_G: Grid = compose([['........', '........', '...kkkkk', '..kLLLLL', '.kLNNNNN', '.kNNNNNN', '.kNNNNNN', '.kyyyyyy', '.kkkkkkY', '.kNNNNkY', '.knnnnkk', '.kNNNNNN', '.knnnnnn', '.kyyyyyy', '..kkkkkk', '........']], { L: '#c67e4d', N: '#91691f', n: '#9b6636', y: '#e4b64c', Y: '#f6da89' })
+
+/** Terrenos de criação (Bees e Chickens), na escala dos móveis e com o mesmo contorno. */
+const COR_BICHO: Record<string, string> = { k: '#2c1e1b', w: '#fbf3da', W: '#d9c6a0', c: '#c57e4e', C: '#8a5b2c', y: '#e5b74b', Y: '#f2d785', o: '#be8b31', r: '#b93f3f', R: '#8c2430', d: '#795129', n: '#9b6836', N: '#ae7740', L: '#c2874b', a: '#87acb8' }
+const pinta = (linhas: string[]): Grid => linhas.map((l) => [...l].map((c) => COR_BICHO[c] ?? null))
+export const COLMEIA_G = pinta([
+  '......kkkk......', '....kkYYyykk....', '...kYYyyyyyyk...', '...kooooooook...', '..kYYyyyyyyyyk..', '..kyyyyyyyyyyk..', '..kooooooooook..', '.kYYyyyyyyyyyyk.',
+  '.kyyyykkkkyyyyk.', '.kooookkkkooook.', '.kyyyykkkkyyyyk.', '..kkkkkkkkkkkk..', '.kLLLLLLLLLLLLk.', '.kddddddddddddk.', '..kdk......kdk..', '..kkk......kkk..',
+])
+export const ABELHA_VOA_G = pinta(['.ww..', '.wak.', 'kykyk', 'kykyk', '.kkk.'])
+const GALINHA = ['.......kk...', '......krrk..', '......kwwwk.', '......kwkwyk', 'kk....kwwwk.', 'kwkkkkkwwrk.', 'kwwwwwwwwk..', '.kwWWWwwwk..', '..kwwwwwk...', '...kkkkk....', '....y..y....', '...yy..yy...']
+const BICA = ['............', '............', '............', 'kk..........', 'kwk.........', 'kwwkkkk.....', 'kwwwwwwkkk..', '.kwWWWwwwrk.', '..kwwwwwwwwk', '...kkkkkkwky', '....y..y.kk.', '...yy..yy...']
+const marrom = (l: string[]) => l.map((x) => x.replace(/w/g, 'c').replace(/W/g, 'C'))
+/** A branca e a marrom. */
+export const GALINHA_G = [pinta(GALINHA), pinta(marrom(GALINHA))]
+export const GALINHA_BICA_G = [pinta(BICA), pinta(marrom(BICA))]
+/** Casinha de tábuas com telhado de duas águas, porta em arco e rampa. 32 x 32. */
+export const GALINHEIRO_G: Grid = pinta(Array.from({ length: 32 }, (_, y) => Array.from({ length: 32 }, (_, x) => {
+  const m = Math.abs(x - 15.5)
+  if (y < 14) { // telhado
+    const meio = 3.5 + y
+    return m > meio ? '.' : m > meio - 1 || y === 0 || y === 13 ? 'k' : y % 4 === 3 ? 'R' : 'r'
+  }
+  if (y >= 27) return m > 4 ? '.' : m > 3 || y === 31 ? 'k' : y % 2 ? 'd' : 'L' // rampa
+  if (m > 13) return '.'
+  if (m > 12 || y === 26) return 'k'
+  if (y >= 17 && m < 5 && !(y === 17 && m > 3)) return m > 4 || y === 17 ? 'd' : 'k' // porta
+  if (y >= 17 && y <= 21 && m > 7 && m < 11) return y === 17 || y === 21 || m > 10 || m < 8 ? 'd' : 'y' // janelas
+  return y === 14 ? 'd' : x % 5 === 0 ? 'n' : 'N'
+}).join('')))
+/** O ninho de palha com 0 a 3 ovos. */
+export const NINHOS_G = [0, 1, 2, 3].map((n) => pinta(['................', '................', '................', '................', '.kkkkkkkkkkkkkk.', 'kYoYyoYyYoyYoYok', 'koyoYoyoYoyoyoyk', '.kkkkkkkkkkkkkk.'].map((l, y) => [...l].map((c, x) => {
+  const k = Math.floor((x - 2) / 4), dx = (x - 2) % 4
+  if (x < 2 || k >= n || dx > 3 || y > 4) return c
+  const ovo = ['.kk.', 'kwwk', 'kwwk', 'kwWk', '.WW.'][y][dx]
+  return ovo === '.' ? c : ovo
+}).join(''))))
