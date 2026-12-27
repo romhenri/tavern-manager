@@ -4922,7 +4922,9 @@ function acaoDe(c: Cliente): Acao | undefined {
 }
 
 // ---------------------------------------------------------------- luz: manhã quente, noite azul, lanternas depois das 18h
-const LANTERNAS = [216, 320, 368, 440] // nos vãos entre as portas dos lotes de cima; ver `fundoEm`
+const LANTERNAS_IGUAIS = [206, 282, 358, 434] // a mesma distância entre elas e metade disso até as paredes dos lados (168 e 472)
+const LANTERNAS_NOS_VAOS = [216, 320, 368, 440] // com porta no fundo, nos vãos entre as portas dos lotes de cima; ver `fundoEm`
+const lanternasDaParede = () => (LANTERNAS_IGUAIS.some(portaNaLanterna) ? LANTERNAS_NOS_VAOS : LANTERNAS_IGUAIS)
 /** Acesa: em área liberada e sem uma porta mudada para cima dela. */
 const temLanterna = (x: number) => aberta(x, 40) && !portaNaLanterna(x) && !derrubada(Math.floor(x / 16), fundoEm(x) / 16 + 1)
 const portaNaLanterna = (x: number) => salas.some((c) => c.lado === (fundoEm(x) ? 'cima2' : 'cima') && colunasDe(c.sala).some((k) => k * 16 < x + 6 && k * 16 + 32 > x - 6)) || foraAtivas.some((p) => !p.v && p.y * 16 < fundoEm(x) + 32 && (p.y + p.d) * 16 > fundoEm(x) && p.x * 16 < x + 6 && (p.x + 2) * 16 > x - 6)
@@ -4938,7 +4940,7 @@ const nctx = noite.getContext('2d')!
 nctx.translate(ESQ, FORA)
 const chama = (k: number) => Math.sin(tempo / 90 + k * 1.7) * 2
 function lanternas(h: number) {
-  LANTERNAS.forEach((x, k) => {
+  lanternasDaParede().forEach((x, k) => {
     if (derrubada(Math.floor(x / 16), fundoEm(x) / 16 + 1)) return // sem parede, sem lanterna
     if (portaNaLanterna(x)) return
     const acesa = acende(h) && temLanterna(x) // lanterna sobre área trancada fica apagada
@@ -4968,7 +4970,7 @@ function luzes(h: number) {
     ctx.fillStyle = g
     ctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
-  LANTERNAS.forEach((x, k) => { if (temLanterna(x)) brilho(x, fundoEm(x) + 26, 44 + chama(k), 0.4) })
+  lanternasDaParede().forEach((x, k) => { if (temLanterna(x)) brilho(x, fundoEm(x) + 26, 44 + chama(k), 0.4) })
   for (const [x, y] of luzFazenda()) brilho(x, y - 10, 70, 0.4)
   for (const [x, y] of luzPalcos()) brilho(x, y, 70, 0.12)
   ctx.restore()
@@ -5049,7 +5051,7 @@ function chamas(h: number): [x: number, y: number, r: number, forca: number][] {
       : p.k === 'braseiro' ? [[p.x, p.y - 8, 52 + chama(i), 0.8]]
       : p.tipo === 'forno' && vivo[i].receita ? [[p.x, p.y - 8, 40 + chama(i), 0.6]] : []),
     ...velasDeMesa().map(({ i, x, y }): [number, number, number, number] => [x, y - 2, 36 + chama(i) * 0.6, 0.7]),
-    ...LANTERNAS.flatMap((x, k): [number, number, number, number][] => acende(h) && temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7]] : []),
+    ...lanternasDaParede().flatMap((x, k): [number, number, number, number][] => acende(h) && temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7]] : []),
   ]
 }
 /** Salão na penumbra o dia todo, mais escuro à noite, com as poças de luz das chamas. */
