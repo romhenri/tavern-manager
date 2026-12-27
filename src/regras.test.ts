@@ -289,8 +289,8 @@ test('festas: Natal no 25 e a cada 75 dias, Dia do Fogo nos múltiplos de 10, ca
   expect([ritmoFesta(true, 25), ritmoFesta(false, 25), ritmoFesta(false, 26)]).toEqual([0.5, 2, 1])
   expect([bonusFesta(), bonusFesta('fogo'), bonusFesta('aniversario'), bonusFesta(feriado(25)!.id)]).toEqual([1, 1.5, 1.5, 2])
 })
-test('terreno: cada um comprado encarece o próximo em 100g', () => {
-  expect([0, 1, 5].map((n) => precoPlot('horta', n))).toEqual([200, 300, 700])
+test('terreno: cada um comprado encarece o próximo em 150g', () => {
+  expect([0, 1, 5].map((n) => precoPlot('horta', n))).toEqual([300, 450, 1050])
   expect(precoPlot('palco', 0)).toBeGreaterThan(precoPlot('patio', 0))
 })
 test('horta: plantar, regar, esperar e colher, nessa ordem', () => {

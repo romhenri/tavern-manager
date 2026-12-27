@@ -254,7 +254,7 @@ const DIAS: Record<string, string> = {
       <div><em class="grupo">${svg(icone('g'), 32)}${svg(MESA_G, 32)}${svg(PALCO_G.musica, 32)}</em><span>Choose its use</span><p>A crop field, a patio for tables, chairs and decor, or a big stage for two performers of any kind.</p></div><i>→</i>
       <div>${svg(CURSOR_G, 40)}<span>Work the field</span><p>Click to plant, click to water, wait ${CRESCE} seconds, then click to harvest ${COLHEITA} servings onto a counter.</p></div>
     </div>
-    <p class="nota">Every plot you own is lit at night, with lamp posts along the outer edge. Patios next to each other join into one floor. Every plot you own makes the next one cost 100g more. The Zone button, next to Sell and Arrange, turns a plot into something else for half the price of a new one. The camera now goes 5 tiles further in every direction, and the - button has one more step that shows almost all your land at once.</p>
+    <p class="nota">Every plot you own is lit at night, with lamp posts along the outer edge. Patios next to each other join into one floor. Every plot you own makes the next one cost 150g more. The Zone button, next to Sell and Arrange, turns a plot into something else for half the price of a new one. The camera now goes 5 tiles further in every direction, and the - button has one more step that shows almost all your land at once.</p>
     <h2 class="painel-titulo">The farmer</h2>
     <div class="ciclo">
       <div>${ajudante('tikki')}<span>Tikki</span><p>Fast, cheap and dumb: 1 in 4 jobs goes wrong. Brina is just as fast and gets it right, for more gold.</p></div><i>→</i>

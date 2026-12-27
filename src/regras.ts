@@ -613,7 +613,7 @@ export type Chao = typeof CHAOS[number]
 export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; ultima?: string; artistas?: string[]; chao?: Chao } // chao: só a arena // ultima: o que o fazendeiro replanta
 /** O que há no terreno antes de comprar: plantação podre e cacareco, alternados. */
 export const abandonado = (k: number): 'podre' | 'cacareco' => [9, 12, 13].includes(k) ? 'podre' : 'cacareco'
-export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 200, patio: 200, palco: 450, arena: 600 })[uso] + 100 * comprados
+export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 300, patio: 300, palco: 650, arena: 850 })[uso] + 150 * comprados
 /** O que se planta: vira COLHEITA porções do prato, por muito menos do que comprar pronto. */
 export const CULTURAS = [
   { id: 'maca-crua', nome: 'Apples', custo: 5 },
