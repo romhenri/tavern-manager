@@ -2267,7 +2267,7 @@ function inventario() {
   if (diaAberto() < ENCOMENDAS_DESDE || (abaInventario === 'safra' && diaAberto() < SAFRA_DESDE)) abaInventario = 'comida'
   const corpo = { comida, encomendas, safra }[abaInventario]()
   abrir(`<h2 class="painel-titulo">Inventory</h2>
-    ${abas([['comida', 'Food', INVENTARIO_DESDE], ['encomendas', 'Orders', ENCOMENDAS_DESDE], ['safra', 'Harvest', SAFRA_DESDE]], abaInventario)}
+    ${abas([['comida', 'Food', INVENTARIO_DESDE], ['encomendas', 'Orders', ENCOMENDAS_DESDE], ['safra', 'Harvest orders', SAFRA_DESDE]], abaInventario)}
     ${corpo}`, acoes)
   caixa.classList.add('loja-painel')
 }
