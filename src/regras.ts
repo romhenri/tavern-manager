@@ -607,11 +607,13 @@ export const PLOTS = Array.from({ length: 35 }, (_, n) => PLOT_0 + n)
 export const ESTRADA_DESDE = 23
 export const PRECO_ESTRADA = 1500
 export const plotDesde = (k: number) => (k < 15 ? FAZENDA_DESDE : k < 29 ? MAIS_PLOTS_DESDE : LINHAS_DESDE)
-export type Uso = 'horta' | 'patio' | 'palco'
-export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; ultima?: string; artistas?: string[] } // ultima: o que o fazendeiro replanta
+export type Uso = 'horta' | 'patio' | 'palco' | 'arena'
+export const CHAOS = ['areia', 'grama', 'pedra'] as const // chão da arena grande
+export type Chao = typeof CHAOS[number]
+export type Plot = { uso: Uso; cultura?: string; fase?: 'plantar' | 'seca' | 'crescendo'; t?: number; ultima?: string; artistas?: string[]; chao?: Chao } // chao: só a arena // ultima: o que o fazendeiro replanta
 /** O que há no terreno antes de comprar: plantação podre e cacareco, alternados. */
 export const abandonado = (k: number): 'podre' | 'cacareco' => [9, 12, 13].includes(k) ? 'podre' : 'cacareco'
-export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 200, patio: 200, palco: 450 })[uso] + 100 * comprados
+export const precoPlot = (uso: Uso, comprados: number) => ({ horta: 200, patio: 200, palco: 450, arena: 600 })[uso] + 100 * comprados
 /** O que se planta: vira COLHEITA porções do prato, por muito menos do que comprar pronto. */
 export const CULTURAS = [
   { id: 'maca-crua', nome: 'Apples', custo: 5 },
