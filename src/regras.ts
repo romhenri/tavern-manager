@@ -525,8 +525,12 @@ export const SLOTS = [7, 14, 21, 29]
 export const PORTA_SLOT = [11, 17, 24] // a primeira das 2 colunas da porta de cada lote
 /** A primeira coluna de cada porta da sala. */
 export const colunasDe = (a: Sala) => a.vaos ?? a.portas.map((k) => PORTA_SLOT[k])
-/** O lote onde cabe uma porta que começa na coluna x, sem pegar parede entre lotes nem a ponta da taverna (colunas 11 a 28); -1 se não cabe. */
-export const loteDaPorta = (x: number) => (x < 11 || x > 27 ? -1 : [0, 1, 2].find((k) => x > SLOTS[k] && x + 1 < SLOTS[k + 1]) ?? -1)
+/** O lote da porta que começa na coluna x; -1 fora dos lotes. */
+export const loteDaPorta = (x: number) => (x > SLOTS[0] && x < SLOTS[3] - 1 ? [2, 1, 0].find((k) => x >= SLOTS[k])! : -1)
+/** Cabe uma porta na coluna x no chão de uma sala com esses lotes? Entre lotes da mesma sala não há parede. */
+export const cabeNaSala = (x: number, slots: number[]) => x > SLOTS[slots[0]] && x + 1 < SLOTS[slots.at(-1)! + 1]
+/** Uma porta na parede entre duas salas vizinhas da mesma fileira: a parede `b` (entre os lotes b - 1 e b), na linha `y`. */
+export type Passagem = { lado: Lado; b: number; y: number }
 const LINHAS_ANEXO = { cima: [-7, -1], baixo: [13, 19], cima2: [-14, -8], baixo2: [20, 26] }
 /** Os lotes de cada lado. No prédio do oeste contam de cima para baixo a partir de -1: os do meio, 0 a 2, vieram antes. */
 export const lotesDe = (lado: Lado) => lado === 'oeste' ? [-1, 0, 1, 2, 3] : [0, 1, 2]
@@ -561,7 +565,7 @@ export function compraSlot(salas: Sala[], k: number, uso: UsoAnexo, expande: boo
 export function tiraSlot(salas: Sala[], k: number, abre: (slot: number) => boolean): Sala[] | undefined {
   const dona = salas.find((a) => a.slots.includes(k))!
   const partes = [dona.slots.filter((n) => n < k), dona.slots.filter((n) => n > k)].filter((p) => p.length).map((slots): Sala => {
-    const ficam = dona.portas.flatMap((n, i) => (slots.includes(n) ? [i] : [])), portas = ficam.map((i) => dona.portas[i])
+    const ficam = dona.portas.flatMap((n, i) => (slots.includes(n) && (!dona.vaos || cabeNaSala(dona.vaos[i], slots)) ? [i] : [])), portas = ficam.map((i) => dona.portas[i])
     const parte: Sala = { ...dona, slots, portas: portas.length || dona.uso === 'principal' ? portas : slots.filter(abre).slice(0, 1) }
     delete parte.vaos, delete parte.extras
     if (dona.vaos && ficam.length) parte.vaos = ficam.map((i) => dona.vaos![i])
@@ -593,7 +597,7 @@ export const comodos = (lado: Lado, salas: Sala[] = []): Comodo[] => salas.map((
   const [y0, y1] = LINHAS_ANEXO[lado]
   return {
     lado, uso, sala, caixa, tiles: [x0 / 16, y0, x1 / 16 - 1, y1],
-    chao: [x0 + 16, (cima ? y0 + 2 : y0) * 16, x1 - 16, (cima ? y1 + 1 : y1) * 16], // em cima a parede do fundo tem 2 tiles; embaixo só há a da frente
+    chao: [x0 + 16, (cima ? y0 + 2 : y0) * 16, x1 - 16, (cima ? y1 + 2 : y1) * 16], // em cima a parede do fundo tem 2 tiles, e a da porta, 1: o chão toma a outra linha
     vao: uso === 'principal' ? [lado in FRENTE ? x0 + 16 : Math.max(SALAO[0], x0 + 16), cima ? (y1 + 1) * 16 : y0 * 16 - 16, x1 - 16, cima ? (y1 + 3) * 16 : y0 * 16] : undefined,
     quartos,
   }

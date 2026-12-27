@@ -34,7 +34,7 @@ const margens = (item: Confere) => campos({ food: item, alcool: item, show: item
 function salasDe(lado: Lado): Confere {
   const usos = ANEXOS.filter((a) => a.lado === lado).map((a) => a.uso), lote = um(lotesDe(lado))
   const antiga = campos({ uso: um(usos), t: numero, ala: (v) => v === undefined || v === true || campos({ uso: um(usos), t: numero })(v) }) // save de antes dos lotes: um prédio só
-  const sala = campos({ uso: um(usos), t: numero, slots: lista(lote, 5), portas: lista(lote, 9), vaos: talvez(lista(inteiro(11, 27), 9)), extras: talvez(inteiro(0, 9)) })
+  const sala = campos({ uso: um(usos), t: numero, slots: lista(lote, 5), portas: lista(lote, 9), vaos: talvez(lista(inteiro(8, 27), 9)), extras: talvez(inteiro(0, 9)) })
   return (v) => {
     if (!Array.isArray(v)) return (lado === 'cima' || lado === 'baixo') && antiga(v)
     if (!v.every(sala)) return false
@@ -66,7 +66,7 @@ const forma = (c: Conhecidos): Record<string, Confere> => ({
   cor, corPalco: cor, corTapete: cor, corCama: cor, corLuz: cor, chapeu: id, chapeus: lista(id),
   piso: inteiro(0, PISOS.length - 1), parede: inteiro(0, PAREDES.length - 1), madeira: inteiro(0, MADEIRAS.length - 1), placa: inteiro(0, PLACAS.length - 1),
   manchas: lista(ponto), areas: lista(inteiro(0, PLOTS.at(-1)!)), dicas: lista(id), avisos: lista(tupla(numero, (v) => typeof v === 'string' && v.length <= 300), 30), chuva: sim, neve: sim, barraca: id,
-  anexos, entrada: um(Object.keys(ENTRADAS)), portasRua: lista(campos({ y: inteiro(2, 10), n: um([2, 4] as never), modo: um(['both', 'in', 'out']) }), 5), portasFundos: lista(inteiro(2, 10), 5), estrada: sim, avancado: sim, gratis: sim,
+  anexos, entrada: um(Object.keys(ENTRADAS)), portasRua: lista(campos({ y: inteiro(2, 10), n: um([2, 4] as never), modo: um(['both', 'in', 'out']) }), 5), portasFundos: lista(inteiro(2, 10), 5), passagens: lista(campos({ lado: um(['cima', 'baixo', 'cima2', 'baixo2']), b: um([1, 2] as never), y: inteiro(-14, 26) }), 40), estrada: sim, avancado: sim, gratis: sim,
   fazenda: mapa((k) => PLOTS.some((n) => String(n) === k), campos({ uso: um(['horta', 'patio', 'palco', 'apiario', 'galinheiro', 'arena', 'cogumelos']), chao: talvez(um(['areia', 'grama', 'pedra'])), cultura: talvez(cultura), ultima: talvez(cultura), fase: talvez(um(['plantar', 'seca', 'crescendo'])), t: talvez(numero), artistas: talvez(lista((v) => typeof v === 'string' && c.artista(v), 10)) })),
   insumos: mapa((k) => Object.hasOwn(INSUMOS, k), inteiro(0, 100_000)),
   banidos: lista(id), estilos: lista(um(['bar', 'restaurante', 'entretenimento', 'apostas', 'culturas']), 5),
