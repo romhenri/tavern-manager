@@ -5117,14 +5117,29 @@ function velaDeMesa(x: number, y: number, k: number) {
   rect(Math.floor(tempo / 160 + k) % 3 ? '#ffd23b' : '#ff9a3a', x, y - 5, 1, 2)
 }
 /** As fontes de chama: meio, alcance da poça de luz e força. A lareira manda; as velas fazem poças pequenas. */
-function chamas(h: number): [x: number, y: number, r: number, forca: number, corte?: number][] {
+function chamas(h: number): [x: number, y: number, r: number, forca: number, corte?: number, vela?: boolean][] {
   return [
     ...s.pecas.flatMap((p, i): [number, number, number, number][] => p.tipo === 'lareira' && !p.quebrado ? [[p.x, p.y - 4, 92 + chama(i) * 1.5, 1]]
       : p.k === 'braseiro' ? [[p.x, p.y - 8, 52 + chama(i), 0.8]]
       : p.tipo === 'forno' && vivo[i].receita ? [[p.x, p.y - 8, 40 + chama(i), 0.6]] : []),
-    ...velasDeMesa().map(({ i, x, y }): [number, number, number, number] => [x, y - 2, 36 + chama(i) * 0.6, 0.7]),
+    ...velasDeMesa().map(({ i, x, y }): [number, number, number, number, undefined, boolean] => [x, y - 2, 36 + chama(i) * 0.6, 0.7, undefined, true]),
     ...lanternasDaParede().flatMap((x, k): [number, number, number, number, number][] => acende(h) && temLanterna(x) ? [[x, fundoEm(x) + 30, 48 + chama(k), 0.7, fundoEm(x) + 16]] : []),
   ]
+}
+/** Poça de luz redonda, pintada uma vez por cor e depois esticada: criar um degradê por chama a cada quadro pesa. `meio`: onde ela ainda tem 70% da força. */
+const pocas = new Map<string, HTMLCanvasElement>()
+function poca(cor: string, meio?: number) {
+  const chave = `${cor} ${meio}`, pronta = pocas.get(chave)
+  if (pronta) return pronta
+  const tela = Object.assign(document.createElement('canvas'), { width: 128, height: 128 }), c = tela.getContext('2d')!
+  const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+  g.addColorStop(0, cor)
+  if (meio) g.addColorStop(meio, `${cor}b3`)
+  g.addColorStop(1, `${cor}00`)
+  c.fillStyle = g
+  c.fillRect(0, 0, 128, 128)
+  pocas.set(chave, tela)
+  return tela
 }
 /** Salão na penumbra o dia todo, mais escuro à noite, com as poças de luz das chamas. */
 function escuridao(h: number) {
@@ -5144,12 +5159,9 @@ function escuridao(h: number) {
   nctx.fillRect(-ESQ, -FORA, TOTAL, ALTO)
   nctx.globalCompositeOperation = 'destination-out'
   const furo = (x: number, y: number, r: number, forca = 1) => {
-    const g = nctx.createRadialGradient(x, y, 0, x, y, r)
-    g.addColorStop(0, `rgba(0,0,0,${forca})`)
-    g.addColorStop(0.45, `rgba(0,0,0,${forca * 0.7})`)
-    g.addColorStop(1, 'rgba(0,0,0,0)')
-    nctx.fillStyle = g
-    nctx.fillRect(x - r, y - r, r * 2, r * 2)
+    nctx.globalAlpha = forca
+    nctx.drawImage(poca('#000000', 0.45), x - r, y - r, r * 2, r * 2)
+    nctx.globalAlpha = 1
   }
   // o pátio só clareia; as salas trocam o escuro da noite pela penumbra de dentro
   nctx.fillStyle = 'rgba(0,0,0,0.85)'
@@ -5187,13 +5199,9 @@ function escuridao(h: number) {
   // cor de fogo nas poças (com a cor de luz escolhida, ela no lugar do laranja)
   const cor = corLuz() ?? '#ff9a30'
   ctx.globalCompositeOperation = 'soft-light'
-  for (const [x, y, r, forca, corte] of fontes) semPassar(ctx, corte, () => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
-    g.addColorStop(0, cor)
-    g.addColorStop(1, `${cor}00`)
+  for (const [x, y, r, forca, corte, vela] of fontes) vela || semPassar(ctx, corte, () => { // vela de mesa só clareia, sem o tom: são dezenas
     ctx.globalAlpha = forca * (0.4 + noiteCheia * 0.2)
-    ctx.fillStyle = g
-    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+    ctx.drawImage(poca(cor), x - r, y - r, r * 2, r * 2)
   })
   ctx.restore()
   if (corLuz() || !escuro) return // a luz colorida entra no lugar do tom de lanterna
@@ -5508,7 +5516,7 @@ function chuvaNoAr() {
   if (!s.chuva) return
   pintaFora('rgba(30,40,70,.18)')
   ctx.fillStyle = '#82a6b3a0'
-  caindo(1930, (k) => [k * 0.7549 * TOTAL + tempo * 0.02, k * 0.5698 * ALTO + tempo * 0.3], (x, y) => ctx.fillRect(x, y, 1, 4))
+  caindo(965, (k) => [k * 0.7549 * TOTAL + tempo * 0.02, k * 0.5698 * ALTO + tempo * 0.3], (x, y) => ctx.fillRect(x, y, 1, 4))
 }
 function poste(x: number, y: number, acesa: boolean, cor = '#e5b74b') {
   rect('#2c1e1b', x - 1, y - 20, 3, 20)
