@@ -715,9 +715,11 @@ export const descontoSujeira = (n: number) => Math.min(1, n * 0.25)
 /** Graça mínima do artista no salão para o show contar na nota de quem come. */
 export const SHOW_BOM = 2
 export const BONUS_SHOW = 0.5
-export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; variedade?: number; dia: number; decor?: number; brigas?: number; incomodo?: boolean; acompanhado?: boolean; show?: boolean }) { // acompanhado: queria ficar sozinho e acabou numa mesa
+/** Comeu algo fora do gosto dele porque o que queria não estava no balcão. */
+export const PENA_PRATO = 0.5
+export function exp(o: { servido: boolean; paciencia: number; sujeira: number; opcoes: number; variedade?: number; dia: number; decor?: number; brigas?: number; incomodo?: boolean; acompanhado?: boolean; show?: boolean; outroPrato?: boolean }) { // acompanhado: queria ficar sozinho e acabou numa mesa
   if (!o.servido) return 0
-  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + bonusVariedade(o.variedade ?? 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) + bonusRapidez(o.paciencia) + (o.show ? BONUS_SHOW : 0) - descontoSujeira(o.sujeira) - descontoEspera(o.paciencia) - (o.brigas ?? 0) - (o.incomodo ? 1 : 0) - (o.acompanhado ? PENA_MESA : 0)
+  const n = 3 + (o.dia >= ESCOLHA_DESDE ? bonusEscolha(o.opcoes) : 0) + bonusVariedade(o.variedade ?? 0) + (o.dia >= DECOR_DESDE ? bonusDecor(o.decor ?? 0) : 0) + bonusRapidez(o.paciencia) + (o.show ? BONUS_SHOW : 0) - descontoSujeira(o.sujeira) - descontoEspera(o.paciencia) - (o.brigas ?? 0) - (o.incomodo ? 1 : 0) - (o.acompanhado ? PENA_MESA : 0) - (o.outroPrato ? PENA_PRATO : 0)
   return Math.max(0, Math.min(5, n))
 }
 

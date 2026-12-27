@@ -375,7 +375,7 @@ const caixaBalcao = (b: number): Caixa => { const p = s.pecas[b]; return p.k ? [
 // ---------------------------------------------------------------- estado vivo de cada peça (mesmo índice de s.pecas)
 type Cliente = {
   quem: Anao; traje: number; rede?: Peca; dardos?: Peca; deitado?: boolean; x: number; y: number; rota: Ponto[]; estado: 'indo' | 'buscando' | 'levando' | 'esperando' | 'comendo' | 'dormindo' | 'brigando' | 'assistindo' | 'fila' | 'subindo' | 'quarto' | 'saindo' // subindo: a caminho do quarto
-  t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; pacienciaGasta?: number; sujeiraMax?: number; opcoes?: number; variedade?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number; sono?: number; brigas?: number // sono: gorjeta que deixa ao acordar; brigas: quantas viu sem ninguém separar // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
+  t: number; espera: number; cadeira: number; publico: Publico; publicoMisturado?: boolean; humor: Expressao; prato?: Receita; pedido?: Receita; quer?: Receita; balcao?: number; pacienciaGasta?: number; sujeiraMax?: number; opcoes?: number; variedade?: number; reto?: boolean; grupo?: Cliente[]; olhou?: boolean; sozinho?: boolean; rastro?: Ponto[]; solto?: boolean; pegaGorjeta?: boolean; banco?: number; sono?: number; brigas?: number; outroPrato?: boolean // sono: gorjeta que deixa ao acordar; brigas: quantas viu sem ninguém separar // olhou: já contou a lotação na porta; pegaGorjeta: senta onde há gorjeta e leva; banco: cadeira sem mesa onde espera; grupo: os que chegaram juntos (a mesma lista em todos); pedido: só VIP; quer: qual favorito o comum veio buscar; opcoes: mais favoritos que viu juntos no balcão
   furia?: number; furiaT?: number // orc expulso: quantos móveis ainda vai quebrar
   quarto?: number // quarto reservado no anexo de baixo
   palco?: LugarPalco; vendo?: { l: LugarPalco; em: Ponto }; pagouShow?: boolean; viu?: number; curiosidade?: number; incomodo?: boolean // palco: veio só pelo show; incomodo: não gostou de quem viu no salão
@@ -2505,9 +2505,20 @@ const gostosDe = (a: Anao) => (!GOSTO[a.id] || contratado(a.id) || (deFora(a) &&
 const sentado = (ci: number): Ponto => [s.pecas[ci].x, s.pecas[ci].y - 2]
 /** Porções já prometidas a quem está indo buscar nesse balcão: ainda estão lá, mas ninguém mais conta com elas. */
 const reservas = (b: number) => clientes.filter((o) => o.estado === 'buscando' && o.balcao === b).length
+/** VIP só quer a especial. Os outros preferem o que vieram buscar, mas aceitam outra comida (ou outra bebida) do mesmo público. */
+const aceita = (c: Cliente, r: Receita) => {
+  const quer = c.pedido ?? c.quer
+  return !quer || r === quer || (!c.pedido && ehBebida(r) === ehBebida(quer) && publicoDaReceita(r) === c.publico && !(r.alcool && banido('alcool')) && !ESPECIAIS.some((e) => e === r))
+}
 const serve = (c: Cliente, b: number) => {
-  const p = vivo[b].prato, quer = c.pedido ?? c.quer
-  return !!p && (!quer || p.receita === quer) && p.porcoes - reservas(b) > 0
+  const p = vivo[b].prato
+  return !!p && aceita(c, p.receita) && p.porcoes - reservas(b) > 0
+}
+const temPrato = (c: Cliente) => indices('balcao').some((b) => serve(c, b))
+/** O melhor balcão para ele: o que veio buscar, senão outro do gosto dele, senão qualquer um que sirva. */
+const balcaoPara = (c: Cliente) => {
+  const servem = indices('balcao').filter((b) => serve(c, b))
+  return servem.find((b) => vivo[b].prato!.receita === (c.pedido ?? c.quer)) ?? servem.find((b) => gostosDe(c.quem).includes(vivo[b].prato!.receita)) ?? servem[0]
 }
 
 const temGorjeta = (i: number) => !vivo[i].cliente && !!vivo[i].resto && (!!vivo[i].resto!.leve || (!!vivo[i].resto!.gorjeta && !vivo[i].resto!.louca))
@@ -2573,6 +2584,11 @@ function esperaEm(c: Cliente): Ponto | undefined {
   pontos.sort((a, b) => custo(a) - custo(b))
   return (c.vaga = pontos[0])
 }
+/** Quantos cabem juntos na maior mesa (mesas encostadas contam como uma), livre ou não. */
+function maiorMesa(publico: Publico) {
+  const cadeiras = assentos().filter((c) => publico === 'alcool' || !ehAposta(c)).map(mesaDa)
+  return Math.max(0, ...indices('mesa').map((mi) => { const grupo = grupoMesa(mi); return cadeiras.filter((m) => grupo.includes(m)).length }))
+}
 /** n cadeiras livres numa mesma mesa (mesas encostadas contam como uma), sem gente do outro público. */
 function assentosJuntos(n: number, publico: Publico): number[] | undefined {
   const vistas = new Set<number>(), todas = assentos().map((c) => [c, mesaDa(c)])
@@ -2599,24 +2615,26 @@ function entraGrupo(temGosto: (a: Anao) => Receita[], recusa: (m: Margem, quem: 
   if (!publicos.length) return false
   const publico = sorteia(publicos)
   const fas = COMUNS.filter((a) => temGosto(a).some((r) => publicoDaReceita(r) === publico)).sort(() => Math.random() - 0.5)
+  const cabe = maiorMesa(publico)
+  if (cabe < 2) return false // nenhuma mesa senta nem uma dupla: ninguém vem em grupo
   if (recusa(quarto === undefined ? publico : 'show', fas[0])) return false
-  const n = casal ? 2 : Math.min(fas.length, tamanhoGrupo(s.dia, Math.random(), Math.random()))
+  const n = casal ? 2 : Math.min(fas.length, cabe, tamanhoGrupo(s.dia, Math.random(), Math.random()))
   const lugares = assentosJuntos(n, publico)
   const [ox, oy] = sorteia(pontasRua()), grupo: Cliente[] = [], reto = Math.random() < 2 / 3 // o grupo anda do mesmo jeito
   for (const quem of fas.slice(0, n)) {
     const quer = sorteia(temGosto(quem).filter((r) => publicoDaReceita(r) === publico))
-    const c: Cliente = { quem, traje: veste(quem), x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: lugares?.[grupo.length] ?? -1, publico, humor: 'neutro', quer, grupo, quarto, reto, rastro: grupo.length ? undefined : [], marcas: Math.random() < 0.25 ? 0 : 2 }
+    const c: Cliente = { quem, traje: veste(quem), x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: -1, publico, humor: 'neutro', quer, grupo, quarto, reto, rastro: grupo.length ? undefined : [], marcas: Math.random() < 0.25 ? 0 : 2 }
     const espera = esperaEm(c)
     if (!espera) { // sem lugar para todos esperarem: o grupo nem entra
-      for (const o of grupo) clientes.splice(clientes.indexOf(o), 1), o.cadeira >= 0 && (vivo[o.cadeira].cliente = undefined)
+      for (const o of grupo) clientes.splice(clientes.indexOf(o), 1)
       return false
     }
     c.rota = rota([c.x, c.y], espera, c.reto)
-    if (c.cadeira >= 0) vivo[c.cadeira].cliente = c
     grupo.push(c)
     clientes.push(c)
   }
   hoje.chegaram += n
+  if (lugares && grupo.every(temPrato)) grupo.forEach((c, k) => { c.cadeira = lugares[k]; vivo[lugares[k]].cliente = c })
   for (const c of grupo) busca(c)
   grupo[0].anuncia = () => gesto('grupo', 0, -19 - aMais(grupo[0].quem), { n, segue: grupo[0] })
   return true
@@ -2702,14 +2720,13 @@ function entra(de?: Passante) {
   if (!vip && recusa(publico, quem)) return false // VIP não olha o preço
   const sozinho = !pedido && !joga && s.dia >= SOZINHO_DESDE && Math.random() < CHANCE_SOZINHO
   const lugares = livres(publico, false, sozinho, ehBebida(pedido ?? quer))
-  const ci = lugares.length ? sorteia(lugares) : -1
   hoje.chegaram++
   const [ox, oy] = de ? [de.x, de.y] : sorteia(pontasRua())
-  const c: Cliente = { quem, traje: de?.traje ?? veste(quem), x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: ci, publico, humor: 'neutro', pedido, quer, sozinho, emote: sozinho ? 'sozinho' : undefined, emoteT: sozinho ? 2.5 : undefined, reto: Math.random() < 2 / 3, marcas: Math.random() < 0.25 ? 0 : 2 } // só 1 em 4 entra com lama, e deixa no máximo 2 marcas
+  const c: Cliente = { quem, traje: de?.traje ?? veste(quem), x: ox, y: oy, rota: [], estado: 'indo', t: 0, espera: 0, cadeira: -1, publico, humor: 'neutro', pedido, quer, sozinho, emote: sozinho ? 'sozinho' : undefined, emoteT: sozinho ? 2.5 : undefined, reto: Math.random() < 2 / 3, marcas: Math.random() < 0.25 ? 0 : 2 } // só 1 em 4 entra com lama, e deixa no máximo 2 marcas
   const espera = esperaEm(c)
   if (!espera) { hoje.chegaram--; return false }
   c.rota = rota([ox, oy], espera, c.reto)
-  if (ci >= 0) vivo[ci].cliente = c
+  if (lugares.length && temPrato(c)) c.cadeira = sorteia(lugares), vivo[c.cadeira].cliente = c
   clientes.push(c)
   busca(c)
   if (pedido) c.anuncia = () => { avisarImportante(`VIP! ${quem.nome} wants ${pedido.nome}: pays double, tips triple`), flutua('VIP!', PORTA[0], PORTA[1] - 16), som.fanfarra(), explode(PORTA[0], PORTA[1], 16, OURO) }
@@ -2718,8 +2735,11 @@ function entra(de?: Passante) {
 
 /** O anão vai sozinho ao balcão buscar um prato que sirva; a porção já fica reservada para ele. */
 function busca(c: Cliente) {
+  const b = balcaoPara(c)
+  if (b === undefined) return false // sem prato não reserva cadeira: ela fica livre para quem já pode comer
   if (c.cadeira < 0 && c.grupo) { // grupo só senta junto: reserva lugar para todos de uma vez, ou ninguém senta
     const sem = c.grupo.filter((o) => o.cadeira < 0 && o.estado !== 'saindo')
+    if (!sem.every(temPrato)) return false
     const lugares = assentosJuntos(sem.length, c.publico)
     if (!lugares) return false
     sem.forEach((o, k) => { o.cadeira = lugares[k]; vivo[lugares[k]].cliente = o })
@@ -2731,8 +2751,6 @@ function busca(c: Cliente) {
     c.cadeira = ci
     vivo[ci].cliente = c
   }
-  const b = indices('balcao').find((b) => serve(c, b))
-  if (b === undefined) return false
   c.prato = vivo[b].prato!.receita // reserva; a porção só sai do balcão quando ele chegar e pegar
   c.balcao = b
   c.vaga = c.banco = c.dardos = c.vendo = undefined // sai do banco de espera ou do alvo
@@ -2806,7 +2824,7 @@ function sair(c: Cliente, servido = false, avalia = true) {
       else vivo[ci].resto = undefined
     }
   }
-  const nota = exp({ servido, paciencia: c.pacienciaGasta ?? 0, sujeira: c.sujeiraMax ?? 0, opcoes: c.opcoes ?? 0, variedade: c.variedade, dia: diaAberto(), decor: decorFama(), brigas: c.brigas, incomodo: c.incomodo, acompanhado: contrariado(c), show: bomShow() })
+  const nota = exp({ servido, paciencia: c.pacienciaGasta ?? 0, sujeira: c.sujeiraMax ?? 0, opcoes: c.opcoes ?? 0, variedade: c.variedade, dia: diaAberto(), decor: decorFama(), brigas: c.brigas, incomodo: c.incomodo, acompanhado: contrariado(c), show: bomShow(), outroPrato: c.outroPrato })
   if (avalia) { // quem deu meia-volta na lotação ou saiu porque a taverna fechou não entra na média
     s.exp.soma += nota
     s.exp.n++
@@ -3060,11 +3078,14 @@ function cliente(c: Cliente, dt: number) {
         if (c.rodada) return satisfeito(c) // a segunda rodada acabou antes de ele chegar
         c.estado = 'esperando'
         c.prato = c.balcao = undefined
+        if (!c.grupo && c.cadeira >= 0) vivo[c.cadeira].cliente = undefined, c.cadeira = -1
+        if (busca(c)) return // há outro prato que ele aceita
         const espera = esperaEm(c)
         if (espera) c.rota = rota([c.x, c.y], espera, c.reto)
         else vaiEmboraBravo(c) // o prato acabou e não há onde esperar
         return
       }
+      if (!c.pedido && !gostosDe(c.quem).includes(p.receita)) c.outroPrato = true
       const n = Math.min(p.porcoes, c.quem.raca === 'troll' ? 3 : c.pedido ? 1 : bonusDe(c).porcoes) // o troll leva 3 porções de uma vez (e paga as 3)
       c.porcoes = n
       const preco = fatura(publicoDaReceita(p.receita), p.receita.preco * (c.pedido ? 2 : 1) * n * (c.quem.raca === 'elfo' ? 4 : 1), n) // elfo paga 4x
