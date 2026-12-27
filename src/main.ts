@@ -220,8 +220,10 @@ const semSobra = () => salas.map(({ lado, caixa: [x0, y0, x1, y1] }): Caixa => [
 const fechos = () => salas.filter((c) => c.lado !== 'oeste' && !(c.lado in FRENTE) && c.caixa[0] < 160).map(({ lado, caixa: [x0, y0, , y1] }): Caixa => (emCima(lado) ? [x0, y1 + 16, 160, y1 + 32] : [x0, y0 - 16, 160, y0]))
 /** A parede do fundo em x: onde o salão principal cresceu para cima, ela fica 112 px mais longe por fileira. É nela que vão as lanternas e a tabuleta. */
 const fundoEm = (x: number) => (['#', 'p'].includes(tileDaPlanta(Math.floor(x / 16), 1)) ? 0 : tileDaPlanta(Math.floor(x / 16), -6) === '#' ? -112 : -224)
+/** A caixa de cada terreno com folga para a copa e o tronco: fixa, para `construido` não criar listas (a chuva a chama milhares de vezes por quadro). */
+const FOLGA_PLOT = PLOTS.map((k): Caixa => ((c) => [c[0] - 16, c[1], c[2] + 16, c[3] + 36])(caixaArea(k)))
 /** Dentro de um prédio já comprado, ou em cima de um terreno novo da fazenda já comprado (com folga para a copa e o tronco), ou na parede que fecha a ala de baixo: ali não tem árvore, poça nem neve. */
-const construido = (x: number, y: number) => foraAtivas.some((p) => frentesDeFora(p).some(([x0, y0, x1, y1]) => x > x0 - 16 && x < x1 + 16 && y > y0 - 8 && y < y1 + 32)) || !!salaEm(x, y) || (x < 160 && !!salaEm(x, y + 16)) || (x > 72 && x < 168 && portasRua().some((p) => !(p.y === 6 && p.n === 2) && y > p.y * 16 && y < (p.y + p.n) * 16 + 32)) || (x > -8 && x < 48 && salas.some(({ porta: p }) => p !== undefined && y > p * 16 + 4 && y < p * 16 + 48)) || (s.estrada && x > ESTRADA[0] - 36 && x < ESTRADA[1] + 26) || PLOTS.some((k) => k >= 15 && s.fazenda[k] && dentro([x, y], ((c) => [c[0] - 16, c[1], c[2] + 16, c[3] + 36] as Caixa)(caixaArea(k))))
+const construido = (x: number, y: number) => foraAtivas.some((p) => frentesDeFora(p).some(([x0, y0, x1, y1]) => x > x0 - 16 && x < x1 + 16 && y > y0 - 8 && y < y1 + 32)) || !!salaEm(x, y) || (x < 160 && !!salaEm(x, y + 16)) || (x > 72 && x < 168 && portasRua().some((p) => !(p.y === 6 && p.n === 2) && y > p.y * 16 && y < (p.y + p.n) * 16 + 32)) || (x > -8 && x < 48 && salas.some(({ porta: p }) => p !== undefined && y > p * 16 + 4 && y < p * 16 + 48)) || (s.estrada && x > ESTRADA[0] - 36 && x < ESTRADA[1] + 26) || PLOTS.some((k) => k >= 15 && s.fazenda[k] && dentro([x, y], FOLGA_PLOT[k - PLOT_0]))
 /** Onde não nasce árvore: além do que já é construído, o pé logo abaixo ou ao lado de uma parede, que a copa (32x36) cobriria. */
 const semArvore = (x: number, y: number) => construido(x, y) || [[160, 0, MW, MH] as Caixa, ...salas.map((c) => c.caixa), ...fechos()].some(([x0, y0, x1, y1]) => x > x0 - 14 && x < x1 + 14 && y > y0 && y < y1 + 36)
 const naEntrada = (y: number) => portasRua().some((p) => y >= p.y && y < p.y + p.n)
@@ -537,10 +539,14 @@ const ehBanco = (i: number) => s.pecas[i]?.tipo === 'cadeira' && s.pecas[i].k ==
 const ehLeitura = (i: number) => s.pecas[i]?.tipo === 'cadeira' && s.pecas[i].k === 'leitura'
 /** Assento que funciona sem mesa: banco de beber ou poltrona de leitura. */
 const semMesa = (p: Peca) => p.tipo === 'cadeira' && (p.k === 'banco' || p.k === 'leitura')
+/** A mesa de cada cadeira, guardada só durante um desenho: ali nenhuma peça se mexe. */
+let mesasDoQuadro: Map<number, number> | undefined
 /** Especial da barraca ou produto de anexo: não se compra na loja, nem se repõe. */
 const semReposicao = (id: string) => [...ESPECIAIS, ...DOS_ANEXOS].some((e) => e.id === id)
 const ehBebida = (r?: Receita) => r?.onde === 'barril'
 function mesaDa(ci: number) {
+  const guardada = mesasDoQuadro?.get(ci)
+  if (guardada !== undefined) return guardada
   const c = s.pecas[ci]
   if (semMesa(c)) return -1
   let melhor = -1, distancia = Infinity
@@ -550,6 +556,7 @@ function mesaDa(ci: number) {
     const d = encosta(m, c)
     if (d < distancia) melhor = i, distancia = d
   }
+  mesasDoQuadro?.set(ci, melhor)
   return melhor
 }
 // saves antigos: tira os bares iniciais das posições velhas e põe os 3 de agora, uma vez, onde couberem
@@ -5975,7 +5982,9 @@ function quadro(agora: number) {
   moveCamera(Math.min(50, agora - antes) / 1000)
   if (agora - ultimoSom > 250) ultimoSom = agora, somDeFundo()
   const real = new Date()
-  pinta(Math.min(50, agora - antes) / 1000, menu.hidden ? hora(relogio) : horaReal(real.getHours() + real.getMinutes() / 60)) // no menu, a luz é a da hora de verdade
+  mesasDoQuadro = new Map()
+  try { pinta(Math.min(50, agora - antes) / 1000, menu.hidden ? hora(relogio) : horaReal(real.getHours() + real.getMinutes() / 60)) } // no menu, a luz é a da hora de verdade
+  finally { mesasDoQuadro = undefined }
 }
 /** A taverna vista de frente no fim do dia, sem HUD, com luz de dia e de noite: vai no save e é o fundo do menu. */
 function fotografa() {
@@ -6069,11 +6078,12 @@ function pinta(seg: number, h: number) {
   tabuleta()
   for (const [x, y] of chamines()) rect('#2c1e1b', x - 6, y + 1, 12, 11), rect('#745d50', x - 5, y + 2, 10, 9), rect('#8c8069', x - 5, y + 2, 10, 2), rect('#2c1e1b', x - 3, y + 5, 6, 4)
   if (h < 11.5) passarinhos(h)
+  const arvores = ARVORES.flatMap((p, k) => (semArvore(...p) ? [] : [k]))
   // sombras: tudo que está no chão
   s.pecas.forEach((p, i) => { if (rasa(p) || p.tipo === 'mesa' || p.tipo === 'cadeira' || p.tipo === 'balcao') return; const [x0, , x1] = caixaDe(i); sombra((x0 + x1) / 2, p.y, (x1 - x0) * 0.9) })
   for (const c of clientes) if (!sentou(c) && c.estado !== 'brigando' && c.estado !== 'quarto') sombra(c.x, c.y, 10) // sentado, a cadeira já cobre
   for (const a of [henridu, ...ajudantes, ...passantes]) sombra(a.x, a.y, 10)
-  for (const [x, y] of [...ARVORES.filter((p) => !semArvore(...p)), ...POSTES, ...postesFazenda(), QUADRO, ...(s.barraca ? [BANCA] : [])]) if (!construido(x, y)) sombra(x, y, 14)
+  for (const [x, y] of [...arvores.map((k) => ARVORES[k]), ...POSTES, ...postesFazenda(), QUADRO, ...(s.barraca ? [BANCA] : [])]) if (!construido(x, y)) sombra(x, y, 14)
 
   const objs = fila()
   // o fogo da lareira se mexe sempre (cada uma num quadro); fornalha muda de cara: apagada, cozinhando (fogo) e pronta (brasa)
@@ -6141,7 +6151,7 @@ function pinta(seg: number, h: number) {
     if (leito) objs.objeto(baseDoCliente(c), CAMADA.coberta, () => coberta(...leito))
   }
   CASAS.forEach((c, k) => { if (casas.includes(c)) for (const [g, x, y] of MOVEIS_CASA[k % MOVEIS_CASA.length]) objs.objeto(pisoDe(g, c.y * 16 + y), CAMADA.movel, () => desenha(g, x - 80, c.y * 16 + y)) })
-  ARVORES.forEach(([x, y], k) => semArvore(x, y) || objs.objeto(y, CAMADA.movel, () => ctx.drawImage(colhidas.has(k) ? SEM_MACA : TRONCOS[k], x - 16, y - TRONCOS[k].height)))
+  for (const k of arvores) { const [x, y] = ARVORES[k]; objs.objeto(y, CAMADA.movel, () => ctx.drawImage(colhidas.has(k) ? SEM_MACA : TRONCOS[k], x - 16, y - TRONCOS[k].height)) }
   for (const [k, [x, y]] of CANTEIROS) if (!construido(x, y)) objs.objeto(pisoDe(props[k], y), CAMADA.movel, () => desenha(props[k], x, y))
   for (const [x, y] of POSTES) objs.objeto(y, CAMADA.movel, () => poste(x, y, h >= ACENDE))
   for (const [x, y] of postesFazenda()) objs.objeto(y, CAMADA.movel, () => poste(x, y, acende(h), corLuz()))
