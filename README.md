@@ -90,8 +90,8 @@ Each day lasts two minutes, and almost every one adds something new: spills to c
 | 15 | The furnace, fancy dishes, the tip collector, decor that makes visits better, the reading chair, and the table set that comes with four chairs |
 | 16 | Stages and performers, a teaching stage with three teachers, and the supplier |
 | 17 | Tavern fights and the cook, and the long table for groups |
-| 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, patios and a big stage, with an even wider camera and a farmer |
-| 19 | The gambling table and security, the brewing vat for ale and stout, cheaper with barley growing on the farm, and the food storage for up to 48 servings of one dish |
+| 18 | Guests who drink too much and fall asleep, and the abandoned farm: crop fields, bee hives, chicken coops, patios and a big stage, wheat bread and other farm dishes, with an even wider camera and a farmer |
+| 19 | The gambling table and security, the brewing vat for ale and stout, and the food storage for up to 64 servings of one dish and more room in the pantry |
 | 20 | Goblins, orcs and other outsiders as guests, a repair helper, and policies to choose who gets in |
 | 21 | A line at the door when the tavern is full, and the hammock for sleepy guests |
 | 22 | A name for your tavern, a subtitle that brings in the guests you want, 14 more farm plots, the inventory and a view of the whole map |
