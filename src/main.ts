@@ -4903,9 +4903,7 @@ function terreno(k: number) {
     return
   }
   if (p.uso === 'apiario') { // gramado florido, quatro colmeias de palha e abelhas voando
-    rect('#566e40', x0, y0, w, h)
-    for (let n = 0; n < 40; n++) { const fx = x0 + 5 + ((n * 23 + k * 5) % (w - 11)), fy = y0 + 6 + ((n * 37 + k * 11) % (h - 12)); rect(n % 2 ? '#647a43' : '#4c6139', fx, fy, 2, 1) }
-    for (const [dx, dy] of [[8, 40], [56, 42], [32, 46], [10, 73], [55, 74], [31, 12]]) rect('#fbf3da', x0 + dx - 1, y0 + dy, 3, 1), rect('#fbf3da', x0 + dx, y0 + dy - 1, 1, 3), rect('#e5b74b', x0 + dx, y0 + dy, 1, 1)
+    for (const [n, [dx, dy]] of [[8, 9], [31, 12], [54, 8], [8, 40], [56, 42], [32, 46], [44, 54], [19, 52], [10, 73], [55, 74], [31, 70]].entries()) rect(n % 2 ? '#e5b74b' : '#fbf3da', x0 + dx - 1, y0 + dy, 3, 1), rect(n % 2 ? '#e5b74b' : '#fbf3da', x0 + dx, y0 + dy - 1, 1, 3), rect(n % 2 ? '#b93f3f' : '#e5b74b', x0 + dx, y0 + dy, 1, 1)
     moldura()
     for (const [dx, dy] of [[18, 32], [46, 32], [18, 66], [46, 66]]) sombra(x0 + dx, y0 + dy, 14), desenha(COLMEIA_G, x0 + dx, y0 + dy)
     for (let n = 0; n < 5; n++) { const a = tempo / 600 + n * 1.9; desenha(ABELHA_VOA_G, x0 + 32 + Math.round(Math.cos(a) * (8 + n * 3)), y0 + 42 + Math.round(Math.sin(a * 1.3) * (10 + n * 4)), Math.sin(a) > 0) }
