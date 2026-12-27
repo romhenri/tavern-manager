@@ -360,9 +360,11 @@ function refazMapa() {
   QUADRO[1] = entra.y * 16 - 6
   casas = CASAS.filter((_, k) => !s.anexos.oeste?.some((a) => a.slots.includes(k - 1)))
 }
+/** O tile é parte de uma parede da taverna ou de um anexo? Um 'p' ali é o vão de uma porta, não a calçada. */
+const naParede = (x: number, y: number) => (x >= 10 && x <= 29 && y >= 0 && y <= 12) || salas.some(({ lado, porta, tiles: [a, b, c, d] }) => (lado === 'oeste' ? x === c && y === porta : x >= a && x <= c && y >= b - 1 && y <= d + 2))
 function pintaFundo() {
   refazMapa()
-  const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => { const tx = x - ESQ / 16, t = tile(tx, y - FORA / 16); return t === 'p' && tx > 10 && tx < 29 ? 'w' : t })) // passagem entre salas: o piso da taverna; pedra só nas portas para fora
+  const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => { const tx = x - ESQ / 16, ty = y - FORA / 16, t = tile(tx, ty); return t === 'p' && naParede(tx, ty) ? 'w' : t })) // todo vão numa parede tem o piso da taverna; pedra só no chão de fora
   const c = fundo.getContext('2d')!, pinta = (cor: string, x: number, y: number, w: number, h: number) => ((c.fillStyle = cor), c.fillRect(x, y, w, h))
   mapa.forEach((linha, y) => linha.forEach((t, x) => {
     const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = (tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12) || salas.some(({ lado, tiles: [a, b, c, d] }) => { const f = lado === 'oeste' ? 0 : 1; return tx >= a && tx <= c && ty >= b - f && ty <= d + f }) // só a taverna (e os anexos dela) troca de material, as casas não
@@ -4873,7 +4875,7 @@ function acaoDe(c: Cliente): Acao | undefined {
 const LANTERNAS = [216, 320, 368, 440] // nos vãos entre as portas dos lotes de cima; ver `fundoEm`
 /** Acesa: em área liberada e sem uma porta mudada para cima dela. */
 const temLanterna = (x: number) => aberta(x, 40) && !portaNaLanterna(x) && !derrubada(Math.floor(x / 16), fundoEm(x) / 16 + 1)
-const portaNaLanterna = (x: number) => salas.some((c) => c.lado === (fundoEm(x) ? 'cima2' : 'cima') && colunasDe(c.sala).some((k) => k * 16 < x + 6 && k * 16 + 32 > x - 6))
+const portaNaLanterna = (x: number) => salas.some((c) => c.lado === (fundoEm(x) ? 'cima2' : 'cima') && colunasDe(c.sala).some((k) => k * 16 < x + 6 && k * 16 + 32 > x - 6)) || foraAtivas.some((p) => !p.v && p.y * 16 < fundoEm(x) + 32 && (p.y + p.d) * 16 > fundoEm(x) && p.x * 16 < x + 6 && (p.x + 2) * 16 > x - 6)
 /** Luz dos terrenos comprados: dois pontos por terreno, nos cantos de cima; vizinhos dividem o do meio. */
 const luzFazenda = (fora = false): Ponto[] => [...new Map(PLOTS.filter((k) => s.fazenda[k]).flatMap((k) => { const [x0, y0, x1] = caixaArea(k); return ([[x0 - 4, y0 + 6, x0 - 12], [x1 + 4, y0 + 6, x1 + 12]]).filter(([, y, vizinho]) => !fora || !s.fazenda[areaEm(vizinho, y)]).map(([x, y]): Ponto => [x, y]) }).filter((p) => !noVao(p)).map((p) => [p.join(), p])).values(), ...(s.estrada ? [-130, -30, 70, 170, 270, 370].map((y): Ponto => [871, y]) : [])] // e os da estrada
 /** Poste de verdade só na beirada: entre dois terrenos comprados fica a luz, sem poste. */
