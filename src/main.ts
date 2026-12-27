@@ -385,15 +385,23 @@ function pintaFundo() {
   meiasAcesas = []
   const mapa = Array.from({ length: ALTO / 16 }, (_, y) => Array.from({ length: TOTAL / 16 }, (_, x) => { const tx = x - ESQ / 16, ty = y - FORA / 16, t = tile(tx, ty); return t === 'p' && naParede(tx, ty) ? 'w' : t })) // todo vão numa parede tem o piso da taverna; pedra só no chão de fora
   const c = fundo.getContext('2d')!, pinta = (cor: string, x: number, y: number, w: number, h: number) => ((c.fillStyle = cor), c.fillRect(x, y, w, h))
+  const semSombra = mapa.map((linha, y) => linha.map((t, x) => (meia(x - ESQ / 16, y - FORA / 16) ? 'w' : t))) // a parede encolhida não faz sombra no chão que deixou, tile abaixo de tile
   mapa.forEach((linha, y) => linha.forEach((t, x) => {
     const tx = x - ESQ / 16, ty = y - FORA / 16, dentro = (tx >= 10 && tx <= 29 && ty >= 0 && ty <= 12) || salas.some(({ lado, tiles: [a, b, c, d] }) => { const f = lado === 'oeste' ? 0 : 1; return tx >= a && tx <= c && ty >= b - f && ty <= d + f }) // só a taverna (e os anexos dela) troca de material, as casas não
     const mat = dentro && t === 'w' ? pisoAtual() : dentro && t === '#' ? PAREDES[s.parede] : undefined
     piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, mapa)
     const lado = meia(tx, ty)
+    const desce = meia(tx, ty + 1)
+    if (!lado && desce && (tile(tx - 1, ty) === '#' || tile(tx + 1, ty) === '#')) { // encontro em T ou +: a parede deitada segue inteira e só a meia parede desce por ela
+      const px = x * 16 + (desce < 0 ? 0 : 8), py = y * 16, meio = c.getImageData(px, py, 8, 16)
+      piso(mat ? pincel(mat, pinta) : c, mat?.tile ?? t, x, y, semSombra)
+      c.putImageData(meio, px, py)
+      pinta('#2c1e1b', desce < 0 ? px + 7 : px, py + 4, 1, 12)
+    }
     if (!lado) return
     // a parede encolhe para 8 px do lado de fora; o resto do tile vira piso
     const px = x * 16, py = y * 16, parede = c.getImageData(lado < 0 ? px : px + 8, py, 8, 16), chao = pisoAtual()
-    piso(pincel(chao, pinta), chao.tile ?? 'w', x, y, mapa)
+    piso(pincel(chao, pinta), chao.tile ?? 'w', x, y, semSombra)
     c.putImageData(parede, lado < 0 ? px : px + 8, py)
     pinta('#2c1e1b', lado < 0 ? px + 7 : px + 8, py, 1, 16)
     const chaoX = tx * 16 + (lado < 0 ? 8 : 0), vizinho: Ponto = [(tx - lado) * 16 + 8, ty * 16 + 8]
